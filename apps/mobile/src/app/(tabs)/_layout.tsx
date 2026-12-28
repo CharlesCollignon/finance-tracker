@@ -1,14 +1,12 @@
 import { Ionicons } from "@expo/vector-icons";
 import { Tabs, usePathname } from "expo-router";
-import { PlatformPressable } from "expo-router/react-navigation";
 import { useEffect, useRef, type ComponentProps } from "react";
-import { StyleSheet, Text, type ColorValue } from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { Easing } from "react-native";
+import { useReducedMotion } from "react-native-reanimated";
 import { useTabBarHeight } from "@/theme/chrome";
 
 import { SharedBackdrop } from "@/components/AppBackdrop";
 import { barTabOf } from "@/components/layout/SurfaceTabs";
-import { Blur } from "@/components/ui/Blur";
 import {
   DesignTabBar,
   type DesignTab,
@@ -21,7 +19,6 @@ import { MonthProvider } from "@/providers/MonthProvider";
 import { QuickAddProvider } from "@/providers/QuickAddProvider";
 import { ReminderProvider } from "@/providers/ReminderProvider";
 
-import { useThemeColors } from "@/theme/useThemeColors";
 import { useAppForeground } from "@/hooks/useAppForeground";
 import { useFlag } from "@/hooks/useFlag";
 import { useOwner } from "@/providers/OwnerProvider";
@@ -29,7 +26,7 @@ import { useTabBadges } from "@/hooks/useTabBadges";
 import { useMonthFill } from "@/hooks/useMonthFill";
 import { useT } from "@/providers/LocaleProvider";
 import type { Key } from "@finance/core/i18n/t";
-import { RADIUS } from "@/theme/tokens";
+import { DURATION, EASE_STANDARD } from "@finance/core/motion";
 
 type IoniconName = ComponentProps<typeof Ionicons>["name"];
 
@@ -119,43 +116,40 @@ const PROPERTY_TAB: TabConfig = {
 };
 
 /**
- * A tab's label. Six surfaces leave a label about 50pt on a 360pt phone, less
- * than « Placements » needs at 10pt: it shrinks on one line, to 80% at most,
- * rather than lose its end. Measured in docs/plans/REAL_ESTATE_PLAN.md,
- * Phase 0.
+ * From one tab to the next: the screen left fades out, then the one asked
+ * for fades in, on the app's own duration and curve — a fade through the
+ * backdrop rather than a cross-fade. The scenes are transparent over one
+ * shared ground, so two half-faded screens would have shown their figures
+ * through each other.
  */
-function TabLabel({
-  color,
-  children,
-}: {
-  color: ColorValue;
-  children: string;
-}) {
-  return (
-    <Text
-      numberOfLines={1}
-      adjustsFontSizeToFit
-      minimumFontScale={0.8}
-      style={{ color, fontSize: 10, fontWeight: "500" }}
-    >
-      {children}
-    </Text>
-  );
-}
+const TAB_FADE = {
+  transitionSpec: {
+    animation: "timing",
+    config: {
+      duration: DURATION.enter,
+      easing: Easing.bezier(...EASE_STANDARD),
+    },
+  },
+  sceneStyleInterpolator: ({ current }) => ({
+    sceneStyle: {
+      opacity: current.progress.interpolate({
+        inputRange: [-1, -0.5, 0, 0.5, 1],
+        outputRange: [0, 0, 1, 0, 0],
+      }),
+    },
+  }),
+} satisfies ComponentProps<typeof Tabs>["screenOptions"];
 
 /*
- * A glass pill floating above the bottom edge, as the web's bar is at phone
- * width — it was a full-width bar docked to the edge, with square corners.
- * Its height and inset come from theme/chrome, which the screens also pad
+ * The bar is drawn by the app in every design (`DesignTabBar`), docked and
+ * opaque. Its height comes from theme/chrome, which the screens also pad
  * from, so the two cannot drift apart.
  */
 export default function TabsLayout() {
   const t = useT();
-  const colors = useThemeColors();
-  // « Papier », « Bento » and « Console » draw their own bar
-  // (`DesignTabBar`); a change of design remounts the navigator.
+  const reduce = useReducedMotion();
+  // A change of design remounts the navigator, and its bar with it.
   const { design } = useDesign();
-  const insets = useSafeAreaInsets();
   const barHeight = useTabBarHeight();
   const badges = useTabBadges();
   const showProperty = useFlag("property.track");
@@ -188,92 +182,28 @@ export default function TabsLayout() {
     recordAppOpened();
   }, []);
 
-  const tint = (lit: boolean) =>
-    lit ? colors.foreground : colors.mutedForeground;
-  // The surfaces the bar draws, in its order, for the designs' own bar:
-  // what « Commun » hides and Immobilier without its flag left out.
+  // The surfaces the bar draws, in its order: what « Commun » hides
+  // and Immobilier without its flag are left out.
   const configs = [...TABS, PROPERTY_TAB, PLAN_TAB];
-  const designTabs: DesignTab[] = [
-    "index",
-    "calendar",
-    "recurring",
-    ...(joint ? [] : ["investments"]),
-    ...(showProperty ? ["property"] : []),
-    ...(joint ? [] : ["planning"]),
-  ].map((name) => {
-    const config = configs.find((candidate) => candidate.name === name)!;
-    return {
+  const designTabs: DesignTab[] = configs
+    .filter(
+      ({ name }) =>
+        !(joint && PERSONAL_TABS.has(name)) &&
+        (showProperty || name !== PROPERTY_TAB.name),
+    )
+    .map(({ name, titleKey, icon, iconInactive }) => ({
       name,
-      label: t(config.titleKey),
-      icon: config.icon,
-      iconInactive: config.iconInactive,
+      label: t(titleKey),
+      icon,
+      iconInactive,
+      // Each question where it is answered: charges the bank looks to have
+      // already paid on Le point, bank rows still waiting for a category on
+      // the Ledger. A dot rather than a count: the numbers are on the
+      // screens themselves.
       waiting:
         (name === "index" && badges.bearing > 0) ||
         (name === "calendar" && badges.ledger > 0),
-    };
-  });
-  // The label in the same colour as the icon, and the button saying it is
-  // the selected one, both from `activeTab` rather than the route's focus.
-  // A tab hidden from the bar (`href: null`) gets no button of its own:
-  // expo-router draws none for it, and refuses one alongside `href`.
-  const litWhen = (lit: boolean, hidden: boolean) => ({
-    tabBarLabel: ({ children }: { children: string }) => (
-      <TabLabel color={tint(lit)}>{children}</TabLabel>
-    ),
-    ...(hidden
-      ? { href: null }
-      : {
-          tabBarButton: (props: ComponentProps<typeof PlatformPressable>) => (
-            <PlatformPressable {...props} aria-selected={lit} />
-          ),
-        }),
-  });
-
-  // One surface of the bar. A function rather than a map, because Plan is
-  // drawn after Immobilier, which is declared on its own below.
-  const renderTab = ({ name, titleKey, icon, iconInactive }: TabConfig) => {
-    const waiting =
-      name === "index"
-        ? badges.bearing
-        : name === "calendar"
-          ? badges.ledger
-          : 0;
-    return (
-      <Tabs.Screen
-        key={name}
-        name={name}
-        options={{
-          title: t(titleKey),
-          ...litWhen(activeTab === name, joint && PERSONAL_TABS.has(name)),
-          tabBarIcon: ({ size }) => (
-            <Ionicons
-              name={activeTab === name ? icon : iconInactive}
-              size={size ?? 20}
-              color={tint(activeTab === name)}
-            />
-          ),
-          // Each question where it is answered: charges the bank
-          // looks to have already paid on Le point, bank rows still
-          // waiting for a category on the Ledger. A dot rather than
-          // a count: the bar is five targets across a phone, and the
-          // numbers are on the screens themselves.
-          ...(waiting > 0
-            ? {
-                tabBarBadge: "",
-                tabBarBadgeStyle: {
-                  backgroundColor: colors.foreground,
-                  minWidth: 8,
-                  maxWidth: 8,
-                  height: 8,
-                  borderRadius: RADIUS.pill,
-                  transform: [{ translateX: -2 }, { translateY: 2 }],
-                },
-              }
-            : {}),
-        }}
-      />
-    );
-  };
+    }));
 
   return (
     <ReminderProvider>
@@ -281,84 +211,40 @@ export default function TabsLayout() {
         <QuickAddProvider>
           <SharedBackdrop>
             <Tabs
-              tabBar={
-                design === "nuit"
-                  ? undefined
-                  : (props) => (
-                      <DesignTabBar
-                        {...props}
-                        design={design}
-                        tabs={designTabs}
-                        active={activeTab}
-                        barHeight={barHeight}
-                      />
-                    )
-              }
+              tabBar={(props) => (
+                <DesignTabBar
+                  {...props}
+                  design={design}
+                  tabs={designTabs}
+                  active={activeTab}
+                  barHeight={barHeight}
+                />
+              )}
               screenOptions={{
                 headerShown: false,
-                // The active tab in foreground with its filled icon, as on the
-                // web's bar; gold stays for the add button.
-                tabBarActiveTintColor: colors.foreground,
-                tabBarInactiveTintColor: colors.mutedForeground,
-                // Shrinks on one line rather than lose its end: see TabLabel.
-                tabBarLabel: ({ color, children }) => (
-                  <TabLabel color={color}>{children}</TabLabel>
-                ),
-                tabBarItemStyle: { paddingVertical: 4, paddingHorizontal: 2 },
-                // Docked to the bottom edge, square, over the content: blur only
-                // means something if content passes beneath the bar, so screens
-                // pad their scroll content to clear it rather than the bar
-                // taking room of its own. It runs under the gesture area, its
-                // items held above it.
-                tabBarBackground: () => <Blur style={StyleSheet.absoluteFill} />,
-                tabBarStyle: {
-                  position: "absolute",
-                  left: 0,
-                  right: 0,
-                  bottom: 0,
-                  height: barHeight + insets.bottom,
-                  paddingBottom: insets.bottom,
-                  backgroundColor: "transparent",
-                  borderTopWidth: StyleSheet.hairlineWidth,
-                  borderTopColor: colors.hairlineStrong,
-                  elevation: 0,
-                  shadowOpacity: 0,
-                },
                 // Transparent over the one backdrop: see `SharedBackdrop`.
                 sceneStyle: { backgroundColor: "transparent" },
+                ...(reduce ? null : TAB_FADE),
               }}
             >
-              {TABS.map(renderTab)}
-              <Tabs.Screen
-                name={PROPERTY_TAB.name}
-                options={{
-                  title: t(PROPERTY_TAB.titleKey),
-                  // Not a tab at all without the flag, so the bar keeps five.
-                  // A home owned together is the space's too (6c).
-                  ...litWhen(activeTab === PROPERTY_TAB.name, !showProperty),
-                  tabBarIcon: ({ size }) => (
-                    <Ionicons
-                      name={
-                        activeTab === PROPERTY_TAB.name
-                          ? PROPERTY_TAB.icon
-                          : PROPERTY_TAB.iconInactive
-                      }
-                      size={size ?? 20}
-                      color={tint(activeTab === PROPERTY_TAB.name)}
-                    />
-                  ),
-                }}
-              />
-              {renderTab(PLAN_TAB)}
+              {/* The bar's surfaces, in its order. Which of them the bar draws
+                  is `designTabs` above. */}
+              {configs.map(({ name, titleKey }) => (
+                <Tabs.Screen
+                  key={name}
+                  name={name}
+                  options={{ title: t(titleKey) }}
+                />
+              ))}
               {/* Views of the Ledger, not destinations of their own. */}
-              <Tabs.Screen name="transactions" options={{ href: null }} />
-              <Tabs.Screen name="history" options={{ href: null }} />
+              <Tabs.Screen name="transactions" />
+              <Tabs.Screen name="history" />
               {/* And two of Placements: what the accounts earn, how the money
                   is spread and what it costs; and what the funds are made of. */}
-              <Tabs.Screen name="analysis" options={{ href: null }} />
-              <Tabs.Screen name="look-through" options={{ href: null }} />
+              <Tabs.Screen name="analysis" />
+              <Tabs.Screen name="look-through" />
               {/* Reachable from the header account menu, not the tab bar. */}
-              <Tabs.Screen name="profile" options={{ href: null }} />
+              <Tabs.Screen name="profile" />
             </Tabs>
             {/* Once, after the APK was updated: what it brought. */}
             <WhatsNewSheet />

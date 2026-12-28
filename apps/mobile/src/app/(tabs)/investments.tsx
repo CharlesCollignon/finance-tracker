@@ -23,7 +23,7 @@ import { NewPositionSheet } from "@/components/accounts/NewPositionSheet";
 import { WalletEventsSheet } from "@/components/accounts/WalletEventsSheet";
 import { PeaCard } from "@/components/PeaCard";
 import { SavingsAccountCard } from "@/components/accounts/SavingsAccountCard";
-import { InvestmentPositionTile } from "@/components/InvestmentPositionTile";
+import { InvestmentPositionCard } from "@/components/InvestmentPositionCard";
 import { InvestmentPositionSheet } from "@/components/InvestmentPositionSheet";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
@@ -310,21 +310,19 @@ export default function InvestmentsScreen() {
                   </View>
                 </Card>
               ) : (
-                // Two tiles to a row (the owner's pick, November 2026): see
-                // InvestmentPositionTile. 48.5% each leaves the 3% between.
-                <View className="flex-row flex-wrap justify-between gap-y-2.5">
+                // One card to a line, the width of the screen.
+                <View className="gap-2.5">
                   {activeItems.map((item) => (
-                    <View key={item.id} style={{ width: "48.5%" }}>
-                      <InvestmentPositionTile
-                        item={item}
-                        priceLine={
-                          item.instrumentSymbol
-                            ? priceSeries?.[item.instrumentSymbol]?.["1Y"]
-                            : undefined
-                        }
-                        onEdit={() => setEditingPosition(item)}
-                      />
-                    </View>
+                    <InvestmentPositionCard
+                      key={item.id}
+                      item={item}
+                      priceLine={
+                        item.instrumentSymbol
+                          ? priceSeries?.[item.instrumentSymbol]?.["1Y"]
+                          : undefined
+                      }
+                      onEdit={() => setEditingPosition(item)}
+                    />
                   ))}
                 </View>
               )}

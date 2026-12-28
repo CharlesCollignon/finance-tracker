@@ -21,10 +21,12 @@ import Animated, {
   type SharedValue,
 } from "react-native-reanimated";
 import type { Design } from "@finance/core/designs";
+import { DURATION, EASE_STANDARD } from "@finance/core/motion";
 
 import { hapticLight, hapticMedium, hapticSelection } from "@/lib/haptics";
 import { useQuickAdd } from "@/providers/QuickAddProvider";
 import { useT } from "@/providers/LocaleProvider";
+import { CHROME_MAX_FONT_SCALE } from "@/theme/chrome";
 import { COLORS } from "@/theme/tokens";
 
 type IoniconName = ComponentProps<typeof Ionicons>["name"];
@@ -45,11 +47,15 @@ export interface DesignTab {
 }
 
 /**
- * The tab bar of « Papier », « Bento » and « Console »: drawn whole rather
- * than as React Navigation's bar dressed up, so each design controls every
- * pixel of it (`docs/plans/DESIGN_LAYOUTS_PLAN.md`, phase 7, redone after
- * the owner saw 1.9.0). « Nuit » keeps the platform bar.
+ * The tab bar, drawn whole rather than as React Navigation's bar dressed up,
+ * so each design controls every pixel of it
+ * (`docs/plans/DESIGN_LAYOUTS_PLAN.md`, phase 7, redone after the owner saw
+ * 1.9.0).
  *
+ * - « Nuit »: icons on an opaque ground, and a name under the one you are in
+ *   alone (the owner's ask, December 2026): the icon rises to make room for
+ *   it as it fades in. It was the platform's bar, blurred, with a name under
+ *   all six.
  * - « Papier »: the surfaces as words on a ruled line of ink; an accent
  *   underline glides to the one pressed.
  * - « Bento »: a dark pill floating over the foot of the screen, the add as
@@ -71,7 +77,7 @@ export function DesignTabBar({
   navigation,
   insets,
 }: BarProps & {
-  design: Exclude<Design, "nuit">;
+  design: Design;
   tabs: DesignTab[];
   /** The surface the screen on view belongs to (`barTabOf`). */
   active: string | null;
@@ -90,12 +96,25 @@ export function DesignTabBar({
     if (active !== name) {
       void hapticSelection();
     }
-    if (!event.defaultPrevented) {
+    // Pressing the tab already on screen is left to the tab itself, which a
+    // property open over its list answers by going back to the list.
+    const focused = state.routes[state.index]?.key === route.key;
+    if (!focused && !event.defaultPrevented) {
       navigation.navigate(route.name, route.params);
     }
   };
 
   switch (design) {
+    case "nuit":
+      return (
+        <NuitBar
+          tabs={tabs}
+          active={active}
+          onPress={press}
+          barHeight={barHeight}
+          insetBottom={insets.bottom}
+        />
+      );
     case "papier":
       return (
         <PapierBar
@@ -156,6 +175,108 @@ function useGlide(reduce: boolean, duration: number) {
     reduce
       ? to
       : withTiming(to, { duration, easing: Easing.out(Easing.cubic) });
+}
+
+/* -------------------------------------------------------------------- Nuit */
+
+/** How far the icon you are in rises to leave its name room under it. */
+const NUIT_RISE = 8;
+const NUIT_ICON = 24;
+
+function NuitBar({
+  tabs,
+  active,
+  onPress,
+  barHeight,
+  insetBottom,
+}: BarPartProps & { barHeight: number; insetBottom: number }) {
+  return (
+    <View
+      accessibilityRole="tablist"
+      style={[
+        styles.docked,
+        {
+          height: barHeight + insetBottom,
+          paddingBottom: insetBottom,
+          backgroundColor: COLORS.background,
+          borderTopWidth: StyleSheet.hairlineWidth,
+          borderTopColor: COLORS.hairlineStrong,
+        },
+      ]}
+    >
+      <View style={styles.row}>
+        {tabs.map((tab) => (
+          <NuitTab
+            key={tab.name}
+            tab={tab}
+            lit={tab.name === active}
+            onPress={() => onPress(tab.name)}
+          />
+        ))}
+      </View>
+    </View>
+  );
+}
+
+function NuitTab({
+  tab,
+  lit,
+  onPress,
+}: {
+  tab: DesignTab;
+  lit: boolean;
+  onPress: () => void;
+}) {
+  const reduce = useReducedMotion();
+  const on = useSharedValue(lit ? 1 : 0);
+  useEffect(() => {
+    const to = lit ? 1 : 0;
+    on.set(
+      reduce
+        ? to
+        : withTiming(to, {
+            duration: DURATION.enter,
+            easing: Easing.bezier(...EASE_STANDARD),
+          }),
+    );
+  }, [lit, reduce, on]);
+  const icon = useAnimatedStyle(() => ({
+    transform: [{ translateY: -NUIT_RISE * on.get() }],
+  }));
+  const name = useAnimatedStyle(() => ({ opacity: on.get() }));
+  return (
+    <Pressable
+      accessibilityRole="tab"
+      accessibilityState={{ selected: lit }}
+      accessibilityLabel={tab.label}
+      onPress={onPress}
+      style={styles.cell}
+    >
+      <Animated.View style={icon}>
+        <Ionicons
+          name={lit ? tab.icon : tab.iconInactive}
+          size={NUIT_ICON}
+          color={lit ? COLORS.foreground : COLORS.mutedForeground}
+        />
+        {tab.waiting ? (
+          <View
+            style={[styles.nuitDot, { backgroundColor: COLORS.foreground }]}
+          />
+        ) : null}
+      </Animated.View>
+      {/* Wider than its cell: the tabs either side have no name to run into,
+          so « Placements » keeps its size with six of them. */}
+      <Animated.View pointerEvents="none" style={[styles.nuitName, name]}>
+        <Text
+          numberOfLines={1}
+          maxFontSizeMultiplier={CHROME_MAX_FONT_SCALE}
+          style={[styles.nuitLabel, { color: COLORS.foreground }]}
+        >
+          {tab.label}
+        </Text>
+      </Animated.View>
+    </Pressable>
+  );
 }
 
 /* ------------------------------------------------------------------ Papier */
@@ -686,6 +807,26 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     paddingHorizontal: 2,
+  },
+  nuitName: {
+    position: "absolute",
+    top: "50%",
+    left: -12,
+    right: -12,
+    marginTop: 7,
+    alignItems: "center",
+  },
+  nuitLabel: {
+    fontFamily: "InstrumentSans-Medium",
+    fontSize: 11,
+  },
+  nuitDot: {
+    position: "absolute",
+    top: -1,
+    right: -5,
+    width: 7,
+    height: 7,
+    borderRadius: 4,
   },
   papierUnderline: {
     position: "absolute",

@@ -388,16 +388,16 @@ same component disagreed. Change the three together or not at all.
 
 The web's phone chrome: a header band with the orb and the screen title on the
 left and the refresh, privacy and account controls on the right, and the five
-tabs — six with Immobilier, for an account with `property.track` — in a glass
-pill floating 12 above the bottom edge and 16 in from each side
-(`TAB_BAR_INSET`, `TAB_BAR_SIDE` in `theme/chrome.ts`), in the web's order:
+tabs — six with Immobilier, for an account with `property.track` — in a bar
+docked to the bottom edge, 60 tall (`theme/chrome.ts`), in the web's order:
 Le point, Journal, Charges, Placements, Immobilier, then Plan, last at the
-owner's ask (October 2026). The active tab is the
-foreground with its filled icon, never gold. A label shrinks on one line, to
-80% at most, rather than lose its end: six tabs leave « Placements » less than
-it needs at 10pt on a 360pt phone. Screens pad their scroll content
-with `useTabBarClearance()`, which already counts the bar, its inset and the
-"+" above it. A view of a surface (the calendar, the look-through) is a hidden
+owner's ask (October 2026). The bar is opaque, with a hairline on top: the
+ground's own colour, no blur (the owner's ask, December 2026). Every design
+draws its own (`DesignTabBar`). In « Nuit » only the tab you are in carries
+its name: its icon, filled and in the foreground, never gold, rises 8 as the
+name fades in under it, and the others are icons alone, named for a screen
+reader. Screens pad their scroll content with `useTabBarClearance()`, which
+already counts the bar and the "+" above it. A view of a surface (the calendar, the look-through) is a hidden
 tab, so the bar stays on it; a property's own screen is pushed over the tabs,
 as Catégories is.
 
@@ -460,8 +460,11 @@ Reduced motion turns every fade and pop into a cut.
 ### Placements
 
 What the user owns, one account at a time (`app/(tabs)/investments.tsx`).
-The hero is everything together, savings and investments, with the split
-under it. **Your accounts** is the `ChipRow`: the savings accounts declared
+The summary at the top is two lines — what every investment is worth, and
+what that made in euros and in percent — and unfolds on a press into what was
+put in, the savings beside it, the months running and what goes in next: the
+holdings are what the screen puts forward (the owner's ask, December 2026).
+**Your accounts** is the `ChipRow`: the savings accounts declared
 (Livret A, LDDS, LEP, CEL, PEL, another livret), then the wallets kept — the
 ones with positions or that the user added — and a last chip, "+ Add an
 account", which opens the add sheet rather than selecting anything. The
@@ -470,13 +473,14 @@ one; a savings account then asks what is in it, or which bank account to
 read it from. A savings account's card is its balance and the day it was
 true, its rate and a year's interest after tax, how full it is against its
 ceiling, what goes in each month — and a row of quiet outline buttons to
-update it. A wallet's card is its holdings, with "Add a holding" and
-"Remove this account" under them. Removing asks first, in a `ConfirmSheet`.
+update it. A wallet's holdings are cards the width of the screen, one to a line
+(`InvestmentPositionCard`): the name, the value over what was put in, the
+gain or loss in euros above its percentage, and the price line at the foot;
+"Add a holding" and "Remove this account" sit under them. Removing asks first, in a `ConfirmSheet`.
 
 Three views under one strip, **Accounts · Analysis · What's inside**
 (`investments.tsx`, `analysis.tsx`, `look-through.tsx`). Accounts is the
-hero, one row of "€X / month" tags — the wallets, then each savings account
-with something planned, after Crypto — the chips and the selected account;
+summary, the chips and the selected account;
 the PEA's ceiling and five-year clock sit under the PEA itself (`PeaCard`).
 Analysis is what used to trail under it: the return per year of every
 account (a savings account's is its rate after tax, said as such), the
@@ -487,8 +491,8 @@ savings account reads "No fees". An account is named by its short name
 Analysis also carries « Toutes vos lignes » (`HoldingsCard`): every holding
 of every wallet, largest first, with its value, its share as one neutral
 bar, the holder's return (coloured) and the instrument's price move over a
-chosen range (grey). The same two percentages sit on a tile: the return in
-its pill, the year's price move at the end of the grey line. They are never
+chosen range (grey). The same two percentages sit on a holding's card: the return in
+its pill under the euros, the year's price move at the end of the grey line. They are never
 shown in the same colour.
 
 ### Immobilier
@@ -535,7 +539,10 @@ Nothing rises, slides, zooms, grows or springs into place, and nothing waits
 its turn — `FadeIn` is one fade for a block, where `StaggerItem` used to
 deal a screen in. A bar, a ring or a chart stands at its value as it fades
 in; a later change still eases to the new one. Screens push with the native
-stack's fade (`animationDuration` is iOS's; Android keeps its own length).
+stack's fade (`animationDuration` is iOS's; Android keeps its own length),
+and one tab gives way to the next the same way: the screen left fades out,
+then the other fades in (`TAB_FADE` in `(tabs)/_layout.tsx`), never the two
+through each other. Reduced motion cuts instead.
 What moves beyond a fade is the web's list: what follows the finger (a knob,
 a pill, a slider, a press giving a little), a figure counting up, the orb and
 the backdrop, the loading marks, the moments, and « Votre année ».
