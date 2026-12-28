@@ -5,9 +5,7 @@ import { AI_BRANDS } from "@finance/core/ai-brands";
 import { resolveMessage } from "@finance/core/i18n/t";
 
 import { AiMark } from "@/components/AiMark";
-import { FadeIn } from "@/components/motion/FadeIn";
 import { Button } from "@/components/ui/Button";
-import { Card } from "@/components/ui/Card";
 import { Text } from "@/components/ui/Text";
 import { connectAiAccount, OUTCOME_MESSAGES } from "@/lib/ai-account";
 import { useT } from "@/providers/LocaleProvider";
@@ -47,30 +45,27 @@ export function AiWelcomeStep({ onDone }: { onDone: () => void }) {
   }
 
   return (
-    <FadeIn className="gap-6">
-      <View className="gap-3">
-        <View className="flex-row gap-3">
+    <View className="gap-9">
+      <View className="gap-5">
+        <View className="flex-row flex-wrap gap-2.5">
           {AI_BRANDS.map((brand) => (
             <View
               key={brand}
-              className="h-10 w-10 items-center justify-center rounded-full bg-card"
+              className="h-12 w-12 items-center justify-center rounded-full bg-well"
             >
-              <AiMark brand={brand} size={20} />
+              <AiMark brand={brand} size={24} />
             </View>
           ))}
         </View>
-        <Text className="text-2xl font-bold">{t("aiAccount.welcomeTitle")}</Text>
-        <Text variant="muted">{t("aiAccount.welcomeBody")}</Text>
+        <Text>{t("aiAccount.welcomeHow")}</Text>
+        <Text>{t("aiAccount.welcomeCost")}</Text>
+        <View className="gap-2">
+          <Text variant="muted">{t("aiAccount.consentSent")}</Text>
+          <Text variant="muted">{t("aiAccount.consentWhere")}</Text>
+        </View>
       </View>
 
-      <Card className="gap-3">
-        <Text className="text-sm">{t("aiAccount.welcomeHow")}</Text>
-        <Text className="text-sm">{t("aiAccount.welcomeCost")}</Text>
-        <Text variant="micro">{t("aiAccount.consentSent")}</Text>
-        <Text variant="micro">{t("aiAccount.consentWhere")}</Text>
-      </Card>
-
-      <View className="gap-2">
+      <View className="gap-3">
         <Button
           label={
             pending ? t("aiAccount.continuing") : t("aiAccount.welcomeConnect")
@@ -81,14 +76,13 @@ export function AiWelcomeStep({ onDone }: { onDone: () => void }) {
         />
         <Button
           label={t("onboarding.skipForNow")}
-          variant="ghost"
+          variant="secondary"
+          size="lg"
           disabled={pending}
           onPress={onDone}
         />
-        <Text variant="micro" className="text-center">
-          {t("aiAccount.welcomeLater")}
-        </Text>
+        <Text variant="muted">{t("aiAccount.welcomeLater")}</Text>
       </View>
-    </FadeIn>
+    </View>
   );
 }

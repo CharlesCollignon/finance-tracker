@@ -1,3 +1,4 @@
+import { Ionicons } from "@expo/vector-icons";
 import { useState } from "react";
 import { View } from "react-native";
 
@@ -22,9 +23,11 @@ import {
 import { Button } from "@/components/ui/Button";
 import { DateField } from "@/components/ui/DateField";
 import { Input } from "@/components/ui/Input";
+import { Press } from "@/components/ui/Press";
 import { Text } from "@/components/ui/Text";
 import { toTypedAmount } from "@/lib/typed-amount";
 import {
+  createTransaction,
   deleteTransaction,
   moveBackEarlyIncome,
   updateTransaction,
@@ -33,10 +36,15 @@ import { useDeletedToast } from "@/hooks/useDeletedToast";
 import { useFormatCurrency } from "@/providers/CurrencyProvider";
 import { useLocale, useT } from "@/providers/LocaleProvider";
 import { useToast } from "@/providers/ToastProvider";
+import { ICON } from "@/theme/tokens";
 import { useThemeColors } from "@/theme/useThemeColors";
 import { resolveMessage } from "@finance/core/i18n/t";
 import { bringsMoneyIn, isMovedRow } from "@finance/core/cash-date";
-import { formatShortDate, relativeDayLabel } from "@finance/core/constants";
+import {
+  formatShortDate,
+  relativeDayLabel,
+  todayIsoLocal,
+} from "@finance/core/constants";
 import { monthLong } from "@finance/core/i18n/calendar-names";
 
 interface TransactionFormModalProps {
@@ -88,7 +96,7 @@ export function TransactionFormModal({
   const category =
     categories.find((candidate) => candidate.id === categoryId) ?? null;
   const kind = category?.type ?? transaction.categories?.type ?? "expense";
-  const ink = colors[KIND_INK[kind]];
+  const ink = KIND_INK[kind];
   const parsed = parseTypedAmount(amount);
   const changed =
     categoryId !== transaction.category_id ||
@@ -133,6 +141,28 @@ export function TransactionFormModal({
     onClose();
   }
 
+  /** The same again, dated today: the coffee of every morning. */
+  async function handleRepeat() {
+    setPending(true);
+    setError(null);
+    const result = await createTransaction({
+      categoryId: transaction.category_id,
+      amount: String(Number(transaction.amount)),
+      occurredOn: todayIsoLocal(),
+      note: transaction.note ?? undefined,
+    });
+    setPending(false);
+    if (result.error) {
+      setError(result.error);
+      return;
+    }
+    toast(
+      t("ledger.addedForToday", { name: transaction.categories.name }),
+      "success",
+    );
+    onClose();
+  }
+
   async function handleDelete() {
     setPending(true);
     setError(null);
@@ -160,7 +190,6 @@ export function TransactionFormModal({
       onClose={onClose}
       title={t("transaction.editTitle")}
       closeLabel={t("transaction.close")}
-      ink={ink}
       footer={
         <SaveButton
           label={
@@ -204,7 +233,7 @@ export function TransactionFormModal({
         <Field label={t("transaction.date")}>
           <DateField value={occurredOn} onChange={setOccurredOn} />
           {arrivedOn ? (
-            <View className="mt-1 gap-2 rounded-2xl bg-well px-3 py-2.5">
+            <View className="mt-1 gap-2 rounded-control bg-well px-3 py-2.5">
               <Text variant="muted" className="text-xs">
                 {t(
                   bringsMoneyIn(transaction.categories)
@@ -235,7 +264,6 @@ export function TransactionFormModal({
             value={note}
             onChangeText={setNote}
             placeholder={t("transaction.notePlaceholder")}
-            tone="sheet"
           />
         </Field>
 
@@ -256,6 +284,16 @@ export function TransactionFormModal({
           categories={categories}
           onDone={onClose}
         />
+        <Press
+          feel="row"
+          accessibilityRole="button"
+          disabled={pending}
+          onPress={() => void handleRepeat()}
+          className="min-h-11 flex-row items-center gap-3 self-start"
+        >
+          <Ionicons name="repeat" size={ICON.md} color={colors.foreground} />
+          <Text className="font-medium">{t("ledger.repeatConfirm")}</Text>
+        </Press>
         <DangerAction
           label={t("transaction.deleteTransaction")}
           explanation={

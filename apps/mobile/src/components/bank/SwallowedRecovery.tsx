@@ -1,9 +1,6 @@
 import { useState } from "react";
-import { View } from "react-native";
 
-import { Button } from "@/components/ui/Button";
-import { Card } from "@/components/ui/Card";
-import { Text } from "@/components/ui/Text";
+import { Invite } from "@/components/ui/Invite";
 import { reopenSwallowedFeedItems } from "@/lib/mutations";
 import { useT } from "@/providers/LocaleProvider";
 import { useToast } from "@/providers/ToastProvider";
@@ -52,22 +49,13 @@ export function SwallowedRecovery({
   }
 
   return (
-    <Card className={className}>
-      <View className="gap-3">
-        <Text className="font-semibold">
-          {t("swallowed.title", { count })}
-        </Text>
-        <Text variant="muted" className="text-sm">
-          {t("swallowed.body")}
-        </Text>
-        <Button
-          label={pending ? t("swallowed.reopening") : t("swallowed.reopenAll")}
-          size="sm"
-          className="self-start"
-          disabled={pending}
-          onPress={() => void reopen()}
-        />
-      </View>
-    </Card>
+    <Invite
+      className={className}
+      title={t("swallowed.title", { count })}
+      body={t("swallowed.body")}
+      action={pending ? t("swallowed.reopening") : t("swallowed.reopenAll")}
+      pending={pending}
+      onPress={() => void reopen()}
+    />
   );
 }

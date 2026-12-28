@@ -6,7 +6,9 @@ import { PHONE_PALETTE, type Surface } from "@finance/core/phone-palettes";
 import { PrivateAmount } from "@/components/PrivateAmount";
 import { Press } from "@/components/ui/Press";
 import { Text } from "@/components/ui/Text";
+import { usePrivacy } from "@/providers/PrivacyProvider";
 import { PAGE } from "@/theme/pages";
+import { COLORS } from "@/theme/tokens";
 
 /**
  * One line of a sheet or a card: a name, a few small words, an amount. No
@@ -17,15 +19,19 @@ export function PageRow({
   name,
   detail,
   amount,
+  value,
   under,
   mark,
   tall = false,
   faint = false,
+  gain = false,
 }: {
   surface: Surface;
   name: string;
   detail?: string | null;
   amount?: string;
+  /** In the amount's place, what is not money: a rate, a date. Never blurred. */
+  value?: string;
   /** Under the amount: what a holding made. */
   under?: string | null;
   /** After the name: a split, a receipt, a state. */
@@ -33,6 +39,8 @@ export function PageRow({
   tall?: boolean;
   /** Not there yet: planned, or paused. */
   faint?: boolean;
+  /** Money that came in: the one amount with a colour, on the dark sheet. */
+  gain?: boolean;
 }) {
   return (
     <View
@@ -48,7 +56,7 @@ export function PageRow({
       <View className="min-w-0 flex-1" style={{ gap: 2 }}>
         <View className="flex-row items-center" style={{ gap: 6 }}>
           <Text
-            numberOfLines={2}
+            numberOfLines={3}
             className="shrink font-medium"
             style={{
               fontSize: 17,
@@ -61,10 +69,7 @@ export function PageRow({
           {mark}
         </View>
         {detail ? (
-          <Text
-            numberOfLines={2}
-            style={{ fontSize: 14, lineHeight: 18, color: surface.soft }}
-          >
+          <Text style={{ fontSize: 14, lineHeight: 19, color: surface.soft }}>
             {detail}
           </Text>
         ) : null}
@@ -74,7 +79,14 @@ export function PageRow({
           <PrivateAmount
             numberOfLines={1}
             className="font-semibold"
-            style={{ fontSize: 17, color: faint ? surface.soft : surface.ink }}
+            style={{
+              fontSize: 17,
+              color: faint
+                ? surface.soft
+                : gain
+                  ? COLORS.success
+                  : surface.ink,
+            }}
           >
             {amount}
           </PrivateAmount>
@@ -87,6 +99,21 @@ export function PageRow({
             </PrivateAmount>
           ) : null}
         </View>
+      ) : value !== undefined ? (
+        <Text
+          className="font-semibold tabular-nums"
+          style={{
+            // The name gives way first, but not to nothing.
+            flexShrink: 0,
+            maxWidth: "55%",
+            textAlign: "right",
+            fontSize: 17,
+            lineHeight: 22,
+            color: faint ? surface.soft : surface.ink,
+          }}
+        >
+          {value}
+        </Text>
       ) : null}
     </View>
   );
@@ -273,10 +300,12 @@ export function PagePill({
 /** A line that opens something and has nothing to delete. */
 export function PressRow({
   label,
+  disabled = false,
   onPress,
   children,
 }: {
   label: string;
+  disabled?: boolean;
   onPress: () => void;
   children: ReactNode;
 }) {
@@ -285,10 +314,11 @@ export function PressRow({
       feel="row"
       accessibilityRole="button"
       accessibilityLabel={label}
+      disabled={disabled}
       onPress={onPress}
       style={{ paddingHorizontal: PAGE.gutter }}
     >
-      {children}
+      <View style={{ opacity: disabled ? 0.45 : 1 }}>{children}</View>
     </Press>
   );
 }
@@ -301,6 +331,7 @@ export function PressRow({
 export function ShareBar({
   surface,
   share,
+  aim = null,
   name,
   details,
   amount,
@@ -310,6 +341,8 @@ export function ShareBar({
   surface: Surface;
   /** Between 0 and 1; null draws no fill. */
   share: number | null;
+  /** A share meant to be reached, as an upright line where it falls. */
+  aim?: number | null;
   name: string;
   /** Each on a line of its own. */
   details: readonly string[];
@@ -317,6 +350,7 @@ export function ShareBar({
   label: string;
   onPress?: () => void;
 }) {
+  const { hidden } = usePrivacy();
   return (
     <Press
       accessibilityRole={onPress ? "button" : "text"}
@@ -333,7 +367,8 @@ export function ShareBar({
         backgroundColor: `${surface.ink}14`,
       }}
     >
-      {share !== null ? (
+      {/* Hidden, the length goes too: it is the amount drawn. */}
+      {share !== null && !hidden ? (
         <View
           style={{
             position: "absolute",
@@ -345,15 +380,26 @@ export function ShareBar({
           }}
         />
       ) : null}
+      {aim !== null && !hidden ? (
+        <View
+          style={{
+            position: "absolute",
+            left: `${Math.round(aim * 1000) / 10}%`,
+            top: 0,
+            bottom: 0,
+            width: 2,
+            backgroundColor: `${surface.ink}80`,
+          }}
+        />
+      ) : null}
       <View style={{ padding: 18, gap: 4 }}>
         <View
           className="flex-row items-baseline justify-between"
           style={{ gap: 12 }}
         >
           <Text
-            numberOfLines={1}
             className="shrink font-semibold"
-            style={{ fontSize: 18, color: surface.ink }}
+            style={{ fontSize: 18, lineHeight: 24, color: surface.ink }}
           >
             {name}
           </Text>

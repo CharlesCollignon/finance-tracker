@@ -8,32 +8,43 @@ import {
   savingAtCheapest,
 } from "@finance/core/fund-costs";
 import type { InvestmentPortfolioSummary } from "@finance/core/investment-positions";
+import { PHONE_PALETTE } from "@finance/core/phone-palettes";
 
-import { Card } from "@/components/ui/Card";
+import { PageRow } from "@/components/pages/parts";
+import { usePlanMoney } from "@/components/plan/format";
 import { PrivateAmount } from "@/components/PrivateAmount";
+import { Section } from "@/components/ui/Section";
 import { Text } from "@/components/ui/Text";
 import { useFormatCurrency } from "@/providers/CurrencyProvider";
 import { useT, useLocale } from "@/providers/LocaleProvider";
+import { TYPE } from "@/theme/tokens";
 
 /** Long enough to make the drag visible, short enough to stay believable. */
 const HORIZON_YEARS = 10;
 
-interface FundCostCardProps {
-  portfolio: InvestmentPortfolioSummary;
-}
+const SHEET = PHONE_PALETTE.sheet;
 
 /**
- * What the portfolio costs to hold.
+ * What the accounts cost to hold.
  *
  * Fund charges are the largest controllable cost in a long-term portfolio and
  * the only one that never appears anywhere — they come out of the fund's value
  * continuously. 0.38% sounds like nothing; €76 a year does not.
  *
  * Any comparison is against the cheapest fund the user already holds, so the
- * app never asserts what a fair charge is.
+ * app never asserts what a fair charge is. A savings account costs nothing,
+ * and says so beside them.
  */
-export function FundCostCard({ portfolio }: FundCostCardProps) {
+export function FundCostCard({
+  portfolio,
+  free,
+}: {
+  portfolio: InvestmentPortfolioSummary;
+  /** The accounts that cost nothing to hold, by name. */
+  free: readonly string[];
+}) {
   const formatEuro = useFormatCurrency();
+  const { shown } = usePlanMoney();
   const t = useT();
   const locale = useLocale();
 
@@ -53,7 +64,7 @@ export function FundCostCard({ portfolio }: FundCostCardProps) {
     [portfolio],
   );
 
-  if (summary.rows.length === 0) {
+  if (summary.rows.length === 0 && free.length === 0) {
     return null;
   }
 
@@ -61,90 +72,91 @@ export function FundCostCard({ portfolio }: FundCostCardProps) {
   const saving = savingAtCheapest(summary);
 
   return (
-    <Card className="gap-2">
-      <View className="flex-row flex-wrap items-baseline justify-between gap-2">
-        <Text className="font-bold">{t("fundCost.title")}</Text>
-        {summary.weightedAverage !== null ? (
-          <Text variant="muted" className="text-xs">
-            {`${formatCharge(summary.weightedAverage, locale)} ${t(
+    <Section
+      title={t("fundCost.title")}
+      detail={
+        summary.weightedAverage !== null
+          ? `${formatCharge(summary.weightedAverage, locale)} ${t(
               "fundCost.weightedSuffix",
-            )}`}
-          </Text>
-        ) : null}
-      </View>
-
-      {priced.length === 0 ? (
-        <Text variant="muted" className="text-sm">
-          {t("fundCost.emptyBody")}
-        </Text>
-      ) : (
-        <>
+            )}`
+          : undefined
+      }
+    >
+      {priced.length > 0 ? (
+        <View className="gap-1">
           <PrivateAmount
-            className="font-sans tabular-nums font-bold"
-            style={{ fontSize: 26 }}
+            numberOfLines={1}
+            adjustsFontSizeToFit
+            style={TYPE.figure}
           >
             {formatEuro(summary.totalAnnualCost)}
           </PrivateAmount>
-          <Text variant="muted" className="text-sm">
-            {`${t("fundCost.aYearOn")} ${formatEuro(summary.coveredValue)} · ${formatEuro(
-              costOverYears(summary.totalAnnualCost, HORIZON_YEARS),
-            )} ${t("fundCost.overYears", { years: HORIZON_YEARS })}`}
+          <Text variant="muted">
+            {t("mix.aYearOn", {
+              amount: shown(summary.coveredValue),
+              years: HORIZON_YEARS,
+              total: shown(
+                costOverYears(summary.totalAnnualCost, HORIZON_YEARS),
+              ),
+            })}
           </Text>
+        </View>
+      ) : summary.rows.length > 0 ? (
+        <Text variant="muted">{t("fundCost.emptyBody")}</Text>
+      ) : null}
 
-          <View className="mt-1">
-            {priced.map((row) => (
-              <View
-                key={row.positionId}
-                className="flex-row items-baseline justify-between gap-3 py-2"
-              >
-                <Text numberOfLines={1} className="flex-1 text-sm">
-                  {row.name}
-                </Text>
-                <Text
-                  variant="muted"
-                  className="font-sans tabular-nums text-xs"
-                >
-                  {formatCharge(row.ongoingCharge, locale)}
-                </Text>
-                <PrivateAmount className="w-20 text-right font-sans tabular-nums text-sm">
-                  {formatEuro(row.annualCost ?? 0)}
-                </PrivateAmount>
-              </View>
-            ))}
-          </View>
+      {priced.length > 0 || free.length > 0 ? (
+        <View>
+          {priced.map((row) => (
+            <PageRow
+              key={row.positionId}
+              surface={SHEET}
+              name={row.name}
+              detail={formatCharge(row.ongoingCharge, locale)}
+              amount={formatEuro(row.annualCost ?? 0)}
+            />
+          ))}
+          {free.map((name) => (
+            <PageRow
+              key={name}
+              surface={SHEET}
+              name={name}
+              value={t("accounts.feesNone")}
+              faint
+            />
+          ))}
+        </View>
+      ) : null}
 
-          {saving !== null && summary.cheapest ? (
-            <Text variant="muted" className="mt-1 text-sm">
-              {`${t("fundCost.cheapestPrefix")} ${summary.cheapest.name} ${t(
-                "fundCost.cheapestAt",
-                {
-                  charge: formatCharge(summary.cheapest.ongoingCharge, locale),
-                },
-              )} ${formatEuro(summary.coveredValue)} ${t(
-                "fundCost.wouldCost",
-              )} ${formatEuro(summary.costAtCheapest ?? 0)} ${t(
-                "fundCost.differenceOf",
-              )} `}
-              <Text className="font-medium text-foreground">
-                {`${formatEuro(saving)} ${t("fundCost.aYear")}`}
-              </Text>
+      {saving !== null && summary.cheapest ? (
+        <View className="rounded-card bg-well p-card">
+          <Text variant="muted" className="text-base">
+            {`${t("fundCost.cheapestPrefix")} ${summary.cheapest.name} ${t(
+              "fundCost.cheapestAt",
+              {
+                charge: formatCharge(summary.cheapest.ongoingCharge, locale),
+              },
+            )} ${shown(summary.coveredValue)} ${t(
+              "fundCost.wouldCost",
+            )} ${shown(summary.costAtCheapest ?? 0)} ${t(
+              "fundCost.differenceOf",
+            )} `}
+            <Text className="font-semibold">
+              {`${shown(saving)} ${t("fundCost.aYear")}`}
             </Text>
-          ) : null}
-        </>
-      )}
+          </Text>
+        </View>
+      ) : null}
 
       {summary.missingCount > 0 ? (
-        <Text
-          variant="muted"
-          className="mt-1 pt-2 text-xs"
-        >
+        <Text variant="muted">
           {`${t("fundCost.missingCharge", { count: summary.missingCount })}${
             summary.uncoveredValue > 0
-              ? ` (${formatEuro(summary.uncoveredValue)})`
+              ? ` (${shown(summary.uncoveredValue)})`
               : ""
           }${t("fundCost.partialSuffix")}`}
         </Text>
       ) : null}
-    </Card>
+    </Section>
   );
 }

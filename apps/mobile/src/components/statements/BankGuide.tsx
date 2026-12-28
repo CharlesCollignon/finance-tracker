@@ -1,10 +1,6 @@
 import { useState } from "react";
-import { Pressable, View } from "react-native";
-import { Ionicons } from "@expo/vector-icons";
+import { View } from "react-native";
 import * as WebBrowser from "expo-web-browser";
-import Animated, {
-  useReducedMotion,
-} from "react-native-reanimated";
 
 import {
   BANK_IDS,
@@ -13,121 +9,71 @@ import {
   type BankId,
 } from "@finance/core/statement";
 
-import { Text } from "@/components/ui/Text";
-import { cn } from "@/lib/cn";
+import { EntrySheet } from "@/components/sheet/EntrySheet";
+import { Button } from "@/components/ui/Button";
+import { NumberedStep } from "@/components/ui/NumberedStep";
+import { TileRow } from "@/components/ui/TileRow";
 import { useLocale, useT } from "@/providers/LocaleProvider";
-import { ICON } from "@/theme/tokens";
-import { useThemeColors } from "@/theme/useThemeColors";
-import { FADE_IN, FADE_OUT, LAYOUT } from "@/components/motion/fade";
-
-/** The first letters a bank is known by, for its chip. */
-function initials(bank: BankId): string {
-  return BANK_NAMES[bank]
-    .replace(/[^A-Za-zÀ-ÿ0-9 ]/g, " ")
-    .split(/\s+/)
-    .filter(Boolean)
-    .map((word) => word[0])
-    .join("")
-    .slice(0, 2)
-    .toUpperCase();
-}
 
 /**
- * « Où trouver l'export de ma banque ? », on the phone: the person picks
- * their bank and reads where it puts its export — its own steps where they
- * are written down, the steps that hold for any bank otherwise
- * (`exportGuide`) — with its website a tap away. Opens where it stands.
+ * « Où trouver l'export de ma banque ? », on the phone: a sheet where the
+ * person picks their bank, then reads where it puts its export — its own
+ * steps where they are written down, the steps that hold for any bank
+ * otherwise (`exportGuide`) — with its website a tap away. For a file whose
+ * bank is known, straight to its steps.
  */
 export function BankGuide({ initialBank = null }: { initialBank?: BankId | null }) {
   const t = useT();
   const locale = useLocale();
-  const colors = useThemeColors();
-  const reduceMotion = useReducedMotion();
-  const [open, setOpen] = useState(initialBank !== null);
+  const [open, setOpen] = useState(false);
   const [bank, setBank] = useState<BankId | "other" | null>(initialBank);
   const guide = bank === null ? null : exportGuide(bank === "other" ? null : bank, locale);
+  const name = bank === null || bank === "other" ? t("statements.otherBank") : BANK_NAMES[bank];
 
   return (
-    <Animated.View layout={reduceMotion ? undefined : LAYOUT} className="gap-3">
-      <Pressable
-        accessibilityRole="button"
-        accessibilityState={{ expanded: open }}
-        onPress={() => setOpen((current) => !current)}
-        className="min-h-11 flex-row items-center gap-2 self-start"
-      >
-        <Ionicons name="help-circle-outline" size={ICON.lg} color={colors.foreground} />
-        <Text className="text-sm font-medium">{t("statements.where")}</Text>
-        <Ionicons
-          name={open ? "chevron-up" : "chevron-down"}
-          size={ICON.sm}
-          color={colors.mutedForeground}
-        />
-      </Pressable>
+    <>
+      <TileRow name={t("statements.where")} onPress={() => setOpen(true)} />
       {open ? (
-        <Animated.View
-          entering={reduceMotion ? undefined : FADE_IN}
-          exiting={reduceMotion ? undefined : FADE_OUT}
-          className="gap-3"
+        <EntrySheet
+          title={guide ? name : t("statements.wherePick")}
+          closeLabel={t("common.close")}
+          onClose={() => {
+            setOpen(false);
+            setBank(initialBank);
+          }}
+          onBack={guide ? () => setBank(null) : undefined}
+          backLabel={t("statements.wherePick")}
+          scrollKey={String(bank)}
+          footer={
+            guide?.site ? (
+              <Button
+                label={t("statements.openSite", { bank: name })}
+                size="lg"
+                accessibilityRole="link"
+                onPress={() => void WebBrowser.openBrowserAsync(guide.site!)}
+              />
+            ) : undefined
+          }
         >
-          <Text variant="label">{t("statements.wherePick")}</Text>
-          <View accessibilityRole="radiogroup" className="flex-row flex-wrap gap-1.5">
-            {[...BANK_IDS, "other" as const].map((id) => {
-              const chosen = bank === id;
-              return (
-                <Pressable
-                  key={id}
-                  accessibilityRole="radio"
-                  accessibilityState={{ checked: chosen }}
-                  onPress={() => setBank(id)}
-                  className={cn(
-                    "min-h-10 flex-row items-center gap-2 rounded-full px-3",
-                    chosen ? "bg-foreground/20" : "bg-well",
-                  )}
-                >
-                  {id === "other" ? null : (
-                    <View className="h-6 w-6 items-center justify-center rounded-full bg-muted">
-                      <Text className="text-[10px] font-semibold">{initials(id)}</Text>
-                    </View>
-                  )}
-                  <Text className={cn("text-sm", !chosen && "text-muted-foreground")}>
-                    {id === "other" ? t("statements.otherBank") : BANK_NAMES[id]}
-                  </Text>
-                </Pressable>
-              );
-            })}
-          </View>
           {guide ? (
-            <Animated.View
-              key={String(bank)}
-              entering={reduceMotion ? undefined : FADE_IN}
-              className="gap-2.5 pt-1"
-            >
+            <View className="gap-6 pb-2 pt-1">
               {guide.steps.map((step, index) => (
-                <View key={index} className="flex-row gap-3">
-                  <View className="h-6 w-6 items-center justify-center rounded-full bg-muted">
-                    <Text className="text-xs font-semibold">{index + 1}</Text>
-                  </View>
-                  <Text variant="muted" className="flex-1 leading-5">
-                    {step}
-                  </Text>
-                </View>
+                <NumberedStep key={step} number={index + 1} body={step} />
               ))}
-              {guide.site && bank !== "other" && bank !== null ? (
-                <Pressable
-                  accessibilityRole="link"
-                  onPress={() => void WebBrowser.openBrowserAsync(guide.site!)}
-                  className="min-h-11 flex-row items-center gap-1.5 self-start"
-                >
-                  <Text className="text-sm font-medium underline">
-                    {t("statements.openSite", { bank: BANK_NAMES[bank] })}
-                  </Text>
-                  <Ionicons name="open-outline" size={ICON.sm} color={colors.foreground} />
-                </Pressable>
-              ) : null}
-            </Animated.View>
-          ) : null}
-        </Animated.View>
+            </View>
+          ) : (
+            <View className="gap-2 pb-2 pt-1">
+              {[...BANK_IDS, "other" as const].map((id) => (
+                <TileRow
+                  key={id}
+                  name={id === "other" ? t("statements.otherBank") : BANK_NAMES[id]}
+                  onPress={() => setBank(id)}
+                />
+              ))}
+            </View>
+          )}
+        </EntrySheet>
       ) : null}
-    </Animated.View>
+    </>
   );
 }

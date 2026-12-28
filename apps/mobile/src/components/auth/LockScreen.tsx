@@ -1,7 +1,7 @@
 import { View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
-import { Orb } from "@/components/Orb";
+import { AuthError, AuthMark } from "@/components/auth/AuthFrame";
 import { Button } from "@/components/ui/Button";
 import { Text } from "@/components/ui/Text";
 import { useT } from "@/providers/LocaleProvider";
@@ -27,21 +27,16 @@ export function LockScreen({
   return (
     <SafeAreaView className="flex-1 bg-background">
       <View className="flex-1 px-6 pb-6">
-        <View className="flex-1 items-center justify-center gap-3">
-          <Orb size="login" />
-          <Text className="font-logo text-4xl text-foreground">Pluclair</Text>
+        <View className="flex-1 items-center justify-center gap-4">
+          <AuthMark />
           <Text variant="muted" className="max-w-72 text-center text-base">
             {t("biometric.unlockBody")}
           </Text>
         </View>
         {message ? (
-          <Text
-            accessibilityRole="alert"
-            accessibilityLiveRegion="polite"
-            className="pb-4 text-center text-destructive"
-          >
-            {resolveMessage(t, message)}
-          </Text>
+          <View className="pb-4">
+            <AuthError>{resolveMessage(t, message)}</AuthError>
+          </View>
         ) : null}
         <View className="gap-2">
           <Button

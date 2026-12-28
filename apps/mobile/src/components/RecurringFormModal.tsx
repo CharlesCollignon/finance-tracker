@@ -37,7 +37,6 @@ import {
   FigureInput,
   SaveButton,
 } from "@/components/sheet/EntrySheet";
-import { useThemeColors } from "@/theme/useThemeColors";
 import { amountSign } from "@finance/core/amount-sign";
 import { useToast } from "@/providers/ToastProvider";
 import {
@@ -131,7 +130,6 @@ function RecurringFormBody({
 }: RecurringFormBodyProps) {
   const locale = useLocale();
   const formatEuro = useFormatCurrency();
-  const colors = useThemeColors();
   const t = useT();
   const { toast } = useToast();
   const isEditing = template !== null;
@@ -431,7 +429,7 @@ function RecurringFormBody({
   }
 
   const kind = selectedCategory?.type ?? "expense";
-  const ink = colors[KIND_INK[kind]];
+  const ink = KIND_INK[kind];
   const parsedAmount = parseTypedAmount(amount);
   const caption = [
     selectedCategory?.name,
@@ -450,7 +448,6 @@ function RecurringFormBody({
           : t("recurring.addTitleMobile")
       }
       closeLabel={t("recurring.close")}
-      ink={ink}
       footer={
         <SaveButton
           label={pending ? t("recurring.saving") : t("recurring.save")}
@@ -511,7 +508,6 @@ function RecurringFormBody({
             {t("recurring.shareCount")}
           </Text>
           <Input
-            tone="sheet"
             value={shareCount}
             onChangeText={setShareCount}
             keyboardType="number-pad"
@@ -567,7 +563,6 @@ function RecurringFormBody({
                       {t("recurring.advanceAmount")}
                     </Text>
                     <Input
-                      tone="sheet"
                       value={advanceAmount}
                       onChangeText={setAdvanceAmount}
                       keyboardType="decimal-pad"
@@ -578,7 +573,6 @@ function RecurringFormBody({
                       {t("recurring.advanceDay")}
                     </Text>
                     <Input
-                      tone="sheet"
                       value={advanceDay}
                       onChangeText={setAdvanceDay}
                       keyboardType="number-pad"
@@ -617,7 +611,6 @@ function RecurringFormBody({
         {t("recurring.description")}
       </Text>
       <Input
-        tone="sheet"
         value={description}
         onChangeText={setDescription}
         className="mb-4"
@@ -753,7 +746,6 @@ function RecurringFormBody({
             {t("recurring.dayOfMonth")}
           </Text>
           <Input
-            tone="sheet"
             value={dayOfMonth}
             onChangeText={setDayOfMonth}
             keyboardType="number-pad"

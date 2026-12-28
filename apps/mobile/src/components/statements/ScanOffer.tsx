@@ -15,7 +15,6 @@ import { ConnectAiInvite } from "@/components/ConnectAiInvite";
 import { Button } from "@/components/ui/Button";
 import { Text } from "@/components/ui/Text";
 import { useT } from "@/providers/LocaleProvider";
-import { ICON } from "@/theme/tokens";
 import { useThemeColors } from "@/theme/useThemeColors";
 import { FADE_IN } from "@/components/motion/fade";
 
@@ -31,13 +30,13 @@ function Reading() {
     if (reduceMotion) {
       return;
     }
-    at.value = withRepeat(withTiming(1, { duration: 1200, easing: Easing.inOut(Easing.quad) }), -1, true);
+    at.set(withRepeat(withTiming(1, { duration: 1200, easing: Easing.inOut(Easing.quad) }), -1, true));
     return () => cancelAnimation(at);
   }, [at, reduceMotion]);
-  const line = useAnimatedStyle(() => ({ transform: [{ translateY: 8 + at.value * (PAGE - 16) }] }));
+  const line = useAnimatedStyle(() => ({ transform: [{ translateY: 8 + at.get() * (PAGE - 16) }] }));
 
   return (
-    <View className="h-20 w-20 items-center justify-center overflow-hidden rounded-card bg-muted">
+    <View className="h-20 w-20 items-center justify-center overflow-hidden rounded-card bg-well">
       <Ionicons name="document-text-outline" size={40} color={colors.mutedForeground} />
       <Animated.View
         style={[{ position: "absolute", top: 0, left: 8, right: 8, height: 2, borderRadius: 1, backgroundColor: colors.primary }, line]}
@@ -66,16 +65,15 @@ export function ScanOffer({
   onScan: () => void;
 }) {
   const t = useT();
-  const colors = useThemeColors();
   const reduceMotion = useReducedMotion();
 
   if (scanning) {
     return (
-      <View accessibilityRole="progressbar" accessibilityLabel={t("statements.scanning")} className="items-center gap-4 py-4">
+      <View accessibilityRole="progressbar" accessibilityLabel={t("statements.scanning")} className="items-center gap-5 py-10">
         <Reading />
         <View className="items-center gap-1">
-          <Text className="font-medium">{t("statements.scanning")}</Text>
-          <Text variant="muted" className="text-center">
+          <Text className="text-xl font-semibold">{t("statements.scanning")}</Text>
+          <Text variant="muted" className="text-center text-base">
             {t("statements.scanningHint")}
           </Text>
         </View>
@@ -84,31 +82,27 @@ export function ScanOffer({
   }
 
   return (
-    <View className="gap-4">
-      <View className="flex-row items-start gap-2">
-        <Ionicons name="alert-circle-outline" size={ICON.lg} color={colors.foreground} />
-        <Text className="flex-1 text-sm leading-5">{reason}</Text>
-      </View>
+    <View className="gap-6">
+      <Text accessibilityRole="header" className="text-2xl font-semibold">
+        {reason}
+      </Text>
       {aiAccount ? (
         <Animated.View
           entering={reduceMotion ? undefined : FADE_IN}
-          className="gap-3 rounded-control bg-accent p-4"
+          className="gap-5 rounded-card bg-well p-card"
         >
-          <View className="flex-row items-center gap-2">
-            <Animated.View entering={reduceMotion ? undefined : FADE_IN}>
-              <Ionicons name="sparkles" size={ICON.md} color={colors.primary} />
-            </Animated.View>
-            <Text variant="head" className="flex-1">
-              {t("statements.scanTitle")}
+          <View className="gap-1">
+            <Text className="text-xl font-semibold">{t("statements.scanTitle")}</Text>
+            <Text className="text-base">{t("statements.scanBody")}</Text>
+            <Text variant="muted" className="pt-1">
+              {t("statements.scanCost")}
             </Text>
           </View>
-          <Text className="text-sm leading-5">{t("statements.scanBody")}</Text>
-          <Text variant="micro">{t("statements.scanCost")}</Text>
-          <Button label={t("statements.scanGo")} icon="sparkles" onPress={onScan} />
+          <Button label={t("statements.scanGo")} size="lg" icon="sparkles" onPress={onScan} />
         </Animated.View>
       ) : (
-        <View className="gap-2">
-          <Text variant="muted" className="leading-5">
+        <View className="gap-4">
+          <Text variant="muted" className="text-base">
             {t("statements.scanNoAccountBody")}
           </Text>
           <ConnectAiInvite />

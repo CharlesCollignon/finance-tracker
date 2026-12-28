@@ -1,23 +1,25 @@
 import { useState } from "react";
-import { Pressable, View } from "react-native";
-import { Ionicons } from "@expo/vector-icons";
+import { View } from "react-native";
 
 import {
   findingIsGoodNews,
   type CategoryFinding,
 } from "@finance/core/category-findings";
+import { capitalised } from "@finance/core/constants";
 import type { CategoryBreakdown } from "@finance/core/types/database";
 
 import { PrivateAmount } from "@/components/PrivateAmount";
-import { Card } from "@/components/ui/Card";
+import { Button } from "@/components/ui/Button";
+import { Press } from "@/components/ui/Press";
+import { Section } from "@/components/ui/Section";
 import { Text } from "@/components/ui/Text";
 import { rerankFindings } from "@/lib/category-screen";
 import { cn } from "@/lib/cn";
 import { useFormatCurrency } from "@/providers/CurrencyProvider";
 import { useT } from "@/providers/LocaleProvider";
+import { usePrivacy } from "@/providers/PrivacyProvider";
 import { useToast } from "@/providers/ToastProvider";
-import { CHART_COLORS, ICON } from "@/theme/tokens";
-import { useThemeColors } from "@/theme/useThemeColors";
+import { figureStyle } from "@/theme/pages";
 
 /** The most rows worth reading before a list becomes a page. */
 const MAX_FINDINGS_SHOWN = 5;
@@ -36,9 +38,6 @@ export function FindingBand({
   rerankState,
   rerankWritable,
   rerankWritesLeft,
-  breakdown,
-  breakdownTotal,
-  openId,
   onOpen,
 }: {
   /** Already in the order to read them in — the app's, or a model's. */
@@ -47,14 +46,10 @@ export function FindingBand({
   rerankState: "none" | "applied" | "stale";
   rerankWritable: boolean;
   rerankWritesLeft: number;
-  breakdown: CategoryBreakdown[];
-  breakdownTotal: number;
-  openId: string | null;
   onOpen: (categoryId: string) => void;
 }) {
   const t = useT();
   const { toast } = useToast();
-  const colors = useThemeColors();
   const [pending, setPending] = useState(false);
   const [left, setLeft] = useState(rerankWritesLeft);
   const shown = findings.slice(0, MAX_FINDINGS_SHOWN);
@@ -85,73 +80,45 @@ export function FindingBand({
   }
 
   return (
-    <Card className="gap-4">
-      <Text className="font-semibold">{t("categoryFindings.bandTitle")}</Text>
-      <SpendStrip rows={breakdown} total={breakdownTotal} />
+    <Section title={t("categoryFindings.bandTitle")} gap={8}>
       {shown.length === 0 ? (
-        <Text variant="muted" className="text-sm">
+        <Text variant="muted" className="text-base">
           {t("categoryFindings.bandEmpty")}
         </Text>
       ) : (
         <View>
-          {shown.map((finding, index) => (
+          {shown.map((finding) => (
             <FindingRow
               key={finding.id}
               finding={finding}
               remark={remarks[finding.id]}
-              open={finding.categoryId === openId}
-              last={index === shown.length - 1}
               onOpen={onOpen}
             />
           ))}
         </View>
       )}
-
-      {note !== null || rerankWritable ? (
-        <View className="gap-2 pt-2">
-          {note ? (
-            <Text variant="muted" className="text-xs">
-              {note}
-            </Text>
-          ) : null}
-          {rerankWritable ? (
-            <Pressable
-              accessibilityRole="button"
-              accessibilityState={{ disabled: pending || left <= 0 }}
-              disabled={pending || left <= 0}
-              onPress={() => {
-                void rerank();
-              }}
-              className={cn(
-                "min-h-11 flex-row items-center justify-center gap-1.5 self-start rounded-full px-4",
-                left > 0 ? "bg-primary" : "bg-foreground/20",
-                (pending || left <= 0) && "opacity-60",
-              )}
-            >
-              <Ionicons
-                name="pencil"
-                size={ICON.sm}
-                color={
-                  left > 0 ? colors.primaryForeground : colors.mutedForeground
-                }
-              />
-              <Text
-                className={cn(
-                  "text-sm font-medium",
-                  left > 0 ? "text-primary-foreground" : "text-muted-foreground",
-                )}
-              >
-                {pending
-                  ? t("categoryRead.writing")
-                  : left <= 0
-                    ? t("categoryRead.noReadsLeft")
-                    : t("categoryFindings.rerank")}
-              </Text>
-            </Pressable>
-          ) : null}
-        </View>
+      {note ? (
+        <Text variant="muted" className="text-xs">
+          {note}
+        </Text>
       ) : null}
-    </Card>
+      {rerankWritable ? (
+        <Button
+          label={
+            pending
+              ? t("categoryRead.writing")
+              : left <= 0
+                ? t("categoryRead.noReadsLeft")
+                : t("categoryFindings.rerank")
+          }
+          variant="secondary"
+          size="sm"
+          className="self-start"
+          disabled={pending || left <= 0}
+          onPress={() => void rerank()}
+        />
+      ) : null}
+    </Section>
   );
 }
 
@@ -163,15 +130,11 @@ export function FindingBand({
 function FindingRow({
   finding,
   remark,
-  open,
-  last,
   onOpen,
 }: {
   finding: CategoryFinding;
   /** A model's clause on why this one leads, when one survived. */
   remark?: string;
-  open: boolean;
-  last: boolean;
   onOpen: (categoryId: string) => void;
 }) {
   const t = useT();
@@ -179,130 +142,129 @@ function FindingRow({
   // Only these two weigh a sustained monthly figure; the others weigh one
   // month's distance from normal, worth its size once.
   const perMonth = finding.kind === "drift" || finding.kind === "gone-quiet";
-  // Never off `direction` alone: a salary that stopped points down, and down
-  // is not good news on money coming in.
-  const good = findingIsGoodNews(finding);
 
   return (
-    <Pressable
+    <Press
+      feel="row"
       accessibilityRole="button"
-      accessibilityState={{ expanded: open }}
       onPress={() => onOpen(finding.categoryId)}
-      className="flex-row items-baseline gap-3 py-2.5 active:bg-muted/40"
+      className="min-h-[68px] flex-row items-center gap-4 py-2.5"
     >
-      <Text className="text-sm font-medium">{finding.categoryName}</Text>
-      <View className="min-w-0 flex-1">
-        <Text variant="muted" className="text-sm">
-          {t(finding.messageKey, finding.params)}
+      <View className="min-w-0 flex-1 gap-0.5">
+        <Text className="font-medium">{finding.categoryName}</Text>
+        <Text variant="muted">
+          {capitalised(t(finding.messageKey, finding.params))}
         </Text>
-        {remark ? (
-          <Text variant="muted" className="text-xs italic">
-            {remark}
+        {remark ? <Text variant="muted">{remark}</Text> : null}
+      </View>
+      <View className="items-end gap-0.5">
+        <PrivateAmount
+          className={cn(
+            "font-semibold",
+            // Never off `direction` alone: a salary that stopped points down,
+            // and down is not good news on money coming in.
+            findingIsGoodNews(finding) ? "text-success" : "text-foreground",
+          )}
+        >
+          {formatMoney(finding.severity)}
+        </PrivateAmount>
+        {perMonth ? (
+          <Text variant="muted" className="text-xs">
+            {t("mix.perMonth")}
           </Text>
         ) : null}
       </View>
-      <PrivateAmount
-        className={cn(
-          "text-sm font-semibold",
-          good ? "text-success" : "text-destructive",
-        )}
-      >
-        {t(
-          perMonth
-            ? "categoryFindings.weightPerMonth"
-            : "categoryFindings.weightOnce",
-          { amount: formatMoney(finding.severity) },
-        )}
-      </PrivateAmount>
-    </Pressable>
+    </Press>
   );
 }
 
+/** How many categories get a bar of their own before the rest are pooled. */
+const BARS = 7;
+
 /**
- * Where the month went, as one bar — the web's `SpendStrip`. Five bands and
- * a remainder, because a band thinner than a couple of percent is a colour
- * nobody can match to a legend.
+ * Where the month went: one bar a category, filled against the largest, the
+ * name and the amount on it. The length is the comparison, so no colour has
+ * to be matched to a legend. Past the first few the rest are pooled.
  */
-function SpendStrip({
+export function SpendBars({
   rows,
-  total,
+  others,
+  onOpen,
 }: {
-  rows: CategoryBreakdown[];
-  total: number;
+  rows: readonly Pick<CategoryBreakdown, "categoryId" | "name" | "total">[];
+  /** What the rows leave out, when they come already cut short. */
+  others?: { name: string; total: number };
+  onOpen?: (categoryId: string) => void;
 }) {
   const t = useT();
-  const formatMoney = useFormatCurrency();
-  const colors = useThemeColors();
+  const sorted = [...rows].sort((a, b) => b.total - a.total);
+  const rest = sorted.slice(BARS);
+  const restTotal =
+    rest.reduce((sum, row) => sum + row.total, 0) + (others?.total ?? 0);
+  const largest = Math.max(sorted[0]?.total ?? 0, restTotal);
 
-  if (total <= 0 || rows.length === 0) {
+  if (largest <= 0) {
     return null;
   }
-
-  const sorted = [...rows].sort((a, b) => b.total - a.total);
-  const head = sorted.slice(0, CHART_COLORS.length);
-  const rest = sorted.slice(CHART_COLORS.length);
-  const restTotal = rest.reduce((sum, row) => sum + row.total, 0);
-  const segments = [
-    ...head.map((row, index) => ({
-      key: row.categoryId,
-      name: row.name,
-      amount: row.total,
-      color: CHART_COLORS[index % CHART_COLORS.length]!,
-    })),
-    ...(restTotal > 0
-      ? [
-          {
-            key: "rest",
-            name: t("spendStrip.more", { count: rest.length }),
-            amount: restTotal,
-            color: colors.mutedForeground,
-          },
-        ]
-      : []),
-  ];
-
   return (
-    <View className="gap-3">
-      <View
-        accessible
-        accessibilityLabel={t("spendStrip.label", { count: segments.length })}
-        className="h-2.5 w-full flex-row overflow-hidden rounded-full"
-      >
-        {segments.map((segment) => (
-          <View
-            key={segment.key}
-            style={{
-              width: `${(segment.amount / total) * 100}%`,
-              backgroundColor: segment.color,
-            }}
-          />
-        ))}
-      </View>
-      <View className="gap-1.5">
-        {segments.map((segment) => (
-          <View
-            key={segment.key}
-            className="flex-row items-baseline justify-between gap-3"
-          >
-            <View className="min-w-0 flex-1 flex-row items-center gap-2">
-              <View
-                className="h-2 w-2 rounded-full"
-                style={{ backgroundColor: segment.color }}
-              />
-              <Text
-                numberOfLines={1}
-                variant="muted"
-                className="min-w-0 flex-1 text-sm"
-              >
-                {segment.name}
-              </Text>
-            </View>
-            <PrivateAmount className="text-sm">
-              {formatMoney(segment.amount)}
-            </PrivateAmount>
-          </View>
-        ))}
-      </View>
+    <View style={{ gap: 8 }}>
+      {sorted.slice(0, BARS).map((row) => (
+        <SpendBar
+          key={row.categoryId}
+          name={row.name}
+          amount={row.total}
+          share={row.total / largest}
+          onPress={onOpen ? () => onOpen(row.categoryId) : undefined}
+        />
+      ))}
+      {restTotal > 0 ? (
+        <SpendBar
+          name={others?.name ?? t("spendStrip.more", { count: rest.length })}
+          amount={restTotal}
+          share={restTotal / largest}
+        />
+      ) : null}
     </View>
+  );
+}
+
+function SpendBar({
+  name,
+  amount,
+  share,
+  onPress,
+}: {
+  name: string;
+  amount: number;
+  share: number;
+  onPress?: () => void;
+}) {
+  const formatMoney = useFormatCurrency();
+  const { hidden } = usePrivacy();
+  return (
+    <Press
+      accessibilityRole={onPress ? "button" : "text"}
+      disabled={!onPress}
+      onPress={onPress}
+      className="min-h-[60px] flex-row items-center gap-4 overflow-hidden rounded-card bg-well px-5 py-3"
+    >
+      {/* Hidden, the lengths go too: they are the amounts drawn. */}
+      {hidden ? null : (
+        <View
+          className="bg-primary/30"
+          style={{
+            position: "absolute",
+            left: 0,
+            top: 0,
+            bottom: 0,
+            width: `${share * 100}%`,
+          }}
+        />
+      )}
+      <Text className="min-w-0 flex-1 font-semibold">{name}</Text>
+      <PrivateAmount numberOfLines={1} style={figureStyle(26)}>
+        {formatMoney(amount)}
+      </PrivateAmount>
+    </Press>
   );
 }

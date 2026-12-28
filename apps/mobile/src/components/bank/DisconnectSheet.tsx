@@ -1,18 +1,12 @@
 import { useState } from "react";
-import { Modal, Pressable, View } from "react-native";
-import { Ionicons } from "@expo/vector-icons";
+import { View } from "react-native";
+import { EntrySheet } from "@/components/sheet/EntrySheet";
 import { Button } from "@/components/ui/Button";
-import { SheetPanel } from "@/components/ui/SheetDrag";
-import { SheetGrabber } from "@/components/ui/SheetGrabber";
+import { ChoiceRow } from "@/components/ui/ChoiceRow";
 import { Text } from "@/components/ui/Text";
 import { disconnectBank } from "@/lib/bank-connect";
-import { cn } from "@/lib/cn";
 import { useT } from "@/providers/LocaleProvider";
 import { useToast } from "@/providers/ToastProvider";
-import { ICON } from "@/theme/tokens";
-import { useThemeColors } from "@/theme/useThemeColors";
-
-/** Disconnecting the bank, and choosing what happens to the rows it brought. */
 
 /** Disconnect, asked: keep what the bank brought in (the default) or not. */
 export function DisconnectSheet({
@@ -23,7 +17,6 @@ export function DisconnectSheet({
   onOpenChange: (open: boolean) => void;
 }) {
   const t = useT();
-  const colors = useThemeColors();
   const { toast } = useToast();
   const [deleteImported, setDeleteImported] = useState(false);
   const [pending, setPending] = useState(false);
@@ -63,88 +56,42 @@ export function DisconnectSheet({
   ];
 
   return (
-    <Modal
+    <EntrySheet
       visible={open}
-      transparent
-      animationType="fade"
-      statusBarTranslucent
-      onRequestClose={close}
-    >
-      <View className="flex-1 justify-end bg-black/50">
-        <Pressable
-          accessibilityLabel={t("common.cancel")}
-          className="flex-1"
-          onPress={close}
+      title={t("bankConnect.disconnectTitle")}
+      closeLabel={t("common.cancel")}
+      onClose={close}
+      footer={
+        <Button
+          label={
+            pending ? t("common.working") : t("bankConnect.confirmDisconnect")
+          }
+          variant="danger"
+          size="lg"
+          disabled={pending}
+          onPress={() => void confirm()}
         />
-        <SheetPanel
-          onClose={close}
-          className="gap-4 rounded-t-sheet bg-card p-card"
-        >
-          <SheetGrabber />
-          <View className="gap-1.5">
-            <Text className="font-semibold" style={{ fontSize: 18 }}>
-              {t("bankConnect.disconnectTitle")}
-            </Text>
-            <Text variant="muted" className="text-sm">
-              {t("bankConnect.disconnectBody")}{" "}
-              {t("bankConnect.disconnectApiKey")}
-            </Text>
-          </View>
-          <View accessibilityRole="radiogroup" className="gap-2">
-            {options.map((option) => {
-              const selected = deleteImported === option.value;
-              return (
-                <Pressable
-                  key={String(option.value)}
-                  accessibilityRole="radio"
-                  accessibilityState={{ selected, disabled: pending }}
-                  disabled={pending}
-                  onPress={() => setDeleteImported(option.value)}
-                  className={cn(
-                    "min-h-14 flex-row items-center gap-3 rounded-control border-2 px-3 py-2.5",
-                    selected
-                      ? "border-foreground bg-well"
-                      : "border-transparent bg-well",
-                  )}
-                >
-                  <Ionicons
-                    name={selected ? "radio-button-on" : "radio-button-off"}
-                    size={ICON.lg}
-                    color={
-                      selected ? colors.foreground : colors.mutedForeground
-                    }
-                  />
-                  <View className="min-w-0 flex-1 gap-0.5">
-                    <Text className="text-sm font-medium">{option.label}</Text>
-                    <Text variant="muted" className="text-xs">
-                      {option.hint}
-                    </Text>
-                  </View>
-                </Pressable>
-              );
-            })}
-          </View>
-          <View className="gap-2">
-            <Button
-              label={
-                pending
-                  ? t("common.working")
-                  : t("bankConnect.confirmDisconnect")
-              }
-              variant="danger"
-              size="lg"
+      }
+    >
+      <View className="gap-6">
+        <Text variant="muted" className="text-base">
+          {`${t("bankConnect.disconnectBody")} ${t(
+            "bankConnect.disconnectApiKey",
+          )}`}
+        </Text>
+        <View accessibilityRole="radiogroup" className="gap-2">
+          {options.map((option) => (
+            <ChoiceRow
+              key={String(option.value)}
+              label={option.label}
+              hint={option.hint}
+              selected={deleteImported === option.value}
               disabled={pending}
-              onPress={() => void confirm()}
+              onPress={() => setDeleteImported(option.value)}
             />
-            <Button
-              label={t("common.cancel")}
-              variant="ghost"
-              disabled={pending}
-              onPress={close}
-            />
-          </View>
-        </SheetPanel>
+          ))}
+        </View>
       </View>
-    </Modal>
+    </EntrySheet>
   );
 }

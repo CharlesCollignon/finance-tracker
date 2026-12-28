@@ -182,7 +182,7 @@ twins of the phone's; what they are made of is in `parts.tsx`.
 ### Named Rules
 
 **The Amount Rule.** Money coming in is green, and every other amount is the
-text's colour (`amountClass`, `lib/amount-class.ts`). A gain or a loss on a
+text's colour (`amountClass`, `@finance/core/category-styles.ts`). A gain or a loss on a
 holding is the one figure coloured by its sign. The sign in front does the
 rest.
 

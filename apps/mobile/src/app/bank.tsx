@@ -1,5 +1,4 @@
 import { useCallback, useMemo, useState } from "react";
-import { RefreshControl, ScrollView, View } from "react-native";
 import { useRouter } from "expo-router";
 import { consentIsCurrent } from "@finance/core/bank-consent";
 import {
@@ -13,9 +12,9 @@ import { CardsSection } from "@/components/bank/CardsSection";
 import { BankImport } from "@/components/bank/BankImport";
 import { ConnectBankSheet } from "@/components/bank/ConnectBankSheet";
 import { NewAccountsCard } from "@/components/bank/NewAccountsCard";
-import { Button } from "@/components/ui/Button";
+import { RemoveLine } from "@/components/ui/RemoveLine";
 import { ScreenError } from "@/components/ScreenError";
-import { Screen } from "@/components/ui/Screen";
+import { Screen, ScreenBody } from "@/components/ui/Screen";
 import { ScreenSkeleton } from "@/components/ui/Skeleton";
 import { useBankState } from "@/hooks/useBankState";
 import { useRefreshable } from "@/hooks/useRefreshable";
@@ -24,7 +23,6 @@ import { getBankAccounts, getCards } from "@/lib/queries";
 import { getSavingsState } from "@/lib/savings-accounts";
 import { useAuth } from "@/providers/AuthProvider";
 import { useT } from "@/providers/LocaleProvider";
-import { useThemeColors } from "@/theme/useThemeColors";
 import {
   ConsentCard,
   Invitation,
@@ -45,7 +43,6 @@ import { DisconnectSheet } from "@/components/bank/DisconnectSheet";
 export default function BankScreen() {
   const t = useT();
   const router = useRouter();
-  const colors = useThemeColors();
   const { user } = useAuth();
 
   const { bank, reload } = useBankState();
@@ -145,77 +142,65 @@ export default function BankScreen() {
           router.canGoBack() ? router.back() : router.replace("/"),
       }}
     >
-      {!bank || (loading && !accounts) ? (
-        <ScreenSkeleton rows={4} />
-      ) : error && !accounts ? (
-        // Offline, or the read failed: say so, with a way to try again,
-        // rather than a page that looks like a bank with nothing in it.
-        <View className="flex-1 justify-center">
+      <ScreenBody gap={44} refresh={{ refreshing, onRefresh: refreshAll }}>
+        {!bank || (loading && !accounts) ? (
+          <ScreenSkeleton rows={4} />
+        ) : error && !accounts ? (
+          // Offline, or the read failed: say so, with a way to try again,
+          // rather than a page that looks like a bank with nothing in it.
           <ScreenError message={error} onRetry={onRefresh} />
-        </View>
-      ) : (
-        <ScrollView
-          refreshControl={
-            <RefreshControl
-              refreshing={refreshing}
-              onRefresh={refreshAll}
-              tintColor={colors.mutedForeground}
+        ) : (
+          <>
+            {!live && !ownerCredentials ? (
+              <Invitation
+                available={bank.available}
+                onConnect={() => setConnectOpen(true)}
+              />
+            ) : null}
+
+            {live && !consentIsCurrent(connection.consent_version) ? (
+              <ConsentCard />
+            ) : null}
+
+            {live && connection.status !== "active" ? (
+              <ProblemCard
+                status={connection.status}
+                onReconnect={() => setConnectOpen(true)}
+              />
+            ) : null}
+
+            {syncing ? (
+              <StatusCard
+                bank={bank}
+                consentBank={consentBank}
+                ownerCredentials={ownerCredentials}
+                onReplace={bank.available ? () => setConnectOpen(true) : null}
+              />
+            ) : null}
+
+            {syncing && awaiting.length > 0 ? (
+              <NewAccountsCard accounts={awaiting} />
+            ) : null}
+
+            {syncing && importShown ? <BankImport waiting={waiting} /> : null}
+
+            <BankAccountsSection
+              accounts={accounts ?? []}
+              livrets={data?.livrets ?? []}
+              onAddBank={syncing ? () => setAddOpen(true) : null}
             />
-          }
-          contentContainerClassName="gap-4 pb-28"
-          showsVerticalScrollIndicator={false}
-        >
-          {!live && !ownerCredentials ? (
-            <Invitation
-              available={bank.available}
-              onConnect={() => setConnectOpen(true)}
-            />
-          ) : null}
 
-          {live && !consentIsCurrent(connection.consent_version) ? (
-            <ConsentCard />
-          ) : null}
+            <CardsSection cards={data?.cards ?? []} onAnswered={onRefresh} />
 
-          {live && connection.status !== "active" ? (
-            <ProblemCard
-              status={connection.status}
-              onReconnect={() => setConnectOpen(true)}
-            />
-          ) : null}
-
-          {syncing ? (
-            <StatusCard
-              bank={bank}
-              consentBank={consentBank}
-              ownerCredentials={ownerCredentials}
-              onReplace={bank.available ? () => setConnectOpen(true) : null}
-            />
-          ) : null}
-
-          {syncing && awaiting.length > 0 ? (
-            <NewAccountsCard accounts={awaiting} />
-          ) : null}
-
-          {syncing && importShown ? <BankImport waiting={waiting} /> : null}
-
-          <BankAccountsSection
-            accounts={accounts ?? []}
-            livrets={data?.livrets ?? []}
-            onAddBank={syncing ? () => setAddOpen(true) : null}
-          />
-
-          <CardsSection cards={data?.cards ?? []} onAnswered={onRefresh} />
-
-          {live ? (
-            <Button
-              label={t("bankConnect.disconnect")}
-              variant="ghost"
-              className="self-center"
-              onPress={() => setDisconnectOpen(true)}
-            />
-          ) : null}
-        </ScrollView>
-      )}
+            {live ? (
+              <RemoveLine
+                label={t("bankConnect.disconnect")}
+                onPress={() => setDisconnectOpen(true)}
+              />
+            ) : null}
+          </>
+        )}
+      </ScreenBody>
 
       <ConnectBankSheet open={connectOpen} onOpenChange={setConnectOpen} />
       <AddBankSheet open={addOpen} onOpenChange={setAddOpen} />

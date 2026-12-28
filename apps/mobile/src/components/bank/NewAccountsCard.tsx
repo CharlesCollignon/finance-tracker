@@ -7,13 +7,12 @@ import { SAVINGS_KIND_SHORT_KEYS } from "@finance/core/savings-accounts";
 import type { BankAccount } from "@finance/core/types/database";
 
 import {
-  AccountRoleEditor,
+  AccountRoleSheet,
   type AccountChoice,
 } from "@/components/bank/AccountRoleEditor";
-import { AccountName, BankHeading } from "@/components/bank/BankAccountsSection";
+import { AccountTile, BankHeading } from "@/components/bank/BankAccountsSection";
 import { Button } from "@/components/ui/Button";
-import { Card } from "@/components/ui/Card";
-import { Text } from "@/components/ui/Text";
+import { Section } from "@/components/ui/Section";
 import { fileBankAccounts } from "@/lib/mutations";
 import { useT } from "@/providers/LocaleProvider";
 import { useToast } from "@/providers/ToastProvider";
@@ -30,6 +29,7 @@ export function NewAccountsCard({ accounts }: { accounts: BankAccount[] }) {
   const t = useT();
   const { toast } = useToast();
   const [pending, setPending] = useState(false);
+  const [openId, setOpenId] = useState<string | null>(null);
   // Only what the user changed; every other account shows its proposal, so
   // an account that turns up while the card is open is pre-filled too.
   const [changed, setChanged] = useState<Record<string, AccountChoice>>({});
@@ -73,42 +73,29 @@ export function NewAccountsCard({ accounts }: { accounts: BankAccount[] }) {
     );
   }
 
-  return (
-    <Card className="gap-4">
-      <View className="gap-1">
-        <Text className="text-base font-semibold">
-          {t("bankAccounts.newTitle", { count: accounts.length })}
-        </Text>
-        <Text variant="muted" className="text-sm">
-          {t("bankAccounts.newBody")}
-        </Text>
-      </View>
+  const open =
+    accounts.find((account) => account.provider_account_id === openId) ?? null;
 
+  return (
+    <Section
+      title={t("bankAccounts.newTitle", { count: accounts.length })}
+      detail={t("bankAccounts.newBody")}
+      gap={20}
+    >
       {groupByBank(accounts).map((group) => (
-        <View key={group.bank ?? ""}>
+        <View key={group.bank ?? ""} className="gap-2">
           <BankHeading
             bank={group.bank}
             consentValidUntil={group.consentValidUntil}
             followed={false}
           />
           {group.accounts.map((account) => (
-            <View
+            <AccountTile
               key={account.provider_account_id}
-              className="gap-2.5 py-3"
-            >
-              <AccountName account={account} />
-              <AccountRoleEditor
-                account={account.label}
-                value={choiceFor(account)}
-                disabled={pending}
-                onChange={(next) =>
-                  setChanged((current) => ({
-                    ...current,
-                    [account.provider_account_id]: next,
-                  }))
-                }
-              />
-            </View>
+              account={account}
+              answer={choiceFor(account)}
+              onPress={() => setOpenId(account.provider_account_id)}
+            />
           ))}
         </View>
       ))}
@@ -119,6 +106,21 @@ export function NewAccountsCard({ accounts }: { accounts: BankAccount[] }) {
         disabled={pending}
         onPress={() => void confirm()}
       />
-    </Card>
+
+      {open ? (
+        <AccountRoleSheet
+          account={open.label}
+          value={choiceFor(open)}
+          disabled={pending}
+          onChange={(next) =>
+            setChanged((current) => ({
+              ...current,
+              [open.provider_account_id]: next,
+            }))
+          }
+          onClose={() => setOpenId(null)}
+        />
+      ) : null}
+    </Section>
   );
 }

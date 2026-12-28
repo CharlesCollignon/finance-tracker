@@ -63,10 +63,14 @@ export function figureWidth(text: string): number {
  * after drawing: under a finger the figure changes many times a second, and
  * each value would have landed at a size of its own.
  */
-export function figureSize(text: string, width: number): number {
+export function figureSize(
+  text: string,
+  width: number,
+  max: number = FIGURE_MAX,
+): number {
   // Two points short of the edge, so a rounding never costs the last sign.
   const fits = Math.floor((width - 2) / Math.max(figureWidth(text), 1));
-  return Math.max(FIGURE_MIN, Math.min(FIGURE_MAX, fits));
+  return Math.max(FIGURE_MIN, Math.min(max, fits));
 }
 
 export function figureStyle(size: number): TextStyle {

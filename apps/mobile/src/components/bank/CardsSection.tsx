@@ -5,9 +5,10 @@ import { DEFAULT_DEBIT_DAY } from "@finance/core/cards";
 import { resolveMessage } from "@finance/core/i18n/t";
 import type { CardRow } from "@finance/data/cards";
 import { OptionPicker } from "@/components/pickers/OptionPicker";
-import { Button } from "@/components/ui/Button";
-import { Card } from "@/components/ui/Card";
-import { Text } from "@/components/ui/Text";
+import { EntrySheet, Field, SaveButton } from "@/components/sheet/EntrySheet";
+import { ChoiceRow } from "@/components/ui/ChoiceRow";
+import { Section } from "@/components/ui/Section";
+import { TileRow } from "@/components/ui/TileRow";
 import { answerCardDebit } from "@/lib/mutations";
 import { useT } from "@/providers/LocaleProvider";
 import { useToast } from "@/providers/ToastProvider";
@@ -28,17 +29,13 @@ export function CardsSection({
     return null;
   }
   return (
-    <Card className="gap-4">
-      <View className="gap-1">
-        <Text className="text-base font-semibold">{t("cards.heading")}</Text>
-        <Text variant="muted" className="text-sm">
-          {t("cards.body")}
-        </Text>
+    <Section title={t("cards.heading")} detail={t("cards.body")}>
+      <View className="gap-2">
+        {cards.map((card) => (
+          <CardItem key={card.key} card={card} onAnswered={onAnswered} />
+        ))}
       </View>
-      {cards.map((card) => (
-        <CardItem key={card.key} card={card} onAnswered={onAnswered} />
-      ))}
-    </Card>
+    </Section>
   );
 }
 
@@ -52,8 +49,8 @@ function CardItem({
   const t = useT();
   const { toast } = useToast();
   const [pending, setPending] = useState(false);
-  const [editing, setEditing] = useState(card.debit === null);
-  const [choosingDay, setChoosingDay] = useState(false);
+  const [open, setOpen] = useState(false);
+  const [debit, setDebit] = useState(card.debit);
   const [day, setDay] = useState(String(card.debitDay ?? DEFAULT_DEBIT_DAY));
 
   async function answer(debit: "immediate" | "deferred", debitDay?: number) {
@@ -69,8 +66,7 @@ function CardItem({
       return;
     }
     toast(resolveMessage(t, result.message ?? "actions.cardAnswered"), "success");
-    setEditing(false);
-    setChoosingDay(false);
+    setOpen(false);
     onAnswered();
   }
 
@@ -94,63 +90,70 @@ function CardItem({
   ];
 
   return (
-    <View className="gap-3 pt-3">
-      <View className="flex-row items-center justify-between gap-3">
-        <View className="min-w-0 flex-1">
-          <Text numberOfLines={1} className="text-sm font-medium">
-            {name}
-          </Text>
-          <Text variant="muted" className="text-xs">
-            {status}
-          </Text>
-        </View>
-        {!editing ? (
-          <Button
-            label={t("cards.change")}
-            variant="ghost"
-            size="sm"
-            onPress={() => setEditing(true)}
-          />
-        ) : null}
-      </View>
-      {editing && !choosingDay ? (
-        <View className="flex-row gap-2">
-          <Button
-            label={t("cards.immediate")}
-            variant="secondary"
-            className="flex-1"
-            disabled={pending}
-            onPress={() => void answer("immediate")}
-          />
-          <Button
-            label={t("cards.deferred")}
-            variant="secondary"
-            className="flex-1"
-            disabled={pending}
-            onPress={() => setChoosingDay(true)}
-          />
-        </View>
+    <>
+      <TileRow
+        name={name}
+        details={[status]}
+        onPress={() => {
+          setDebit(card.debit);
+          setOpen(true);
+        }}
+      />
+      {open ? (
+        <EntrySheet
+          title={name}
+          closeLabel={t("common.close")}
+          onClose={() => setOpen(false)}
+          footer={
+            <SaveButton
+              label={
+                pending
+                  ? t("common.working")
+                  : t(debit === null ? "cards.question" : "profile.save")
+              }
+              disabled={pending || debit === null}
+              onPress={() => {
+                if (debit !== null) {
+                  void answer(
+                    debit,
+                    debit === "deferred" ? Number(day) : undefined,
+                  );
+                }
+              }}
+            />
+          }
+        >
+          <View className="gap-6 pb-2 pt-1">
+            <View
+              accessibilityRole="radiogroup"
+              accessibilityLabel={t("cards.question")}
+              className="gap-2"
+            >
+              {(["immediate", "deferred"] as const).map((option) => (
+                <ChoiceRow
+                  key={option}
+                  label={t(`cards.${option}`)}
+                  selected={debit === option}
+                  disabled={pending}
+                  onPress={() => setDebit(option)}
+                />
+              ))}
+            </View>
+            {debit === "deferred" ? (
+              <Field label={t("cards.debitDay")}>
+                <OptionPicker
+                  label={t("cards.debitDay")}
+                  options={dayOptions}
+                  value={day}
+                  onChange={setDay}
+                  columns={3}
+                  searchable={false}
+                />
+              </Field>
+            ) : null}
+          </View>
+        </EntrySheet>
       ) : null}
-      {editing && choosingDay ? (
-        <View className="gap-2">
-          <Text variant="muted" className="text-xs">
-            {t("cards.debitDay")}
-          </Text>
-          <OptionPicker
-            label={t("cards.debitDay")}
-            options={dayOptions}
-            value={day}
-            onChange={setDay}
-            columns={3}
-            searchable={false}
-          />
-          <Button
-            label={t("cards.deferred")}
-            disabled={pending}
-            onPress={() => void answer("deferred", Number(day))}
-          />
-        </View>
-      ) : null}
-    </View>
+    </>
   );
 }

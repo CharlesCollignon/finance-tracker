@@ -1,34 +1,31 @@
 import { useMemo, useState } from "react";
-import { Pressable, View } from "react-native";
+import { View } from "react-native";
 
 import {
   buildAllocation,
   formatWeight,
-  isSavingsAccountId,
   suggestContributionSplit,
   type AccountId,
   type AccountTarget,
 } from "@finance/core/allocation";
+import { capitalised } from "@finance/core/constants";
 import { ENVELOPE_SHORT_KEYS } from "@finance/core/future-plan";
 import type { InvestmentPortfolioSummary } from "@finance/core/investment-positions";
-import type { InvestmentReturns } from "@finance/core/investment-returns";
-import { FRENCH_SAVINGS_2026 } from "@finance/core/savings-accounts";
-import { formatAnnualRate } from "@finance/core/xirr";
+import { PHONE_PALETTE } from "@finance/core/phone-palettes";
 import type { WalletPlan } from "@finance/core/types/database";
 
 import { Button } from "@/components/ui/Button";
-import { Card } from "@/components/ui/Card";
 import { Input } from "@/components/ui/Input";
+import { Bleed, Section } from "@/components/ui/Section";
+import { PageRow, ShareBar } from "@/components/pages/parts";
+import { usePlanMoney } from "@/components/plan/format";
 import { PrivateAmount } from "@/components/PrivateAmount";
+import { EntrySheet, SaveButton } from "@/components/sheet/EntrySheet";
 import { Text } from "@/components/ui/Text";
-import { cn } from "@/lib/cn";
 import { saveAccountTargets } from "@/lib/mutations";
 import type { SavingsAccountView } from "@/lib/savings-accounts";
-import { useFormatCurrency } from "@/providers/CurrencyProvider";
 import { useToast } from "@/providers/ToastProvider";
-import { useThemeColors } from "@/theme/useThemeColors";
 import { useLocale, useT } from "@/providers/LocaleProvider";
-import { RADIUS } from "@/theme/tokens";
 import { resolveMessage } from "@finance/core/i18n/t";
 
 interface WalletPlanPanelProps {
@@ -36,7 +33,6 @@ interface WalletPlanPanelProps {
   portfolio: InvestmentPortfolioSummary;
   /** The savings accounts declared. */
   savings: readonly SavingsAccountView[];
-  returns: InvestmentReturns | null;
   plans: WalletPlan[];
   /** Typical monthly contribution, so the split is in real money. */
   monthlyContribution: number;
@@ -54,14 +50,12 @@ interface WalletPlanPanelProps {
 export function WalletPlanPanel({
   portfolio,
   savings,
-  returns,
   plans,
   monthlyContribution,
 }: WalletPlanPanelProps) {
   const t = useT();
   const locale = useLocale();
-  const formatEuro = useFormatCurrency();
-  const colors = useThemeColors();
+  const { whole, hidden } = usePlanMoney();
   const [editing, setEditing] = useState(false);
 
   const planByWallet = useMemo(
@@ -123,145 +117,96 @@ export function WalletPlanPanel({
     [allocation, monthlyContribution],
   );
 
-  const returnByWallet = useMemo(
-    () => new Map((returns?.wallets ?? []).map((row) => [row.walletId, row])),
-    [returns],
-  );
-
-  // A wallet's return is measured; a savings account's is its rate, net of
-  // the tax on its interest.
-  function rateOf(id: AccountId): number | null {
-    if (isSavingsAccountId(id)) {
-      const view = savings.find((entry) => entry.account.kind === id);
-      return view
-        ? view.rate * (1 - FRENCH_SAVINGS_2026[id].taxOnInterest)
-        : null;
-    }
-    return returnByWallet.get(id)?.rate ?? null;
-  }
+  const aimed = allocation.targetCoverage > 0;
 
   return (
-    <Card className="gap-3">
-      <View className="flex-row items-center justify-between">
-        <Text className="font-bold">{t("position.allocation")}</Text>
-        <Pressable
-          accessibilityRole="button"
-          onPress={() => setEditing((value) => !value)}
-          hitSlop={8}
-        >
-          <Text className="text-sm font-medium text-primary-ink">
-            {editing ? t("position.cancel") : t("position.setTargets")}
-          </Text>
-        </Pressable>
-      </View>
-
-      {editing ? (
-        <TargetEditor
-          initial={targets}
-          onSaved={() => setEditing(false)}
+    <Section
+      title={t("position.allocation")}
+      action={
+        <Button
+          label={t(aimed ? "position.editTargets" : "position.setTargets")}
+          variant="secondary"
+          size="sm"
+          onPress={() => setEditing(true)}
         />
-      ) : (
-        <View className="gap-3">
-          {allocation.rows.map((row) => {
-            const rate = formatAnnualRate(rateOf(row.accountId), locale);
+      }
+    >
+      <Bleed style={{ marginBottom: -10 }}>
+        {allocation.rows.map((row) => {
+          const name = t(ENVELOPE_SHORT_KEYS[row.accountId]);
+          const now = formatWeight(row.currentWeight, locale);
+          const off =
+            row.status === "over" || row.status === "under"
+              ? t(
+                  row.status === "over"
+                    ? "position.pointsAbove"
+                    : "position.pointsBelow",
+                  { count: Math.abs(Math.round(row.driftPoints ?? 0)) },
+                )
+              : null;
+          const details = [
+            row.targetWeight !== null
+              ? t("position.shareNowTarget", {
+                  share: now,
+                  target: formatWeight(row.targetWeight, locale),
+                })
+              : now,
+            off ? capitalised(off) : null,
+          ].filter((line) => line !== null);
+          return (
+            <ShareBar
+              key={row.accountId}
+              surface={PHONE_PALETTE.sheet}
+              share={row.currentWeight}
+              aim={row.targetWeight}
+              name={name}
+              amount={whole(row.value)}
+              details={hidden ? [] : details}
+              label={hidden ? name : `${name}. ${details.join(". ")}`}
+            />
+          );
+        })}
+      </Bleed>
 
-            return (
-              <View key={row.accountId} className="gap-1.5">
-                <View className="flex-row items-baseline justify-between gap-3">
-                  <Text className="text-sm font-medium">
-                    {t(ENVELOPE_SHORT_KEYS[row.accountId])}
-                  </Text>
-                  <PrivateAmount className="font-sans tabular-nums text-sm">
-                    {formatEuro(row.value)}
-                  </PrivateAmount>
-                </View>
-
-                <View
-                  className="h-2 w-full overflow-hidden rounded-full"
-                  style={{ backgroundColor: colors.muted }}
-                >
-                  <View
-                    style={{
-                      height: "100%",
-                      borderRadius: RADIUS.pill,
-                      backgroundColor: colors.primary,
-                      width: `${Math.round(row.currentWeight * 100)}%`,
-                    }}
-                  />
-                </View>
-
-                <View className="flex-row flex-wrap items-center justify-between gap-x-3">
-                  <Text variant="muted" className="text-xs">
-                    {row.targetWeight !== null
-                      ? t("position.shareNowTarget", {
-                          share: formatWeight(row.currentWeight, locale),
-                          target: formatWeight(row.targetWeight, locale),
-                        })
-                      : formatWeight(row.currentWeight, locale)}
-                    {rate ? ` · ${rate}` : ""}
-                  </Text>
-                  {row.status === "over" || row.status === "under" ? (
-                    <Text
-                      className={cn(
-                        "text-xs",
-                        row.status === "over"
-                          ? "text-destructive"
-                          : "text-muted-foreground",
-                      )}
-                    >
-                      {t(
-                        row.status === "over"
-                          ? "position.pointsAbove"
-                          : "position.pointsBelow",
-                        { count: Math.abs(Math.round(row.driftPoints ?? 0)) },
-                      )}
-                    </Text>
-                  ) : null}
-                </View>
-              </View>
-            );
-          })}
-        </View>
-      )}
-
-      {!editing && allocation.needsRebalance && split.length > 0 ? (
-        <View className="pt-3">
-          <Text variant="muted" className="text-sm">
+      {allocation.needsRebalance && split.length > 0 ? (
+        <View className="gap-2 rounded-card bg-well p-card">
+          <Text variant="muted" className="text-base">
             {`${t("position.nextContributionBefore")} `}
-            <PrivateAmount className="text-sm text-foreground">
-              {formatEuro(monthlyContribution)}
+            <PrivateAmount className="text-base font-semibold">
+              {whole(monthlyContribution)}
             </PrivateAmount>
-            {` ${t("position.nextContributionAfter")} `}
-            {split.map((row, index) => (
-              <Text key={row.accountId} className="text-sm">
-                {index > 0 ? ", " : ""}
-                <PrivateAmount className="text-sm font-semibold text-foreground">
-                  {formatEuro(row.amount)}
-                </PrivateAmount>
-                {` ${t("position.splitItemTo", {
-                  wallet: t(ENVELOPE_SHORT_KEYS[row.accountId]),
-                })}`}
-              </Text>
-            ))}
+            {` ${t("position.nextContributionAfter")}`}
           </Text>
+          <View>
+            {split.map((row) => (
+              <PageRow
+                key={row.accountId}
+                surface={PHONE_PALETTE.sheet}
+                name={t(ENVELOPE_SHORT_KEYS[row.accountId])}
+                amount={whole(row.amount)}
+              />
+            ))}
+          </View>
         </View>
       ) : null}
 
-      {!editing && allocation.targetCoverage === 0 ? (
-        <Text variant="muted" className="pt-3 text-sm">
-          {t("position.noTargetHint")}
-        </Text>
+      {aimed ? null : (
+        <Text variant="muted">{t("position.noTargetHint")}</Text>
+      )}
+      {editing ? (
+        <TargetSheet initial={targets} onClose={() => setEditing(false)} />
       ) : null}
-    </Card>
+    </Section>
   );
 }
 
-function TargetEditor({
+/** The share meant for each account: they add up to a hundred, or wait. */
+function TargetSheet({
   initial,
-  onSaved,
+  onClose,
 }: {
   initial: AccountTarget[];
-  onSaved: () => void;
+  onClose: () => void;
 }) {
   const t = useT();
   const { toast } = useToast();
@@ -290,62 +235,71 @@ function TargetEditor({
       return;
     }
     toast(t("position.targetsSaved"), "success");
-    onSaved();
+    onClose();
   }
 
   return (
-    <View className="gap-3">
-      {draft.map((row) => (
-        <View
-          key={row.accountId}
-          className="flex-row items-center justify-between gap-3"
-        >
-          <Text className="text-sm">
-            {t(ENVELOPE_SHORT_KEYS[row.accountId])}
-          </Text>
-          <View className="w-24 flex-row items-center gap-2">
-            <Input
-              value={row.percent}
-              onChangeText={(value) =>
-                setDraft((current) =>
-                  current.map((item) =>
-                    item.accountId === row.accountId
-                      ? { ...item, percent: value.replace(/[^0-9]/g, "") }
-                      : item,
-                  ),
-                )
-              }
-              keyboardType="number-pad"
-              accessibilityLabel={t("position.targetPercentFor", {
-                wallet: t(ENVELOPE_SHORT_KEYS[row.accountId]),
-              })}
-              className="flex-1 text-right"
-            />
-            <Text variant="muted" className="text-sm">
-              %
+    <EntrySheet
+      onClose={onClose}
+      title={t("position.setTargets")}
+      closeLabel={t("position.close")}
+      footer={
+        <SaveButton
+          // What it waits for, until the shares make a whole.
+          label={
+            pending
+              ? t("position.saving")
+              : total === 100
+                ? t("position.saveTargets")
+                : total < 100
+                  ? t("position.targetTotalShort", { left: 100 - total })
+                  : t("position.targetTotalOver", { over: total - 100 })
+          }
+          disabled={pending || total !== 100}
+          onPress={() => void save()}
+        />
+      }
+    >
+      <View className="gap-3 pt-2">
+        {draft.map((row) => (
+          <View
+            key={row.accountId}
+            className="flex-row items-center justify-between gap-4"
+          >
+            <Text className="min-w-0 flex-1 font-medium">
+              {t(ENVELOPE_SHORT_KEYS[row.accountId])}
             </Text>
+            <View className="w-28">
+              <Input
+                value={row.percent}
+                onChangeText={(value) =>
+                  setDraft((current) =>
+                    current.map((item) =>
+                      item.accountId === row.accountId
+                        ? { ...item, percent: value.replace(/[^0-9]/g, "") }
+                        : item,
+                    ),
+                  )
+                }
+                keyboardType="number-pad"
+                selectTextOnFocus
+                accessibilityLabel={t("position.targetPercentFor", {
+                  wallet: t(ENVELOPE_SHORT_KEYS[row.accountId]),
+                })}
+                className="pr-11 text-right"
+              />
+              <View
+                pointerEvents="none"
+                className="absolute bottom-0 right-4 top-0 justify-center"
+              >
+                <Text variant="muted" className="text-base">
+                  %
+                </Text>
+              </View>
+            </View>
           </View>
-        </View>
-      ))}
-
-      <Text
-        className={cn(
-          "font-sans tabular-nums text-sm",
-          total === 100 ? "text-muted-foreground" : "text-destructive",
-        )}
-      >
-        {total === 100
-          ? t("position.targetTotalComplete")
-          : total < 100
-            ? t("position.targetTotalShort", { left: 100 - total })
-            : t("position.targetTotalOver", { over: total - 100 })}
-      </Text>
-
-      <Button
-        label={pending ? t("position.saving") : t("position.saveTargets")}
-        disabled={pending || total !== 100}
-        onPress={() => void save()}
-      />
-    </View>
+        ))}
+      </View>
+    </EntrySheet>
   );
 }

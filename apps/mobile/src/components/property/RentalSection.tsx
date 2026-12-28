@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from "react";
+import { useState } from "react";
 import { View } from "react-native";
 
 import { parseTypedAmount } from "@finance/core/amount-input";
@@ -8,6 +8,7 @@ import {
   RENT_CATEGORY_NAMES,
 } from "@finance/core/constants";
 import { resolveMessage, type Key } from "@finance/core/i18n/t";
+import { PHONE_PALETTE } from "@finance/core/phone-palettes";
 import type { PropertyPosition } from "@finance/core/property";
 import type { RentReference } from "@finance/core/rent-reference";
 import {
@@ -19,17 +20,25 @@ import {
 import type { RentScope, RentSeries } from "@finance/core/types/database";
 import type { PropertyRead } from "@finance/data/properties";
 
+import { KIND_INK } from "@/components/add/kind-ink";
+import { PageRow } from "@/components/pages/parts";
+import { usePlanMoney } from "@/components/plan/format";
 import { PrivateAmount } from "@/components/PrivateAmount";
+import {
+  EntrySheet,
+  FigureInput,
+  SaveButton,
+} from "@/components/sheet/EntrySheet";
 import { Button } from "@/components/ui/Button";
-import { Card } from "@/components/ui/Card";
+import { Section } from "@/components/ui/Section";
 import { Text } from "@/components/ui/Text";
 import { addRent } from "@/lib/properties";
 import { useFormatCurrency } from "@/providers/CurrencyProvider";
 import { useLocale, useT } from "@/providers/LocaleProvider";
 import { useToast } from "@/providers/ToastProvider";
-
-import { TextField } from "./fields";
 import { TYPE } from "@/theme/tokens";
+
+const { sheet } = PHONE_PALETTE;
 
 const SERIES_KEYS: Record<RentSeries, Key> = {
   app: "property.askingSeriesApp",
@@ -60,6 +69,8 @@ export function RentalSection({
   const t = useT();
   const locale = useLocale();
   const format = useFormatCurrency();
+  const { whole, shown } = usePlanMoney();
+  const [adding, setAdding] = useState(false);
   const { property, loans, templates } = detail;
   const figures = rentalFigures(loans, templates, position.cost, today);
   const perM2 = rentPerM2(figures.rent, property.living_area);
@@ -67,75 +78,78 @@ export function RentalSection({
   const percent = (value: number) => formatPercentLabel(value * 100, locale);
 
   return (
-    <View className="gap-3">
-      <Text className="font-semibold" style={{ fontSize: 17 }}>
-        {t("property.rentalTitle")}
-      </Text>
-
-      <Card className="gap-4">
+    <>
+      <Section
+        title={t("property.rentalTitle")}
+        detail={
+          figures.rent > 0
+            ? t(
+                figures.cashFlow >= 0
+                  ? "property.cashFlowLeaves"
+                  : "property.cashFlowCosts",
+              )
+            : t("property.rentNone")
+        }
+      >
         {figures.rent > 0 ? (
           <>
-            <View className="gap-0.5">
-              <Text variant="muted" className="text-xs">
-                {figures.cashFlow >= 0
-                  ? t("property.cashFlowLeaves")
-                  : t("property.cashFlowCosts")}
-              </Text>
-              <PrivateAmount style={TYPE.figure}>
-                {format(Math.abs(figures.cashFlow))}
-              </PrivateAmount>
-            </View>
-            <View className="flex-row flex-wrap gap-y-4">
-              <Fact label={t("property.rentMonthly")}>
-                <PrivateAmount className="text-sm font-medium">
-                  {t("property.perMonth", { amount: format(figures.rent) })}
-                </PrivateAmount>
-                {perM2 !== null ? (
-                  <PrivateAmount className="text-xs text-muted-foreground">
-                    {t("property.rentPerM2", { amount: format(perM2) })}
-                  </PrivateAmount>
-                ) : null}
-              </Fact>
-              <Fact label={t("property.chargesMonthly")}>
-                <PrivateAmount className="text-sm font-medium">
-                  {t("property.perMonth", { amount: format(figures.charges) })}
-                </PrivateAmount>
-              </Fact>
+            <PrivateAmount numberOfLines={1} style={TYPE.figure}>
+              {whole(Math.abs(figures.cashFlow))}
+            </PrivateAmount>
+            <View>
+              <PageRow
+                surface={sheet}
+                name={t("property.rentMonthly")}
+                detail={
+                  perM2 !== null
+                    ? t("property.rentPerM2", { amount: shown(perM2) })
+                    : null
+                }
+                amount={whole(figures.rent)}
+              />
+              <PageRow
+                surface={sheet}
+                name={t("property.chargesMonthly")}
+                amount={whole(figures.charges)}
+              />
               {figures.loans > 0 ? (
-                <Fact label={t("property.loansMonthly")}>
-                  <PrivateAmount className="text-sm font-medium">
-                    {t("property.perMonth", { amount: format(figures.loans) })}
-                  </PrivateAmount>
-                </Fact>
+                <PageRow
+                  surface={sheet}
+                  name={t("property.loansMonthly")}
+                  amount={whole(figures.loans)}
+                />
               ) : null}
               {figures.grossYield !== null && figures.netYield !== null ? (
-                <Fact label={t("property.yieldLabel")}>
-                  <PrivateAmount className="text-sm font-medium">
-                    {t("property.yieldLine", {
-                      gross: percent(figures.grossYield),
-                      net: percent(figures.netYield),
-                    })}
-                  </PrivateAmount>
-                </Fact>
+                <PageRow
+                  surface={sheet}
+                  name={t("property.yieldLabel")}
+                  detail={t("mix.netYield", {
+                    net: percent(figures.netYield),
+                  })}
+                  value={percent(figures.grossYield)}
+                />
               ) : null}
             </View>
-            <Text variant="muted" className="text-xs">
+            <Text variant="muted">
               {`${t("property.cashFlowNote")} ${t("property.yieldNote")}`}
             </Text>
           </>
         ) : (
-          <View className="gap-3">
-            <Text variant="muted">{t("property.rentNone")}</Text>
-            <RentEditor propertyId={property.id} propertyName={property.name} />
-          </View>
+          <Button
+            label={t("property.rentAdd")}
+            variant="secondary"
+            size="lg"
+            onPress={() => setAdding(true)}
+          />
         )}
-      </Card>
+      </Section>
 
       <AskingRents
         reference={detail.rent}
         area={property.living_area}
         hasAddress={property.citycode !== null}
         furnished={property.usage === "rental_furnished"}
+        format={format}
       />
 
       {letting ? (
@@ -145,50 +159,37 @@ export function RentalSection({
           dateOf={(iso) => formatFullDate(iso, locale)}
         />
       ) : null}
-    </View>
-  );
-}
 
-function Fact({ label, children }: { label: string; children: ReactNode }) {
-  return (
-    <View className="w-1/2 min-w-0 gap-0.5 pr-3">
-      <Text variant="muted" className="text-xs">
-        {label}
-      </Text>
-      {children}
-    </View>
+      {adding ? (
+        <RentSheet
+          propertyId={property.id}
+          propertyName={property.name}
+          onClose={() => setAdding(false)}
+        />
+      ) : null}
+    </>
   );
 }
 
 /** « Ajouter le loyer »: one amount, kept as a monthly income template. */
-function RentEditor({
+function RentSheet({
   propertyId,
   propertyName,
+  onClose,
 }: {
   propertyId: string;
   propertyName: string;
+  onClose: () => void;
 }) {
   const t = useT();
   const locale = useLocale();
   const { toast } = useToast();
-  const [open, setOpen] = useState(false);
   const [value, setValue] = useState("");
   const [pending, setPending] = useState(false);
   const typed = parseTypedAmount(value);
   const valid = typed !== null && typed > 0;
 
-  if (!open) {
-    return (
-      <Button
-        label={t("property.rentAdd")}
-        variant="secondary"
-        size="sm"
-        onPress={() => setOpen(true)}
-      />
-    );
-  }
-
-  async function submit() {
+  async function save() {
     if (!valid || typed === null) {
       return;
     }
@@ -205,38 +206,30 @@ function RentEditor({
       return;
     }
     toast(t("property.rentAdded"));
-    setOpen(false);
+    onClose();
   }
 
   return (
-    <View className="gap-3">
-      <TextField
-        label={t("property.rentAdd")}
-        hint={t("property.rentAddHint")}
+    <EntrySheet
+      title={t("property.rentAdd")}
+      closeLabel={t("common.close")}
+      onClose={onClose}
+      footer={
+        <SaveButton
+          label={t(pending ? "common.working" : "property.saveValue")}
+          disabled={!valid || pending}
+          onPress={() => void save()}
+        />
+      }
+    >
+      <FigureInput
         value={value}
         onChange={setValue}
-        numeric
-        suffix="€"
+        ink={KIND_INK.income}
+        label={t("property.rentAdd")}
+        caption={t("property.rentAddHint")}
       />
-      <View className="flex-row gap-2">
-        <View className="flex-1">
-          <Button
-            label={pending ? t("common.working") : t("property.saveValue")}
-            size="sm"
-            disabled={!valid || pending}
-            onPress={() => void submit()}
-          />
-        </View>
-        <View className="flex-1">
-          <Button
-            label={t("common.cancel")}
-            variant="ghost"
-            size="sm"
-            onPress={() => setOpen(false)}
-          />
-        </View>
-      </View>
-    </View>
+    </EntrySheet>
   );
 }
 
@@ -245,53 +238,57 @@ function AskingRents({
   area,
   hasAddress,
   furnished,
+  format,
 }: {
   reference: RentReference | null;
   area: number | null;
   hasAddress: boolean;
   furnished: boolean;
+  format: (value: number) => string;
 }) {
   const t = useT();
-  const format = useFormatCurrency();
+  const { shown } = usePlanMoney();
+  if (!reference) {
+    return (
+      <Section
+        title={t("property.askingTitle")}
+        detail={t(
+          hasAddress ? "property.askingNone" : "property.askingNoAddress",
+        )}
+      />
+    );
+  }
   return (
-    <Card className="gap-1">
-      <Text className="text-sm font-medium">{t("property.askingTitle")}</Text>
-      {reference ? (
-        <>
-          <Text className="text-sm">
-            {t("property.askingLine", {
-              median: format(reference.rentM2),
-              low: format(reference.lowM2),
-              high: format(reference.highM2),
-            })}
-          </Text>
-          {area ? (
-            <PrivateAmount className="text-sm text-muted-foreground">
-              {t("property.askingFor", {
-                amount: format(Math.round(reference.rentM2 * area)),
+    <Section title={t("property.askingTitle")}>
+      <PageRow
+        surface={sheet}
+        name={t("property.askingLine", {
+          median: format(reference.rentM2),
+          low: format(reference.lowM2),
+          high: format(reference.highM2),
+        })}
+        detail={
+          area
+            ? t("property.askingFor", {
+                amount: shown(reference.rentM2 * area),
                 area,
-              })}
-            </PrivateAmount>
-          ) : null}
-          {furnished ? (
-            <Text variant="muted" className="text-xs">
-              {t("property.askingFurnished")}
-            </Text>
-          ) : null}
-          <Text variant="muted" className="text-xs">
-            {t("property.askingSource", {
-              series: t(SERIES_KEYS[reference.series]),
-              scope: t(SCOPE_KEYS[reference.scope]),
-              year: reference.edition,
-            })}
-          </Text>
-        </>
-      ) : (
-        <Text variant="muted" className="text-sm">
-          {hasAddress ? t("property.askingNone") : t("property.askingNoAddress")}
-        </Text>
-      )}
-    </Card>
+              })
+            : null
+        }
+      />
+      <Text variant="muted">
+        {[
+          furnished ? t("property.askingFurnished") : null,
+          t("property.askingSource", {
+            series: t(SERIES_KEYS[reference.series]),
+            scope: t(SCOPE_KEYS[reference.scope]),
+            year: reference.edition,
+          }),
+        ]
+          .filter(Boolean)
+          .join(" ")}
+      </Text>
+    </Section>
   );
 }
 
@@ -316,20 +313,15 @@ function LettingFacts({
           ? t("property.lettingClosing", { energy, date: dateOf(status.on) })
           : t("property.lettingClosed", { energy, date: dateOf(status.since) });
   return (
-    <Card className="gap-1">
-      <Text className="text-sm font-medium">{t("property.lettingTitle")}</Text>
-      <Text className="text-sm">{line}</Text>
-      {rule.rentFrozen ? <Text className="text-sm">{t("property.rentFrozen")}</Text> : null}
+    <Section title={t("property.lettingTitle")}>
+      <Text>{line}</Text>
+      {rule.rentFrozen ? <Text>{t("property.rentFrozen")}</Text> : null}
       {energy === "E" || energy === "F" || energy === "G" ? (
-        <Text variant="muted" className="text-xs">
-          {t("property.dpeElectricity")}
-        </Text>
+        <Text variant="muted">{t("property.dpeElectricity")}</Text>
       ) : null}
       {status.kind !== "unknown" ? (
-        <Text variant="muted" className="text-xs">
-          {t("property.lettingSource")}
-        </Text>
+        <Text variant="muted">{t("property.lettingSource")}</Text>
       ) : null}
-    </Card>
+    </Section>
   );
 }

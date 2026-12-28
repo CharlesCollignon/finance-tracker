@@ -29,11 +29,11 @@ export function standIn(text: string): string {
 }
 
 const CLASS_SIZE: Record<string, number> = {
-  xs: 12,
-  sm: 14,
-  base: 16,
-  lg: 18,
-  xl: 20,
+  xs: 13,
+  sm: 15,
+  base: 17,
+  lg: 19,
+  xl: 21,
   "2xl": 24,
   "3xl": 30,
   "4xl": 36,

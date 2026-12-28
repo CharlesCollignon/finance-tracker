@@ -7,6 +7,7 @@ import { parseTypedAmount } from "@finance/core/amount-input";
 
 import { formatSigned } from "@finance/core/amount-sign";
 
+import { KIND_INK } from "@/components/add/kind-ink";
 import {
   DangerAction,
   EntrySheet,
@@ -25,7 +26,6 @@ import { toTypedAmount } from "@/lib/typed-amount";
 import { useFormatCurrency } from "@/providers/CurrencyProvider";
 import { usePrivacy } from "@/providers/PrivacyProvider";
 import { useLocale, useT } from "@/providers/LocaleProvider";
-import { useThemeColors } from "@/theme/useThemeColors";
 import { resolveMessage } from "@finance/core/i18n/t";
 import {
   removeInvestmentPosition,
@@ -125,10 +125,9 @@ export function InvestmentPositionSheet({
     onClose();
   }
 
-  const colors = useThemeColors();
   const formatEuro = useFormatCurrency();
   const { hidden } = usePrivacy();
-  const ink = colors.info;
+  const ink = KIND_INK.investment;
   const gain =
     item.totalInvested > 0
       ? formatSigned(item.gainLoss, formatEuro)
@@ -139,7 +138,6 @@ export function InvestmentPositionSheet({
       onClose={onClose}
       title={item.name}
       closeLabel={t("position.close")}
-      ink={ink}
       footer={
         <SaveButton
           label={pending ? t("position.saving") : t("position.savePosition")}
@@ -167,7 +165,6 @@ export function InvestmentPositionSheet({
             onChangeText={setInitialBalance}
             keyboardType="decimal-pad"
             placeholder="0"
-            tone="sheet"
           />
         </Field>
 
@@ -180,7 +177,6 @@ export function InvestmentPositionSheet({
             onChangeText={setShareCount}
             keyboardType="decimal-pad"
             placeholder="0"
-            tone="sheet"
           />
         </Field>
 
@@ -193,7 +189,6 @@ export function InvestmentPositionSheet({
             onChangeText={setCurrentValue}
             keyboardType="decimal-pad"
             placeholder={t("position.marketValuePlaceholder")}
-            tone="sheet"
           />
         </Field>
 
@@ -206,7 +201,6 @@ export function InvestmentPositionSheet({
             onChangeText={setOngoingCharge}
             keyboardType="decimal-pad"
             placeholder={t("position.chargePlaceholder")}
-            tone="sheet"
           />
           {lookupUrl ? (
             <Pressable

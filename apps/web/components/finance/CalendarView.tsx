@@ -4,6 +4,7 @@ import { useMemo, useOptimistic, useState, useTransition } from "react";
 import { Button } from "@/components/ui/Button";
 import { TransactionForm } from "@/components/finance/TransactionForm";
 import { PlannedOccurrenceSheet } from "@/components/finance/PlannedOccurrenceSheet";
+import { amountClass } from "@finance/core/category-styles";
 import type { PlannedOccurrence } from "@finance/core/apply-recurring";
 import { useQuickAdd } from "@/components/layout/QuickAddProvider";
 import { RowCheckbox, SelectionBar } from "@/components/finance/SelectionBar";
@@ -44,7 +45,6 @@ import {
   weekdayLabels,
 } from "@finance/core/calendar";
 import { PAGE_CHIP } from "@/components/pages/parts";
-import { amountClass } from "@/lib/amount-class";
 import { cn } from "@/lib/utils";
 import { useCurrency, useFormatCurrency } from "@/lib/use-currency";
 import type {

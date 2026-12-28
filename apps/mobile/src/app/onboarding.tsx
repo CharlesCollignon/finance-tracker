@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
-import { BackHandler, Pressable, ScrollView, View } from "react-native";
+import { BackHandler, View } from "react-native";
 import { useLocalSearchParams, useRouter, type Href } from "expo-router";
-import { Ionicons } from "@expo/vector-icons";
+import Animated from "react-native-reanimated";
 
 import { CURRENCY_LABELS, type CurrencyCode } from "@finance/core/constants";
 import { groupCategoriesByType } from "@finance/core/categories";
@@ -15,13 +15,14 @@ import type { Category } from "@finance/core/types/database";
 import { ConnectBankSheet } from "@/components/bank/ConnectBankSheet";
 import { AiWelcomeStep } from "@/components/onboarding/AiWelcomeStep";
 import { CategoryIcon } from "@/components/CategoryIcon";
-import { Logo } from "@/components/Logo";
-import { FadeIn } from "@/components/motion/FadeIn";
-import { Button } from "@/components/ui/Button";
-import { Card } from "@/components/ui/Card";
-import { Input } from "@/components/ui/Input";
+import { FADE_IN } from "@/components/motion/fade";
 import { OptionPicker } from "@/components/pickers/OptionPicker";
-import { Screen } from "@/components/ui/Screen";
+import { Field } from "@/components/sheet/EntrySheet";
+import { Button } from "@/components/ui/Button";
+import { ChoiceRow } from "@/components/ui/ChoiceRow";
+import { Input } from "@/components/ui/Input";
+import { Press } from "@/components/ui/Press";
+import { Screen, ScreenBody, useHeadSurface } from "@/components/ui/Screen";
 import { Text } from "@/components/ui/Text";
 import { useBankState } from "@/hooks/useBankState";
 import { useFlag } from "@/hooks/useFlag";
@@ -35,8 +36,6 @@ import { useAuth } from "@/providers/AuthProvider";
 import { useCurrency } from "@/providers/CurrencyProvider";
 import { useToast } from "@/providers/ToastProvider";
 import { useLocale, useT } from "@/providers/LocaleProvider";
-import { ICON } from "@/theme/tokens";
-import { useThemeColors } from "@/theme/useThemeColors";
 
 const CURRENCIES: CurrencyCode[] = ["EUR", "USD"];
 
@@ -75,7 +74,6 @@ export default function OnboardingScreen() {
   const { currency, setCurrency } = useCurrency();
   const { toast } = useToast();
   const { markComplete } = useOnboarding();
-  const colors = useThemeColors();
 
   /*
    * The steps walked so far, so Back returns to the one before rather than
@@ -290,178 +288,123 @@ export default function OnboardingScreen() {
     }
   }
 
+  const heads: Record<Step, { title: string; body: string }> = {
+    currency: {
+      title: t("onboarding.welcomeTitle"),
+      body: t("mix.welcomeBody"),
+    },
+    income: {
+      title: t("onboarding.incomeTitle"),
+      body: t("onboarding.incomeBody"),
+    },
+    recurring: {
+      title: t("onboarding.expensesTitle"),
+      body: t("onboarding.expensesBody"),
+    },
+    bank: {
+      title: t("bankConnect.inviteWelcome"),
+      body: t("bankConnect.notConnectedBody"),
+    },
+    ai: { title: t("aiAccount.welcomeTitle"), body: t("aiAccount.welcomeBody") },
+  };
+  const skip = (onPress: () => void) => (
+    <Button
+      label={t("onboarding.skipForNow")}
+      variant="secondary"
+      size="lg"
+      disabled={pending}
+      onPress={onPress}
+    />
+  );
+
   return (
     <Screen
       title={t("common.setUp")}
+      tone="month"
       menu={false}
+      typed
+      back={
+        canGoBack && !pending
+          ? { label: t("onboarding.back"), onPress: goBack }
+          : undefined
+      }
+      under={
+        <StepHead
+          key={step}
+          step={stepIndex}
+          steps={stepOrder.length}
+          title={heads[step].title}
+          body={heads[step].body}
+        />
+      }
     >
-      <ScrollView
-        contentContainerClassName="gap-4 pb-28"
-        keyboardShouldPersistTaps="handled"
-        showsVerticalScrollIndicator={false}
-      >
-        <View
-          accessibilityRole="progressbar"
-          accessibilityLabel={t("onboarding.progress")}
-          accessibilityValue={{
-            min: 1,
-            max: stepOrder.length,
-            now: stepIndex + 1,
-          }}
-          className="flex-row justify-center gap-1.5 pt-2"
-        >
-          {stepOrder.map((value, index) => (
-            <View
-              key={value}
-              className={cn(
-                "h-1 w-10 rounded-full",
-                // Behind you in the foreground, ahead in the hairline: a
-                // meter is a measurement, not something to decide on.
-                index <= stepIndex ? "bg-foreground" : "bg-hairline-strong",
-              )}
-            />
-          ))}
-        </View>
-
-        {/* One Back control for the whole wizard, absent on the first step,
-            where there is nothing behind it. Always the same height, so the
-            step below does not jump when it appears. */}
-        <View className="h-11 flex-row items-center">
-          {canGoBack ? (
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={t("onboarding.back")}
-              disabled={pending}
-              hitSlop={8}
-              onPress={() => goBack()}
-              className="h-11 flex-row items-center gap-1 rounded-control pr-3"
-              style={pending ? { opacity: 0.5 } : undefined}
-            >
-              <Ionicons
-                name="chevron-back"
-                size={ICON.sm}
-                color={colors.foreground}
-              />
-              <Text className="text-sm font-medium">
-                {t("onboarding.back")}
-              </Text>
-            </Pressable>
-          ) : null}
-        </View>
-
+      {/* Keyed by the step: each starts at its top. */}
+      <ScreenBody key={step} gap={36}>
         {step === "currency" ? (
-          <FadeIn className="gap-6">
-            <View className="items-center gap-3">
-              <Logo size="hero" />
-              <Text className="text-center text-2xl font-bold">
-                {t("onboarding.welcomeTitle")}
-              </Text>
-              <Text variant="muted" className="text-center">
-                {t("mix.welcomeBody")}
-              </Text>
-            </View>
-
-            <Card className="gap-3">
-              <Text className="text-base font-semibold">
-                {t("onboarding.currencyTitle")}
-              </Text>
-              <Text variant="muted" className="text-sm">
-                {t("onboarding.currencyBody")}
-              </Text>
-              <View className="mt-1 flex-row gap-2">
-                {CURRENCIES.map((code) => {
-                  const selected = currency === code;
-                  return (
-                    <Pressable
-                      key={code}
-                      accessibilityRole="button"
-                      accessibilityState={{ selected }}
-                      onPress={() => setCurrency(code)}
-                      className={cn(
-                        "flex-1 rounded-control border-2 px-4 py-3",
-                        selected
-                          ? "border-foreground bg-well"
-                          : "border-transparent bg-well",
-                      )}
-                    >
-                      <Text className="text-center text-sm font-semibold">
-                        {CURRENCY_LABELS[code]}
-                      </Text>
-                    </Pressable>
-                  );
-                })}
+          <>
+            <Field
+              label={t("onboarding.currencyTitle")}
+              hint={t("onboarding.currencyBody")}
+            >
+              <View accessibilityRole="radiogroup" className="gap-2">
+                {CURRENCIES.map((code) => (
+                  <ChoiceRow
+                    key={code}
+                    label={CURRENCY_LABELS[code]}
+                    selected={currency === code}
+                    onPress={() => setCurrency(code)}
+                  />
+                ))}
               </View>
-            </Card>
-
+            </Field>
             <Button
               label={t("onboarding.continue")}
               size="lg"
               onPress={() => goTo("income")}
             />
-          </FadeIn>
+          </>
         ) : null}
 
         {step === "income" ? (
-          <FadeIn className="gap-6">
-            <View className="gap-2">
-              <Text className="text-2xl font-bold">
-                {t("onboarding.incomeTitle")}
-              </Text>
-              <Text variant="muted">{t("onboarding.incomeBody")}</Text>
-            </View>
-
-            <Card className="gap-3">
-              <Text className="text-sm font-medium">
-                {t("recurring.descriptionOptional")}
-              </Text>
-              <Input
-                accessibilityLabel={t("recurring.descriptionOptional")}
-                value={incomeLabel}
-                onChangeText={setIncomeLabel}
-                maxLength={500}
-                placeholder={t("onboarding.incomeLabelPlaceholder")}
-              />
-              <Text className="mt-1 text-sm font-medium">
-                {incomeMonths
-                  ? t("onboarding.paymentAmount")
-                  : t("onboarding.monthlyAmount")}
-              </Text>
-              <Input
-                value={incomeAmount}
-                onChangeText={setIncomeAmount}
-                keyboardType="decimal-pad"
-                placeholder="0.00"
-              />
-              <Text className="mt-1 text-sm font-medium">
-                {t("onboarding.dayOfMonth")}
-              </Text>
-              <Input
-                value={incomeDay}
-                onChangeText={setIncomeDay}
-                keyboardType="number-pad"
-                placeholder="1"
+          <>
+            <View className="gap-5">
+              <Field label={t("recurring.descriptionOptional")}>
+                <Input
+                  accessibilityLabel={t("recurring.descriptionOptional")}
+                  value={incomeLabel}
+                  onChangeText={setIncomeLabel}
+                  maxLength={500}
+                  placeholder={t("onboarding.incomeLabelPlaceholder")}
+                />
+              </Field>
+              <AmountAndDay
+                amountLabel={
+                  incomeMonths
+                    ? t("onboarding.paymentAmount")
+                    : t("onboarding.monthlyAmount")
+                }
+                amount={incomeAmount}
+                onAmount={setIncomeAmount}
+                day={incomeDay}
+                onDay={setIncomeDay}
               />
               {incomeRhythmOpen ? (
                 <>
-                  <Text className="mt-1 text-sm font-medium">
-                    {t("recurring.rhythm")}
-                  </Text>
-                  <OptionPicker
-                    label={t("recurring.rhythm")}
-                    options={MONTH_STEPS.map((step) => ({
-                      value: String(step),
-                      label: t(`recurring.rhythmEvery.${step}`),
-                    }))}
-                    value={incomeStep}
-                    onChange={setIncomeStep}
-                    columns={1}
-                    searchable={false}
-                  />
+                  <Field label={t("recurring.rhythm")}>
+                    <OptionPicker
+                      label={t("recurring.rhythm")}
+                      options={MONTH_STEPS.map((value) => ({
+                        value: String(value),
+                        label: t(`recurring.rhythmEvery.${value}`),
+                      }))}
+                      value={incomeStep}
+                      onChange={setIncomeStep}
+                      columns={1}
+                      searchable={false}
+                    />
+                  </Field>
                   {incomeMonths ? (
-                    <>
-                      <Text className="mt-1 text-sm font-medium">
-                        {t("recurring.firstMonth")}
-                      </Text>
+                    <Field label={t("recurring.firstMonth")}>
                       <OptionPicker
                         label={t("recurring.firstMonth")}
                         options={Object.entries(monthLabels(locale)).map(
@@ -472,23 +415,20 @@ export default function OnboardingScreen() {
                         columns={3}
                         searchable={false}
                       />
-                    </>
+                    </Field>
                   ) : null}
                 </>
               ) : (
-                <Pressable
-                  accessibilityRole="button"
+                <Button
+                  label={t("onboarding.otherRhythm")}
+                  variant="secondary"
+                  size="sm"
+                  className="self-start"
                   onPress={() => setIncomeRhythmOpen(true)}
-                  className="mt-1 min-h-11 justify-center self-start"
-                >
-                  <Text variant="muted" className="text-sm font-medium underline">
-                    {t("onboarding.otherRhythm")}
-                  </Text>
-                </Pressable>
+                />
               )}
-            </Card>
-
-            <View className="gap-2">
+            </View>
+            <View className="gap-3">
               {/* Continue whatever is typed, as on the web; the label says
                   when continuing also saves. */}
               <Button
@@ -501,100 +441,80 @@ export default function OnboardingScreen() {
                 }
                 size="lg"
                 disabled={pending}
-                onPress={() => {
-                  void handleIncome();
-                }}
+                onPress={() => void handleIncome()}
               />
-              <Button
-                label={t("onboarding.skipForNow")}
-                variant="ghost"
-                disabled={pending}
-                onPress={() => goTo("recurring")}
-              />
+              {skip(() => goTo("recurring"))}
             </View>
-          </FadeIn>
+          </>
         ) : null}
 
         {step === "recurring" ? (
-          <FadeIn className="gap-6">
-            <View className="gap-2">
-              <Text className="text-2xl font-bold">
-                {t("onboarding.expensesTitle")}
-              </Text>
-              <Text variant="muted">{t("onboarding.expensesBody")}</Text>
-            </View>
-
-            <Card className="gap-3">
-              <Text className="text-sm font-medium">
-                {t("recurring.descriptionOptional")}
-              </Text>
-              <Input
-                accessibilityLabel={t("recurring.descriptionOptional")}
-                value={expenseLabel}
-                onChangeText={setExpenseLabel}
-                maxLength={500}
-                placeholder={t("onboarding.expenseLabelPlaceholder")}
+          <>
+            <View className="gap-5">
+              <Field label={t("onboarding.category")}>
+                <View className="flex-row flex-wrap gap-2">
+                  {expenseCategories.slice(0, 8).map((category) => {
+                    const selected = expenseName === category.id;
+                    return (
+                      <Press
+                        key={category.id}
+                        accessibilityRole="radio"
+                        accessibilityState={{ selected }}
+                        onPress={() => setExpenseName(category.id)}
+                        className={cn(
+                          "min-h-12 max-w-full flex-row items-center gap-2 rounded-full border-2 bg-well py-1 pl-1.5 pr-4",
+                          // An edge is a state: the icon's own colour would
+                          // go under a filled one.
+                          selected ? "border-foreground" : "border-transparent",
+                        )}
+                      >
+                        <CategoryIcon
+                          icon={category.icon}
+                          className="rounded-full"
+                        />
+                        <Text className="shrink text-[15px] font-medium">
+                          {category.name}
+                        </Text>
+                      </Press>
+                    );
+                  })}
+                </View>
+              </Field>
+              <Field label={t("recurring.descriptionOptional")}>
+                <Input
+                  accessibilityLabel={t("recurring.descriptionOptional")}
+                  value={expenseLabel}
+                  onChangeText={setExpenseLabel}
+                  maxLength={500}
+                  placeholder={t("onboarding.expenseLabelPlaceholder")}
+                />
+              </Field>
+              <AmountAndDay
+                amountLabel={t("onboarding.monthlyAmount")}
+                amount={expenseAmount}
+                onAmount={setExpenseAmount}
+                day={expenseDay}
+                onDay={setExpenseDay}
               />
-              <Text className="mt-1 text-sm font-medium">
-                {t("onboarding.category")}
-              </Text>
-              <View className="flex-row flex-wrap gap-2">
-                {expenseCategories.slice(0, 8).map((category) => {
-                  const selected = expenseName === category.id;
-                  return (
-                    <Pressable
-                      key={category.id}
-                      accessibilityRole="button"
-                      accessibilityState={{ selected }}
-                      onPress={() => setExpenseName(category.id)}
-                      className={cn(
-                        "flex-row items-center gap-2 rounded-full border-2 px-3 py-2",
-                        selected
-                          ? "border-foreground bg-well"
-                          : "border-transparent bg-well",
-                      )}
-                    >
-                      <CategoryIcon icon={category.icon} className="h-6 w-6" />
-                      <Text className="text-sm">{category.name}</Text>
-                    </Pressable>
-                  );
-                })}
+              <View className="gap-2">
+                <Button
+                  label={
+                    pending
+                      ? t("onboarding.adding")
+                      : t("onboarding.addThisOne")
+                  }
+                  variant="secondary"
+                  disabled={pending || !expenseName || !expenseAmount.trim()}
+                  onPress={() => void handleExpense()}
+                />
+                {added > 0 ? (
+                  <Text variant="muted" accessibilityLiveRegion="polite">
+                    {t("onboarding.addedCount", { count: added })}
+                  </Text>
+                ) : null}
               </View>
-
-              <Text className="mt-2 text-sm font-medium">
-                {t("onboarding.monthlyAmount")}
-              </Text>
-              <Input
-                value={expenseAmount}
-                onChangeText={setExpenseAmount}
-                keyboardType="decimal-pad"
-                placeholder="0.00"
-              />
-              <Text className="mt-1 text-sm font-medium">
-                {t("onboarding.dayOfMonth")}
-              </Text>
-              <Input
-                value={expenseDay}
-                onChangeText={setExpenseDay}
-                keyboardType="number-pad"
-                placeholder="1"
-              />
-              <Button
-                label={
-                  pending ? t("onboarding.adding") : t("onboarding.addThisOne")
-                }
-                variant="secondary"
-                disabled={pending || !expenseName || !expenseAmount.trim()}
-                onPress={handleExpense}
-              />
-              {added > 0 ? (
-                <Text variant="muted" className="text-center text-xs">
-                  {t("onboarding.addedCount", { count: added })}
-                </Text>
-              ) : null}
-            </Card>
-
-            <View className="gap-2">
+            </View>
+            <View className="gap-3">
               <Button
                 label={
                   pending
@@ -605,66 +525,28 @@ export default function OnboardingScreen() {
                 }
                 size="lg"
                 disabled={pending}
-                onPress={() => {
-                  void handleRecurringContinue();
-                }}
+                onPress={() => void handleRecurringContinue()}
               />
-              <Button
-                label={t("onboarding.skipForNow")}
-                variant="ghost"
-                disabled={pending}
-                onPress={afterCharges}
-              />
+              {skip(afterCharges)}
             </View>
-          </FadeIn>
+          </>
         ) : null}
 
         {step === "bank" ? (
-          <FadeIn className="gap-6">
+          <>
             <View className="gap-2">
-              <Text className="text-2xl font-bold">
-                {t("bankConnect.inviteWelcome")}
-              </Text>
-              <Text variant="muted">{t("bankConnect.notConnectedBody")}</Text>
+              <Text>{t("bankConnect.factReadOnly")}</Text>
+              <Text variant="muted">{t("bankConnect.priceNote")}</Text>
             </View>
-
-            <Card className="gap-2">
-              <Text className="text-sm">{t("bankConnect.factReadOnly")}</Text>
-              <Text variant="muted" className="text-sm">
-                {t("bankConnect.priceNote")}
-              </Text>
-            </Card>
-
-            <View className="gap-2">
+            <View className="gap-3">
               <Button
                 label={t("bankConnect.sheetTitle")}
                 size="lg"
                 onPress={() => setBankOpen(true)}
               />
-              <Button
-                label={t("onboarding.skipForNow")}
-                variant="ghost"
-                onPress={afterBank}
-              />
+              {skip(afterBank)}
             </View>
-
-            <ConnectBankSheet
-              open={bankOpen}
-              onOpenChange={setBankOpen}
-              onConnected={() => {
-                toast(t("bankConnect.connected"), "success");
-                // Setup ends on the Bank screen, where the history comes
-                // in, rather than on a Bearing still waiting for it — after
-                // the AI step, where there is one.
-                if (offerAi) {
-                  setBankJustConnected(true);
-                  goTo("ai");
-                } else {
-                  void finish("/bank" as Href);
-                }
-              }}
-            />
-          </FadeIn>
+          </>
         ) : null}
 
         {step === "ai" ? (
@@ -674,7 +556,113 @@ export default function OnboardingScreen() {
             }}
           />
         ) : null}
-      </ScrollView>
+      </ScreenBody>
+
+      {step === "bank" ? (
+        <ConnectBankSheet
+          open={bankOpen}
+          onOpenChange={setBankOpen}
+          onConnected={() => {
+            toast(t("bankConnect.connected"), "success");
+            // Setup ends on the Bank screen, where the history comes
+            // in, rather than on a Bearing still waiting for it — after
+            // the AI step, where there is one.
+            if (offerAi) {
+              setBankJustConnected(true);
+              goTo("ai");
+            } else {
+              void finish("/bank" as Href);
+            }
+          }}
+        />
+      ) : null}
     </Screen>
+  );
+}
+
+/** How far the setup is, then what this step is about, in the head's ink. */
+function StepHead({
+  step,
+  steps,
+  title,
+  body,
+}: {
+  step: number;
+  steps: number;
+  title: string;
+  body: string;
+}) {
+  const t = useT();
+  const { ink } = useHeadSurface();
+  return (
+    <>
+      <View
+        accessibilityRole="progressbar"
+        accessibilityLabel={t("onboarding.progress")}
+        accessibilityValue={{ min: 1, max: steps, now: step + 1 }}
+        className="flex-row gap-1.5"
+      >
+        {Array.from({ length: steps }, (_, index) => (
+          <View
+            key={index}
+            className="h-1.5 flex-1 rounded-full"
+            style={{ backgroundColor: index <= step ? ink : `${ink}2e` }}
+          />
+        ))}
+      </View>
+      <Animated.View entering={FADE_IN} className="gap-2 pt-2">
+        <Text
+          accessibilityRole="header"
+          className="font-semibold"
+          style={{ fontSize: 30, lineHeight: 35, color: ink }}
+          maxFontSizeMultiplier={1.2}
+        >
+          {title}
+        </Text>
+        <Text style={{ color: ink }}>{body}</Text>
+      </Animated.View>
+    </>
+  );
+}
+
+/** What comes or goes each month, and the day it does, side by side. */
+function AmountAndDay({
+  amountLabel,
+  amount,
+  onAmount,
+  day,
+  onDay,
+}: {
+  amountLabel: string;
+  amount: string;
+  onAmount: (value: string) => void;
+  day: string;
+  onDay: (value: string) => void;
+}) {
+  const t = useT();
+  return (
+    <View className="flex-row gap-3">
+      <Field label={amountLabel} className="min-w-0 flex-1 justify-end">
+        <Input
+          accessibilityLabel={amountLabel}
+          value={amount}
+          onChangeText={onAmount}
+          keyboardType="decimal-pad"
+          placeholder="0"
+        />
+      </Field>
+      <Field
+        label={t("onboarding.dayOfMonth")}
+        className="min-w-0 flex-1 justify-end"
+      >
+        <Input
+          accessibilityLabel={t("onboarding.dayOfMonth")}
+          value={day}
+          onChangeText={onDay}
+          keyboardType="number-pad"
+          placeholder="1"
+        />
+      </Field>
+    </View>
   );
 }

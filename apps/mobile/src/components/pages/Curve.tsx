@@ -30,6 +30,7 @@ const PAD_Y = 12;
 const PAD_X = PAGE.gutter;
 const STROKE = 4;
 const DOT = 7;
+const MARK = 4;
 
 export interface CurveLayer {
   color: string;
@@ -56,6 +57,7 @@ export function Curve({
   height,
   ink,
   layers,
+  marks,
   under = 0,
   active,
   onActive,
@@ -78,6 +80,8 @@ export function Curve({
    * colour. The drawing then runs to the page's edges, and starts at zero.
    */
   layers?: readonly CurveLayer[];
+  /** Points something happened on, or is to: a small dot on the line. */
+  marks?: readonly number[];
   /** How far the drawing goes on under its zero, behind what covers it. */
   under?: number;
   /** The point under the finger. */
@@ -254,6 +258,15 @@ export function Curve({
               fill="none"
             />
           ) : null}
+          {(marks ?? []).map((index) => (
+            <Circle
+              key={index}
+              cx={drawn.x(index)}
+              cy={drawn.y(values[index] ?? 0)}
+              r={MARK}
+              fill={ink}
+            />
+          ))}
           {active !== null ? (
             <Line
               x1={drawn.x(active)}

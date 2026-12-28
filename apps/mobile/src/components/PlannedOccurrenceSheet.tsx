@@ -179,7 +179,7 @@ export function PlannedOccurrenceSheet({
     router.push(`/(tabs)/recurring?edit=${current.templateId}` as never);
   }
 
-  const ink = colors[KIND_INK[current.categoryType]];
+  const ink = KIND_INK[current.categoryType];
   const offersRecord = inThisMonth && !current.awaited;
 
   return (
@@ -187,7 +187,6 @@ export function PlannedOccurrenceSheet({
       onClose={close}
       title={current.name}
       closeLabel={t("common.close")}
-      ink={ink}
       footer={
         outcome ? (
           <Button
@@ -238,7 +237,7 @@ export function PlannedOccurrenceSheet({
 
       {outcome ? (
         <View
-          className="mt-6 flex-row items-center gap-2 rounded-2xl px-3 py-3"
+          className="mt-6 flex-row items-center gap-2 rounded-control px-3 py-3"
           style={{
             backgroundColor: withAlpha(colors.success, 0.12),
           }}

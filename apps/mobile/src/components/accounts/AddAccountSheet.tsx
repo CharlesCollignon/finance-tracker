@@ -58,7 +58,6 @@ export function AddAccountSheet({
 }) {
   const t = useT();
   const { toast } = useToast();
-  const colors = useThemeColors();
   const [kind, setKind] = useState<SavingsAccountKind | null>(null);
   const [balance, setBalance] = useState(0);
   const [rate, setRate] = useState(0);
@@ -152,7 +151,6 @@ export function AddAccountSheet({
       closeLabel={t("position.close")}
       onBack={kind ? () => setKind(null) : undefined}
       backLabel={t("accounts.addTitle")}
-      ink={kind ? colors.primary : undefined}
       footer={
         kind ? (
           <SaveButton

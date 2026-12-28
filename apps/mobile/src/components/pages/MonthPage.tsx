@@ -1,12 +1,9 @@
-import { Ionicons } from "@expo/vector-icons";
 import { useRouter, type Href } from "expo-router";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { View } from "react-native";
 import { GestureDetector } from "react-native-gesture-handler";
 import Animated, { useSharedValue } from "react-native-reanimated";
-import { amountSign } from "@finance/core/amount-sign";
 import type { PlannedOccurrence } from "@finance/core/apply-recurring";
-import { bringsMoneyIn, isMovedRow } from "@finance/core/cash-date";
 import {
   capitalised,
   formatMonthLabel,
@@ -15,16 +12,12 @@ import {
   getCurrentMonth,
   relativeDayLabel,
 } from "@finance/core/constants";
-import { plannedOccurrenceNote } from "@finance/core/dca-need";
-import {
-  FULFILMENT_STATE_KEY,
-  indexFulfilmentStates,
-} from "@finance/core/fulfilment-state";
+import { indexFulfilmentStates } from "@finance/core/fulfilment-state";
 import { buildLedgerView } from "@finance/core/ledger-view";
 import type { TransactionWithCategory } from "@finance/core/types/database";
 
 import { BankInboxSheet } from "@/components/BankInboxSheet";
-import { MonthGrid } from "@/components/MonthPicker";
+import { MonthGrid } from "@/components/MonthGrid";
 import { OwnerSwitch } from "@/components/OwnerSwitch";
 import { PlannedOccurrenceSheet } from "@/components/PlannedOccurrenceSheet";
 import { ScreenError } from "@/components/ScreenError";
@@ -33,6 +26,7 @@ import { usePlanMoney } from "@/components/plan/format";
 import { Curve } from "@/components/pages/Curve";
 import { MonthAsks } from "@/components/pages/MonthAsks";
 import { PageFace, PageTitle } from "@/components/pages/PageFace";
+import { EntryRow, PlannedRow } from "@/components/journal/rows";
 import { PageSheet } from "@/components/pages/PageSheet";
 import type { PageProps } from "@/components/pages/Pager";
 import {
@@ -40,14 +34,12 @@ import {
   PageHeading,
   PagePill,
   PageTiles,
-  PageRow,
-  PressRow,
 } from "@/components/pages/parts";
-import { SwipeRow } from "@/components/pages/SwipeRow";
 import { usePull } from "@/components/pages/usePull";
 import { useDeletedToast } from "@/hooks/useDeletedToast";
 import { useRefreshable } from "@/hooks/useRefreshable";
 import { gatherHomeMonth } from "@/lib/home-data";
+import { monthLine } from "@/lib/month-line";
 import {
   JOURNAL_READS,
   plannedIn,
@@ -144,25 +136,9 @@ export function MonthPage({ width, height, top, active }: PageProps) {
   );
   const lastDay = points.at(-1)?.date ?? null;
 
-  let line = "";
-  if (under) {
-    line = t(under.planned ? "mix.plannedOn" : "mix.heldOn", {
-      date: formatDayMonth(under.date, locale),
-    });
-  } else if (balance && lastDay) {
-    const date = formatDayMonth(lastDay, locale);
-    const net = balance.basis === "net";
-    line =
-      balance.period === "current"
-        ? net
-          ? t("mix.netSoFar")
-          : t("mix.expected", { date, amount: shown(balance.end) })
-        : net
-          ? t("mix.netEnd")
-          : t(balance.period === "past" ? "mix.heldOn" : "mix.expectedEnd", {
-              date,
-            });
-  }
+  const line = balance
+    ? monthLine({ balance, under, t, locale, format: shown })
+    : "";
 
   /* ----------------------------------------------------------- the list */
 
@@ -267,34 +243,6 @@ export function MonthPage({ width, height, top, active }: PageProps) {
     active,
   });
   const to = (href: string) => () => router.push(href as Href);
-
-  function describe(tx: TransactionWithCategory): {
-    name: string;
-    detail: string;
-  } {
-    const state = states.get(tx.id);
-    const note = tx.note?.trim();
-    return {
-      name: note || tx.categories.name,
-      detail: [
-        state ? t(FULFILMENT_STATE_KEY[state]) : null,
-        // Money that moved in another month than the one it counts for.
-        isMovedRow(tx)
-          ? t(
-              bringsMoneyIn(tx.categories)
-                ? "ledger.receivedOn"
-                : "ledger.paidOn",
-              { date: formatDayMonth(tx.cash_on!, locale) },
-            )
-          : null,
-        note ? tx.categories.name : null,
-        // With several current accounts, which one it came from.
-        entries?.accounts?.names[entries.accounts.of[tx.id] ?? ""] ?? null,
-      ]
-        .filter(Boolean)
-        .join(" · "),
-    };
-  }
 
   return (
     <View className="absolute inset-0" pointerEvents="box-none">
@@ -450,72 +398,23 @@ export function MonthPage({ width, height, top, active }: PageProps) {
                       />
                     </View>
                   );
-                case "planned": {
-                  const { occurrence } = item;
+                case "planned":
                   return (
-                    <PressRow
-                      label={`${occurrence.name || occurrence.categoryName}, ${t(occurrence.awaited ? "ledger.awaited" : "ledger.planned")}`}
-                      onPress={() => setOpenPlanned(occurrence)}
-                    >
-                      <PageRow
-                        surface={colors.sheet}
-                        faint
-                        name={occurrence.name || occurrence.categoryName}
-                        detail={[
-                          occurrence.awaited
-                            ? t("ledger.awaited")
-                            : formatDayMonth(occurrence.occurredOn, locale),
-                          plannedOccurrenceNote(occurrence, t, locale),
-                        ]
-                          .filter(Boolean)
-                          .join(" · ")}
-                        amount={`${amountSign(occurrence.categoryType)}${format(occurrence.amount)}`}
-                      />
-                    </PressRow>
+                    <PlannedRow
+                      occurrence={item.occurrence}
+                      onPress={() => setOpenPlanned(item.occurrence)}
+                    />
                   );
-                }
-                case "tx": {
-                  const { tx } = item;
-                  const { name, detail } = describe(tx);
+                case "tx":
                   return (
-                    <SwipeRow
-                      id={tx.id}
-                      label={t("ledger.editRow", { name })}
-                      ground={colors.sheet.ground}
-                      onEdit={() => setEditing(tx)}
-                      onRemove={() => void remove(tx)}
-                    >
-                      <PageRow
-                        surface={colors.sheet}
-                        name={name}
-                        detail={detail}
-                        amount={`${amountSign(tx.categories.type)}${format(Number(tx.amount))}`}
-                        mark={
-                          <>
-                            {tx.split_group ? (
-                              <Ionicons
-                                name="git-branch-outline"
-                                size={14}
-                                color={colors.sheet.soft}
-                                accessibilityLabel={t("transaction.splitMark")}
-                              />
-                            ) : null}
-                            {tx.receipt_path ? (
-                              <Ionicons
-                                name="attach-outline"
-                                size={14}
-                                color={colors.sheet.soft}
-                                accessibilityLabel={t(
-                                  "transaction.receiptMark",
-                                )}
-                              />
-                            ) : null}
-                          </>
-                        }
-                      />
-                    </SwipeRow>
+                    <EntryRow
+                      tx={item.tx}
+                      state={states.get(item.tx.id)}
+                      accounts={entries?.accounts}
+                      onEdit={() => setEditing(item.tx)}
+                      onRemove={() => void remove(item.tx)}
+                    />
                   );
-                }
               }
             }}
           />

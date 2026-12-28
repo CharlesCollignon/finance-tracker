@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Pressable, Switch, View } from "react-native";
+import { Pressable, useWindowDimensions, View } from "react-native";
 
 import type { Category, CategoryType } from "@finance/core/types/database";
 
@@ -7,15 +7,24 @@ import { KIND_INK } from "@/components/add/kind-ink";
 import { KindSwitch } from "@/components/add/KindSwitch";
 import { CATEGORY_ICONS, CategoryGlyph } from "@/components/CategoryIcon";
 import {
+  DangerAction,
   EntrySheet,
   Field,
   SaveButton,
 } from "@/components/sheet/EntrySheet";
+import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { Text } from "@/components/ui/Text";
-import { upsertCategory } from "@/lib/mutations";
+import { ToggleRow } from "@/components/ui/ToggleRow";
+import { useDeletedToast } from "@/hooks/useDeletedToast";
+import {
+  deleteCategory,
+  setCategoryArchived,
+  upsertCategory,
+} from "@/lib/mutations";
 import { useToast } from "@/providers/ToastProvider";
 import { useT } from "@/providers/LocaleProvider";
+import { PAGE } from "@/theme/pages";
 import { ICON } from "@/theme/tokens";
 import { useThemeColors } from "@/theme/useThemeColors";
 
@@ -62,7 +71,10 @@ const COUNTS_HINT = {
   investment: "categories.countsHintInvestment",
 } as const satisfies Record<CategoryType, string>;
 
-/** Create or rename a category, pick its type, icon and summary behaviour. */
+/**
+ * Create or rename a category, pick its type, icon and summary behaviour;
+ * one that exists is put away or deleted from here too.
+ */
 export function CategoryFormSheet({
   open,
   category,
@@ -70,7 +82,9 @@ export function CategoryFormSheet({
 }: CategoryFormSheetProps) {
   const t = useT();
   const { toast } = useToast();
+  const toastDeleted = useDeletedToast();
   const colors = useThemeColors();
+  const { width } = useWindowDimensions();
   const isEditing = category !== null;
   const [name, setName] = useState(category?.name ?? "");
   const [type, setType] = useState<CategoryType>(category?.type ?? "expense");
@@ -101,7 +115,39 @@ export function CategoryFormSheet({
     onClose();
   }
 
-  const ink = colors[KIND_INK[type]];
+  async function handleArchive(current: Category) {
+    setPending(true);
+    const result = await setCategoryArchived(current.id, !current.archived);
+    setPending(false);
+    if (result.error) {
+      toast(result.error, "error");
+      return;
+    }
+    toast(
+      t(
+        current.archived
+          ? "categories.restoredToast"
+          : "categories.archivedToast",
+      ),
+    );
+    onClose();
+  }
+
+  async function handleDelete(current: Category) {
+    setPending(true);
+    const result = await deleteCategory(current.id);
+    setPending(false);
+    if (!result.success) {
+      toast(result.error, "error");
+      return;
+    }
+    toastDeleted(t("categories.deleted"), result.undo);
+    onClose();
+  }
+
+  const ink = KIND_INK[type];
+  // Six to a line, to the sheet's own margins.
+  const iconSize = Math.floor((width - PAGE.gutter * 2 - 5 * 8) / 6);
 
   return (
     <EntrySheet
@@ -111,7 +157,6 @@ export function CategoryFormSheet({
         isEditing ? t("categories.editCategory") : t("categories.newCategory")
       }
       closeLabel={t("categories.close")}
-      ink={ink}
       footer={
         <SaveButton
           label={
@@ -128,7 +173,7 @@ export function CategoryFormSheet({
     >
       {/* What the category will look like wherever it is listed, as it is
           being made: its glyph on a disc in its kind's colour, its name. */}
-      <View className="items-center gap-2.5 pb-2 pt-5">
+      <View className="items-center gap-3 pt-3">
         <View
           className="h-16 w-16 items-center justify-center rounded-[22px]"
           style={{ backgroundColor: ink }}
@@ -136,18 +181,20 @@ export function CategoryFormSheet({
           <CategoryGlyph icon={icon} color={colors.background} size={ICON.hero} />
         </View>
         <Text
-          numberOfLines={1}
-          className={name.trim() ? "font-semibold" : "font-semibold text-muted-foreground"}
-          style={{ fontSize: 20 }}
+          className={
+            name.trim()
+              ? "text-center font-semibold"
+              : "text-center font-semibold text-muted-foreground"
+          }
+          style={{ fontSize: 20, lineHeight: 26 }}
         >
           {name.trim() || t("categories.namePlaceholder")}
         </Text>
       </View>
 
-      <View className="mt-4 gap-4">
+      <View className="gap-6 pb-2 pt-4">
         <Field label={t("categories.name")}>
           <Input
-            tone="sheet"
             value={name}
             onChangeText={setName}
             placeholder={t("categories.namePlaceholder")}
@@ -170,9 +217,11 @@ export function CategoryFormSheet({
                   accessibilityState={{ selected }}
                   onPress={() => setIcon(selected ? null : key)}
                   style={{
+                    width: iconSize,
+                    height: iconSize,
                     backgroundColor: selected ? ink : `${colors.foreground}0f`,
                   }}
-                  className="h-12 w-12 items-center justify-center rounded-2xl active:opacity-70"
+                  className="items-center justify-center rounded-control active:opacity-70"
                 >
                   <CategoryGlyph
                     icon={key}
@@ -184,25 +233,37 @@ export function CategoryFormSheet({
           </View>
         </Field>
 
-        <View className="flex-row items-start gap-3 pt-3">
-          <View className="flex-1">
-            <Text className="font-medium">
-              {t("categories.countsTowardBudget")}
-            </Text>
-            <Text variant="muted" className="mt-0.5 text-xs">
-              {t(COUNTS_HINT[type])}
-            </Text>
+        <ToggleRow
+          label={t("categories.countsTowardBudget")}
+          hint={t(COUNTS_HINT[type])}
+          value={countsToward}
+          onChange={setCountsToward}
+          ink={ink}
+        />
+
+        {category ? (
+          <View className="gap-4">
+            <Button
+              label={t(
+                category.archived
+                  ? "categories.restoreNamed"
+                  : "categories.archiveNamed",
+                { name: category.name },
+              )}
+              variant="secondary"
+              disabled={pending}
+              onPress={() => void handleArchive(category)}
+            />
+            <DangerAction
+              label={t("categories.deleteNamed", { name: category.name })}
+              explanation={t("categories.deleteWarning")}
+              confirmLabel={t("categories.confirmDelete")}
+              cancelLabel={t("common.cancel")}
+              pending={pending}
+              onConfirm={() => void handleDelete(category)}
+            />
           </View>
-          <Switch
-            accessibilityLabel={t("categories.countsTowardBudget")}
-            value={countsToward}
-            onValueChange={(next) => {
-              setCountsToward(next);
-            }}
-            trackColor={{ false: colors.secondary, true: ink }}
-            thumbColor={countsToward ? colors.background : colors.foreground}
-          />
-        </View>
+        ) : null}
       </View>
     </EntrySheet>
   );

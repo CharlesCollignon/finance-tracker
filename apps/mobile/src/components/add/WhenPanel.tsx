@@ -1,9 +1,9 @@
 import { useState } from "react";
-import { Pressable, ScrollView, Switch, View } from "react-native";
+import { ScrollView, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 
 import { formatOccurrenceDates } from "@finance/core/apply-recurring";
-import { shiftIsoDate, todayIsoLocal } from "@finance/core/constants";
+import { capitalised, shiftIsoDate, todayIsoLocal } from "@finance/core/constants";
 import {
   ENTRY_RHYTHMS,
   offersAdvance,
@@ -18,12 +18,15 @@ import type { CategoryType } from "@finance/core/types/database";
 
 import { DateField } from "@/components/ui/DateField";
 import { Input } from "@/components/ui/Input";
+import { Press } from "@/components/ui/Press";
+import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import { Text } from "@/components/ui/Text";
+import { ToggleRow } from "@/components/ui/ToggleRow";
 import { useLocale, useT } from "@/providers/LocaleProvider";
 import { ICON } from "@/theme/tokens";
 import { useThemeColors } from "@/theme/useThemeColors";
 
-import { Chip, DayCells, Segmented } from "./choices";
+import { Chip, DayCells } from "./choices";
 import { KIND_INK } from "./kind-ink";
 
 export interface WhenState {
@@ -72,8 +75,7 @@ export function WhenPanel({
   pastThisMonth,
 }: WhenPanelProps) {
   const t = useT();
-  const colors = useThemeColors();
-  const ink = colors[KIND_INK[kind]];
+  const ink = KIND_INK[kind];
   const [showMore, setShowMore] = useState(
     value.startsOn !== "" || value.endsOn !== "",
   );
@@ -84,11 +86,11 @@ export function WhenPanel({
       showsVerticalScrollIndicator={false}
       contentContainerStyle={{ paddingBottom: 12 }}
     >
-      <Segmented
+      <SegmentedControl
         label={t("entry.when")}
         value={value.recurring ? "repeats" : "once"}
         onChange={(answer) => onChange({ recurring: answer === "repeats" })}
-        options={[
+        segments={[
           { value: "once", label: t("entry.once") },
           { value: "repeats", label: t("entry.repeats") },
         ]}
@@ -137,7 +139,7 @@ function Recurring({
   const advance = offersAdvance(entryKind, state.rhythm);
 
   return (
-    <View className="mt-4 gap-4">
+    <View className="mt-5 gap-6">
       <View
         accessibilityRole="radiogroup"
         accessibilityLabel={t("recurring.rhythm")}
@@ -207,7 +209,7 @@ function Recurring({
 
       <View>
         <ToggleRow
-          title={t("recurring.amountVaries")}
+          label={t("recurring.amountVaries")}
           hint={t("recurring.amountVariesHint")}
           value={state.amountVaries}
           onChange={(amountVaries) => change({ amountVaries })}
@@ -216,7 +218,7 @@ function Recurring({
 
         {advance ? (
           <ToggleRow
-            title={t("recurring.advance")}
+            label={t("recurring.advance")}
             hint={t("recurring.advanceHint")}
             value={state.withAdvance}
             onChange={(withAdvance) => change({ withAdvance })}
@@ -230,7 +232,6 @@ function Recurring({
                   keyboardType="decimal-pad"
                   placeholder={t("recurring.advanceAmount")}
                   accessibilityLabel={t("recurring.advanceAmount")}
-                  tone="sheet"
                 />
                 <Stepper
                   label={t("recurring.advanceDay")}
@@ -244,7 +245,7 @@ function Recurring({
 
         {past.length > 0 ? (
           <ToggleRow
-            title={t("recurring.startThisMonth")}
+            label={t("recurring.startThisMonth")}
             hint={t("recurring.startThisMonthHint", {
               count: past.length,
               dates: formatOccurrenceDates(past, locale),
@@ -256,13 +257,13 @@ function Recurring({
         ) : null}
       </View>
 
-      <Pressable
+      <Press
         accessibilityRole="button"
         accessibilityState={{ expanded: more }}
         onPress={onToggleMore}
-        className="min-h-10 flex-row items-center gap-1.5 self-start"
+        className="min-h-11 flex-row items-center gap-1.5 self-start"
       >
-        <Text className="text-[13px] font-medium">
+        <Text className="font-medium">
           {more ? t("entry.fewerOptions") : t("entry.moreOptions")}
         </Text>
         <Ionicons
@@ -270,11 +271,11 @@ function Recurring({
           size={ICON.sm}
           color={colors.foreground}
         />
-      </Pressable>
+      </Press>
 
       {more ? (
         <View className="gap-3">
-          <Text variant="muted" className="text-xs">
+          <Text variant="muted">
             {t("recurring.activePeriodNote")}
           </Text>
           <DateField
@@ -314,7 +315,7 @@ function Once({
     { date: shiftIsoDate(today, -2), label: t("entry.dayBefore") },
   ];
   return (
-    <View className="mt-4 gap-4">
+    <View className="mt-5 gap-5">
       <View className="flex-row flex-wrap gap-2">
         {quick.map((option) => (
           <Chip
@@ -377,38 +378,39 @@ function MonthGrid({
 
   return (
     <View>
-      <View className="mb-1 flex-row items-center justify-between">
-        <Pressable
+      <View className="mb-3 flex-row items-center justify-between">
+        <Press
           accessibilityRole="button"
           accessibilityLabel={t("common.previousMonth")}
           onPress={() => step(-1)}
           hitSlop={8}
-          className="h-9 w-9 items-center justify-center"
+          className="h-11 w-11 items-center justify-center rounded-full bg-well"
         >
           <Ionicons name="chevron-back" size={ICON.lg} color={colors.foreground} />
-        </Pressable>
-        <Text className="text-sm font-semibold">
-          {`${monthLong(shown.month, locale)} ${shown.year}`}
+        </Press>
+        <Text className="text-lg font-semibold">
+          {capitalised(`${monthLong(shown.month, locale)} ${shown.year}`)}
         </Text>
-        <Pressable
+        <Press
           accessibilityRole="button"
           accessibilityLabel={t("common.nextMonth")}
           accessibilityState={{ disabled: isCurrent }}
           disabled={isCurrent}
           onPress={() => step(1)}
           hitSlop={8}
-          className="h-9 w-9 items-center justify-center"
+          className="h-11 w-11 items-center justify-center rounded-full bg-well"
           style={{ opacity: isCurrent ? 0.3 : 1 }}
         >
           <Ionicons name="chevron-forward" size={ICON.lg} color={colors.foreground} />
-        </Pressable>
+        </Press>
       </View>
       <View className="mb-1 flex-row">
         {weekdayShortMondayFirst(locale).map((name) => (
           <Text
             key={name}
             variant="muted"
-            className="flex-1 text-center text-[11px]"
+            maxFontSizeMultiplier={1.2}
+            className="flex-1 text-center text-[13px]"
           >
             {name}
           </Text>
@@ -438,50 +440,10 @@ function Section({
   children: React.ReactNode;
 }) {
   return (
-    <View className="gap-2">
-      <Text className="text-xs font-semibold text-muted-foreground">
+    <View className="gap-2.5">
+      <Text className="text-sm font-medium text-muted-foreground">
         {title}
       </Text>
-      {children}
-    </View>
-  );
-}
-
-function ToggleRow({
-  title,
-  hint,
-  value,
-  onChange,
-  ink,
-  children,
-}: {
-  title: string;
-  hint: string;
-  value: boolean;
-  onChange: (value: boolean) => void;
-  ink: string;
-  children?: React.ReactNode;
-}) {
-  const colors = useThemeColors();
-  return (
-    <View className="py-3">
-      <View className="flex-row items-start gap-3">
-        <View className="flex-1">
-          <Text className="font-medium">{title}</Text>
-          <Text variant="muted" className="mt-0.5 text-xs">
-            {hint}
-          </Text>
-        </View>
-        <Switch
-          accessibilityLabel={title}
-          value={value}
-          onValueChange={(next) => {
-            onChange(next);
-          }}
-          trackColor={{ false: colors.secondary, true: ink }}
-          thumbColor={value ? colors.background : colors.foreground}
-        />
-      </View>
       {children}
     </View>
   );
@@ -503,30 +465,30 @@ function Stepper({
   };
   return (
     <View className="flex-row items-center justify-between">
-      <Text className="text-sm">{label}</Text>
+      <Text className="shrink">{label}</Text>
       <View className="flex-row items-center gap-1">
-        <Pressable
+        <Press
           accessibilityRole="button"
           accessibilityLabel={`${label} −1`}
           onPress={() => set(value - 1)}
-          className="h-10 w-10 items-center justify-center rounded-full bg-well"
+          className="h-11 w-11 items-center justify-center rounded-full bg-well"
         >
           <Ionicons name="remove" size={ICON.md} color={colors.foreground} />
-        </Pressable>
+        </Press>
         <Text
           accessibilityLabel={`${label} ${value}`}
           className="w-10 text-center font-semibold tabular-nums"
         >
           {value}
         </Text>
-        <Pressable
+        <Press
           accessibilityRole="button"
           accessibilityLabel={`${label} +1`}
           onPress={() => set(value + 1)}
-          className="h-10 w-10 items-center justify-center rounded-full bg-well"
+          className="h-11 w-11 items-center justify-center rounded-full bg-well"
         >
           <Ionicons name="add" size={ICON.md} color={colors.foreground} />
-        </Pressable>
+        </Press>
       </View>
     </View>
   );

@@ -13,9 +13,9 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { Orb } from "@/components/Orb";
 import { PageTiles, type PageTile } from "@/components/pages/parts";
+import { SHEET_VEIL } from "@/components/sheet/EntrySheet";
 import { Press } from "@/components/ui/Press";
 import { SheetDragHandle, SheetPanel } from "@/components/ui/SheetDrag";
-import { SheetGrabber } from "@/components/ui/SheetGrabber";
 import { Text } from "@/components/ui/Text";
 import { useNouveautes } from "@/lib/nouveautes";
 import { useAuth } from "@/providers/AuthProvider";
@@ -231,7 +231,7 @@ function OrbMenu({
         style={{
           flex: 1,
           justifyContent: "flex-end",
-          backgroundColor: "rgba(0,0,0,0.55)",
+          backgroundColor: SHEET_VEIL,
         }}
       >
         <Pressable
@@ -250,8 +250,10 @@ function OrbMenu({
             paddingTop: 12,
           }}
         >
-          <SheetGrabber />
           <SheetDragHandle>
+            <View className="items-center pb-4">
+              <View className="h-1 w-9 rounded-full bg-hairline-strong" />
+            </View>
             <PageTiles tiles={tiles} ground={raised} ink={sheet.ink} />
             {checked ? (
               <Text

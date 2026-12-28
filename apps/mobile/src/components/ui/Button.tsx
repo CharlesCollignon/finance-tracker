@@ -110,7 +110,11 @@ export function Button({
     >
       {leading}
       <Text
-        className={cn("font-semibold", LABEL[variant], LABEL_SIZE[size])}
+        className={cn(
+          "shrink text-center font-semibold",
+          LABEL[variant],
+          LABEL_SIZE[size],
+        )}
         style={[TRIM, sansWeightFace("font-semibold")]}
       >
         {label}

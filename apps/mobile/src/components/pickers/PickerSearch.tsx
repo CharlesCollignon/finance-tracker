@@ -24,7 +24,7 @@ export function PickerSearch({
   const colors = useThemeColors();
 
   return (
-    <View className="h-11 flex-row items-center gap-2 rounded-full bg-well px-3.5">
+    <View className="h-14 flex-row items-center gap-2.5 rounded-full bg-well px-5">
       <Ionicons
         name="search-outline"
         size={ICON.md}
@@ -39,7 +39,7 @@ export function PickerSearch({
         returnKeyType="search"
         autoCorrect={false}
         style={FIELD_TEXT}
-        className="h-12 flex-1 py-0 text-foreground"
+        className="h-14 flex-1 py-0 text-foreground"
       />
       {value ? (
         <Pressable

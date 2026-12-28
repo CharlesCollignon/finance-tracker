@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { Pressable, View } from "react-native";
+import { useState, type ComponentProps } from "react";
+import { View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import Animated, { useReducedMotion } from "react-native-reanimated";
 
@@ -13,17 +13,23 @@ import {
   type BankId,
   type StatementBlock,
 } from "@finance/core/statement";
+import { PHONE_PALETTE } from "@finance/core/phone-palettes";
 import type { StatementOutcome } from "@finance/core/validations/statements";
 import type { FileAccount } from "@finance/data/statements";
 
+import { PageRow } from "@/components/pages/parts";
 import { ChoiceChips } from "@/components/pickers/ChoiceChips";
 import { useTweenedCount } from "@/components/review/useTweenedCount";
+import { EntrySheet, Field } from "@/components/sheet/EntrySheet";
+import { ChoiceRow } from "@/components/ui/ChoiceRow";
 import { Input } from "@/components/ui/Input";
+import { Section } from "@/components/ui/Section";
 import { Text } from "@/components/ui/Text";
+import { TileRow } from "@/components/ui/TileRow";
 import { useLocale, useT } from "@/providers/LocaleProvider";
 import { ICON } from "@/theme/tokens";
 import { useThemeColors } from "@/theme/useThemeColors";
-import { FADE_IN, FADE_OUT, LAYOUT } from "@/components/motion/fade";
+import { FADE_IN } from "@/components/motion/fade";
 
 export interface BlockChoice {
   account: AccountChoice;
@@ -53,7 +59,7 @@ function FigureLine({ label, count, strong }: { label: Figure; count: number; st
   const t = useT();
   const shown = useTweenedCount(count);
   return (
-    <Text className={strong ? "text-sm font-medium" : "text-sm text-muted-foreground"}>
+    <Text className={strong ? "text-lg font-semibold" : "text-base text-muted-foreground"}>
       {t(label, { count: shown })}
     </Text>
   );
@@ -69,60 +75,70 @@ const LISTED_LINES = 150;
 
 /**
  * The lines as read — day, words, amount — for the person to see before
- * importing: a PDF's or a picture's reading is best looked at once. Folded
- * away until asked for.
+ * importing: a PDF's or a picture's reading is best looked at once. In a
+ * sheet of their own, so the screen stays the questions and the button.
  */
 function ReadLines({ block, direction }: { block: StatementBlock; direction: "out" | "in" }) {
   const t = useT();
   const locale = useLocale();
-  const colors = useThemeColors();
-  const reduceMotion = useReducedMotion();
   const [open, setOpen] = useState(false);
   const shown = block.lines.slice(0, LISTED_LINES);
   return (
-    <Animated.View layout={reduceMotion ? undefined : LAYOUT} className="gap-2">
-      <Pressable
-        accessibilityRole="button"
-        accessibilityState={{ expanded: open }}
-        onPress={() => setOpen((current) => !current)}
-        className="min-h-11 flex-row items-center gap-1.5 self-start"
-      >
-        <Text variant="muted" className="font-medium">
-          {open ? t("statements.hideLines") : t("statements.showLines")}
-        </Text>
-        <Ionicons name={open ? "chevron-up" : "chevron-down"} size={ICON.sm} color={colors.mutedForeground} />
-      </Pressable>
+    <>
+      <TileRow
+        name={t("statements.showLines")}
+        value={String(block.lines.length)}
+        onPress={() => setOpen(true)}
+      />
       {open ? (
-        <Animated.View
-          entering={reduceMotion ? undefined : FADE_IN}
-          exiting={reduceMotion ? undefined : FADE_OUT}
-          className="rounded-control bg-well"
+        <EntrySheet
+          title={t("statements.lines", { count: block.lines.length })}
+          closeLabel={t("common.close")}
+          onClose={() => setOpen(false)}
+          tall
         >
-          {shown.map((line) => {
-            const out = block.signUnknown ? direction === "out" : line.creditDebitIndicator === "DBIT";
-            const amount = Number(line.amount);
-            return (
-              <View key={line.id} className="flex-row items-baseline gap-3 px-3 py-2">
-                <Text variant="micro" className="w-14">
-                  {line.bookingDate ? formatDayMonth(line.bookingDate, locale) : ""}
-                </Text>
-                <Text numberOfLines={1} className="flex-1 text-sm">
-                  {line.remittanceInformation ?? line.creditorName ?? line.debtorName ?? "—"}
-                </Text>
-                <Text className="text-sm" style={out ? undefined : { color: colors.success }}>
-                  {formatCurrency(out ? -amount : amount, block.currency as CurrencyCode, locale)}
-                </Text>
-              </View>
-            );
-          })}
-          {block.lines.length > shown.length ? (
-            <Text variant="micro" className="px-3 py-2">
-              {t("statements.moreLines", { count: block.lines.length - shown.length })}
-            </Text>
-          ) : null}
-        </Animated.View>
+          <View className="pb-2">
+            {shown.map((line) => {
+              const out = block.signUnknown ? direction === "out" : line.creditDebitIndicator === "DBIT";
+              const amount = Number(line.amount);
+              return (
+                <PageRow
+                  key={line.id}
+                  surface={PHONE_PALETTE.sheet}
+                  name={line.remittanceInformation ?? line.creditorName ?? line.debtorName ?? "—"}
+                  detail={line.bookingDate ? formatDayMonth(line.bookingDate, locale) : null}
+                  amount={formatCurrency(out ? -amount : amount, block.currency as CurrencyCode, locale)}
+                  gain={!out}
+                />
+              );
+            })}
+            {block.lines.length > shown.length ? (
+              <Text variant="muted" className="py-3">
+                {t("statements.moreLines", { count: block.lines.length - shown.length })}
+              </Text>
+            ) : null}
+          </View>
+        </EntrySheet>
       ) : null}
-    </Animated.View>
+    </>
+  );
+}
+
+/** One thing said about the reading, with the mark that says which kind. */
+function Remark({
+  icon,
+  tint,
+  children,
+}: {
+  icon: ComponentProps<typeof Ionicons>["name"];
+  tint: string;
+  children: string;
+}) {
+  return (
+    <View className="flex-row items-start gap-3">
+      <Ionicons name={icon} size={ICON.lg} color={tint} style={{ marginTop: 1 }} />
+      <Text className="min-w-0 flex-1">{children}</Text>
+    </View>
   );
 }
 
@@ -174,172 +190,154 @@ export function BlockCard({
       ] as [Figure, number][]).filter(([, count]) => count > 0)
     : [];
 
+  const title = alerts
+    ? t("statements.mailAlertsOf", { bank: bank ? BANK_NAMES[bank] : t("statements.mailYourBank") })
+    : bank
+      ? t("statements.statementOf", { bank: BANK_NAMES[bank] })
+      : t("statements.statement");
+  const lines = t("statements.lines", { count: block.lines.length });
+  const span =
+    block.from && block.to
+      ? block.from === block.to
+        ? t("statements.onDay", { day: dayOf(block.from, locale, true) })
+        : t("statements.period", {
+            from: dayOf(block.from, locale, !sameYear),
+            to: dayOf(block.to, locale, true),
+          })
+      : null;
+
   return (
-    <Animated.View
-      entering={reduceMotion ? undefined : FADE_IN}
-      className="gap-4 rounded-card bg-card p-card"
-    >
-      <View className="flex-row items-start gap-3">
-        <View className="h-10 w-10 items-center justify-center rounded-full bg-muted">
-          <Ionicons name="business-outline" size={ICON.lg} color={colors.foreground} />
-        </View>
-        <View className="flex-1 gap-1">
-          <Text variant="head">
-            {alerts
-              ? t("statements.mailAlertsOf", { bank: bank ? BANK_NAMES[bank] : t("statements.mailYourBank") })
-              : bank
-                ? t("statements.statementOf", { bank: BANK_NAMES[bank] })
-                : t("statements.statement")}
-          </Text>
-          <Text variant="muted">
-            {tail ? `${tail} · ` : ""}
-            {t("statements.lines", { count: block.lines.length })}
-            {block.from && block.to
-              ? ` ${
-                  block.from === block.to
-                    ? t("statements.onDay", { day: dayOf(block.from, locale, true) })
-                    : t("statements.period", {
-                        from: dayOf(block.from, locale, !sameYear),
-                        to: dayOf(block.to, locale, true),
-                      })
-                }`
-              : ""}
-          </Text>
-        </View>
-      </View>
+    <Animated.View entering={reduceMotion ? undefined : FADE_IN}>
+      <Section
+        title={tail ? `${title} ${tail}` : title}
+        detail={span ? `${lines} ${span}` : lines}
+        gap={24}
+      >
+        {readByAi || block.check || known ? (
+          <View className="gap-3">
+            {readByAi ? (
+              <Remark icon="sparkles" tint={colors.foreground}>
+                {t("statements.readByAi")}
+              </Remark>
+            ) : null}
+            {block.check?.ok ? (
+              <Remark icon="shield-checkmark" tint={colors.success}>
+                {t("statements.checkOk")}
+              </Remark>
+            ) : block.check ? (
+              <Remark icon="alert-circle" tint={colors.warning}>
+                {t("statements.checkOff", {
+                  gap: formatCurrency(Math.abs(Number(block.check.gap)), block.currency as CurrencyCode, locale),
+                })}
+              </Remark>
+            ) : null}
+            {known ? (
+              <Remark icon="checkmark-circle" tint={colors.success}>
+                {`${known.label}, ${t("statements.accountKnown").toLocaleLowerCase(locale)}`}
+              </Remark>
+            ) : null}
+          </View>
+        ) : null}
 
-      {readByAi ? (
-        <View className="flex-row items-start gap-2">
-          <Ionicons name="sparkles" size={ICON.md} color={colors.primary} />
-          <Text className="flex-1 text-sm leading-5">{t("statements.readByAi")}</Text>
-        </View>
-      ) : null}
-      {block.check?.ok ? (
-        <Animated.View
-          entering={reduceMotion ? undefined : FADE_IN}
-          className="flex-row items-start gap-2"
-        >
-          <Ionicons name="shield-checkmark" size={ICON.md} color={colors.success} />
-          <Text className="flex-1 text-sm leading-5">{t("statements.checkOk")}</Text>
-        </Animated.View>
-      ) : block.check ? (
-        <View className="flex-row items-start gap-2">
-          <Ionicons name="alert-circle" size={ICON.md} color={colors.warning} />
-          <Text className="flex-1 text-sm leading-5">
-            {t("statements.checkOff", {
-              gap: formatCurrency(Math.abs(Number(block.check.gap)), block.currency as CurrencyCode, locale),
-            })}
-          </Text>
-        </View>
-      ) : null}
-
-      {known ? (
-        <View className="flex-row items-center gap-2">
-          <Ionicons name="checkmark-circle" size={ICON.md} color={colors.success} />
-          <Text className="flex-1 text-sm">
-            {known.label} · {t("statements.accountKnown")}
-          </Text>
-        </View>
-      ) : (
-        <View className="gap-3">
-          {accounts.length > 0 ? (
-            <View className="gap-2">
-              <Text className="text-sm font-medium">{t("statements.accountPick")}</Text>
-              <ChoiceChips
-                label={t("statements.accountPick")}
-                options={[
-                  ...accounts.map((account) => ({ value: account.providerAccountId, label: account.label })),
-                  { value: "new", label: t("statements.accountNew") },
-                ]}
-                value={current}
-                onChange={(value) =>
-                  onChoice({
-                    ...choice,
-                    account:
-                      value === "new"
-                        ? initialAccountChoice(block, bank, [], t("statements.accountMine"))
-                        : { kind: "existing", providerAccountId: value },
-                  })
+        {!known && accounts.length > 0 ? (
+          <Field label={t("statements.accountPick")}>
+            <View accessibilityRole="radiogroup" className="gap-2">
+              {[
+                ...accounts.map((account) => ({ value: account.providerAccountId, label: account.label })),
+                { value: "new", label: t("statements.accountNew") },
+              ].map((option) => (
+                <ChoiceRow
+                  key={option.value}
+                  label={option.label}
+                  selected={option.value === current}
+                  onPress={() =>
+                    onChoice({
+                      ...choice,
+                      account:
+                        option.value === "new"
+                          ? initialAccountChoice(block, bank, [], t("statements.accountMine"))
+                          : { kind: "existing", providerAccountId: option.value },
+                    })
+                  }
+                />
+              ))}
+            </View>
+          </Field>
+        ) : null}
+        {!known && choice.account.kind === "new" ? (
+          <>
+            <Field label={t("statements.accountName")}>
+              <Input
+                value={choice.account.label}
+                maxLength={80}
+                accessibilityLabel={t("statements.accountName")}
+                onChangeText={(label) =>
+                  choice.account.kind === "new" &&
+                  onChoice({ ...choice, account: { ...choice.account, label } })
                 }
               />
-            </View>
-          ) : null}
-          {choice.account.kind === "new" ? (
-            <View className="gap-3">
-              <View className="gap-1.5">
-                <Text className="text-sm font-medium">{t("statements.accountName")}</Text>
-                <Input
-                  value={choice.account.label}
-                  maxLength={80}
-                  accessibilityLabel={t("statements.accountName")}
-                  onChangeText={(label) =>
-                    choice.account.kind === "new" &&
-                    onChoice({ ...choice, account: { ...choice.account, label } })
-                  }
-                />
-              </View>
-              <View className="gap-2">
-                <Text className="text-sm font-medium">
-                  {t("bankAccounts.roleGroup", {
-                    account: choice.account.label || t("statements.accountMine"),
-                  })}
-                </Text>
-                <ChoiceChips
-                  label={t("bankAccounts.roleGroup", { account: choice.account.label })}
-                  options={[
-                    { value: "spending" as const, label: t("bankAccounts.roleSpending") },
-                    { value: "savings" as const, label: t("bankAccounts.roleSavings") },
-                    // A deferred-debit card's own statement (migration 087).
-                    { value: "card" as const, label: t("bankAccounts.roleCard") },
-                    { value: "ignored" as const, label: t("bankAccounts.roleIgnored") },
-                  ]}
-                  value={choice.account.role}
-                  onChange={(role) =>
-                    choice.account.kind === "new" &&
-                    onChoice({ ...choice, account: { ...choice.account, role } })
-                  }
-                />
-              </View>
-            </View>
-          ) : null}
-        </View>
-      )}
-
-      {block.signUnknown ? (
-        <View className="gap-2">
-          <Text className="text-sm font-medium">{t("statements.signQuestion")}</Text>
-          <ChoiceChips
-            label={t("statements.signQuestion")}
-            options={[
-              { value: "out" as const, label: t("statements.signOut") },
-              { value: "in" as const, label: t("statements.signIn") },
-            ]}
-            value={choice.direction}
-            onChange={(direction) => onChoice({ ...choice, direction })}
-          />
-        </View>
-      ) : null}
-
-      <ReadLines block={block} direction={choice.direction} />
-
-      <View accessibilityLiveRegion="polite" className="min-h-6 gap-1">
-        {outcome && !outcome.kept ? (
-          <Text variant="muted">
-            {choice.account.kind === "new" && choice.account.role === "ignored"
-              ? t("statements.ignoredKept")
-              : t("statements.savingsKept")}
-          </Text>
-        ) : (
-          figures.map(([label, count]) => (
-            <Animated.View
-              key={label}
-              entering={reduceMotion ? undefined : FADE_IN}
+            </Field>
+            <Field
+              label={t("bankAccounts.roleGroup", {
+                account: choice.account.label || t("statements.accountMine"),
+              })}
             >
-              <FigureLine label={label} count={count} strong={label === "statements.waiting"} />
-            </Animated.View>
-          ))
-        )}
-      </View>
+              <ChoiceChips
+                label={t("bankAccounts.roleGroup", { account: choice.account.label })}
+                options={[
+                  { value: "spending" as const, label: t("bankAccounts.roleSpending") },
+                  { value: "savings" as const, label: t("bankAccounts.roleSavings") },
+                  // A deferred-debit card's own statement (migration 087).
+                  { value: "card" as const, label: t("bankAccounts.roleCard") },
+                  { value: "ignored" as const, label: t("bankAccounts.roleIgnored") },
+                ]}
+                value={choice.account.role}
+                onChange={(role) =>
+                  choice.account.kind === "new" &&
+                  onChoice({ ...choice, account: { ...choice.account, role } })
+                }
+              />
+            </Field>
+          </>
+        ) : null}
+
+        {block.signUnknown ? (
+          <Field label={t("statements.signQuestion")}>
+            <ChoiceChips
+              label={t("statements.signQuestion")}
+              fill
+              options={[
+                { value: "out" as const, label: t("statements.signOut") },
+                { value: "in" as const, label: t("statements.signIn") },
+              ]}
+              value={choice.direction}
+              onChange={(direction) => onChoice({ ...choice, direction })}
+            />
+          </Field>
+        ) : null}
+
+        <View className="gap-4">
+          <ReadLines block={block} direction={choice.direction} />
+          <View accessibilityLiveRegion="polite" className="min-h-6 gap-1">
+            {outcome && !outcome.kept ? (
+              <Text variant="muted" className="text-base">
+                {choice.account.kind === "new" && choice.account.role === "ignored"
+                  ? t("statements.ignoredKept")
+                  : t("statements.savingsKept")}
+              </Text>
+            ) : (
+              figures.map(([label, count]) => (
+                <Animated.View
+                  key={label}
+                  entering={reduceMotion ? undefined : FADE_IN}
+                >
+                  <FigureLine label={label} count={count} strong={label === "statements.waiting"} />
+                </Animated.View>
+              ))
+            )}
+          </View>
+        </View>
+      </Section>
     </Animated.View>
   );
 }

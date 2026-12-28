@@ -119,14 +119,11 @@ export const fr: Messages = {
     securitySection: "Sécurité",
     securityFooterWeb:
       "Connexion sans mot de passe, liée à ce site et stockée sur votre appareil.",
-    appUnlock: "Déverrouillage",
     unlockWithBiometrics: "Déverrouiller par biométrie",
     passkeys: "Clés d'accès",
     notificationsSection: "Notifications",
     notificationsFooterWeb:
       "Le premier interrupteur ne concerne que ce navigateur. Les autres valent pour tous vos appareils.",
-    notificationsFooterMobile:
-      "Le premier interrupteur ne concerne que ce téléphone. Les autres valent pour tous vos appareils.",
     onThisPhone: "Sur ce téléphone",
     helpSection: "Aide",
     feedback: "Envoyer un retour",
@@ -285,7 +282,6 @@ export const fr: Messages = {
     },
     add: "Ajouter",
     addTransaction: "Ajouter une opération",
-    importCsvShort: "Importer un CSV",
     clearSearch: "Effacer la recherche",
     allTypes: "Tous les types",
     restore: "Remettre",
@@ -297,19 +293,11 @@ export const fr: Messages = {
     },
     skippedBody:
       "Retirées de ce mois. Remettez-en une pour qu'elle compte à nouveau.",
-    review: "Vérifier",
     fillThisMonth: "Remplir ce mois-ci",
-    editHint: "Touchez pour modifier · appui long pour répéter aujourd'hui",
     needsCategory: {
       one: "{count} opération attend une catégorie",
       other: "{count} opérations attendent une catégorie",
     },
-    needsCategoryAction: {
-      one: "{count} opération attend une catégorie. Vérifier",
-      other: "{count} opérations attendent une catégorie. Vérifier",
-    },
-    repeatTitle: "Répéter aujourd'hui\u00A0?",
-    repeatBody: "Ajoute un autre {category} de {amount} daté d'aujourd'hui.",
     repeatConfirm: "Ajouter pour aujourd'hui",
     planned: "À venir",
     awaited: "Pas encore passé",
@@ -723,7 +711,6 @@ export const fr: Messages = {
     blurb: "Ce que vous savez déjà devoir payer, chaque mois.",
     tileLeft: "Reste",
     leftEachMonth: "Reste chaque mois",
-    keptShare: "Vous gardez {percent} de vos revenus",
     ofIncomeBefore: "sur",
     ofIncomeAfter: "de revenus",
     perMonth: "Par mois",
@@ -1021,9 +1008,6 @@ export const fr: Messages = {
     emptyTitle: "Aucun placement suivi pour l'instant",
     emptyBody:
       "Ajoutez ce que vous détenez sur chaque compte pour suivre ce que vous avez versé et ce que ça vaut aujourd'hui.",
-    emptyTitleMobile: "Suivez vos placements",
-    emptyBodyMobile:
-      "Votre PEA, votre compte-titres et vos cryptos, au même endroit.",
     trackBody:
       "Un versement récurrent vers un placement apparaît ici tout seul.",
     addBtcForValue:
@@ -1033,14 +1017,11 @@ export const fr: Messages = {
     returnTitle: "Rendement par an",
     returnBody:
       "Calculé sur chacun de vos versements, à sa date\u00A0: verser un peu chaque mois est comparé équitablement à un gros versement unique.",
-    summaryTitle: "Vos placements",
-    summarySavings: "+ {amount} sur vos livrets · {total} en tout",
     contributionStreak: {
       one: "{count} mois de versement",
       other: "{count} mois de versements d'affilée",
     },
     nextContributionOn: "Prochain versement\u00A0: {date} · {amount}",
-    inWallet: "Dans votre {wallet}",
     priceMove: "Cours sur la période\u00A0: {change}",
     holdingsTitle: "Toutes vos lignes",
     holdingsBody:
@@ -1158,8 +1139,6 @@ export const fr: Messages = {
     add: "Ajouter",
     done: "Terminé",
     close: "Fermer",
-    filterCategories: "Filtrer les catégories",
-    filterCategoriesPlaceholder: "Filtrer les catégories…",
     taughtIt:
       "Tout ce que l'application reconnaissait déjà est passé directement. Répondre à celles-ci le lui apprend pour la prochaine fois.",
     leaveOut: "Laisser de côté",
@@ -1250,8 +1229,6 @@ export const fr: Messages = {
     inAndOut: "{income} en entrée · {outflow} en sortie",
     selectedDay: "Détail du jour sélectionné",
     noTransactions: "Aucune opération",
-    emptyTitle: "Rien ce jour-là",
-    emptyBodyMobile: "Ajoutez ce qui s'est passé.",
     recurring: "Récurrent",
     all: "Tout",
   },
@@ -1526,7 +1503,6 @@ export const fr: Messages = {
     pickAMonth: "Choisir un mois",
     showYear: "Afficher {year}",
     thisMonth: "Ce mois-ci",
-    backToThisMonth: "Revenir à ce mois-ci",
     previousYear: "Année précédente",
     nextYear: "Année suivante",
     monthClosed: "bilan fait",
@@ -1541,7 +1517,6 @@ export const fr: Messages = {
     save: "Enregistrer",
     loading: "Chargement",
     add: "Ajouter",
-    change: "Modifier",
     remove: "Retirer",
     cancel: "Annuler",
     delete: "Supprimer",
@@ -2826,9 +2801,7 @@ export const fr: Messages = {
     onAccount: "Sur votre compte",
     expectedEnd: "Prévu en fin de mois",
     startedWith: "Au début du mois",
-    endedWith: "À la fin du mois",
     expectedStart: "Prévu au début du mois",
-    netSoFar: "Ce mois-ci à ce jour",
     netByEnd: "D'ici la fin du mois",
     netMonth: "Ce mois-ci",
     netCaption: "Ce qui est entré, moins ce qui est sorti.",
@@ -2859,8 +2832,6 @@ export const fr: Messages = {
     spentMore: "{amount} de plus qu'en {month}",
     spentSame: "Comme en {month}",
     stillToCome: "Encore à venir",
-    plannedThisMonth: "Prévu ce mois-ci",
-    nothingToCome: "Plus rien de prévu ce mois-ci.",
     moreToCome: { one: "+{count} autre", other: "+{count} autres" },
     seeInLedger: "Voir dans le Journal",
     whereItWent: "Où c'est parti",

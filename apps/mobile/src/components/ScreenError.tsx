@@ -33,25 +33,22 @@ export function ScreenError({
   const known = resolved !== null && resolved !== message;
 
   return (
-    <View
-      className="items-center gap-3 rounded-card bg-card p-card"
-    >
+    <View className="items-start gap-2">
       <Ionicons
         name="cloud-offline-outline"
-        size={ICON.lg}
+        size={ICON.hero}
         color={colors.mutedForeground}
       />
-      <Text accessibilityRole="header" className="text-center font-medium">
+      <Text accessibilityRole="header" className="mt-2 text-2xl font-semibold">
         {t("errorPage.title")}
       </Text>
-      <Text variant="muted" className="text-center text-sm">
+      <Text variant="muted" className="mb-3 text-base">
         {known ? resolved : t("errorPage.body")}
       </Text>
       {onRetry ? (
         <Button
           label={t("errorPage.tryAgain")}
           variant="secondary"
-          size="sm"
           onPress={() => onRetry()}
         />
       ) : null}

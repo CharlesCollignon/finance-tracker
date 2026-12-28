@@ -1,20 +1,9 @@
 import { useRef, useState, type ReactNode } from "react";
-import {
-  KeyboardAvoidingView,
-  Platform,
-  Pressable,
-  RefreshControl,
-  ScrollView,
-  TextInput,
-  View,
-} from "react-native";
+import { RefreshControl, ScrollView, View } from "react-native";
 import { useLocalSearchParams, useRouter, type Href } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import * as WebBrowser from "expo-web-browser";
-import Animated, {
-  useReducedMotion,
-  ZoomIn,
-} from "react-native-reanimated";
+import Animated from "react-native-reanimated";
 
 import {
   ENTRAIDE_LIMITS,
@@ -39,14 +28,18 @@ import {
 import { AskMarkdown } from "@/components/AskMarkdown";
 import { HandleField, handleReady } from "@/components/entraide/HandleField";
 import { DecisionNotice, MaskNotice } from "@/components/entraide/Notices";
-import { AuthorLine } from "@/components/entraide/PostCard";
+import { AuthorLine, SolvedMark } from "@/components/entraide/PostCard";
 import { ReportSheet } from "@/components/entraide/ReportSheet";
+import { FADE_IN, LAYOUT } from "@/components/motion/fade";
 import { ReactionRow } from "@/components/ReactionRow";
 import { ScreenError } from "@/components/ScreenError";
+import { EntrySheet, Field, SaveButton } from "@/components/sheet/EntrySheet";
 import { Button } from "@/components/ui/Button";
+import { Composer } from "@/components/ui/Composer";
 import { ConfirmSheet } from "@/components/ui/ConfirmSheet";
 import { Input } from "@/components/ui/Input";
-import { Screen } from "@/components/ui/Screen";
+import { Press } from "@/components/ui/Press";
+import { Screen, ScreenBody, ScreenSheet } from "@/components/ui/Screen";
 import { ScreenSkeleton } from "@/components/ui/Skeleton";
 import { Text } from "@/components/ui/Text";
 import { useRefreshable } from "@/hooks/useRefreshable";
@@ -56,9 +49,9 @@ import { cn } from "@/lib/cn";
 import { useReactions } from "@/lib/nouveautes";
 import { useAuth } from "@/providers/AuthProvider";
 import { useLocale } from "@/providers/LocaleProvider";
+import { PAGE } from "@/theme/pages";
 import { ICON } from "@/theme/tokens";
 import { useThemeColors } from "@/theme/useThemeColors";
-import { FADE_IN, LAYOUT } from "@/components/motion/fade";
 
 /** What is being edited: the question, or one answer. */
 type Editing = { kind: "post" } | { kind: "reply"; id: number } | null;
@@ -121,10 +114,10 @@ function withLocal(
 /**
  * A thread on the phone, read and answered as on the site: the question
  * (or share) and its reactions; the author's own « Modifier » and
- * « Supprimer »; the answers, oldest first, the one the asker marked
- * « Résolu » lifted under the question in gold — a moment rather than a
- * figure. Every change shows at once and is sent after; a refusal puts it
- * back and says why. The answer field stays at the foot of the screen.
+ * « Supprimer »; the answers, oldest first, each on a ground of its own, the
+ * one the asker marked « Résolu » lifted under the question in the accent.
+ * Every change shows at once and is sent after; a refusal puts it back and
+ * says why. The answer field stays at the foot of the screen.
  */
 export default function EntraideThreadScreen() {
   const { thread: param } = useLocalSearchParams<{ thread: string }>();
@@ -133,7 +126,6 @@ export default function EntraideThreadScreen() {
   const copy = entraideCopyFor(locale);
   const router = useRouter();
   const colors = useThemeColors();
-  const reduceMotion = useReducedMotion();
   const { user } = useAuth();
   const userId = user?.id ?? null;
 
@@ -200,24 +192,24 @@ export default function EntraideThreadScreen() {
   if (loading && !data) {
     return (
       <Screen title={copy.hero.title} back={back}>
-        <ScreenSkeleton rows={3} />
+        <ScreenBody>
+          <ScreenSkeleton rows={3} />
+        </ScreenBody>
       </Screen>
     );
   }
   if (!post || !thread) {
     return (
       <Screen title={copy.hero.title} back={back}>
-        <View className="flex-1 justify-center">
+        <ScreenBody>
           {error ? (
             <ScreenError message={error} onRetry={onRefresh} />
           ) : (
-            <View
-              className="rounded-card bg-card p-card"
-            >
-              <Text variant="muted">{copy.thread.missing}</Text>
-            </View>
+            <Text variant="muted" className="text-base">
+              {copy.thread.missing}
+            </Text>
           )}
-        </View>
+        </ScreenBody>
       </Screen>
     );
   }
@@ -334,39 +326,26 @@ export default function EntraideThreadScreen() {
     return null;
   }
 
-  const enter = () => (reduceMotion ? undefined : FADE_IN);
-  const layout = reduceMotion ? undefined : LAYOUT;
-
   const replyItem = (reply: ShownReply, isSolved: boolean) => {
     const target = replyTarget(reply.id);
-    const hidden = reply.status === "hidden";
     if (reply.sending) {
       return (
-        <View className="opacity-60">
-          <ReplyItem
-            reply={reply}
-            when={copy.thread.replying}
-            copy={copy}
-            isSolved={false}
-            canSolve={false}
-            onSolve={() => undefined}
-            notice={null}
-            reactions={null}
-            report={null}
-            own={null}
-            editor={null}
-          />
-        </View>
+        <ReplyItem
+          reply={reply}
+          when={copy.thread.replying}
+          copy={copy}
+          sending
+        />
       );
     }
+    const hidden = reply.status === "hidden";
+    const open = !hidden && !reply.gone;
     return (
       <ReplyItem
         reply={reply}
         when={entraideWhen(reply.createdAt, now, locale)}
         copy={copy}
-        isSolved={isSolved}
-        canSolve={canSolve && !reply.gone && !hidden}
-        onSolve={() => void toggleSolved(reply.id)}
+        solved={isSolved}
         notice={
           hidden ? (
             <DecisionNotice
@@ -375,48 +354,42 @@ export default function EntraideThreadScreen() {
             />
           ) : null
         }
-        reactions={
-          reply.gone || hidden ? null : (
+        marks={
+          open ? (
             <ReactionRow
               kinds={ENTRAIDE_REACTIONS}
               labels={copy.reactions}
               tally={tally(target)}
               onReact={(kind) => say(target, kind)}
               failedText={copy.reactions.failed}
-            />
-          )
-        }
-        report={
-          reply.author.isMine || hidden || reply.gone ? null : (
-            <ReportButton
-              copy={copy}
-              reported={isReported(target)}
-              onPress={() => setReporting(target)}
-            />
-          )
-        }
-        own={
-          reply.author.isMine && !hidden && !reply.gone ? (
-            <OwnActions
-              copy={copy}
-              onEdit={() => setEditing({ kind: "reply", id: reply.id })}
-              onDelete={() => setDeleting(target)}
+              after={
+                reply.author.isMine ? (
+                  <OwnActions
+                    copy={copy}
+                    onEdit={() => setEditing({ kind: "reply", id: reply.id })}
+                    onDelete={() => setDeleting(target)}
+                  />
+                ) : (
+                  <ReportButton
+                    copy={copy}
+                    reported={isReported(target)}
+                    onPress={() => setReporting(target)}
+                  />
+                )
+              }
             />
           ) : null
         }
-        editor={
-          editing?.kind === "reply" && editing.id === reply.id ? (
-            <ReplyEditor
-              reply={reply}
-              copy={copy}
-              onCancel={() => setEditing(null)}
-              onSaved={(body) => {
-                setEditing(null);
-                setLocal((current) => ({
-                  ...current,
-                  replies: new Map(current.replies).set(reply.id, { body }),
-                }));
-              }}
+        solve={
+          canSolve && open ? (
+            <Button
+              label={
+                isSolved ? copy.thread.unmarkSolved : copy.thread.markSolved
+              }
+              variant="secondary"
+              size="sm"
+              className="self-start"
+              onPress={() => void toggleSolved(reply.id)}
             />
           ) : null
         }
@@ -425,22 +398,25 @@ export default function EntraideThreadScreen() {
   };
 
   const postHidden = post.status === "hidden";
+  const postOpen = !postHidden && !post.gone;
+  const edited =
+    editing?.kind === "reply"
+      ? replies.find((reply) => reply.id === editing.id)
+      : undefined;
 
   return (
-    <Screen
-      title={copy.hero.title}
-      back={back}
-      inset="none"
-    >
-      <KeyboardAvoidingView
-        className="flex-1"
-        behavior={Platform.OS === "ios" ? "padding" : undefined}
-        keyboardVerticalOffset={Platform.OS === "ios" ? 90 : 0}
-      >
+    <Screen title={copy.hero.title} back={back} typed>
+      <ScreenSheet>
         <ScrollView
           ref={scroll}
           keyboardShouldPersistTaps="handled"
-          contentContainerClassName="gap-5 px-4 pb-10 pt-4"
+          style={{ flex: 1 }}
+          contentContainerStyle={{
+            paddingHorizontal: PAGE.gutter,
+            paddingTop: 28,
+            paddingBottom: 12,
+            gap: 32,
+          }}
           refreshControl={
             <RefreshControl
               refreshing={refreshing}
@@ -450,158 +426,119 @@ export default function EntraideThreadScreen() {
           }
           showsVerticalScrollIndicator={false}
         >
-          <Animated.View entering={enter()} className="gap-3">
-            <View className="flex-row flex-wrap items-center gap-2">
-              <Text variant="label">{copy.kinds[post.kind]}</Text>
+          <Animated.View entering={FADE_IN} className="gap-4">
+            <View className="gap-1.5">
               {solvedId !== null ? (
-                <Animated.View
-                  entering={reduceMotion ? undefined : ZoomIn.springify()}
-                  className="flex-row items-center gap-1"
-                >
-                  <Ionicons
-                    name="checkmark-circle"
-                    size={ICON.sm}
-                    color={colors.primary}
-                  />
-                  <Text variant="label" className="text-primary">
-                    {copy.list.solved}
-                  </Text>
-                </Animated.View>
+                <SolvedMark label={copy.list.solved} />
+              ) : post.kind === "share" ? (
+                <Text variant="label">{copy.kinds.share}</Text>
               ) : null}
-            </View>
-
-            {editing?.kind === "post" ? (
-              <PostEditor
-                post={post}
+              <Text
+                variant="title"
+                accessibilityRole="header"
+                className={cn(post.gone && "text-muted-foreground")}
+              >
+                {post.gone ? copy.list.gone : post.title}
+              </Text>
+              <AuthorLine
+                handle={post.author.handle}
+                isPluclair={post.author.isPluclair}
+                when={entraideWhen(post.createdAt, now, locale)}
+                edited={post.editedAt !== null}
                 copy={copy}
-                onCancel={() => setEditing(null)}
-                onSaved={(words) => {
-                  setEditing(null);
-                  setLocal((current) => ({ ...current, post: words }));
-                }}
               />
-            ) : (
-              <>
-                <Text
-                  variant="title"
-                  accessibilityRole="header"
-                  className={cn(post.gone && "italic text-muted-foreground")}
-                >
-                  {post.gone ? copy.list.gone : post.title}
-                </Text>
-                <AuthorLine
-                  handle={post.author.handle}
-                  isPluclair={post.author.isPluclair}
-                  when={entraideWhen(post.createdAt, now, locale)}
-                  edited={post.editedAt !== null}
-                  copy={copy}
-                />
-                {postHidden ? (
-                  <DecisionNotice
-                    decision={thread.decisions.get(postTarget(post.id))}
-                    copy={copy}
-                  />
-                ) : null}
-                {post.body && !post.gone ? (
-                  <AskMarkdown markdown={post.body} community />
-                ) : null}
-                {post.guideSlug && WEB_APP_URL ? (
-                  <Pressable
-                    accessibilityRole="link"
-                    onPress={() =>
-                      void WebBrowser.openBrowserAsync(
-                        `${WEB_APP_URL}/blog/${post.guideSlug}`,
-                      )
-                    }
-                    className="min-h-11 flex-row items-center gap-1.5 self-start"
-                  >
-                    <Ionicons
-                      name="book-outline"
-                      size={ICON.md}
-                      color={colors.foreground}
-                    />
-                    <Text className="text-sm underline">
-                      {copy.thread.aboutGuide}
-                    </Text>
-                  </Pressable>
-                ) : null}
-                {post.gone || postHidden ? null : (
-                  <ReactionRow
-                    kinds={ENTRAIDE_REACTIONS}
-                    labels={copy.reactions}
-                    tally={tally(postTarget(post.id))}
-                    onReact={(kind) => say(postTarget(post.id), kind)}
-                    failedText={copy.reactions.failed}
-                  />
-                )}
-                <View className="flex-row flex-wrap items-center gap-2">
-                  {post.author.isMine && !postHidden && !post.gone ? (
+            </View>
+            {postHidden ? (
+              <DecisionNotice
+                decision={thread.decisions.get(postTarget(post.id))}
+                copy={copy}
+              />
+            ) : null}
+            {post.body && !post.gone ? (
+              <AskMarkdown markdown={post.body} community />
+            ) : null}
+            {post.guideSlug && WEB_APP_URL ? (
+              <Button
+                label={copy.thread.aboutGuide}
+                variant="secondary"
+                size="sm"
+                icon="open-outline"
+                className="self-start"
+                accessibilityRole="link"
+                onPress={() =>
+                  void WebBrowser.openBrowserAsync(
+                    `${WEB_APP_URL}/blog/${post.guideSlug}`,
+                  )
+                }
+              />
+            ) : null}
+            {postOpen ? (
+              <ReactionRow
+                kinds={ENTRAIDE_REACTIONS}
+                labels={copy.reactions}
+                tally={tally(postTarget(post.id))}
+                onReact={(kind) => say(postTarget(post.id), kind)}
+                failedText={copy.reactions.failed}
+                after={
+                  post.author.isMine ? (
                     <OwnActions
                       copy={copy}
                       onEdit={() => setEditing({ kind: "post" })}
                       onDelete={() => setDeleting(postTarget(post.id))}
                     />
-                  ) : null}
-                  {post.author.isMine || postHidden || post.gone ? null : (
+                  ) : (
                     <ReportButton
                       copy={copy}
                       reported={isReported(postTarget(post.id))}
                       onPress={() => setReporting(postTarget(post.id))}
                     />
-                  )}
-                </View>
-              </>
-            )}
+                  )
+                }
+              />
+            ) : null}
           </Animated.View>
 
-          <Text variant="muted" className="leading-5">
-            {copy.thread.views}
-          </Text>
+          <View className="gap-4">
+            <View className="gap-1">
+              <Text
+                accessibilityRole="header"
+                className="font-semibold"
+                style={{ fontSize: 20, lineHeight: 26 }}
+              >
+                {count > 0
+                  ? countWords(copy.thread.answers, count)
+                  : copy.thread.noAnswers}
+              </Text>
+              <Text variant="muted">{copy.thread.views}</Text>
+            </View>
 
-          <Text variant="head" accessibilityRole="header">
-            {count > 0
-              ? countWords(copy.thread.answers, count)
-              : copy.thread.noAnswers}
-          </Text>
+            {failed ? (
+              <Text accessibilityRole="alert" className="text-destructive">
+                {failed}
+              </Text>
+            ) : null}
 
-          {failed ? (
-            <Text accessibilityRole="alert" className="text-sm">
-              {failed}
-            </Text>
-          ) : null}
-
-          {solved ? (
-            <Animated.View
-              key={`solved-${solved.id}`}
-              entering={reduceMotion ? undefined : FADE_IN}
-              layout={layout}
-              className="rounded-card bg-primary/10 p-1"
-            >
-              <View className="flex-row items-center gap-2 px-3 pb-1 pt-2.5">
+            <View className="gap-2">
+              {solved ? (
                 <Animated.View
-                  entering={
-                    reduceMotion ? undefined : ZoomIn.springify().damping(14)
-                  }
+                  key={`solved-${solved.id}`}
+                  entering={FADE_IN}
+                  layout={LAYOUT}
                 >
-                  <Ionicons
-                    name="checkmark-circle"
-                    size={ICON.md}
-                    color={colors.primary}
-                  />
+                  {replyItem(solved, true)}
                 </Animated.View>
-                <Text variant="label" className="text-primary">
-                  {copy.thread.solvedAnswer}
-                </Text>
-              </View>
-              {replyItem(solved, true)}
-            </Animated.View>
-          ) : null}
-
-          {others.map((reply) => (
-            <Animated.View key={reply.id} entering={enter()} layout={layout}>
-              {replyItem(reply, false)}
-            </Animated.View>
-          ))}
+              ) : null}
+              {others.map((reply) => (
+                <Animated.View
+                  key={reply.id}
+                  entering={FADE_IN}
+                  layout={LAYOUT}
+                >
+                  {replyItem(reply, false)}
+                </Animated.View>
+              ))}
+            </View>
+          </View>
         </ScrollView>
 
         {postHidden || (post.gone && post.author.isMine) ? null : (
@@ -611,8 +548,50 @@ export default function EntraideThreadScreen() {
             onSend={sendReply}
           />
         )}
-      </KeyboardAvoidingView>
+      </ScreenSheet>
 
+      {editing?.kind === "post" ? (
+        <EditSheet
+          title={post.title}
+          body={post.body}
+          copy={copy}
+          onClose={() => setEditing(null)}
+          write={(words) =>
+            writeEntraide({
+              action: "editPost",
+              id: post.id,
+              title: words.title ?? post.title,
+              body: words.body,
+            })
+          }
+          onSaved={(words) =>
+            setLocal((current) => ({
+              ...current,
+              post: { title: words.title ?? post.title, body: words.body },
+            }))
+          }
+        />
+      ) : null}
+      {edited ? (
+        <EditSheet
+          body={edited.body}
+          copy={copy}
+          onClose={() => setEditing(null)}
+          write={(words) =>
+            writeEntraide({
+              action: "editReply",
+              id: edited.id,
+              text: words.body,
+            })
+          }
+          onSaved={({ body }) =>
+            setLocal((current) => ({
+              ...current,
+              replies: new Map(current.replies).set(edited.id, { body }),
+            }))
+          }
+        />
+      ) : null}
       <ReportSheet
         target={reporting}
         copy={copy}
@@ -634,68 +613,84 @@ export default function EntraideThreadScreen() {
   );
 }
 
+/** One answer, on a ground of its own; the one that solved it in the accent. */
 function ReplyItem({
   reply,
   when,
   copy,
-  isSolved,
-  canSolve,
-  onSolve,
-  notice,
-  reactions,
-  report,
-  own,
-  editor,
+  solved = false,
+  sending = false,
+  notice = null,
+  marks = null,
+  solve = null,
 }: {
   reply: EntraideReply;
   when: string;
   copy: EntraideCopy;
-  isSolved: boolean;
-  canSolve: boolean;
-  onSolve: () => void;
-  notice: ReactNode;
-  reactions: ReactNode;
-  report: ReactNode;
-  own: ReactNode;
-  editor: ReactNode;
+  solved?: boolean;
+  sending?: boolean;
+  /** Why it is hidden, for its own author. */
+  notice?: ReactNode;
+  /** « Utile », « Merci », and what its author or its reader can do. */
+  marks?: ReactNode;
+  solve?: ReactNode;
 }) {
   return (
     <View
       className={cn(
-        "gap-2 rounded-card p-card",
-        isSolved ? "bg-card" : "bg-card",
+        "gap-3 rounded-card p-[18px]",
+        solved ? "bg-primary/15" : "bg-well",
+        sending && "opacity-60",
       )}
     >
-      <AuthorLine
-        handle={reply.author.handle}
-        isPluclair={reply.author.isPluclair}
-        when={when}
-        edited={reply.editedAt !== null}
-        copy={copy}
-      />
-      {notice}
-      {editor ??
-        (reply.gone ? (
-          <Text variant="muted" className="italic">
-            {copy.list.gone}
-          </Text>
-        ) : (
-          <AskMarkdown markdown={reply.body} community />
-        ))}
-      {reactions}
-      <View className="flex-row flex-wrap items-center gap-2">
-        {canSolve ? (
-          <Button
-            label={isSolved ? copy.thread.unmarkSolved : copy.thread.markSolved}
-            variant="secondary"
-            size="sm"
-            onPress={onSolve}
-          />
-        ) : null}
-        {editor ? null : own}
-        {report}
+      <View className="gap-1">
+        {solved ? <SolvedMark label={copy.thread.solvedAnswer} /> : null}
+        <AuthorLine
+          handle={reply.author.handle}
+          isPluclair={reply.author.isPluclair}
+          when={when}
+          edited={reply.editedAt !== null}
+          copy={copy}
+        />
       </View>
+      {notice}
+      {reply.gone ? (
+        <Text variant="muted" className="text-base">
+          {copy.list.gone}
+        </Text>
+      ) : (
+        <AskMarkdown markdown={reply.body} community />
+      )}
+      {marks}
+      {solve}
     </View>
+  );
+}
+
+/** A mark to press that is not a reaction: what it does is its label's. */
+function MarkButton({
+  icon,
+  label,
+  disabled,
+  onPress,
+}: {
+  icon: keyof typeof Ionicons.glyphMap;
+  label: string;
+  disabled?: boolean;
+  onPress: () => void;
+}) {
+  const colors = useThemeColors();
+  return (
+    <Press
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      accessibilityState={{ disabled }}
+      disabled={disabled}
+      onPress={onPress}
+      className="h-11 w-11 items-center justify-center rounded-full bg-well"
+    >
+      <Ionicons name={icon} size={ICON.md} color={colors.mutedForeground} />
+    </Press>
   );
 }
 
@@ -709,33 +704,18 @@ function OwnActions({
   onEdit: () => void;
   onDelete: () => void;
 }) {
-  const colors = useThemeColors();
   return (
     <>
-      <Pressable
-        accessibilityRole="button"
+      <MarkButton
+        icon="create-outline"
+        label={copy.thread.edit}
         onPress={onEdit}
-        className="min-h-11 flex-row items-center gap-1.5 px-1"
-      >
-        <Ionicons
-          name="create-outline"
-          size={ICON.md}
-          color={colors.mutedForeground}
-        />
-        <Text variant="muted">{copy.thread.edit}</Text>
-      </Pressable>
-      <Pressable
-        accessibilityRole="button"
+      />
+      <MarkButton
+        icon="trash-outline"
+        label={copy.thread.delete}
         onPress={onDelete}
-        className="min-h-11 flex-row items-center gap-1.5 px-1"
-      >
-        <Ionicons
-          name="trash-outline"
-          size={ICON.md}
-          color={colors.mutedForeground}
-        />
-        <Text variant="muted">{copy.thread.delete}</Text>
-      </Pressable>
+      />
     </>
   );
 }
@@ -750,173 +730,131 @@ function ReportButton({
   reported: boolean;
   onPress: () => void;
 }) {
-  const colors = useThemeColors();
   return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityState={{ disabled: reported }}
-      accessibilityLabel={reported ? copy.report.done : copy.report.button}
+    <Button
+      label={reported ? copy.report.done : copy.report.button}
+      variant="ghost"
+      size="sm"
       disabled={reported}
-      onPress={() => onPress()}
-      className="min-h-11 flex-row items-center gap-1.5 px-1"
-    >
-      <Ionicons
-        name={reported ? "flag" : "flag-outline"}
-        size={ICON.md}
-        color={colors.mutedForeground}
-      />
-      <Text variant="muted">
-        {reported ? copy.report.done : copy.report.button}
-      </Text>
-    </Pressable>
+      accessibilityState={{ disabled: reported }}
+      onPress={onPress}
+    />
   );
 }
 
-function PostEditor({
-  post,
+/** What an author wrote, to change: a question has a title, an answer not. */
+interface Words {
+  title?: string;
+  body: string;
+}
+
+function EditSheet({
+  title: firstTitle,
+  body: firstBody,
   copy,
-  onCancel,
+  onClose,
+  write,
   onSaved,
-}: {
-  post: EntraidePost;
+}: Words & {
   copy: EntraideCopy;
-  onCancel: () => void;
-  onSaved: (words: { title: string; body: string }) => void;
+  onClose: () => void;
+  write: (words: Words) => Promise<{ ok: true } | { ok: false; error: string }>;
+  /** With the words as the server keeps them. */
+  onSaved: (words: Words) => void;
 }) {
-  const [title, setTitle] = useState(post.title);
-  const [body, setBody] = useState(post.body);
+  const [title, setTitle] = useState(firstTitle);
+  const [body, setBody] = useState(firstBody);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const titleLength = title?.trim().length ?? 0;
   const ready =
-    title.trim().length >= ENTRAIDE_LIMITS.titleMin &&
-    title.trim().length <= ENTRAIDE_LIMITS.titleMax &&
-    !pending;
+    !pending &&
+    (title === undefined
+      ? body.trim().length >= ENTRAIDE_LIMITS.replyMin
+      : titleLength >= ENTRAIDE_LIMITS.titleMin &&
+        titleLength <= ENTRAIDE_LIMITS.titleMax);
 
   async function save() {
     setPending(true);
     setError(null);
-    const result = await writeEntraide({
-      action: "editPost",
-      id: post.id,
-      title,
-      body,
-    });
+    const result = await write({ title, body });
     setPending(false);
     if (!result.ok) {
       setError(entraideErrorText(copy, result.error));
       return;
     }
-    onSaved({ title: saved(title), body: saved(body) });
-  }
-
-  return (
-    <View className="gap-3">
-      <Input
-        value={title}
-        onChangeText={setTitle}
-        maxLength={ENTRAIDE_LIMITS.titleMax}
-        accessibilityLabel={copy.composer.titleQuestion}
-      />
-      <Input
-        value={body}
-        onChangeText={setBody}
-        maxLength={ENTRAIDE_LIMITS.bodyMax}
-        multiline
-        textAlignVertical="top"
-        accessibilityLabel={copy.composer.bodyLabel}
-        className="min-h-32"
-      />
-      <MaskNotice text={`${title}\n${body}`} copy={copy} />
-      {error ? (
-        <Text accessibilityRole="alert" className="text-sm">
-          {error}
-        </Text>
-      ) : null}
-      <View className="flex-row justify-end gap-2">
-        <Button
-          label={copy.thread.cancel}
-          variant="ghost"
-          onPress={onCancel}
-        />
-        <Button
-          label={pending ? copy.thread.saving : copy.thread.save}
-          disabled={!ready}
-          onPress={() => void save()}
-        />
-      </View>
-    </View>
-  );
-}
-
-function ReplyEditor({
-  reply,
-  copy,
-  onCancel,
-  onSaved,
-}: {
-  reply: EntraideReply;
-  copy: EntraideCopy;
-  onCancel: () => void;
-  onSaved: (body: string) => void;
-}) {
-  const [text, setText] = useState(reply.body);
-  const [pending, setPending] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const ready = text.trim().length >= ENTRAIDE_LIMITS.replyMin && !pending;
-
-  async function save() {
-    setPending(true);
-    setError(null);
-    const result = await writeEntraide({
-      action: "editReply",
-      id: reply.id,
-      text,
+    onSaved({
+      title: title === undefined ? undefined : saved(title),
+      body: saved(body),
     });
-    setPending(false);
-    if (!result.ok) {
-      setError(entraideErrorText(copy, result.error));
-      return;
-    }
-    onSaved(saved(text));
+    onClose();
   }
 
   return (
-    <View className="gap-3">
-      <Input
-        value={text}
-        onChangeText={setText}
-        maxLength={ENTRAIDE_LIMITS.replyMax}
-        multiline
-        textAlignVertical="top"
-        accessibilityLabel={copy.thread.replyLabel}
-        className="min-h-24"
-      />
-      <MaskNotice text={text} copy={copy} />
-      {error ? (
-        <Text accessibilityRole="alert" className="text-sm">
-          {error}
-        </Text>
-      ) : null}
-      <View className="flex-row justify-end gap-2">
-        <Button
-          label={copy.thread.cancel}
-          variant="ghost"
-          onPress={onCancel}
-        />
-        <Button
+    <EntrySheet
+      title={copy.thread.edit}
+      closeLabel={copy.thread.cancel}
+      onClose={onClose}
+      footer={
+        <SaveButton
           label={pending ? copy.thread.saving : copy.thread.save}
           disabled={!ready}
           onPress={() => void save()}
         />
+      }
+    >
+      <View className="gap-6">
+        {title === undefined ? null : (
+          <Field label={copy.composer.titleQuestion}>
+            <Input
+              value={title}
+              onChangeText={(next) => setTitle(next.replace(/\n/g, " "))}
+              multiline
+              submitBehavior="blurAndSubmit"
+              maxLength={ENTRAIDE_LIMITS.titleMax}
+              accessibilityLabel={copy.composer.titleQuestion}
+            />
+          </Field>
+        )}
+        <Field
+          label={
+            title === undefined
+              ? copy.thread.replyLabel
+              : copy.composer.bodyLabel
+          }
+        >
+          <Input
+            value={body}
+            onChangeText={setBody}
+            maxLength={
+              title === undefined
+                ? ENTRAIDE_LIMITS.replyMax
+                : ENTRAIDE_LIMITS.bodyMax
+            }
+            multiline
+            textAlignVertical="top"
+            accessibilityLabel={
+              title === undefined
+                ? copy.thread.replyLabel
+                : copy.composer.bodyLabel
+            }
+            className="min-h-40 py-3.5"
+          />
+        </Field>
+        <MaskNotice text={`${title ?? ""}\n${body}`} copy={copy} />
+        {error ? (
+          <Text accessibilityRole="alert" className="text-destructive">
+            {error}
+          </Text>
+        ) : null}
       </View>
-    </View>
+    </EntrySheet>
   );
 }
 
 /**
  * The answer field at the foot of the thread: the pseudonym asked first if
- * the reader has none yet, what will be masked said before it goes, and a
- * send that fades in once there is something to send.
+ * the reader has none yet, and what will be masked said before it goes.
  */
 function ReplyComposer({
   handle,
@@ -928,7 +866,6 @@ function ReplyComposer({
   /** Sends the answer; what to say if it was refused, or null. */
   onSend: (text: string, handle: string | undefined) => Promise<string | null>;
 }) {
-  const colors = useThemeColors();
   const [text, setText] = useState("");
   const [typed, setTyped] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -952,47 +889,31 @@ function ReplyComposer({
   }
 
   return (
-    <View className="gap-2 bg-background px-4 pb-6 pt-3">
-      {handle === null && text.length > 0 ? (
-        <HandleField value={typed} onChange={setTyped} copy={copy} />
-      ) : null}
-      <MaskNotice text={text} copy={copy} />
-      {error ? (
-        <Text accessibilityRole="alert" className="text-sm">
-          {error}
-        </Text>
-      ) : null}
-      <View className="flex-row items-end gap-2 rounded-card bg-well px-3 py-1.5">
-        <TextInput
-          value={text}
-          onChangeText={setText}
-          placeholder={copy.thread.replyPlaceholder}
-          placeholderTextColor={colors.mutedForeground}
-          accessibilityLabel={copy.thread.replyLabel}
-          multiline
-          maxLength={ENTRAIDE_LIMITS.replyMax}
-          className="max-h-32 min-h-10 flex-1 py-2 text-base text-foreground"
-        />
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={copy.thread.reply}
-          disabled={!ready}
-          onPress={() => void send()}
-          className="mb-1 h-9 w-9 items-center justify-center rounded-full bg-primary"
-          style={{ opacity: ready ? 1 : 0.4 }}
-        >
-          <Animated.View
-            key={ready ? "ready" : "idle"}
-            entering={FADE_IN}
-          >
-            <Ionicons
-              name="arrow-up"
-              size={ICON.md}
-              color={colors.primaryForeground}
-            />
-          </Animated.View>
-        </Pressable>
-      </View>
-    </View>
+    <Composer
+      value={text}
+      onChangeText={setText}
+      placeholder={copy.thread.replyPlaceholder}
+      label={copy.thread.replyLabel}
+      maxLength={ENTRAIDE_LIMITS.replyMax}
+      action={{
+        label: copy.thread.reply,
+        icon: "arrow-up",
+        disabled: !ready,
+        onPress: () => void send(),
+      }}
+      above={
+        <>
+          {handle === null && text.length > 0 ? (
+            <HandleField value={typed} onChange={setTyped} copy={copy} />
+          ) : null}
+          <MaskNotice text={text} copy={copy} />
+          {error ? (
+            <Text accessibilityRole="alert" className="text-destructive">
+              {error}
+            </Text>
+          ) : null}
+        </>
+      }
+    />
   );
 }

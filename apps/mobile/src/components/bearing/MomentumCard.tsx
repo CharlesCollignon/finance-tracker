@@ -1,33 +1,23 @@
-import { useState } from "react";
-import { Pressable, View } from "react-native";
-import { useRouter, type Href } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
+import { useState } from "react";
+import { View } from "react-native";
 
 import { CLOSE_WAIT_REASON_KEYS } from "@finance/core/bank-balance";
 import { formatShortDate, lastDayIsoOfMonth } from "@finance/core/constants";
-import { monthShort } from "@finance/core/i18n/calendar-names";
-import {
-  closeInvitation,
-  monthWasWon,
-  type CloseableMonth,
-} from "@finance/core/month-close";
+import { closeInvitation, type CloseableMonth } from "@finance/core/month-close";
 
-import { MonthCloseHistoryCard } from "@/components/MonthCloseHistoryCard";
+import { MonthsCard } from "@/components/bearing/MonthsCard";
+import { MonthCloseHistorySheet } from "@/components/MonthCloseHistorySheet";
 import { MonthCloseSheet } from "@/components/MonthCloseSheet";
 import { PrivateAmount } from "@/components/PrivateAmount";
 import { Button } from "@/components/ui/Button";
+import { Section } from "@/components/ui/Section";
 import { Text } from "@/components/ui/Text";
-import { cn } from "@/lib/cn";
 import type { HomeMonth } from "@/lib/home-data";
 import { useFormatCurrency } from "@/providers/CurrencyProvider";
 import { useLocale, useT } from "@/providers/LocaleProvider";
 import { ICON } from "@/theme/tokens";
 import { useThemeColors } from "@/theme/useThemeColors";
-import { HomeCard } from "@/components/bearing/card-parts";
-import { MonthsCard } from "@/components/bearing/MonthsCard";
-
-/** How many of the latest months the run's chain shows. */
-const CHAIN_LENGTH = 6;
 
 /**
  * One close, and every figure the sheet reads while it is open. Assembled
@@ -48,14 +38,11 @@ interface ClosePrompt {
 
 /**
  * What the month is adding up to beyond itself: the run of months closed
- * under the allowance, the close that keeps it going, and what is invested.
- * The one card on the screen that keeps score, so it is the one that is
- * allowed to feel like it.
+ * under the allowance, the close that keeps it going, and « Vos mois ».
  *
  * The month close lives here since October 2026, when it left the Plan: a
- * month is closed where the month is read. « Vos mois » opens under the
- * card, and the closes' detail and settings under that, as they did there.
- * The web's card is its twin, with a sheet for « Vos mois ».
+ * month is closed where the month is read. The closes' detail and settings
+ * open in a sheet from « Vos mois ». The web's card is its twin.
  */
 export function MomentumCard({
   data,
@@ -69,17 +56,13 @@ export function MomentumCard({
   askedAt?: string;
 }) {
   const t = useT();
-  const locale = useLocale();
-  const format = useFormatCurrency();
   const colors = useThemeColors();
-  const router = useRouter();
   const close = data.close;
   const overview = close?.overview ?? null;
   const next = overview?.next ?? null;
 
   const [closing, setClosing] = useState<ClosePrompt | null>(null);
   const [sheetOpen, setSheetOpen] = useState(false);
-  const [monthsOpen, setMonthsOpen] = useState(false);
   const [detailsOpen, setDetailsOpen] = useState(false);
 
   const prompt: ClosePrompt | null =
@@ -101,162 +84,78 @@ export function MomentumCard({
     setSheetOpen(true);
   }
 
-  const chain = (overview?.history ?? [])
-    .filter((row) => row.status !== "baseline")
-    .slice(0, CHAIN_LENGTH)
-    .reverse();
+  const run = data.run;
+  const running = run !== null && run.streak > 0;
 
   return (
-    <View className="gap-4">
-      <HomeCard icon="flame-outline" title={t("removal.momentumTitle")}>
-        {data.run ? (
-          <View className="gap-3 rounded-control bg-secondary px-3 py-2.5">
-            <View className="flex-row items-center gap-3">
+    <>
+      {run || next ? (
+        <Section title={t("removal.momentumTitle")}>
+          {run ? (
+            <View className="flex-row items-center gap-4">
               <View
-                className={cn(
-                  "h-10 w-10 items-center justify-center rounded-full",
-                  data.run.streak > 0 ? "bg-primary" : "bg-muted",
-                )}
+                className={
+                  running
+                    ? "h-14 w-14 items-center justify-center rounded-full bg-primary"
+                    : "h-14 w-14 items-center justify-center rounded-full bg-well"
+                }
               >
                 <Ionicons
                   name="flame"
-                  size={ICON.lg}
+                  size={ICON.xl}
                   color={
-                    data.run.streak > 0
-                      ? colors.primaryForeground
-                      : colors.mutedForeground
+                    running ? colors.primaryForeground : colors.mutedForeground
                   }
                 />
               </View>
-              <View className="min-w-0 flex-1">
-                <Text className="text-sm font-semibold">
-                  {data.run.streak > 0
-                    ? t("bearingMonth.run", { count: data.run.streak })
+              <View className="min-w-0 flex-1 gap-0.5">
+                <Text className="text-lg font-semibold">
+                  {running
+                    ? t("bearingMonth.run", { count: run.streak })
                     : t("bearingMonth.noRunYet")}
                 </Text>
-                <Text variant="muted" className="text-xs">
+                <Text variant="muted">
                   {t("bearingMonth.runBody")}
-                  {data.run.best > data.run.streak
-                    ? ` · ${t("bearingMonth.bestRun", { count: data.run.best })}`
+                  {run.best > run.streak
+                    ? ` ${t("bearingMonth.bestRun", { count: run.best })}.`
                     : ""}
                 </Text>
               </View>
             </View>
-            {chain.length > 0 && overview ? (
-              <View className="flex-row gap-2">
-                {chain.map((row) => {
-                  const won = monthWasWon(
-                    row,
-                    overview.settings.unrecordedCap,
-                  );
-                  return (
-                    <View
-                      key={row.monthKey}
-                      accessible
-                      accessibilityLabel={
-                        won
-                          ? t("planWeb.runMonthWon", { month: row.label })
-                          : t("planWeb.runMonthMissed", { month: row.label })
-                      }
-                      className="flex-1 items-center gap-1"
-                    >
-                      <View
-                        className="h-1.5 w-full rounded-full"
-                        style={{
-                          backgroundColor: won
-                            ? colors.primary
-                            : colors.hairlineStrong,
-                        }}
-                      />
-                      <Text variant="micro">
-                        {monthShort(Number(row.monthKey.slice(5, 7)), locale)}
-                      </Text>
-                    </View>
-                  );
-                })}
-              </View>
-            ) : null}
-          </View>
-        ) : null}
+          ) : null}
 
-        {next && overview ? (
-          <CloseDue
-            next={next}
-            overview={overview}
-            wait={close?.wait ?? []}
-            streak={data.run?.streak ?? 0}
-            onOpen={() => {
-              if (prompt) {
-                setClosing(prompt);
-                setSheetOpen(true);
-              }
-            }}
-          />
-        ) : null}
-
-        {overview && overview.history.length > 0 ? (
-          <Pressable
-            accessibilityRole="button"
-            accessibilityState={{ expanded: monthsOpen }}
-            onPress={() => setMonthsOpen((open) => !open)}
-            className="min-h-11 flex-row items-center justify-between gap-3 rounded-control bg-well px-3 py-2.5"
-          >
-            <View className="flex-row items-center gap-2">
-              <Ionicons
-                name="bar-chart-outline"
-                size={ICON.md}
-                color={colors.mutedForeground}
-              />
-              <Text variant="muted" className="text-sm">
-                {t("futurePlan.monthsTitle")}
-              </Text>
-            </View>
-            <Ionicons
-              name={monthsOpen ? "chevron-up" : "chevron-down"}
-              size={ICON.md}
-              color={colors.mutedForeground}
+          {next && overview ? (
+            <CloseDue
+              next={next}
+              overview={overview}
+              wait={close?.wait ?? []}
+              streak={run?.streak ?? 0}
+              onOpen={() => {
+                if (prompt) {
+                  setClosing(prompt);
+                  setSheetOpen(true);
+                }
+              }}
             />
-          </Pressable>
-        ) : null}
-
-        {data.invested !== null ? (
-          <Pressable
-            accessibilityRole="link"
-            onPress={() => router.push("/investments" as Href)}
-            className="min-h-11 flex-row items-center justify-between gap-3 rounded-control bg-well px-3 py-2.5"
-          >
-            <View className="flex-row items-center gap-2">
-              <Ionicons
-                name="trending-up"
-                size={ICON.md}
-                color={colors.mutedForeground}
-              />
-              <Text variant="muted" className="text-sm">
-                {t("bearingMonth.invested")}
-              </Text>
-            </View>
-            <PrivateAmount className="text-sm font-semibold">
-              {format(data.invested)}
-            </PrivateAmount>
-          </Pressable>
-        ) : null}
-      </HomeCard>
-
-      {overview && monthsOpen ? (
-        <MonthsCard
-          history={overview.history}
-          detailsOpen={detailsOpen}
-          onToggleDetails={() => setDetailsOpen((open) => !open)}
-        />
+          ) : null}
+        </Section>
       ) : null}
 
-      {overview && monthsOpen && detailsOpen ? (
-        <MonthCloseHistoryCard
-          history={overview.history}
-          summary={overview.summary}
-          unrecordedCap={overview.settings.unrecordedCap}
-          closeDay={overview.settings.closeDay}
-        />
+      {overview && overview.history.length > 0 ? (
+        <>
+          <MonthsCard
+            history={overview.history}
+            onOpenDetails={() => setDetailsOpen(true)}
+          />
+          <MonthCloseHistorySheet
+            open={detailsOpen}
+            onClose={() => setDetailsOpen(false)}
+            history={overview.history}
+            summary={overview.summary}
+            unrecordedCap={overview.settings.unrecordedCap}
+            closeDay={overview.settings.closeDay}
+          />
+        </>
       ) : null}
 
       {sheet ? (
@@ -277,7 +176,7 @@ export function MomentumCard({
           baseline={sheet.baseline}
         />
       ) : null}
-    </View>
+    </>
   );
 }
 
@@ -318,22 +217,22 @@ function CloseDue({
           : t("monthClose.inviteBare");
 
   return (
-    <View className="gap-3 rounded-control bg-well p-3">
+    <View className="gap-5 rounded-card bg-well p-card">
       <View className="gap-1">
         {streak > 0 ? (
-          <Text className="text-sm font-medium">
+          <Text className="font-semibold">
             {t("futurePlan.runKeep", { month: next.label })}
           </Text>
         ) : null}
-        <Text variant="muted" className="text-sm">
+        <PrivateAmount className="text-base text-muted-foreground">
           {detail}
-        </Text>
+        </PrivateAmount>
       </View>
       {/* Why the bank has not closed it: named, so the fix — renewing one
           bank's consent, as a rule — is obvious. */}
       {wait.length > 0 ? (
         <View className="gap-1">
-          <Text variant="muted" className="text-sm">
+          <Text variant="muted">
             {t("monthClose.waitBody", {
               month: next.label,
               date: formatShortDate(
@@ -343,10 +242,9 @@ function CloseDue({
             })}
           </Text>
           {wait.map((account) => (
-            <Text key={account.name} variant="muted" className="text-sm">
+            <Text key={account.name} variant="muted">
               <Text className="text-sm">{account.name}</Text>
-              {" · "}
-              {t(CLOSE_WAIT_REASON_KEYS[account.reason])}
+              {`, ${t(CLOSE_WAIT_REASON_KEYS[account.reason])}`}
             </Text>
           ))}
         </View>

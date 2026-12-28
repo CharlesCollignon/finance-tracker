@@ -1,11 +1,9 @@
-import { View } from "react-native";
-
 import { ENTRAIDE_LIMITS, handleProblem } from "@finance/core/entraide";
 import type { EntraideCopy } from "@finance/core/entraide-copy";
 
+import { Field } from "@/components/sheet/EntrySheet";
 import { Input } from "@/components/ui/Input";
 import { Text } from "@/components/ui/Text";
-import { cn } from "@/lib/cn";
 
 /**
  * The pseudonym, asked once, with a first message: what is wrong with it
@@ -22,10 +20,7 @@ export function HandleField({
 }) {
   const issue = value ? handleProblem(value) : null;
   return (
-    <View className="gap-2">
-      <Text className="px-1 text-sm font-medium">
-        {copy.composer.handleLabel}
-      </Text>
+    <Field label={copy.composer.handleLabel}>
       <Input
         value={value}
         onChangeText={onChange}
@@ -37,13 +32,10 @@ export function HandleField({
         accessibilityHint={copy.composer.handleHint}
         invalid={issue !== null}
       />
-      <Text
-        variant="muted"
-        className={cn("px-1 text-xs", issue && "text-foreground")}
-      >
+      <Text variant={issue ? "body" : "muted"} className="text-sm">
         {issue ? copy.composer.handleProblems[issue] : copy.composer.handleHint}
       </Text>
-    </View>
+    </Field>
   );
 }
 

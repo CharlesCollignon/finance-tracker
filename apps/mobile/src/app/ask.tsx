@@ -1,12 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import {
-  KeyboardAvoidingView,
-  Platform,
-  Pressable,
-  ScrollView,
-  TextInput,
-  View,
-} from "react-native";
+import { ScrollView, View } from "react-native";
 import { type Href, useLocalSearchParams, useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import Animated, {
@@ -36,10 +29,16 @@ import type { ReadSegment } from "@finance/core/month-read";
 
 import { AskMarkdown } from "@/components/AskMarkdown";
 import { ConnectAiInvite } from "@/components/ConnectAiInvite";
+import { FADE_IN, FADE_OUT } from "@/components/motion/fade";
 import { Orb } from "@/components/Orb";
 import { PrivateAmount } from "@/components/PrivateAmount";
 import { ScreenError } from "@/components/ScreenError";
-import { Screen } from "@/components/ui/Screen";
+import { EntrySheet } from "@/components/sheet/EntrySheet";
+import { Button } from "@/components/ui/Button";
+import { Composer } from "@/components/ui/Composer";
+import { Press } from "@/components/ui/Press";
+import { Screen, ScreenSheet, useHeadSurface } from "@/components/ui/Screen";
+import { ScreenSkeleton } from "@/components/ui/Skeleton";
 import { Text } from "@/components/ui/Text";
 import { useRefreshable } from "@/hooks/useRefreshable";
 import {
@@ -47,16 +46,16 @@ import {
   getConversationMessages,
   listConversations,
   streamQuestion,
+  type AskConversation,
 } from "@/lib/ask";
 import { getWriterState } from "@/lib/ai-writer";
-import { cn } from "@/lib/cn";
 import { useAuth } from "@/providers/AuthProvider";
 import { useCurrency, useFormatCurrency } from "@/providers/CurrencyProvider";
 import { useLocale, useT } from "@/providers/LocaleProvider";
 import { useToast } from "@/providers/ToastProvider";
-import { FIELD_TEXT, ICON } from "@/theme/tokens";
+import { PAGE } from "@/theme/pages";
+import { ICON } from "@/theme/tokens";
 import { useThemeColors } from "@/theme/useThemeColors";
-import { FADE_IN, FADE_OUT } from "@/components/motion/fade";
 
 const SUGGESTIONS = [
   "ask.suggest1",
@@ -98,11 +97,11 @@ interface Live {
 
 /**
  * « Questions » — Ask Pluclair on the phone, the twin of the web's `/ask`:
- * the conversations of the last thirty days along the top, the one open
- * below, a question at the bottom. The answer streams in as on the web
- * (`api/ask/stream`): each thing the model looks at pops in as a chip,
- * then the words arrive with a caret at their end; the send button turns
- * into a stop. The person's own money, never the space's.
+ * the conversation open, a question at the bottom, and the ones of the last
+ * thirty days behind the head's button. The answer streams in as on the web
+ * (`api/ask/stream`): each thing the model looks at is named, then the words
+ * arrive with a caret at their end; the send button turns into a stop. The
+ * person's own money, never the space's.
  */
 export default function AskScreen() {
   const t = useT();
@@ -111,11 +110,11 @@ export default function AskScreen() {
   const { toast } = useToast();
   const { user } = useAuth();
   const { currency } = useCurrency();
-  const colors = useThemeColors();
   const params = useLocalSearchParams<{ c?: string }>();
   const [currentId, setCurrentId] = useState<string | null>(params.c ?? null);
   const [draft, setDraft] = useState("");
   const [live, setLive] = useState<Live | null>(null);
+  const [historyOpen, setHistoryOpen] = useState(false);
   const scroll = useRef<ScrollView>(null);
   const abort = useRef<AbortController | null>(null);
 
@@ -260,6 +259,9 @@ export default function AskScreen() {
 
   const empty = shown.length === 0 && !liveShown;
 
+  const conversations = side?.conversations ?? [];
+  const offline = (!side && sideError) || (currentId && messagesError);
+
   return (
     <Screen
       title={t("ask.title")}
@@ -268,57 +270,41 @@ export default function AskScreen() {
         onPress: () =>
           router.canGoBack() ? router.back() : router.replace("/" as Href),
       }}
-      inset="none"
-    >
-      <KeyboardAvoidingView
-        className="flex-1"
-        behavior={Platform.OS === "ios" ? "padding" : undefined}
-        keyboardVerticalOffset={Platform.OS === "ios" ? 90 : 0}
-      >
-        {/* The last thirty days: a tap opens one, a long press deletes it. */}
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          className="max-h-14 grow-0"
-          contentContainerClassName="items-center gap-2 px-4 py-2"
-        >
-          <Pressable
-            accessibilityRole="button"
-            onPress={() => setCurrentId(null)}
-            className={cn(
-              "min-h-10 flex-row items-center gap-1 rounded-full px-4",
-              currentId === null ? "bg-foreground/20" : "bg-well",
+      typed
+      under={
+        conversations.length > 0 ? (
+          <View className="flex-row flex-wrap gap-2">
+            <HeadButton
+              icon="chatbubbles-outline"
+              label={t("ask.history")}
+              onPress={() => setHistoryOpen(true)}
+            />
+            {currentId === null ? null : (
+              <HeadButton
+                icon="create-outline"
+                label={t("ask.new")}
+                bare
+                onPress={() => setCurrentId(null)}
+              />
             )}
-          >
-            <Ionicons name="add" size={ICON.sm} color={colors.foreground} />
-            <Text className="text-sm font-medium">{t("ask.new")}</Text>
-          </Pressable>
-          {(side?.conversations ?? []).map((conversation) => (
-            <Pressable
-              key={conversation.id}
-              accessibilityRole="button"
-              accessibilityHint={t("ask.delete")}
-              onPress={() => setCurrentId(conversation.id)}
-              onLongPress={() => void remove(conversation.id)}
-              className={cn(
-                "min-h-10 max-w-52 justify-center rounded-full px-4",
-                conversation.id === currentId ? "bg-foreground/20" : "bg-well",
-              )}
-            >
-              <Text numberOfLines={1} className="text-sm">
-                {conversation.title}
-              </Text>
-            </Pressable>
-          ))}
-        </ScrollView>
-
+          </View>
+        ) : null
+      }
+    >
+      <ScreenSheet>
         <ScrollView
           ref={scroll}
-          className="flex-1"
-          contentContainerClassName="gap-4 px-4 pb-4 pt-2"
+          style={{ flex: 1 }}
+          contentContainerStyle={{
+            paddingHorizontal: PAGE.gutter,
+            paddingTop: 28,
+            paddingBottom: 16,
+            gap: 28,
+          }}
           keyboardShouldPersistTaps="handled"
+          showsVerticalScrollIndicator={false}
         >
-          {(!side && sideError) || (currentId && messagesError) ? (
+          {offline ? (
             // Offline, or a read failed: a way to try again rather than an
             // empty conversation.
             <ScreenError
@@ -328,42 +314,32 @@ export default function AskScreen() {
                 void reloadMessages();
               }}
             />
-          ) : side && !writable ? (
+          ) : !side ? (
+            <ScreenSkeleton rows={3} />
+          ) : !writable && shown.length === 0 ? (
             // No AI account connected: how to connect one, where the
             // conversation would be.
-            <View className="items-center gap-4 py-6">
-              <Orb size="nav" />
-              <View className="w-full">
-                <ConnectAiInvite variant="card" />
-              </View>
-            </View>
+            <ConnectAiInvite variant="card" />
           ) : empty ? (
-            <Animated.View
-              entering={FADE_IN}
-              className="items-center gap-4 py-8"
-            >
-              <Orb size="nav" />
-              <Text variant="muted" className="text-center text-sm">
-                {t("ask.intro")}
-              </Text>
-              <View className="w-full gap-2">
+            <Animated.View entering={FADE_IN} className="gap-6">
+              <Text className="text-lg">{t("ask.intro")}</Text>
+              <View className="gap-2">
                 {SUGGESTIONS.map((key) => (
-                  <Animated.View
+                  <Press
                     key={key}
-                    entering={FADE_IN}
+                    accessibilityRole="button"
+                    disabled={!canAsk}
+                    onPress={() => void ask(t(key))}
+                    className="min-h-16 flex-row items-center gap-3 rounded-card bg-well px-[18px] py-3"
                   >
-                    <Pressable
-                      accessibilityRole="button"
-                      disabled={!canAsk}
-                      onPress={() => void ask(t(key))}
-                      className="min-h-12 justify-center rounded-control bg-well px-4 py-3"
-                      style={{ opacity: canAsk ? 1 : 0.5 }}
-                    >
-                      <Text className="text-sm">{t(key)}</Text>
-                    </Pressable>
-                  </Animated.View>
+                    <Text className="flex-1 font-medium">{t(key)}</Text>
+                    <SuggestionMark />
+                  </Press>
                 ))}
               </View>
+              <Text variant="muted">
+                {`${t("ask.onAccount")} ${t("ask.kept", { days: ASK_KEEP_DAYS })}`}
+              </Text>
             </Animated.View>
           ) : (
             <>
@@ -372,7 +348,11 @@ export default function AskScreen() {
                   key={message.id}
                   // The exchange just answered live is already on screen: it
                   // takes the live one's place without arriving again.
-                  entering={settled && index >= (live?.before ?? 0) ? undefined : FADE_IN}
+                  entering={
+                    settled && index >= (live?.before ?? 0)
+                      ? undefined
+                      : FADE_IN
+                  }
                 >
                   {message.role === "question" ? (
                     <Question text={message.body.text} />
@@ -396,226 +376,343 @@ export default function AskScreen() {
         </ScrollView>
 
         {writable ? (
-          <View className="gap-1.5 px-4 pb-6 pt-3">
-            <View className="flex-row items-end gap-2 rounded-card bg-well px-3 py-1.5">
-              <TextInput
-                value={draft}
-                onChangeText={setDraft}
-                placeholder={t("ask.placeholder")}
-                placeholderTextColor={colors.mutedForeground}
-                accessibilityLabel={t("ask.placeholder")}
-                editable={writable}
-                multiline
-                maxLength={MAX_ASK_QUESTION}
-                style={FIELD_TEXT}
-                className="max-h-32 min-h-10 flex-1 py-2 text-foreground"
-              />
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel={asking ? t("ask.stop") : t("ask.send")}
-                disabled={!asking && (!canAsk || draft.trim().length === 0)}
-                onPress={() =>
-                  asking ? abort.current?.abort() : void ask(draft)
-                }
-                className="mb-1 h-9 w-9 items-center justify-center rounded-full bg-primary"
-                style={{
-                  opacity:
-                    asking || (canAsk && draft.trim().length > 0) ? 1 : 0.4,
-                }}
+          <Composer
+            value={draft}
+            onChangeText={setDraft}
+            placeholder={t("ask.placeholder")}
+            label={t("ask.placeholder")}
+            maxLength={MAX_ASK_QUESTION}
+            action={{
+              label: asking ? t("ask.stop") : t("ask.send"),
+              icon: asking ? "stop" : "arrow-up",
+              disabled: !asking && (!canAsk || draft.trim().length === 0),
+              onPress: () =>
+                asking ? abort.current?.abort() : void ask(draft),
+            }}
+            below={<Text variant="micro">{t("ask.disclaimer")}</Text>}
+          />
+        ) : null}
+      </ScreenSheet>
+
+      {historyOpen ? (
+        <HistorySheet
+          conversations={conversations}
+          currentId={currentId}
+          onOpen={(id) => {
+            setCurrentId(id);
+            setHistoryOpen(false);
+          }}
+          onRemove={(id) => void remove(id)}
+          onClose={() => setHistoryOpen(false)}
+        />
+      ) : null}
+    </Screen>
+  );
+}
+
+/** What the head holds to press: in its ink, on a wash of it. */
+function HeadButton({
+  icon,
+  label,
+  bare = false,
+  onPress,
+}: {
+  icon: keyof typeof Ionicons.glyphMap;
+  label: string;
+  /** The mark alone, its name left to a screen reader. */
+  bare?: boolean;
+  onPress: () => void;
+}) {
+  const surface = useHeadSurface();
+  return (
+    <Press
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      onPress={onPress}
+      className="min-h-11 min-w-11 flex-row items-center justify-center gap-2 rounded-full"
+      style={{
+        paddingHorizontal: bare ? 0 : 16,
+        backgroundColor: `${surface.ink}1f`,
+      }}
+    >
+      <Ionicons name={icon} size={ICON.md} color={surface.ink} />
+      {bare ? null : (
+        <Text
+          className="shrink text-[15px] font-semibold"
+          style={{ color: surface.ink }}
+        >
+          {label}
+        </Text>
+      )}
+    </Press>
+  );
+}
+
+function SuggestionMark() {
+  const colors = useThemeColors();
+  return (
+    <Ionicons name="arrow-up" size={ICON.md} color={colors.mutedForeground} />
+  );
+}
+
+/**
+ * The conversations kept, latest first: a tap opens one, its bin asks once
+ * more, in its own place, before it goes.
+ */
+function HistorySheet({
+  conversations,
+  currentId,
+  onOpen,
+  onRemove,
+  onClose,
+}: {
+  conversations: readonly AskConversation[];
+  currentId: string | null;
+  onOpen: (id: string) => void;
+  onRemove: (id: string) => void;
+  onClose: () => void;
+}) {
+  const t = useT();
+  const locale = useLocale();
+  const colors = useThemeColors();
+  const [leaving, setLeaving] = useState<string | null>(null);
+  return (
+    <EntrySheet
+      title={t("ask.history")}
+      closeLabel={t("common.close")}
+      onClose={onClose}
+    >
+      <View className="gap-5">
+        <Text variant="muted">{t("ask.kept", { days: ASK_KEEP_DAYS })}</Text>
+        <View className="gap-2">
+          {conversations.length === 0 ? (
+            <Text variant="muted" className="text-base">
+              {t("ask.historyEmpty")}
+            </Text>
+          ) : null}
+          {conversations.map((conversation) =>
+            leaving === conversation.id ? (
+              <Animated.View
+                key={conversation.id}
+                entering={FADE_IN}
+                className="gap-3 rounded-card bg-well p-[18px]"
               >
-                <Animated.View
-                  key={asking ? "stop" : "send"}
-                  entering={FADE_IN}
+                <Text className="font-semibold">{conversation.title}</Text>
+                <View className="flex-row flex-wrap gap-2">
+                  <Button
+                    label={t("common.delete")}
+                    variant="danger"
+                    size="sm"
+                    accessibilityLabel={t("ask.delete")}
+                    onPress={() => {
+                      setLeaving(null);
+                      onRemove(conversation.id);
+                    }}
+                  />
+                  <Button
+                    label={t("common.cancel")}
+                    variant="secondary"
+                    size="sm"
+                    onPress={() => setLeaving(null)}
+                  />
+                </View>
+              </Animated.View>
+            ) : (
+              <View
+                key={conversation.id}
+                className={
+                  conversation.id === currentId
+                    ? "flex-row items-center rounded-card bg-foreground/20"
+                    : "flex-row items-center rounded-card bg-well"
+                }
+              >
+                <Press
+                  feel="row"
+                  accessibilityRole="button"
+                  accessibilityState={{
+                    selected: conversation.id === currentId,
+                  }}
+                  onPress={() => onOpen(conversation.id)}
+                  className="min-h-16 flex-1 justify-center gap-0.5 py-3 pl-[18px]"
+                >
+                  <Text className="font-semibold">{conversation.title}</Text>
+                  <Text variant="muted">
+                    {formatShortDate(
+                      conversation.updatedAt.slice(0, 10),
+                      locale,
+                    )}
+                  </Text>
+                </Press>
+                <Press
+                  accessibilityRole="button"
+                  accessibilityLabel={`${t("ask.delete")}, ${conversation.title}`}
+                  onPress={() => setLeaving(conversation.id)}
+                  className="mx-1.5 h-12 w-12 items-center justify-center rounded-full"
                 >
                   <Ionicons
-                    name={asking ? "stop" : "arrow-up"}
+                    name="trash-outline"
                     size={ICON.md}
-                    color={colors.primaryForeground}
+                    color={colors.mutedForeground}
                   />
-                </Animated.View>
-              </Pressable>
-            </View>
-            <Text variant="micro" className="text-center">
-              {t("ask.disclaimer")}
-              {" · "}
-              {t("ask.onAccount")}
-              {" · "}
-              {t("ask.kept", { days: ASK_KEEP_DAYS })}
-            </Text>
-          </View>
-        ) : null}
-      </KeyboardAvoidingView>
-    </Screen>
+                </Press>
+              </View>
+            ),
+          )}
+        </View>
+      </View>
+    </EntrySheet>
   );
 }
 
 function Question({ text }: { text: string }) {
   return (
     <View className="items-end">
-      <View className="max-w-[85%] rounded-card bg-muted px-4 py-2.5">
-        <Text className="text-sm">{text}</Text>
+      <View className="max-w-[88%] rounded-card bg-secondary px-[18px] py-3">
+        <Text>{text}</Text>
       </View>
+    </View>
+  );
+}
+
+/** A word under an answer about what it says, small and quiet. */
+function Note({ children }: { children: string }) {
+  const colors = useThemeColors();
+  return (
+    <View className="flex-row items-start gap-2">
+      <Ionicons
+        name="information-circle-outline"
+        size={ICON.sm}
+        color={colors.mutedForeground}
+        style={{ marginTop: 2 }}
+      />
+      <Text variant="muted" className="flex-1">
+        {children}
+      </Text>
     </View>
   );
 }
 
 function Answer({ body }: { body: AskAnswerBody }) {
   const t = useT();
-  const colors = useThemeColors();
   if (body.kind === "chat") {
     return <ChatAnswer body={body} />;
   }
   return (
-    <View className="flex-row items-start gap-3">
-      <View className="mt-0.5">
-        <Orb size="sm" />
-      </View>
-      <View className="min-w-0 flex-1 gap-2">
-        <AnswerBody body={body} />
-        {"advice" in body && body.advice ? (
-          <View className="flex-row items-start gap-1.5">
-            <Ionicons
-              name="information-circle-outline"
-              size={ICON.sm}
-              color={colors.mutedForeground}
-            />
-            <Text variant="micro" className="flex-1">
-              {t("ask.noAdvice")}
-            </Text>
-          </View>
-        ) : null}
-      </View>
+    <View className="gap-3">
+      <AnswerBody body={body} />
+      {"advice" in body && body.advice ? (
+        <Note>{t("ask.noAdvice")}</Note>
+      ) : null}
     </View>
   );
 }
 
 /** One thing the model looked at: its mark, its name, a tick once read. */
-function StepChip({ tool, working }: { tool: AskChatTool; working: boolean }) {
+function Step({ tool, working }: { tool: AskChatTool; working: boolean }) {
   const t = useT();
   const colors = useThemeColors();
   return (
-    <Animated.View entering={FADE_IN}>
-      <View
-        className={cn(
-          "flex-row items-center gap-1.5 rounded-full px-2.5 py-1",
-          working ? "bg-foreground/20" : "bg-well",
-        )}
-      >
-        <Ionicons
-          name={STEP_ICONS[tool]}
-          size={ICON.xs}
-          color={colors.mutedForeground}
-        />
-        <Text variant="micro">{t(`ask.step.${tool}`)}</Text>
-        {working ? null : (
-          <Ionicons name="checkmark" size={ICON.xs} color={colors.success} />
-        )}
-      </View>
+    <Animated.View
+      entering={FADE_IN}
+      className="flex-row items-center gap-2.5"
+      style={{ opacity: working ? 1 : 0.8 }}
+    >
+      <Ionicons
+        name={STEP_ICONS[tool]}
+        size={ICON.sm}
+        color={colors.mutedForeground}
+      />
+      <Text variant="muted" className="shrink">
+        {t(`ask.step.${tool}`)}
+      </Text>
+      {working ? null : (
+        <Ionicons name="checkmark" size={ICON.sm} color={colors.success} />
+      )}
     </Animated.View>
   );
 }
 
 /**
- * The answer being written: the things looked at so far, each popping in,
+ * The answer being written: the things looked at so far, one under the other,
  * then the words with a caret at their end. Before any word, the dots say
  * Pluclair is at it.
  */
 function LiveAnswer({ live }: { live: Live }) {
   const t = useT();
   return (
-    <View className="flex-row items-start gap-3">
-      <View className="mt-0.5">
-        <Orb size="sm" />
-      </View>
-      <View className="min-w-0 flex-1 gap-2.5">
-        {live.steps.length > 0 ? (
-          <View className="flex-row flex-wrap gap-1.5">
-            {live.steps.map((tool, index) => (
-              <StepChip
-                key={`${tool}-${index}`}
-                tool={tool}
-                working={!live.text && index === live.steps.length - 1}
-              />
-            ))}
-          </View>
-        ) : null}
-        {live.text ? (
-          <AskMarkdown
-            markdown={live.text}
-            trailing={
-              live.done ? null : (
-                <Text variant="muted" className="text-sm">
-                  {" ▍"}
-                </Text>
-              )
-            }
-          />
-        ) : (
-          <Thinking label={t("ask.thinking")} bare />
-        )}
-      </View>
+    <View className="gap-4">
+      {live.steps.length > 0 ? (
+        <View className="gap-2">
+          {live.steps.map((tool, index) => (
+            <Step
+              key={`${tool}-${index}`}
+              tool={tool}
+              working={!live.text && index === live.steps.length - 1}
+            />
+          ))}
+        </View>
+      ) : null}
+      {live.text ? (
+        <AskMarkdown
+          markdown={live.text}
+          trailing={
+            live.done ? null : (
+              <Text className="text-muted-foreground">{" ▍"}</Text>
+            )
+          }
+        />
+      ) : (
+        <Thinking label={t("ask.thinking")} />
+      )}
     </View>
   );
 }
 
 /**
- * A conversation's answer: what was looked at, folded into one line that
- * opens; the answer; and a word on the figures the app could not find.
+ * A conversation's answer: the answer, what was looked at folded into one
+ * line that opens, and a word on the figures the app could not find.
  */
 function ChatAnswer({ body }: { body: AskChatBody }) {
   const t = useT();
   const colors = useThemeColors();
   const [open, setOpen] = useState(false);
   return (
-    <View className="flex-row items-start gap-3">
-      <View className="mt-0.5">
-        <Orb size="sm" />
-      </View>
-      <View className="min-w-0 flex-1 gap-2.5">
-        {body.steps.length > 0 ? (
-          <View className="gap-1.5">
-            <Pressable
-              accessibilityRole="button"
-              accessibilityState={{ expanded: open }}
-              onPress={() => setOpen((now) => !now)}
-              className="flex-row items-center gap-1 self-start"
-            >
-              <Text variant="micro">
-                {t("ask.looked", { count: body.steps.length })}
-              </Text>
-              <Ionicons
-                name={open ? "chevron-up" : "chevron-down"}
-                size={ICON.xs}
-                color={colors.mutedForeground}
-              />
-            </Pressable>
-            {open ? (
-              <View className="flex-row flex-wrap gap-1.5">
-                {body.steps.map((step, index) => (
-                  <StepChip
-                    key={`${step.tool}-${index}`}
-                    tool={step.tool}
-                    working={false}
-                  />
-                ))}
-              </View>
-            ) : null}
-          </View>
-        ) : null}
-        <AskMarkdown markdown={body.markdown} untraced={body.untraced} />
-        {body.untraced.length > 0 ? (
-          <View className="flex-row items-start gap-1.5">
+    <View className="gap-3">
+      <AskMarkdown markdown={body.markdown} untraced={body.untraced} />
+      {body.untraced.length > 0 ? (
+        <Note>{t("ask.untracedNote", { count: body.untraced.length })}</Note>
+      ) : null}
+      {body.steps.length > 0 ? (
+        <View className="gap-1">
+          <Press
+            feel="row"
+            accessibilityRole="button"
+            accessibilityState={{ expanded: open }}
+            onPress={() => setOpen((now) => !now)}
+            className="min-h-11 flex-row items-center gap-1.5 self-start"
+          >
+            <Text variant="muted" className="font-medium">
+              {t("ask.looked", { count: body.steps.length })}
+            </Text>
             <Ionicons
-              name="information-circle-outline"
+              name={open ? "chevron-up" : "chevron-down"}
               size={ICON.sm}
               color={colors.mutedForeground}
             />
-            <Text variant="micro" className="flex-1">
-              {t("ask.untracedNote", { count: body.untraced.length })}
-            </Text>
-          </View>
-        ) : null}
-      </View>
+          </Press>
+          {open ? (
+            <View className="gap-2">
+              {body.steps.map((step, index) => (
+                <Step
+                  key={`${step.tool}-${index}`}
+                  tool={step.tool}
+                  working={false}
+                />
+              ))}
+            </View>
+          ) : null}
+        </View>
+      ) : null}
     </View>
   );
 }
@@ -628,7 +725,7 @@ function AnswerBody({ body }: { body: Exclude<AskAnswerBody, AskChatBody> }) {
     return (
       <>
         {renderAskSentences(body, format).map((segments, index) => (
-          <Text key={index} className="text-sm leading-5">
+          <Text key={index} className="leading-6">
             <Segments segments={segments} />
           </Text>
         ))}
@@ -637,52 +734,48 @@ function AnswerBody({ body }: { body: Exclude<AskAnswerBody, AskChatBody> }) {
   }
   if (body.kind === "search") {
     if (body.count === 0) {
-      return (
-        <Text className="text-sm">
-          {t("ask.searchNone", { query: body.query })}
-        </Text>
-      );
+      return <Text>{t("ask.searchNone", { query: body.query })}</Text>;
     }
     return (
       <>
-        <Text className="text-sm font-medium">
+        <Text className="font-semibold">
           {t("ask.searchHeading", { count: body.count, query: body.query })}
         </Text>
-        <View className="rounded-control bg-well">
+        <View className="gap-3.5">
           {body.rows.map((row, index) => (
             <View
               key={`${row.occurredOn}-${index}`}
-              className="flex-row items-center justify-between gap-3 px-3 py-2"
+              className="flex-row items-start justify-between gap-4"
             >
-              <View className="min-w-0 flex-1">
-                <Text numberOfLines={1} className="text-sm">
-                  {row.note}
-                </Text>
-                <Text variant="micro">
-                  {`${formatShortDate(row.occurredOn, locale)} · ${row.category}`}
+              <View className="min-w-0 flex-1 gap-0.5">
+                <Text>{row.note}</Text>
+                <Text variant="muted">
+                  {`${formatShortDate(row.occurredOn, locale)}, ${row.category}`}
                 </Text>
               </View>
               <PrivateAmount
-                className={cn("text-sm", row.amount > 0 && "text-success")}
+                className={
+                  row.amount > 0
+                    ? "text-base font-semibold text-success"
+                    : "text-base font-semibold"
+                }
               >
                 {format(row.amount)}
               </PrivateAmount>
             </View>
           ))}
         </View>
-        <PrivateAmount className="text-sm text-muted-foreground">
+        <PrivateAmount className="text-base font-medium">
           {t("ask.searchSpent", { amount: format(body.spent) })}
         </PrivateAmount>
         {body.more ? (
-          <Text variant="micro">{t("ask.searchMore")}</Text>
+          <Text variant="muted">{t("ask.searchMore")}</Text>
         ) : null}
       </>
     );
   }
   return (
-    <Text className="text-sm">
-      {body.kind === "outside" ? t("ask.outside") : t("ask.empty")}
-    </Text>
+    <Text>{body.kind === "outside" ? t("ask.outside") : t("ask.empty")}</Text>
   );
 }
 
@@ -692,11 +785,9 @@ function Segments({ segments }: { segments: ReadSegment[] }) {
     <>
       {segments.map((segment, index) =>
         segment.kind === "text" ? (
-          <Text key={index} className="text-sm">
-            {segment.text}
-          </Text>
+          <Text key={index}>{segment.text}</Text>
         ) : (
-          <PrivateAmount key={index} className="text-sm font-medium">
+          <PrivateAmount key={index} className="text-base font-medium">
             {segment.display}
           </PrivateAmount>
         ),
@@ -707,15 +798,14 @@ function Segments({ segments }: { segments: ReadSegment[] }) {
 
 /**
  * Pluclair at work: three dots brightening in turn while the answer is on its
- * way, and only then; with reduced motion, the words alone. `bare` leaves
- * the orb out, for an answer that already has one.
+ * way, and only then; with reduced motion, the words alone.
  */
-function Thinking({ label, bare = false }: { label: string; bare?: boolean }) {
+function Thinking({ label }: { label: string }) {
   const reduced = useReducedMotion();
   return (
     <View className="flex-row items-center gap-3">
-      {bare ? null : <Orb size="sm" />}
-      <Text variant="muted" className="text-sm">
+      <Orb size="sm" />
+      <Text variant="muted" className="text-base">
         {label}
       </Text>
       {reduced ? null : (

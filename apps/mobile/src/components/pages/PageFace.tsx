@@ -20,7 +20,11 @@ import {
 
 /** How far the figure shrinks, and how far up it goes, as the sheet rises. */
 const SHRINK = 0.45;
-const RISE = 40;
+/** Up to where its middle is that of the row the orb is in. */
+const RISE =
+  PAGE.figureTop +
+  (PAGE.figureHeight * (1 - SHRINK)) / 2 -
+  (PAGE.titleTop + PAGE.titleHeight / 2);
 
 /**
  * A page at rest: its name, one figure as large as the screen takes, a line
@@ -201,7 +205,7 @@ export function PageTitle({
       numberOfLines={1}
       maxFontSizeMultiplier={1.2}
       className="shrink font-semibold"
-      style={{ fontSize: 19, color: ink }}
+      style={{ fontSize: 20, color: ink }}
     >
       {label}
     </Text>

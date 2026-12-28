@@ -1,6 +1,5 @@
 import { useState } from "react";
-import { Pressable, RefreshControl, ScrollView, View } from "react-native";
-import { Ionicons } from "@expo/vector-icons";
+import { View } from "react-native";
 import { useRouter, type Href } from "expo-router";
 
 import { categoryTypeLabels } from "@finance/core/category-styles";
@@ -9,22 +8,17 @@ import type { Category, CategoryType } from "@finance/core/types/database";
 import type { Key } from "@finance/core/i18n/t";
 
 import { CategoryFormSheet } from "@/components/CategoryFormSheet";
-import { CategoryIcon } from "@/components/CategoryIcon";
-import { Badge } from "@/components/ui/Badge";
-import { FadeIn } from "@/components/motion/FadeIn";
+import { CategoryGlyph } from "@/components/CategoryIcon";
 import { Button } from "@/components/ui/Button";
-import { Card } from "@/components/ui/Card";
-import { ConfirmSheet } from "@/components/ui/ConfirmSheet";
 import { EmptyState } from "@/components/ui/EmptyState";
-import { Screen } from "@/components/ui/Screen";
+import { Screen, ScreenBody } from "@/components/ui/Screen";
+import { Section } from "@/components/ui/Section";
 import { ScreenSkeleton } from "@/components/ui/Skeleton";
 import { ScreenError } from "@/components/ScreenError";
 import { Text } from "@/components/ui/Text";
+import { TileRow } from "@/components/ui/TileRow";
 import { useRefreshable } from "@/hooks/useRefreshable";
-import { useDeletedToast } from "@/hooks/useDeletedToast";
-import { deleteCategory, setCategoryArchived } from "@/lib/mutations";
 import { getCategories } from "@/lib/queries";
-import { useToast } from "@/providers/ToastProvider";
 import { useThemeColors } from "@/theme/useThemeColors";
 import { ICON } from "@/theme/tokens";
 import { useLocale, useT } from "@/providers/LocaleProvider";
@@ -55,10 +49,10 @@ function notCountingKey(category: {
 }
 
 /**
- * Category management. Mirrors the web categories page: a sentence on what
- * categories are for, one Add, then each kind with its rows — a badge for a
- * category that does not count or is archived, and the three actions on the
- * row itself rather than behind a long press nobody would find.
+ * Category management: a sentence on what categories are for, one Add, then
+ * each kind with its categories. A press opens one, and everything that can
+ * be done to it is in there: its name, its icon, putting it away, deleting
+ * it.
  */
 export default function CategoriesScreen() {
   const t = useT();
@@ -66,11 +60,8 @@ export default function CategoriesScreen() {
   const { ownerId } = useOwner();
   const router = useRouter();
   const colors = useThemeColors();
-  const { toast } = useToast();
-  const toastDeleted = useDeletedToast();
-  const [formOpen, setFormOpen] = useState(false);
-  const [editing, setEditing] = useState<Category | null>(null);
-  const [confirming, setConfirming] = useState<Category | null>(null);
+  /** The one being changed, `"new"` for one being added. */
+  const [editing, setEditing] = useState<Category | "new" | null>(null);
 
   const { data, loading, refreshing, onRefreshAll, onRefresh, error } =
     useRefreshable(async () => {
@@ -86,259 +77,97 @@ export default function CategoriesScreen() {
   const categories = data?.categories ?? [];
   const groups = groupCategoriesByType(categories, { locale });
 
-  async function toggleArchived(category: Category) {
-    const result = await setCategoryArchived(category.id, !category.archived);
-    if (result.error) {
-      toast(result.error, "error");
-      return;
-    }
-    toast(
-      category.archived
-        ? t("categories.restoredToast")
-        : t("categories.archivedToast"),
-    );
-  }
-
-  async function handleDelete() {
-    if (!confirming) {
-      return;
-    }
-    const result = await deleteCategory(confirming.id);
-    setConfirming(null);
-    if (!result.success) {
-      toast(result.error, "error");
-      return;
-    }
-    toastDeleted(t("categories.deleted"), result.undo);
-  }
-
   return (
     <Screen
       title={t("pages.categories")}
-      back={{
-        label: t("categories.back"),
-        onPress: () =>
-          router.back(),
-      }}
+      back={{ label: t("categories.back"), onPress: () => router.back() }}
     >
-      {loading && categories.length === 0 ? (
-        <ScreenSkeleton rows={6} />
-      ) : error ? (
-        <ScreenError message={error} onRetry={onRefresh} />
-      ) : (
-        <ScrollView
-          refreshControl={
-            <RefreshControl refreshing={refreshing} onRefresh={onRefreshAll} />
-          }
-          contentContainerClassName="gap-4 pb-28"
-          showsVerticalScrollIndicator={false}
-        >
-          <Text variant="muted" className="text-sm">
-            {t("categories.blurb")}
-          </Text>
-          <Button
-            label={t("categories.addCategory")}
-            size="lg"
-            icon="add"
-            onPress={() => {
-              setEditing(null);
-              setFormOpen(true);
-            }}
-          />
-
-          {/* The rules a person writes for filing a line (077): the words
-              they decided, and where they go. */}
-          <Pressable
-            accessibilityRole="link"
-            accessibilityLabel={t("rules.link")}
-            onPress={() => router.push("/rules" as Href)}
-            className="min-h-14 flex-row items-center gap-3 rounded-control bg-well px-4 py-3"
+      <ScreenBody gap={40} refresh={{ refreshing, onRefresh: onRefreshAll }}>
+        {loading && categories.length === 0 ? (
+          <ScreenSkeleton rows={6} />
+        ) : error ? (
+          <ScreenError message={error} onRetry={onRefresh} />
+        ) : categories.length === 0 ? (
+          <EmptyState
+            title={t("categories.emptyTitle")}
+            description={t("categories.emptyBody")}
           >
-            <Ionicons
-              name="funnel-outline"
-              size={ICON.md}
-              color={colors.foreground}
+            <Button
+              label={t("categories.newCategory")}
+              size="lg"
+              icon="add"
+              onPress={() => setEditing("new")}
             />
-            <View className="min-w-0 flex-1">
-              <Text className="text-sm font-medium">{t("rules.link")}</Text>
-              <Text variant="muted" className="text-xs">
-                {t("rules.linkHint")}
+          </EmptyState>
+        ) : (
+          <>
+            <View className="gap-5">
+              <Text variant="muted" className="text-base">
+                {t("categories.blurb")}
               </Text>
-            </View>
-            <Ionicons
-              name="chevron-forward"
-              size={ICON.md}
-              color={colors.mutedForeground}
-            />
-          </Pressable>
-
-          {categories.length === 0 ? (
-            <EmptyState
-              title={t("categories.emptyTitle")}
-              description={t("categories.emptyBody")}
-            >
               <Button
-                label={t("categories.newCategory")}
+                label={t("categories.addCategory")}
+                size="lg"
                 icon="add"
-                onPress={() => {
-                  setEditing(null);
-                  setFormOpen(true);
-                }}
+                onPress={() => setEditing("new")}
               />
-            </EmptyState>
-          ) : (
-            groups.map((group) => (
-              <FadeIn key={group.type}>
-                <Text variant="label" className="mb-2 tracking-wide">
-                  {categoryTypeLabels(locale)[group.type]}
-                </Text>
-                <Card flush className="px-3 py-2">
-                  {group.categories.map((category, index) => {
+              {/* The rules a person writes for filing a line (077): the
+                  words they decided, and where they go. */}
+              <TileRow
+                name={t("rules.link")}
+                details={[t("rules.linkHint")]}
+                onPress={() => router.push("/rules" as Href)}
+              />
+            </View>
+            {groups.map((group) => (
+              <Section
+                key={group.type}
+                title={categoryTypeLabels(locale)[group.type]}
+              >
+                <View className="gap-2">
+                  {group.categories.map((category) => {
                     const notCounting = notCountingKey(category);
                     return (
-                      <View
+                      <TileRow
                         key={category.id}
-                        className="min-h-16 flex-row items-center gap-3 px-2 py-3"
-                      >
-                        <Pressable
-                          accessibilityRole="button"
-                          accessibilityLabel={t("categories.editNamed", {
-                            name: category.name,
-                          })}
-                          onPress={() => {
-                            setEditing(category);
-                            setFormOpen(true);
-                          }}
-                          className="min-w-0 flex-1 flex-row items-center gap-3"
-                          style={
-                            category.archived ? { opacity: 0.6 } : undefined
-                          }
-                        >
-                          <CategoryIcon icon={category.icon} />
-                          <View className="min-w-0 flex-1 gap-1">
-                            <Text
-                              numberOfLines={1}
-                              className="text-sm font-medium"
-                            >
-                              {category.name}
-                            </Text>
-                            {notCounting || category.archived ? (
-                              <View className="flex-row flex-wrap gap-1.5">
-                                {notCounting ? (
-                                  <Badge
-                                    label={t(notCounting)}
-                                    size="sm"
-                                    variant="surface"
-                                  />
-                                ) : null}
-                                {category.archived ? (
-                                  <Badge
-                                    label={t("categories.archived")}
-                                    size="sm"
-                                    variant="surface"
-                                  />
-                                ) : null}
-                              </View>
-                            ) : null}
-                          </View>
-                        </Pressable>
-                        <View className="shrink-0 flex-row items-center gap-1.5">
-                          <RowAction
-                            icon="pencil-outline"
-                            label={t("categories.editNamed", {
-                              name: category.name,
-                            })}
-                            onPress={() => {
-                              setEditing(category);
-                              setFormOpen(true);
-                            }}
-                          />
-                          <RowAction
-                            icon={
+                        name={category.name}
+                        details={[
+                          notCounting ? t(notCounting) : null,
+                          category.archived ? t("categories.archived") : null,
+                        ].filter((part): part is string => part !== null)}
+                        leading={
+                          <CategoryGlyph
+                            icon={category.icon}
+                            size={ICON.lg}
+                            color={
                               category.archived
-                                ? "arrow-undo-outline"
-                                : "archive-outline"
+                                ? colors.mutedForeground
+                                : colors.foreground
                             }
-                            label={
-                              category.archived
-                                ? t("categories.restoreNamed", {
-                                    name: category.name,
-                                  })
-                                : t("categories.archiveNamed", {
-                                    name: category.name,
-                                  })
-                            }
-                            onPress={() => {
-                              void toggleArchived(category);
-                            }}
                           />
-                          <RowAction
-                            icon="trash-outline"
-                            label={t("categories.deleteNamed", {
-                              name: category.name,
-                            })}
-                            onPress={() => setConfirming(category)}
-                          />
-                        </View>
-                      </View>
+                        }
+                        faint={category.archived}
+                        label={t("categories.editNamed", {
+                          name: category.name,
+                        })}
+                        onPress={() => setEditing(category)}
+                      />
                     );
                   })}
-                </Card>
-              </FadeIn>
-            ))
-          )}
-        </ScrollView>
-      )}
+                </View>
+              </Section>
+            ))}
+          </>
+        )}
+      </ScreenBody>
 
-      {formOpen ? (
+      {editing ? (
         <CategoryFormSheet
-          open={formOpen}
-          category={editing}
-          onClose={() => {
-            setFormOpen(false);
-            setEditing(null);
-          }}
+          open
+          category={editing === "new" ? null : editing}
+          onClose={() => setEditing(null)}
         />
       ) : null}
-
-      <ConfirmSheet
-        open={confirming !== null}
-        title={
-          confirming
-            ? t("categories.deleteNamed", { name: confirming.name })
-            : ""
-        }
-        message={t("categories.deleteWarning")}
-        onConfirm={handleDelete}
-        onCancel={() => setConfirming(null)}
-      />
     </Screen>
-  );
-}
-
-/** One of the three round actions at the end of a row, as on the web. */
-function RowAction({
-  icon,
-  label,
-  onPress,
-}: {
-  icon:
-    | "pencil-outline"
-    | "archive-outline"
-    | "arrow-undo-outline"
-    | "trash-outline";
-  label: string;
-  onPress: () => void;
-}) {
-  const colors = useThemeColors();
-  return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={label}
-      onPress={onPress}
-      className="h-11 w-11 items-center justify-center rounded-full bg-well"
-    >
-      <Ionicons name={icon} size={ICON.md} color={colors.foreground} />
-    </Pressable>
   );
 }

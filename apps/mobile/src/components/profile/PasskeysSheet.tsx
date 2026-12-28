@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { View } from "react-native";
 
+import { EntrySheet, SaveButton } from "@/components/sheet/EntrySheet";
 import { Button } from "@/components/ui/Button";
 import { ConfirmSheet } from "@/components/ui/ConfirmSheet";
 import { Text } from "@/components/ui/Text";
@@ -14,7 +15,8 @@ import {
   type PasskeyItem,
 } from "@/lib/passkeys";
 
-export function PasskeysPanel() {
+/** The keys that open the account without a password, and a new one. */
+export function PasskeysSheet({ onClose }: { onClose: () => void }) {
   const t = useT();
   const locale = useLocale();
   const [passkeys, setPasskeys] = useState<PasskeyItem[]>([]);
@@ -83,20 +85,35 @@ export function PasskeysPanel() {
   }
 
   return (
-    <View className="gap-3">
-      {passkeys.length === 0 ? (
-        <Text variant="micro">{t("passkeys.none")}</Text>
-      ) : (
-        <View className="gap-2">
-          {passkeys.map((item) => {
+    <EntrySheet
+      title={t("profile.passkeys")}
+      closeLabel={t("common.close")}
+      onClose={onClose}
+      footer={
+        <SaveButton
+          label={pending ? t("passkeys.working") : t("passkeys.add")}
+          disabled={pending}
+          onPress={() => {
+            void onAdd();
+          }}
+        />
+      }
+    >
+      <View className="gap-2 pb-2 pt-1">
+        {passkeys.length === 0 ? (
+          <Text variant="muted" className="text-base">
+            {t("passkeys.none")}
+          </Text>
+        ) : (
+          passkeys.map((item) => {
             const label = item.friendly_name ?? t("passkeys.unnamed");
             return (
               <View
                 key={item.id}
-                className="flex-row items-center justify-between gap-3"
+                className="min-h-16 flex-row flex-wrap items-center gap-3 rounded-card bg-well py-3 pl-[18px] pr-3"
               >
-                <View className="flex-1">
-                  <Text>{label}</Text>
+                <View className="min-w-0 flex-1 gap-0.5">
+                  <Text className="font-semibold">{label}</Text>
                   <Text variant="muted">
                     {t("passkeys.added", {
                       date: formatLongDate(
@@ -108,29 +125,21 @@ export function PasskeysPanel() {
                 </View>
                 <Button
                   label={t("common.remove")}
-                  variant="ghost"
+                  variant="secondary"
                   size="sm"
                   disabled={pending}
                   onPress={() => onDelete(item.id, label)}
                 />
               </View>
             );
-          })}
-        </View>
-      )}
-      <Button
-        label={pending ? t("passkeys.working") : t("passkeys.add")}
-        variant="secondary"
-        disabled={pending}
-        onPress={() => {
-          void onAdd();
-        }}
-      />
-      {message ? (
-        <Text variant="micro" className="text-destructive">
-          {resolveMessage(t, message)}
-        </Text>
-      ) : null}
+          })
+        )}
+        {message ? (
+          <Text className="pt-2 text-destructive">
+            {resolveMessage(t, message)}
+          </Text>
+        ) : null}
+      </View>
 
       <ConfirmSheet
         open={confirming !== null}
@@ -147,6 +156,6 @@ export function PasskeysPanel() {
         }}
         onCancel={() => setConfirming(null)}
       />
-    </View>
+    </EntrySheet>
   );
 }

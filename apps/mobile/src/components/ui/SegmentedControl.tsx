@@ -14,7 +14,7 @@ import { DURATION } from "@finance/core/motion";
 
 export interface Segment<T extends string> {
   value: T;
-  /** Two or three characters — "6M", "1Y", "All". */
+  /** A word at most: every segment has the same share of the width. */
   label: string;
   /** A range with nothing to draw is shown, not hidden: its absence is data. */
   disabled?: boolean;
@@ -26,8 +26,13 @@ interface SegmentedControlProps<T extends string> {
   onChange: (next: T) => void;
   /** Names the set for a screen reader — "Chart range". */
   label: string;
+  /** What the pill is filled with, when the choice has a colour of its own. */
+  ink?: string;
   className?: string;
 }
+
+/** `p-1`, round the segments. */
+const INSET = 4;
 
 /**
  * The range picker, as one control rather than a row of buttons.
@@ -45,6 +50,7 @@ export function SegmentedControl<T extends string>({
   value,
   onChange,
   label,
+  ink,
   className,
 }: SegmentedControlProps<T>) {
   const colors = useThemeColors();
@@ -54,7 +60,8 @@ export function SegmentedControl<T extends string>({
     0,
     segments.findIndex((segment) => segment.value === value),
   );
-  const slot = width > 0 ? width / segments.length : 0;
+  // A segment is a share of what is inside the track's own margin.
+  const slot = width > 0 ? (width - INSET * 2) / segments.length : 0;
 
   // withTiming defaults to ReduceMotion.System, so the pill simply appears in
   // its new place when the user has asked for less motion.
@@ -62,7 +69,7 @@ export function SegmentedControl<T extends string>({
     withTiming(index * slot, { duration: DURATION.press }),
   );
   const pill = useAnimatedStyle(() => ({
-    transform: [{ translateX: offset.value }],
+    transform: [{ translateX: offset.get() }],
   }));
 
   function onLayout(event: LayoutChangeEvent) {
@@ -85,12 +92,12 @@ export function SegmentedControl<T extends string>({
           style={[
             {
               position: "absolute",
-              top: 4,
-              bottom: 4,
-              left: 4,
-              width: slot - 8,
+              top: INSET,
+              bottom: INSET,
+              left: INSET,
+              width: slot,
               borderRadius: RADIUS.pill,
-              backgroundColor: colors.foreground,
+              backgroundColor: ink ?? colors.foreground,
             },
             pill,
           ]}
@@ -113,14 +120,18 @@ export function SegmentedControl<T extends string>({
               if (selected) return;
               onChange(segment.value);
             }}
-            className="flex-1 items-center justify-center py-2.5"
+            className="min-h-11 flex-1 items-center justify-center px-0.5"
           >
             <Text
-              variant="micro"
               numberOfLines={1}
+              adjustsFontSizeToFit
+              minimumFontScale={0.8}
+              maxFontSizeMultiplier={1.15}
               className={cn(
                 "font-semibold",
-                selected ? "text-background" : "text-muted-foreground",
+                // Four words or more, and the longest still whole.
+                segments.length > 3 ? "text-[13px]" : "text-sm",
+                selected ? "text-background" : "text-foreground",
                 segment.disabled && "opacity-40",
               )}
             >

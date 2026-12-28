@@ -1,10 +1,8 @@
-import { Pressable, View } from "react-native";
 import { usePathname, useRouter, type Href } from "expo-router";
-
-import { Text } from "@/components/ui/Text";
-import { cn } from "@/lib/cn";
-import { useT } from "@/providers/LocaleProvider";
 import type { Key } from "@finance/core/i18n/t";
+
+import { HeadSegments } from "@/components/ui/HeadSegments";
+import { useT } from "@/providers/LocaleProvider";
 
 export interface SurfaceTab {
   href: Href;
@@ -12,73 +10,34 @@ export interface SurfaceTab {
   labelKey: Key;
 }
 
-interface SurfaceTabsProps {
-  tabs: SurfaceTab[];
-  className?: string;
-}
-
 /**
- * Views within one surface.
- *
- * The tab bar had a slot for every way of looking at the same thing — a list,
- * a calendar, the charges behind them — which is six destinations for what is
- * really two. They are views, and views belong to the surface they show, not
- * to the bar along the bottom. Six became four this way, which is the
- * difference between a bar whose labels fit and one whose labels do not.
+ * The views of one surface, side by side across the screen's head.
  *
  * Routes rather than local state, so each view keeps its own address and the
  * back gesture means what it says.
  */
-export function SurfaceTabs({ tabs, className }: SurfaceTabsProps) {
+export function SurfaceTabs({ tabs }: { tabs: readonly SurfaceTab[] }) {
   const t = useT();
   const pathname = usePathname();
   const router = useRouter();
-
   return (
-    <View
-      accessibilityRole="tablist"
-      className={cn("flex-row items-center gap-2", className)}
-    >
-      {tabs.map((tab) => {
-        const active = pathname === String(tab.href);
-        return (
-          <Pressable
-            hitSlop={{ top: 4, bottom: 4 }}
-            key={String(tab.href)}
-            accessibilityRole="tab"
-            accessibilityState={{ selected: active }}
-            onPress={() => {
-              if (active) {
-                return;
-              }
-              router.replace(tab.href);
-            }}
-            className={cn(
-              "min-h-10 justify-center rounded-full px-4",
-              active ? "bg-foreground" : "bg-well",
-            )}
-          >
-            <Text
-              className={cn(
-                "text-sm font-medium",
-                active ? "text-background" : "text-muted-foreground",
-              )}
-            >
-              {t(tab.labelKey)}
-            </Text>
-          </Pressable>
-        );
-      })}
-    </View>
+    <HeadSegments
+      segments={tabs.map((tab) => ({
+        key: String(tab.href),
+        label: t(tab.labelKey),
+        selected: pathname === String(tab.href),
+        onPress: () => router.replace(tab.href),
+      }))}
+    />
   );
 }
 
 /** The Ledger's views: the same record, looked at three ways. */
-export const LEDGER_TABS: SurfaceTab[] = [
+export const LEDGER_TABS: readonly SurfaceTab[] = [
   { href: "/calendar", labelKey: "nav.ledgerCalendar" },
   { href: "/transactions", labelKey: "nav.ledgerList" },
   // Cast until the typed-routes list next regenerates with the new files.
-  { href: "/history" as Href, labelKey: "nav.ledgerByCategory" },
+  { href: "/history" as Href, labelKey: "mix.tileCategories" },
 ];
 
 /**
@@ -86,7 +45,7 @@ export const LEDGER_TABS: SurfaceTab[] = [
  * and what it costs; and what the funds are made of. All live inside the
  * tabs, as the Ledger's do, so the dock stays on every one.
  */
-export const WALLET_TABS: SurfaceTab[] = [
+export const WALLET_TABS: readonly SurfaceTab[] = [
   { href: "/investments", labelKey: "nav.walletsPositions" },
   // Cast until the typed-routes list next regenerates with the new files.
   { href: "/analysis" as Href, labelKey: "nav.walletsAnalysis" },

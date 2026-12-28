@@ -1,17 +1,8 @@
 import { useEffect, useState } from "react";
-import {
-  KeyboardAvoidingView,
-  Platform,
-  Pressable,
-  ScrollView,
-  View,
-} from "react-native";
+import { View } from "react-native";
 import { useRouter, type Href } from "expo-router";
-import { Ionicons } from "@expo/vector-icons";
 import * as WebBrowser from "expo-web-browser";
-import Animated, {
-  useReducedMotion,
-} from "react-native-reanimated";
+import Animated from "react-native-reanimated";
 
 import {
   ENTRAIDE_HREF,
@@ -27,18 +18,18 @@ import {
 
 import { HandleField, handleReady } from "@/components/entraide/HandleField";
 import { MaskNotice } from "@/components/entraide/Notices";
+import { FADE_IN, FADE_OUT } from "@/components/motion/fade";
+import { ChoiceChips } from "@/components/pickers/ChoiceChips";
+import { Field } from "@/components/sheet/EntrySheet";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
-import { Screen } from "@/components/ui/Screen";
-import { SegmentedControl } from "@/components/ui/SegmentedControl";
+import { Screen, ScreenBody } from "@/components/ui/Screen";
 import { Text } from "@/components/ui/Text";
+import { TileRow } from "@/components/ui/TileRow";
 import { readMyHandle, searchAsked, writeEntraide } from "@/lib/entraide";
 import { WEB_APP_URL } from "@/lib/env";
 import { useAuth } from "@/providers/AuthProvider";
-import { useLocale } from "@/providers/LocaleProvider";
-import { ICON } from "@/theme/tokens";
-import { useThemeColors } from "@/theme/useThemeColors";
-import { FADE_IN, FADE_OUT } from "@/components/motion/fade";
+import { useLocale, useT } from "@/providers/LocaleProvider";
 
 /** How long the title rests before « Déjà demandé ? » looks. */
 const SEARCH_AFTER_MS = 450;
@@ -51,12 +42,11 @@ const SEARCH_AFTER_MS = 450;
  * own thread.
  */
 export default function NewEntraidePostScreen() {
+  const t = useT();
   const locale = useLocale();
   const copy = entraideCopyFor(locale);
   const words = copy.composer;
   const router = useRouter();
-  const colors = useThemeColors();
-  const reduceMotion = useReducedMotion();
   const { user } = useAuth();
   const userId = user?.id ?? null;
 
@@ -138,127 +128,105 @@ export default function NewEntraidePostScreen() {
     router.replace(`/entraide/${result.value.id}` as Href);
   }
 
+  const titleLabel = kind === "question" ? words.titleQuestion : words.titleShare;
+
   return (
     <Screen
-      title={copy.hero.title}
+      title={kind === "question" ? t("mix.askQuestion") : copy.kinds.share}
       back={{ label: words.cancel, onPress: () => router.back() }}
-      inset="none"
+      typed
     >
-      <KeyboardAvoidingView
-        className="flex-1"
-        behavior={Platform.OS === "ios" ? "padding" : undefined}
-        keyboardVerticalOffset={Platform.OS === "ios" ? 90 : 0}
-      >
-        <ScrollView
-          keyboardShouldPersistTaps="handled"
-          contentContainerClassName="gap-4 px-4 pb-16 pt-4"
-          showsVerticalScrollIndicator={false}
-        >
-          <SegmentedControl
-            label={words.kindLabel}
-            segments={[
-              { value: "question", label: copy.kinds.question },
-              { value: "share", label: copy.kinds.share },
-            ]}
-            value={kind}
-            onChange={setKind}
+      <ScreenBody gap={28}>
+        <ChoiceChips
+          label={words.kindLabel}
+          fill
+          options={[
+            { value: "question", label: copy.kinds.question },
+            { value: "share", label: copy.kinds.share },
+          ]}
+          value={kind}
+          onChange={setKind}
+        />
+
+        <Field label={titleLabel}>
+          <Input
+            value={title}
+            // One line of words, however many it takes to show them.
+            onChangeText={(next) => setTitle(next.replace(/\n/g, " "))}
+            multiline
+            submitBehavior="blurAndSubmit"
+            placeholder={words.titlePlaceholder}
+            maxLength={ENTRAIDE_LIMITS.titleMax}
+            accessibilityLabel={titleLabel}
+            autoFocus
           />
+        </Field>
 
-          <View className="gap-2">
-            <Text className="px-1 text-sm font-medium">
-              {kind === "question" ? words.titleQuestion : words.titleShare}
+        {shownMatches.length > 0 ? (
+          <Animated.View
+            entering={FADE_IN}
+            exiting={FADE_OUT}
+            className="gap-2"
+          >
+            <Text variant="label" accessibilityRole="header">
+              {words.already}
             </Text>
-            <Input
-              value={title}
-              onChangeText={setTitle}
-              placeholder={words.titlePlaceholder}
-              maxLength={ENTRAIDE_LIMITS.titleMax}
-              accessibilityLabel={
-                kind === "question" ? words.titleQuestion : words.titleShare
-              }
-              autoFocus
-            />
-          </View>
+            {shownMatches.map((match) => (
+              <TileRow
+                key={match.id}
+                name={match.title}
+                details={[
+                  match.solved
+                    ? copy.list.solved
+                    : match.replyCount > 0
+                      ? countWords(copy.list.replies, match.replyCount)
+                      : copy.list.noReply,
+                ]}
+                onPress={() => {
+                  // Cast while the typed routes are generated by the dev server.
+                  router.push(`/entraide/${match.id}` as Href);
+                }}
+              />
+            ))}
+          </Animated.View>
+        ) : null}
 
-          {shownMatches.length > 0 ? (
-            <Animated.View
-              entering={reduceMotion ? undefined : FADE_IN}
-              exiting={reduceMotion ? undefined : FADE_OUT}
-              className="gap-1.5 rounded-card bg-card p-3"
-            >
-              <Text variant="label" className="px-1 pb-1">
-                {words.already}
-              </Text>
-              {shownMatches.map((match) => (
-                <Animated.View
-                  key={match.id}
-                  entering={reduceMotion ? undefined : FADE_IN}
-                >
-                  <Pressable
-                    accessibilityRole="link"
-                    onPress={() => {
-                      // Cast while the typed routes are generated by the dev server.
-                      router.push(`/entraide/${match.id}` as Href);
-                    }}
-                    className="min-h-11 flex-row items-center gap-3 rounded-control px-1 py-1.5 active:bg-foreground/5"
-                  >
-                    <View className="flex-1 gap-0.5">
-                      <Text className="text-sm">{match.title}</Text>
-                      <Text variant="muted" className="text-xs">
-                        {match.solved
-                          ? copy.list.solved
-                          : match.replyCount > 0
-                            ? countWords(copy.list.replies, match.replyCount)
-                            : copy.list.noReply}
-                      </Text>
-                    </View>
-                    <Ionicons
-                      name="chevron-forward"
-                      size={ICON.md}
-                      color={colors.mutedForeground}
-                    />
-                  </Pressable>
-                </Animated.View>
-              ))}
-            </Animated.View>
-          ) : null}
+        <Field label={words.bodyLabel}>
+          <Input
+            value={body}
+            onChangeText={setBody}
+            placeholder={words.bodyPlaceholder}
+            maxLength={ENTRAIDE_LIMITS.bodyMax}
+            multiline
+            textAlignVertical="top"
+            accessibilityLabel={words.bodyLabel}
+            className="min-h-40 py-3.5"
+          />
+          <Text variant="muted">{words.formatHint}</Text>
+        </Field>
 
-          <View className="gap-2">
-            <Text className="px-1 text-sm font-medium">{words.bodyLabel}</Text>
-            <Input
-              value={body}
-              onChangeText={setBody}
-              placeholder={words.bodyPlaceholder}
-              maxLength={ENTRAIDE_LIMITS.bodyMax}
-              multiline
-              textAlignVertical="top"
-              accessibilityLabel={words.bodyLabel}
-              className="min-h-36"
-            />
-            <Text variant="muted" className="px-1 text-xs">
-              {words.formatHint}
-            </Text>
-          </View>
+        {handleRead && handle === null ? (
+          <HandleField value={typed} onChange={setTyped} copy={copy} />
+        ) : null}
 
-          {handleRead && handle === null ? (
-            <HandleField value={typed} onChange={setTyped} copy={copy} />
-          ) : null}
+        <MaskNotice text={`${title}\n${body}`} copy={copy} />
 
-          <MaskNotice text={`${title}\n${body}`} copy={copy} />
-
+        <View className="gap-3">
           {error ? (
-            <Text accessibilityRole="alert" className="text-sm">
+            <Text accessibilityRole="alert" className="text-destructive">
               {error}
             </Text>
           ) : null}
-
           <Button
             label={pending ? words.publishing : words.publish}
             size="lg"
             disabled={!ready}
             onPress={() => void publish()}
           />
-          <Pressable
+          <Button
+            label={words.agree}
+            variant="ghost"
+            size="sm"
             accessibilityRole="link"
             disabled={!WEB_APP_URL}
             onPress={() =>
@@ -266,14 +234,9 @@ export default function NewEntraidePostScreen() {
                 `${WEB_APP_URL}${ENTRAIDE_HREF}/regles`,
               )
             }
-            className="min-h-11 justify-center"
-          >
-            <Text variant="muted" className="text-center text-xs">
-              {words.agree}
-            </Text>
-          </Pressable>
-        </ScrollView>
-      </KeyboardAvoidingView>
+          />
+        </View>
+      </ScreenBody>
     </Screen>
   );
 }

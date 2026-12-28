@@ -103,8 +103,8 @@ export const TYPE: Record<"hero" | "figure" | "micro", TextStyle> = {
   /** Card-level amounts, one step under the hero. */
   figure: {
     fontFamily: FIGURE_FACE,
-    fontSize: 32,
-    letterSpacing: -0.5,
+    fontSize: 40,
+    letterSpacing: -0.8,
     fontVariant: ["tabular-nums"],
   },
   /** Timestamps, units, the line under a figure. */
@@ -159,15 +159,15 @@ export const RADIUS = {
 
 export const ICON = {
   /** Inline with muted xs text — status dots, chevrons in dense rows. */
-  xs: 12,
+  xs: 14,
   /** Inline with sm text — row affordances. */
-  sm: 14,
+  sm: 16,
   /** Default: buttons, list leading icons. */
-  md: 16,
+  md: 20,
   /** Section headers, sheet handles. */
-  lg: 18,
+  lg: 22,
   /** Primary controls, tab bar. */
-  xl: 20,
+  xl: 24,
   /** Empty states and the one-off large mark. */
-  hero: 28,
+  hero: 32,
 } as const;

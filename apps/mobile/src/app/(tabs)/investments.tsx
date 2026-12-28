@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useLocalSearchParams } from "expo-router";
-import { RefreshControl, ScrollView, View } from "react-native";
+import { View } from "react-native";
 
 import { ENVELOPE_SHORT_KEYS } from "@finance/core/future-plan";
 import {
@@ -8,32 +8,46 @@ import {
   INVESTMENT_WALLET_NAME_KEYS,
   type InvestmentWalletId,
 } from "@finance/core/investments";
-import { todayIsoLocal } from "@finance/core/constants";
-import { nextUpcomingByWallet } from "@finance/core/investment-upcoming";
+import {
+  capitalised,
+  formatSignedPercentOf,
+  todayIsoLocal,
+} from "@finance/core/constants";
+import {
+  nextUpcomingByWallet,
+  type UpcomingInvestment,
+} from "@finance/core/investment-upcoming";
+import { PHONE_PALETTE } from "@finance/core/phone-palettes";
 import { fetchPriceSeriesBySymbol } from "@finance/core/market/fx";
 import type { InstrumentPriceSeries } from "@finance/core/instrument-price-series";
-import type { InvestmentPositionItem } from "@finance/core/investment-positions";
+import type {
+  InvestmentPortfolioSummary,
+  InvestmentPositionItem,
+} from "@finance/core/investment-positions";
 import type { SavingsAccountKind } from "@finance/core/types/database";
 
 import {
   AddAccountSheet,
   type AccountKey,
 } from "@/components/accounts/AddAccountSheet";
-import { AccountChipRow } from "@/components/accounts/AccountChipRow";
+import { AccountTiles } from "@/components/accounts/AccountTiles";
+import { PlacementsScreen } from "@/components/accounts/PlacementsScreen";
 import { NewPositionSheet } from "@/components/accounts/NewPositionSheet";
 import { WalletEventsSheet } from "@/components/accounts/WalletEventsSheet";
+import { PageRow } from "@/components/pages/parts";
 import { PeaCard } from "@/components/PeaCard";
+import { usePlanMoney } from "@/components/plan/format";
 import { SavingsAccountCard } from "@/components/accounts/SavingsAccountCard";
 import { InvestmentPositionCard } from "@/components/InvestmentPositionCard";
 import { InvestmentPositionSheet } from "@/components/InvestmentPositionSheet";
 import { Button } from "@/components/ui/Button";
-import { Card } from "@/components/ui/Card";
+import { RemoveLine } from "@/components/ui/RemoveLine";
 import { ConfirmSheet } from "@/components/ui/ConfirmSheet";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { PrivateAmount } from "@/components/PrivateAmount";
-import { Screen } from "@/components/ui/Screen";
+import { ScreenBody } from "@/components/ui/Screen";
+import { Section } from "@/components/ui/Section";
 import { ScreenSkeleton } from "@/components/ui/Skeleton";
-import { PlacementsSummary } from "@/components/PlacementsSummary";
 import { ScreenError } from "@/components/ScreenError";
 import { Text } from "@/components/ui/Text";
 import { useRefreshable } from "@/hooks/useRefreshable";
@@ -43,8 +57,6 @@ import { saveAccountOrder } from "@/lib/mutations";
 import { linkableBankAccounts, removeWallet } from "@/lib/savings-accounts";
 import { useAuth } from "@/providers/AuthProvider";
 import { useFormatCurrency } from "@/providers/CurrencyProvider";
-import { useTabBarClearance } from "@/theme/chrome";
-import { SurfaceTabs, WALLET_TABS } from "@/components/layout/SurfaceTabs";
 import { useLocale, useT } from "@/providers/LocaleProvider";
 import { useToast } from "@/providers/ToastProvider";
 import { resolveMessage } from "@finance/core/i18n/t";
@@ -62,9 +74,8 @@ function isSavingsKey(key: AccountKey): key is SavingsAccountKind {
 export default function InvestmentsScreen() {
   const t = useT();
   const locale = useLocale();
-  const tabBarClearance = useTabBarClearance();
   const { user } = useAuth();
-  const formatEuro = useFormatCurrency();
+  const { whole } = usePlanMoney();
   const { toast } = useToast();
   // `?account=pea`, from Patrimoine's cards: the account to open on. Taken
   // once per link, since the screen stays mounted behind the pages.
@@ -120,9 +131,6 @@ export default function InvestmentsScreen() {
   );
   const upcoming = data?.upcoming ?? [];
   const nextByWallet = nextUpcomingByWallet(upcoming);
-  const fundingNeeds = (data?.fundingNeeds ?? []).filter(
-    (need) => need.monthlyTotal > 0,
-  );
 
   // The accounts the user keeps — their savings accounts, and the wallets
   // with positions or that they added — in their order: the CTO, the PEA and
@@ -149,30 +157,17 @@ export default function InvestmentsScreen() {
       left.date.localeCompare(right.date),
     )[0] ?? null;
 
-  const savingsTotal = kept?.savingsTotal ?? 0;
-  const investedValue = portfolio?.totalMarketValue ?? 0;
   const savingsMonthly = kept?.savingsMonthly ?? {};
-
-  // What goes in each month, wallets then savings accounts, so the savings
-  // accounts added sit after Crypto as their own tags.
-  const monthlyTags = [
-    ...fundingNeeds.map((need) => ({
-      key: need.walletId as string,
-      label: t(ENVELOPE_SHORT_KEYS[need.walletId]),
-      amount: need.monthlyTotal,
-    })),
-    ...savingsKinds.flatMap((kind) => {
-      const amount = savingsMonthly[kind] ?? 0;
-      return amount > 0
-        ? [{ key: kind as string, label: t(ENVELOPE_SHORT_KEYS[kind]), amount }]
-        : [];
-    }),
-  ];
-
-  const accountOptions = accounts.map((id) => ({
-    value: id,
-    label: t(ENVELOPE_SHORT_KEYS[id]),
-  }));
+  // What goes in each month, every account together.
+  const monthly =
+    (data?.fundingNeeds ?? []).reduce(
+      (sum, need) => sum + need.monthlyTotal,
+      0,
+    ) +
+    savingsKinds.reduce((sum, kind) => sum + (savingsMonthly[kind] ?? 0), 0);
+  const activeEvents = (data?.events ?? []).filter(
+    (event) => event.wallet === activeWallet,
+  ).length;
 
   async function confirmRemoveWallet() {
     if (!removingWallet) {
@@ -192,201 +187,143 @@ export default function InvestmentsScreen() {
   }
 
   return (
-    <Screen title={t("nav.wallets")} inset="scroll">
-      {/* The accounts, their analysis and what the funds are made of, as
-          the web's strip. */}
-      <SurfaceTabs tabs={WALLET_TABS} className="mb-3" />
-      {loading && !portfolio ? (
-        <ScreenSkeleton rows={3} />
-      ) : error ? (
-        <ScreenError message={error} onRetry={onRefresh} />
-      ) : !portfolio ? (
-        <EmptyState
-          title={t("wallets.emptyTitleMobile")}
-          description={t("wallets.emptyBodyMobile")}
-        />
-      ) : (
-        /*
-         * In the web's order: what it is all worth, what goes in each month,
-         * then one account and what it holds.
-         */
-        <ScrollView
-          refreshControl={
-            <RefreshControl refreshing={refreshing} onRefresh={onRefreshAll} />
-          }
-          contentContainerClassName="gap-5 pt-2"
-          contentContainerStyle={{ paddingBottom: tabBarClearance }}
-        >
-          <PlacementsSummary
-            marketValue={investedValue}
-            invested={portfolio.totalInvested}
-            gainLoss={portfolio.totalGainLoss}
-            hasMarketValue={portfolio.hasMarketSnapshot}
-            savingsTotal={savingsTotal}
-            streak={data?.streak ?? 0}
-            next={nextContribution}
-            monthly={monthlyTags.reduce((sum, tag) => sum + tag.amount, 0)}
-          />
-
-          {accounts.length === 0 ? (
-            <View className="gap-3">
-              <EmptyState
-                title={t("accounts.emptyTitle")}
-                description={t("accounts.emptyBody")}
-              />
-              <Button
-                label={t("accounts.add")}
-                size="lg"
-                onPress={() => setAdding(true)}
-              />
-            </View>
+    <PlacementsScreen
+      portfolio={portfolio ?? null}
+      savingsTotal={kept?.savingsTotal}
+    >
+      <ScreenBody gap={40} refresh={{ refreshing, onRefresh: onRefreshAll }}>
+        {!data || !portfolio ? (
+          loading || !error ? (
+            <ScreenSkeleton rows={4} />
           ) : (
-            <View className="gap-2">
-              <AccountChipRow
-                label={t("accounts.yourAccounts")}
-                options={accountOptions}
-                value={active}
-                onChange={setChosen}
-                onReorder={(order) => {
-                  void saveAccountOrder(order, locale).then((result) => {
-                    if (!result.success) {
-                      toast(resolveMessage(t, result.error), "error");
-                    }
-                  });
-                }}
-                trailing={{
-                  label: `+ ${t("accounts.add")}`,
-                  onPress: () => setAdding(true),
-                }}
-              />
-              {/* The acronym spelled out, once, under the chip that uses it. */}
-              {activeWallet ? (
-                <Text variant="muted" className="px-1 text-xs">
-                  {t(INVESTMENT_WALLET_NAME_KEYS[activeWallet])}
-                </Text>
-              ) : null}
-            </View>
-          )}
-
-          {activeSavings ? (
-            <SavingsAccountCard
-              key={activeSavings.account.id}
-              view={activeSavings}
-              monthly={savingsMonthly[activeSavings.account.kind] ?? 0}
-              bankAccounts={linkableBankAccounts(
-                savings,
-                activeSavings.account.bank_account_id ?? undefined,
-              )}
+            <ScreenError message={error} onRetry={onRefresh} />
+          )
+        ) : accounts.length === 0 ? (
+          <EmptyState
+            title={t("accounts.emptyTitle")}
+            description={t("accounts.emptyBody")}
+          >
+            <Button
+              label={t("accounts.add")}
+              size="lg"
+              onPress={() => setAdding(true)}
             />
-          ) : null}
+          </EmptyState>
+        ) : (
+          <>
+            <AccountTiles
+              label={t("accounts.yourAccounts")}
+              tiles={accounts.map((id) => ({
+                value: id,
+                label: t(ENVELOPE_SHORT_KEYS[id]),
+                amount: whole(
+                  isSavingsKey(id)
+                    ? (savings.accounts.find((view) => view.account.kind === id)
+                        ?.balance.balance ?? 0)
+                    : (portfolio.columns.find((entry) => entry.walletId === id)
+                        ?.totalMarketValue ?? 0),
+                ),
+              }))}
+              value={active}
+              onChange={setChosen}
+              onReorder={(order) => {
+                void saveAccountOrder(order, locale).then((result) => {
+                  if (!result.success) {
+                    toast(resolveMessage(t, result.error), "error");
+                  }
+                });
+              }}
+              onAdd={() => setAdding(true)}
+            />
 
-          {activeWallet ? (
-            <View>
-              <View className="mb-2 flex-row items-baseline justify-between gap-3">
-                <Text className="text-base font-medium">
-                  {t("wallets.inWallet", {
-                    wallet: t(ENVELOPE_SHORT_KEYS[activeWallet]),
-                  })}
-                </Text>
-                {activeColumn ? (
-                  <View className="flex-row items-baseline gap-2">
-                    <PrivateAmount className="text-sm font-semibold">
-                      {formatEuro(activeColumn.totalMarketValue)}
-                    </PrivateAmount>
-                    {activeColumn.hasMarketSnapshot &&
-                    activeColumn.totalGainLoss !== 0 ? (
-                      <PrivateAmount
-                        className={cn(
-                          "text-xs font-medium",
-                          activeColumn.totalGainLoss > 0
-                            ? "text-success"
-                            : "text-destructive",
-                        )}
-                      >
-                        {formatSigned(activeColumn.totalGainLoss, formatEuro)}
-                      </PrivateAmount>
-                    ) : null}
-                  </View>
-                ) : null}
-              </View>
-              {activeItems.length === 0 ? (
-                <Card flush className="px-card py-2">
-                  <View className="gap-1 py-4">
-                    <Text variant="muted" className="text-sm">
+            {activeSavings ? (
+              <SavingsAccountCard
+                key={activeSavings.account.id}
+                view={activeSavings}
+                monthly={savingsMonthly[activeSavings.account.kind] ?? 0}
+                bankAccounts={linkableBankAccounts(
+                  savings,
+                  activeSavings.account.bank_account_id ?? undefined,
+                )}
+              />
+            ) : null}
+
+            {activeWallet ? (
+              <Section
+                title={t(INVESTMENT_WALLET_NAME_KEYS[activeWallet])}
+                detail={
+                  activeItems.length === 0 ? undefined : (
+                    <WalletLine column={activeColumn} />
+                  )
+                }
+              >
+                {activeItems.length === 0 ? (
+                  <View className="gap-2">
+                    <Text variant="muted" className="text-base">
                       {t("wallets.noItems")}
                     </Text>
-                    <Text variant="muted" className="text-xs">
-                      {t("wallets.trackBody")}
-                    </Text>
+                    <Text variant="muted">{t("wallets.trackBody")}</Text>
                   </View>
-                </Card>
-              ) : (
-                // One card to a line, the width of the screen.
-                <View className="gap-2.5">
-                  {activeItems.map((item) => (
-                    <InvestmentPositionCard
-                      key={item.id}
-                      item={item}
-                      priceLine={
-                        item.instrumentSymbol
-                          ? priceSeries?.[item.instrumentSymbol]?.["1Y"]
-                          : undefined
-                      }
-                      onEdit={() => setEditingPosition(item)}
-                    />
-                  ))}
+                ) : (
+                  // One to a line, the width of the sheet.
+                  <View className="gap-2.5">
+                    {activeItems.map((item) => (
+                      <InvestmentPositionCard
+                        key={item.id}
+                        item={item}
+                        priceLine={
+                          item.instrumentSymbol
+                            ? priceSeries?.[item.instrumentSymbol]?.["1Y"]
+                            : undefined
+                        }
+                        onEdit={() => setEditingPosition(item)}
+                      />
+                    ))}
+                  </View>
+                )}
+                <View className="flex-row flex-wrap gap-2">
+                  <Button
+                    label={t("position.addItem")}
+                    variant="secondary"
+                    onPress={() => setNewPositionIn(activeWallet)}
+                  />
+                  {/* What happened inside the account: a sale, a dividend, a
+                      fee, typed or read off the broker's export. The Analyse
+                      view adds them up by year. */}
+                  <Button
+                    label={
+                      activeEvents > 0
+                        ? t("events.count", { count: activeEvents })
+                        : t("events.open")
+                    }
+                    variant="secondary"
+                    onPress={() => setEventsWallet(activeWallet)}
+                  />
                 </View>
-              )}
-              <View className="mt-3 flex-row flex-wrap gap-2">
-                <Button
-                  label={t("position.addItem")}
-                  variant="secondary"
-                  size="sm"
-                  onPress={() => setNewPositionIn(activeWallet)}
-                />
-                {/* What happened inside the account — a sale, a dividend,
-                    a fee — typed or read off the broker's export; the
-                    Analyse view adds them up by year. */}
-                <Button
-                  label={
-                    (data?.events ?? []).some(
-                      (event) => event.wallet === activeWallet,
-                    )
-                      ? `${t("events.open")} · ${t("events.count", {
-                          count: (data?.events ?? []).filter(
-                            (event) => event.wallet === activeWallet,
-                          ).length,
-                        })}`
-                      : t("events.open")
-                  }
-                  variant="secondary"
-                  size="sm"
-                  onPress={() => setEventsWallet(activeWallet)}
-                />
-                <Button
+                <RemoveLine
                   label={t("accounts.remove")}
-                  variant="ghost"
-                  size="sm"
                   onPress={() => setRemovingWallet(activeWallet)}
                 />
-              </View>
-            </View>
-          ) : null}
+              </Section>
+            ) : null}
 
-          {/* The PEA's ceiling and five-year clock are about this one
-              account, so they sit under it rather than in the analysis. */}
-          {activeWallet === "pea" && data ? (
-            <PeaCard
-              invested={
-                portfolio?.columns.find((column) => column.walletId === "pea")
-                  ?.totalInvested ?? 0
-              }
-              plan={data.plans.find((plan) => plan.wallet === "pea")}
+            {/* The PEA's ceiling and five-year clock are about this one
+                account, so they sit under it rather than in the analysis. */}
+            {activeWallet === "pea" ? (
+              <PeaCard
+                invested={activeColumn?.totalInvested ?? 0}
+                plan={data.plans.find((plan) => plan.wallet === "pea")}
+              />
+            ) : null}
+
+            <PutIn
+              streak={data.streak}
+              next={nextContribution}
+              monthly={monthly}
             />
-          ) : null}
-
-        </ScrollView>
-      )}
+          </>
+        )}
+      </ScreenBody>
 
       {editingPosition ? (
         <InvestmentPositionSheet
@@ -433,6 +370,92 @@ export default function InvestmentsScreen() {
         onCancel={() => setRemovingWallet(null)}
         onConfirm={() => void confirmRemoveWallet()}
       />
-    </Screen>
+    </PlacementsScreen>
+  );
+}
+
+/** What went into a wallet, and what that has made. */
+function WalletLine({
+  column,
+}: {
+  column: InvestmentPortfolioSummary["columns"][number] | undefined;
+}) {
+  const t = useT();
+  const locale = useLocale();
+  const { whole } = usePlanMoney();
+  if (!column) {
+    return null;
+  }
+  const { totalInvested, totalGainLoss, hasMarketSnapshot } = column;
+  const made = hasMarketSnapshot && totalInvested > 0 && totalGainLoss !== 0;
+  return (
+    <Text variant="muted">
+      <PrivateAmount className="text-sm text-muted-foreground">
+        {whole(totalInvested)}
+      </PrivateAmount>
+      {` ${t("wallets.investedSuffix")}`}
+      {made ? ", " : ""}
+      {made ? (
+        <PrivateAmount
+          className={cn(
+            "text-sm font-medium",
+            totalGainLoss > 0 ? "text-success" : "text-destructive",
+          )}
+        >
+          {`${formatSigned(totalGainLoss, whole)} (${formatSignedPercentOf(
+            totalGainLoss / totalInvested,
+            locale,
+          )})`}
+        </PrivateAmount>
+      ) : null}
+    </Text>
+  );
+}
+
+/** What goes into the accounts, all together: each month, and next. */
+function PutIn({
+  streak,
+  next,
+  monthly,
+}: {
+  /** Months running with a contribution. */
+  streak: number;
+  /** The next contribution the recurring entries call for. */
+  next: UpcomingInvestment | null;
+  monthly: number;
+}) {
+  const t = useT();
+  const formatEuro = useFormatCurrency();
+  if (streak <= 0 && !next && monthly <= 0) {
+    return null;
+  }
+  return (
+    <Section
+      title={t("mix.putIn")}
+      detail={
+        streak > 0
+          ? t("wallets.contributionStreak", { count: streak })
+          : undefined
+      }
+      gap={6}
+    >
+      <View>
+        {monthly > 0 ? (
+          <PageRow
+            surface={PHONE_PALETTE.sheet}
+            name={t("mix.eachMonth")}
+            amount={formatEuro(monthly)}
+          />
+        ) : null}
+        {next ? (
+          <PageRow
+            surface={PHONE_PALETTE.sheet}
+            name={t("mix.nextPutIn")}
+            detail={capitalised(next.dateLabel)}
+            amount={formatEuro(next.amount)}
+          />
+        ) : null}
+      </View>
+    </Section>
   );
 }

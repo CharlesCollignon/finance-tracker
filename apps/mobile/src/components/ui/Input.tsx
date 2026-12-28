@@ -7,10 +7,6 @@ import { useThemeColors } from "@/theme/useThemeColors";
 
 export interface InputProps extends TextInputProps {
   invalid?: boolean;
-  /**
-   * `sheet`: the entry sheets' field (November 2026), a rounder well.
-   */
-  tone?: "field" | "sheet";
   className?: string;
   /**
    * Declared so a caller can chain focus between fields. React 19 hands a
@@ -22,7 +18,6 @@ export interface InputProps extends TextInputProps {
 
 export function Input({
   invalid,
-  tone = "field",
   className,
   style,
   ...props
@@ -35,8 +30,7 @@ export function Input({
       aria-invalid={invalid}
       style={[FIELD_TEXT, style]}
       className={cn(
-        "min-h-14 w-full border-2 bg-well px-4 py-2.5 text-foreground",
-        tone === "sheet" ? "rounded-2xl" : "rounded-control",
+        "min-h-14 w-full rounded-control border-2 bg-well px-4 py-2.5 text-foreground",
         // An edge only for what is wrong; there all along, so nothing moves.
         invalid ? "border-destructive text-destructive" : "border-transparent",
         className,

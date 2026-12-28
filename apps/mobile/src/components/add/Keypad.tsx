@@ -43,7 +43,7 @@ export function Keypad({ onKey }: { onKey: (key: AmountKey) => void }) {
               }
               onPress={() => onKey(key)}
               onLongPress={key === "backspace" ? () => onKey("clear") : undefined}
-              className="min-h-10 flex-1 items-center justify-center rounded-2xl active:bg-foreground/10"
+              className="min-h-10 flex-1 items-center justify-center rounded-control active:bg-foreground/10"
             >
               {key === "backspace" ? (
                 <Ionicons
@@ -52,7 +52,9 @@ export function Keypad({ onKey }: { onKey: (key: AmountKey) => void }) {
                   color={colors.mutedForeground}
                 />
               ) : (
-                <Text className="tabular-nums" style={{ fontSize: 24 }}>
+                <Text
+                  maxFontSizeMultiplier={1.2}
+                  className="tabular-nums" style={{ fontSize: 28, lineHeight: 36 }}>
                   {key === "." ? separator : key}
                 </Text>
               )}

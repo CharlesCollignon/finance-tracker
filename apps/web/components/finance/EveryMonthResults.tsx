@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { amountClass } from "@finance/core/category-styles";
 import { amountSign } from "@finance/core/amount-sign";
 import { formatShortDate } from "@finance/core/constants";
 import { searchNeedle, searchesEveryMonth } from "@finance/core/ledger-search";
@@ -10,7 +11,6 @@ import { CategoryIcon } from "@/components/finance/CategoryIcon";
 import { PrivateAmount } from "@/components/layout/PrivateAmount";
 import { searchEveryMonth } from "@/lib/actions/search";
 import { useFormatCurrency } from "@/lib/use-currency";
-import { amountClass } from "@/lib/amount-class";
 import { cn } from "@/lib/utils";
 import { useLocale, useT } from "@/lib/locale-context";
 

@@ -1,19 +1,18 @@
 import { Link } from "expo-router";
 import { useEffect, useState } from "react";
-import { AccessibilityInfo, Pressable, View } from "react-native";
+import { AccessibilityInfo, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import Animated from "react-native-reanimated";
 
-import { Orb } from "@/components/Orb";
+import { AuthError, AuthFrame } from "@/components/auth/AuthFrame";
+import { FADE_IN } from "@/components/motion/fade";
 import { Button } from "@/components/ui/Button";
-import { Screen } from "@/components/ui/Screen";
 import { Text } from "@/components/ui/Text";
 import { useAuth } from "@/providers/AuthProvider";
 import { useT } from "@/providers/LocaleProvider";
 import { ICON } from "@/theme/tokens";
 import { useThemeColors } from "@/theme/useThemeColors";
 import { resolveMessage } from "@finance/core/i18n/t";
-import { FADE_IN, FADE_OUT } from "@/components/motion/fade";
 
 /**
  * Seconds before « Renvoyer » can be pressed: Supabase sends at most one
@@ -73,119 +72,59 @@ export function CheckInbox({
   }
 
   return (
-    <Screen menu={false}>
-      <View className="flex-1 justify-center">
-        <View className="items-center gap-3 pb-8">
-          <Orb size="login" />
-          <Text className="font-logo text-4xl text-foreground">Pluclair</Text>
-        </View>
-        <View>
-          <Animated.View
-            entering={FADE_IN}
-            className="items-center gap-4 p-5"
-          >
-            <View className="h-20 w-20 items-center justify-center rounded-full bg-accent">
-              {/* Keyed by the sends: each mail sent again flies the
-                  envelope off and lands a new one. */}
-              <Animated.View
-                key={sends}
-                entering={FADE_IN}
-                exiting={FADE_OUT}
-                className="absolute"
-              >
-                <Ionicons
-                  name="mail-outline"
-                  size={36}
-                  color={colors.primary}
-                />
-              </Animated.View>
-            </View>
-
-            <Text
-              accessibilityRole="header"
-              className="text-center text-2xl font-bold"
-            >
-              {t("auth.checkInboxHeading")}
-            </Text>
-            <Text className="text-center text-muted-foreground">
-              {t("auth.checkInboxBody", { email })}
-            </Text>
-            <Text className="text-center text-muted-foreground">
-              {t("auth.checkInboxThenSignIn")}
-            </Text>
-            <Text variant="muted" className="text-center">
-              {t("auth.checkInboxSpam")}
-            </Text>
-
-            <View className="w-full">
-              <Button
-                variant="secondary"
-                label={
-                  pending
-                    ? t("auth.resendingConfirmation")
-                    : cooldown > 0
-                      ? t("auth.resendIn", { seconds: cooldown })
-                      : t("auth.resendConfirmation")
-                }
-                disabled={pending || cooldown > 0}
-                onPress={() => void resend()}
-              />
-            </View>
-
-            {error ? (
-              <Text
-                accessibilityRole="alert"
-                className="text-center text-destructive"
-              >
-                {resolveMessage(t, error)}
-              </Text>
-            ) : sends > 0 ? (
-              <Animated.View
-                key={`sent-${sends}`}
-                entering={FADE_IN}
-                className="flex-row items-center justify-center gap-1.5"
-              >
-                <Ionicons
-                  name="checkmark-circle"
-                  size={ICON.md}
-                  color={colors.primary}
-                />
-                <Text variant="muted">{t("auth.confirmationResent")}</Text>
-              </Animated.View>
-            ) : null}
-
-            <View className="items-center">
-              <View className="flex-row items-center gap-1">
-                <Text variant="muted">{t("auth.wrongAddress")}</Text>
-                <Pressable
-                  accessibilityRole="button"
-                  hitSlop={8}
-                  onPress={onChangeAddress}
-                  className="min-h-11 justify-center"
-                >
-                  <Text className="font-bold underline">
-                    {t("auth.changeAddress")}
-                  </Text>
-                </Pressable>
-              </View>
-              <View className="flex-row items-center gap-1">
-                <Text variant="muted">{t("auth.alreadyConfirmed")}</Text>
-                <Link href="/login" asChild>
-                  <Pressable
-                    accessibilityRole="link"
-                    hitSlop={8}
-                    className="min-h-11 justify-center"
-                  >
-                    <Text className="font-bold underline">
-                      {t("auth.signIn")}
-                    </Text>
-                  </Pressable>
-                </Link>
-              </View>
-            </View>
-          </Animated.View>
-        </View>
+    <AuthFrame title={t("auth.checkInboxHeading")}>
+      <View className="gap-3">
+        <Text className="text-center">{t("auth.checkInboxBody", { email })}</Text>
+        <Text className="text-center">{t("auth.checkInboxThenSignIn")}</Text>
+        <Text variant="muted" className="text-center">
+          {t("auth.checkInboxSpam")}
+        </Text>
       </View>
-    </Screen>
+
+      <View className="gap-3">
+        {error ? (
+          <AuthError>{resolveMessage(t, error)}</AuthError>
+        ) : sends > 0 ? (
+          <Animated.View
+            key={`sent-${sends}`}
+            entering={FADE_IN}
+            className="flex-row items-center justify-center gap-2"
+          >
+            <Ionicons
+              name="checkmark-circle"
+              size={ICON.md}
+              color={colors.success}
+            />
+            <Text className="shrink">{t("auth.confirmationResent")}</Text>
+          </Animated.View>
+        ) : null}
+        <Link href="/login" asChild>
+          <Button
+            size="lg"
+            accessibilityRole="link"
+            label={`${t("auth.alreadyConfirmed")} ${t("auth.signIn")}`}
+          />
+        </Link>
+        <Button
+          size="lg"
+          variant="secondary"
+          label={
+            pending
+              ? t("auth.resendingConfirmation")
+              : cooldown > 0
+                ? t("auth.resendIn", { seconds: cooldown })
+                : t("auth.resendConfirmation")
+          }
+          disabled={pending || cooldown > 0}
+          onPress={() => void resend()}
+        />
+      </View>
+
+      <Button
+        variant="ghost"
+        label={`${t("auth.wrongAddress")} ${t("auth.changeAddress")}`}
+        onPress={onChangeAddress}
+      />
+    </AuthFrame>
   );
 }

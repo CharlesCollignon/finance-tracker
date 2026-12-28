@@ -55,13 +55,13 @@ export function SplitEditor({
   }
 
   return (
-    <View className="gap-3">
-      <Text variant="micro">{hint}</Text>
-      <View className="flex-row items-baseline justify-between">
-        <Text className="text-sm font-medium">
+    <View className="gap-4 rounded-card bg-well p-card">
+      <Text variant="muted">{hint}</Text>
+      <View className="flex-row flex-wrap items-baseline justify-between gap-x-3">
+        <Text className="font-semibold">
           {t("space.shareYou", { part: percent(share) })}
         </Text>
-        <Text variant="muted" className="text-sm">
+        <Text variant="muted" className="text-base">
           {t("space.sharePartner", {
             name: partnerName,
             part: percent(1 - share),
@@ -78,7 +78,7 @@ export function SplitEditor({
           onPress={() => step(-SHARE_STEP)}
         />
         <View
-          className="h-2 flex-1 overflow-hidden rounded-full"
+          className="h-7 flex-1 overflow-hidden rounded-[9px]"
           style={{ backgroundColor: colors.muted }}
         >
           <Animated.View

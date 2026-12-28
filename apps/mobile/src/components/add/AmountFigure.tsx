@@ -14,7 +14,6 @@ import type { CategoryType } from "@finance/core/types/database";
 
 import { useLocale, useT } from "@/providers/LocaleProvider";
 import { FIGURE_FACE, TRIM } from "@/theme/tokens";
-import { useThemeColors } from "@/theme/useThemeColors";
 
 import { KIND_INK, withAlpha } from "./kind-ink";
 
@@ -48,9 +47,8 @@ export function AmountFigure({
 }: AmountFigureProps) {
   const t = useT();
   const locale = useLocale();
-  const colors = useThemeColors();
   const display = formatAmountInput(amount, locale);
-  const ink = colors[KIND_INK[kind]];
+  const ink = KIND_INK[kind];
   const color = display.empty
     ? withAlpha(ink, 0.45)
     : ink;

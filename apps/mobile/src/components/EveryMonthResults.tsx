@@ -1,20 +1,19 @@
 import { useEffect, useState } from "react";
-import { Pressable, View } from "react-native";
+import { View } from "react-native";
 
 import { amountSign } from "@finance/core/amount-sign";
-import { TYPE_AMOUNT_CLASS } from "@finance/core/category-styles";
 import { formatShortDate } from "@finance/core/constants";
 import { searchNeedle, searchesEveryMonth } from "@finance/core/ledger-search";
+import { PHONE_PALETTE } from "@finance/core/phone-palettes";
 import type { TransactionWithCategory } from "@finance/core/types/database";
 
-import { CategoryIcon } from "@/components/CategoryIcon";
-import { PrivateAmount } from "@/components/PrivateAmount";
+import { PageHeading, PageRow, PressRow } from "@/components/pages/parts";
 import { Text } from "@/components/ui/Text";
-import { cn } from "@/lib/cn";
 import { searchEveryMonth } from "@/lib/queries";
 import { useFormatCurrency } from "@/providers/CurrencyProvider";
 import { useLocale, useT } from "@/providers/LocaleProvider";
 import { useOwner } from "@/providers/OwnerProvider";
+import { PAGE } from "@/theme/pages";
 
 /** How many rows from other months are listed before « +N ». */
 const SHOWN = 20;
@@ -82,50 +81,40 @@ export function EveryMonthResults({
   }
 
   return (
-    <View className="mt-2 gap-1 pt-4">
-      <Text
-        accessibilityRole="header"
-        variant="muted"
-        className="text-xs font-medium"
-      >
-        {t("ledger.otherMonths", { count: others.length })}
-        {found.more ? "+" : ""}
-      </Text>
-      {others.slice(0, SHOWN).map((tx) => (
-        <Pressable
-          key={tx.id}
-          accessibilityRole="button"
-          onPress={() => {
-            onOpenMonth(
-              Number(tx.occurred_on.slice(0, 4)),
-              Number(tx.occurred_on.slice(5, 7)),
-            );
-          }}
-          className="min-h-12 flex-row items-center justify-between gap-3 py-2"
-        >
-          <View className="min-w-0 flex-1 flex-row items-center gap-3">
-            <CategoryIcon icon={tx.categories.icon} className="h-8 w-8" />
-            <View className="min-w-0 flex-1">
-              <Text numberOfLines={1} className="text-sm font-medium">
-                {tx.note || tx.categories.name}
-              </Text>
-              <Text numberOfLines={1} variant="muted" className="text-xs">
-                {formatShortDate(tx.occurred_on, locale)} · {tx.categories.name}
-              </Text>
-            </View>
-          </View>
-          <PrivateAmount
-            className={cn(
-              "text-sm font-medium",
-              TYPE_AMOUNT_CLASS[tx.categories.type],
-            )}
+    <View className="pt-4">
+      <PageHeading
+        surface={PHONE_PALETTE.sheet}
+        label={`${t("ledger.otherMonths", { count: others.length })}${found.more ? "+" : ""}`}
+      />
+      {others.slice(0, SHOWN).map((tx) => {
+        const name = tx.note || tx.categories.name;
+        return (
+          <PressRow
+            key={tx.id}
+            label={`${name}, ${formatShortDate(tx.occurred_on, locale)}`}
+            onPress={() =>
+              onOpenMonth(
+                Number(tx.occurred_on.slice(0, 4)),
+                Number(tx.occurred_on.slice(5, 7)),
+              )
+            }
           >
-            {`${amountSign(tx.categories.type)}${format(Number(tx.amount))}`}
-          </PrivateAmount>
-        </Pressable>
-      ))}
+            <PageRow
+              surface={PHONE_PALETTE.sheet}
+              name={name}
+              detail={`${formatShortDate(tx.occurred_on, locale)} · ${tx.categories.name}`}
+              gain={tx.categories.type === "income"}
+              amount={`${amountSign(tx.categories.type)}${format(Number(tx.amount))}`}
+            />
+          </PressRow>
+        );
+      })}
       {others.length > SHOWN ? (
-        <Text variant="muted" className="text-xs">
+        <Text
+          variant="muted"
+          className="pt-2"
+          style={{ paddingHorizontal: PAGE.gutter }}
+        >
           {t("ledger.otherMonthsMore", { count: others.length - SHOWN })}
         </Text>
       ) : null}

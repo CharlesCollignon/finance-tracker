@@ -1,21 +1,24 @@
 import { useRef, useState, type ReactNode } from "react";
 import {
-  KeyboardAvoidingView,
   Modal,
-  Platform,
   Pressable,
   ScrollView,
   Text as RNText,
   TextInput,
+  useWindowDimensions,
   View,
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
-import Svg, { Defs, RadialGradient, Rect, Stop } from "react-native-svg";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { PrivateAmount } from "@/components/PrivateAmount";
+import { KeyboardRoom } from "@/components/ui/KeyboardRoom";
+import { Press } from "@/components/ui/Press";
+import { RemoveLine } from "@/components/ui/RemoveLine";
 import { Text } from "@/components/ui/Text";
 import { cn } from "@/lib/cn";
-import { FIGURE_FACE, ICON, TRIM, TYPE } from "@/theme/tokens";
+import { figureSize, figureStyle, PAGE } from "@/theme/pages";
+import { FIGURE_FACE, ICON, TRIM } from "@/theme/tokens";
 import { useThemeColors } from "@/theme/useThemeColors";
 
 import { withAlpha } from "../add/kind-ink";
@@ -24,20 +27,21 @@ import { SheetDragHandle, SheetPanel } from "@/components/ui/SheetDrag";
 /**
  * The frame every entry sheet shares since November 2026 — Ajouter, and
  * the sheets that edit an operation, a recurring entry or a position: a
- * panel from the bottom lit faintly in the colour of the money it holds, a
- * title and a close button, a scrolling body, and a footer that stays put
- * so the action is always one reach away.
+ * panel from the bottom, a title and a close button, a scrolling body, and a
+ * footer that stays put so the action is always one reach away. Its margin is
+ * the screens' own.
  */
 export function EntrySheet({
   visible = true,
   onClose,
   title,
   closeLabel,
-  ink,
   footer,
   onBack,
   backLabel,
   scrollKey,
+  header,
+  tall = false,
   children,
 }: {
   visible?: boolean;
@@ -49,26 +53,27 @@ export function EntrySheet({
   backLabel?: string;
   /** Changing it starts the body again at the top: a new step. */
   scrollKey?: string;
-  /** The colour of the money on the sheet, for the light behind its figure. */
-  ink?: string;
+  /** Under the title and above what scrolls: a search box, a set of kinds. */
+  header?: ReactNode;
+  /** As high as it goes, whatever it holds: a list that a search shortens. */
+  tall?: boolean;
   footer?: ReactNode;
   children: ReactNode;
 }) {
-  const colors = useThemeColors();
+  const insets = useSafeAreaInsets();
+  const foot = Math.max(24, insets.bottom + 12);
   return (
     <Modal
       visible={visible}
       animationType="fade"
       transparent
       statusBarTranslucent
-      onRequestClose={onClose}
+      onRequestClose={onBack ?? onClose}
     >
-      <KeyboardAvoidingView
-        behavior={Platform.OS === "ios" ? "padding" : undefined}
+      <KeyboardRoom
         style={{
-          flex: 1,
           justifyContent: "flex-end",
-          backgroundColor: "rgba(0,0,0,0.7)",
+          backgroundColor: SHEET_VEIL,
         }}
       >
         <Pressable
@@ -78,89 +83,130 @@ export function EntrySheet({
         />
         <SheetPanel
           onClose={onClose}
-          style={{ maxHeight: "92%" }}
+          style={tall ? { height: "88%" } : { maxHeight: "92%" }}
           className="overflow-hidden rounded-t-sheet bg-card"
         >
-          {ink ? <KindGlow color={ink} /> : null}
-          <SheetDragHandle>
-          <View className="items-center pt-2.5">
-            <View className="h-1 w-9 rounded-full bg-hairline-strong" />
-          </View>
-          <View
-            className={cn(
-              "flex-row items-center justify-between pr-2 pt-1.5",
-              onBack ? "pl-2" : "pl-5",
-            )}
-          >
-            {onBack ? (
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel={backLabel ?? title}
-                onPress={onBack}
-                className="h-11 w-11 items-center justify-center rounded-full"
-              >
-                <Ionicons
-                  name="chevron-back"
-                  size={ICON.lg}
-                  color={colors.foreground}
-                />
-              </Pressable>
-            ) : null}
-            <Text
-              accessibilityRole="header"
-              numberOfLines={1}
-              className="flex-1 font-semibold"
-              style={{ fontSize: 17 }}
+          <SheetHead
+            title={title}
+            closeLabel={closeLabel}
+            onClose={onClose}
+            onBack={onBack}
+            backLabel={backLabel}
+          />
+          {header ? (
+            <View
+              style={{
+                paddingHorizontal: PAGE.gutter,
+                paddingTop: 4,
+                paddingBottom: 14,
+                gap: 12,
+              }}
             >
-              {title}
-            </Text>
-            <Pressable
-              onPress={onClose}
-              accessibilityRole="button"
-              accessibilityLabel={closeLabel}
-              className="h-11 w-11 items-center justify-center rounded-full"
-            >
-              <Ionicons
-                name="close"
-                size={ICON.xl}
-                color={colors.mutedForeground}
-              />
-            </Pressable>
-          </View>
-          </SheetDragHandle>
+              {header}
+            </View>
+          ) : null}
           <ScrollView
             key={scrollKey}
             keyboardShouldPersistTaps="handled"
             showsVerticalScrollIndicator={false}
-            contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 20 }}
+            contentContainerStyle={{
+              paddingHorizontal: PAGE.gutter,
+              paddingTop: header ? 0 : 4,
+              paddingBottom: footer ? 20 : foot,
+            }}
           >
             {children}
           </ScrollView>
           {footer ? (
-            <View className="px-4 pb-6 pt-2.5">
+            <View
+              style={{
+                paddingHorizontal: PAGE.gutter,
+                paddingTop: 10,
+                paddingBottom: foot,
+              }}
+            >
               {footer}
             </View>
           ) : null}
         </SheetPanel>
-      </KeyboardAvoidingView>
+      </KeyboardRoom>
     </Modal>
   );
 }
 
-/** The kind's colour, faint, behind the figure: the light the sheet is lit by. */
-export function KindGlow({ color }: { color: string }) {
+/** The largest a sheet sets its figure. */
+const FIGURE = 60;
+
+/** What stands between a sheet and the screen under it. */
+export const SHEET_VEIL = "rgba(0,0,0,0.7)";
+
+/**
+ * The top of every sheet, and the part it is dragged by: the bar, the title
+ * on the sheet's own margin, and the way out at the end of the line.
+ */
+export function SheetHead({
+  title,
+  mark,
+  closeLabel,
+  onClose,
+  onBack,
+  backLabel,
+}: {
+  title: string;
+  /** After the title: how many have been saved. */
+  mark?: ReactNode;
+  closeLabel: string;
+  onClose: () => void;
+  onBack?: () => void;
+  backLabel?: string;
+}) {
+  const colors = useThemeColors();
   return (
-    <View pointerEvents="none" className="absolute inset-x-0 top-0 h-64">
-      <Svg width="100%" height="100%">
-        <Defs>
-          <RadialGradient id="kind-glow" cx="50%" cy="38%" rx="62%" ry="62%">
-            <Stop offset="0" stopColor={color} stopOpacity={0.14} />
-            <Stop offset="1" stopColor={color} stopOpacity={0} />
-          </RadialGradient>
-        </Defs>
-        <Rect width="100%" height="100%" fill="url(#kind-glow)" />
-      </Svg>
-    </View>
+    <SheetDragHandle>
+      <View className="items-center pt-2.5">
+        <View className="h-1 w-9 rounded-full bg-hairline-strong" />
+      </View>
+      <View
+        className={cn(
+          "min-h-[60px] flex-row items-center justify-between gap-3 pr-6 pt-1.5",
+          onBack ? "pl-3" : "pl-6",
+        )}
+      >
+        {onBack ? (
+          <Press
+            accessibilityRole="button"
+            accessibilityLabel={backLabel ?? title}
+            onPress={onBack}
+            className="h-11 w-11 items-center justify-center rounded-full"
+          >
+            <Ionicons
+              name="chevron-back"
+              size={ICON.lg}
+              color={colors.foreground}
+            />
+          </Press>
+        ) : null}
+        <View className="min-w-0 flex-1 flex-row items-center gap-2.5">
+          <Text
+            accessibilityRole="header"
+            numberOfLines={2}
+            className="shrink text-xl font-semibold"
+          >
+            {title}
+          </Text>
+          {mark}
+        </View>
+        <Press
+          onPress={onClose}
+          accessibilityRole="button"
+          accessibilityLabel={closeLabel}
+          hitSlop={4}
+          className="h-10 w-10 items-center justify-center rounded-full bg-well"
+        >
+          <Ionicons name="close" size={ICON.lg} color={colors.foreground} />
+        </Press>
+      </View>
+    </SheetDragHandle>
   );
 }
 
@@ -247,11 +293,7 @@ export function FigureInput({
         />
       </Pressable>
       {caption ? (
-        <Text
-          variant="muted"
-          numberOfLines={1}
-          className="px-6 text-center text-[13px]"
-        >
+        <Text variant="muted" className="px-6 text-center">
           {caption}
         </Text>
       ) : null}
@@ -276,18 +318,21 @@ export function FigureValue({
   /** Under the caption: a reason, a note. */
   children?: ReactNode;
 }) {
+  const { width } = useWindowDimensions();
   return (
     <View className="items-center gap-1 pb-1 pt-4">
       <PrivateAmount
         numberOfLines={1}
-        adjustsFontSizeToFit
-        minimumFontScale={0.5}
-        style={[TYPE.hero, { color: ink }]}
+        maxFontSizeMultiplier={1}
+        style={[
+          figureStyle(figureSize(value, width - PAGE.gutter * 2, FIGURE)),
+          { color: ink },
+        ]}
       >
         {value}
       </PrivateAmount>
       {caption ? (
-        <Text variant="muted" className="px-4 text-center text-[13px]">
+        <Text variant="muted" className="px-4 text-center">
           {caption}
         </Text>
       ) : null}
@@ -309,15 +354,17 @@ export function Field({
   className?: string;
 }) {
   return (
-    <View className={cn("gap-1.5", className)}>
-      <Text className="text-xs font-semibold text-muted-foreground">
-        {label}
-      </Text>
-      {hint ? (
-        <Text variant="muted" className="-mt-0.5 text-xs">
-          {hint}
+    <View className={cn("gap-2", className)}>
+      <View className="gap-0.5">
+        <Text className="text-sm font-medium text-muted-foreground">
+          {label}
         </Text>
-      ) : null}
+        {hint ? (
+          <Text variant="muted">
+            {hint}
+          </Text>
+        ) : null}
+      </View>
       {children}
     </View>
   );
@@ -347,13 +394,14 @@ export function SaveButton({
       disabled={disabled}
       onPress={onPress}
       style={{ backgroundColor: disabled ? colors.secondary : colors.primary }}
-      className="h-[52px] flex-row items-center justify-center gap-2 rounded-2xl px-3 active:opacity-80"
+      className="min-h-14 flex-row items-center justify-center gap-2 rounded-full px-5 active:opacity-80"
     >
       <Text
         numberOfLines={1}
+        adjustsFontSizeToFit
+        minimumFontScale={0.75}
         className="font-semibold"
         style={{
-          fontSize: 15.5,
           color: disabled ? colors.mutedForeground : colors.primaryForeground,
         }}
       >
@@ -361,7 +409,6 @@ export function SaveButton({
         {figure ? (
           <Text
             style={{
-              fontSize: 16,
               color: disabled
                 ? colors.mutedForeground
                 : colors.primaryForeground,
@@ -400,35 +447,31 @@ export function DangerAction({
   const [asking, setAsking] = useState(false);
   if (!asking) {
     return (
-      <Pressable
-        accessibilityRole="button"
+      <RemoveLine
+        label={label}
         disabled={pending}
         onPress={() => setAsking(true)}
-        className="min-h-11 flex-row items-center gap-2 self-start active:opacity-70"
-      >
-        <Ionicons name="trash-outline" size={ICON.md} color={colors.destructive} />
-        <Text className="text-sm font-medium text-destructive">{label}</Text>
-      </Pressable>
+      />
     );
   }
   return (
     <View
-      className="gap-3 rounded-2xl p-3.5"
+      className="gap-4 rounded-card p-card"
       style={{
         backgroundColor: withAlpha(colors.destructive, 0.12),
       }}
     >
-      <Text className="text-sm">{explanation}</Text>
+      <Text>{explanation}</Text>
       <View className="flex-row gap-2">
         <Pressable
           accessibilityRole="button"
           disabled={pending}
           onPress={onConfirm}
           style={{ backgroundColor: colors.destructive }}
-          className="h-11 flex-1 items-center justify-center rounded-xl active:opacity-80"
+          className="min-h-12 flex-1 items-center justify-center rounded-full px-3 active:opacity-80"
         >
           <Text
-            className="text-sm font-semibold"
+            className="text-center font-semibold"
             style={{ color: colors.destructiveForeground }}
           >
             {confirmLabel}
@@ -438,9 +481,9 @@ export function DangerAction({
           accessibilityRole="button"
           disabled={pending}
           onPress={() => setAsking(false)}
-          className="h-11 flex-1 items-center justify-center rounded-xl bg-well active:bg-secondary"
+          className="min-h-12 flex-1 items-center justify-center rounded-full bg-well px-3 active:bg-secondary"
         >
-          <Text className="text-sm font-medium">{cancelLabel}</Text>
+          <Text className="text-center font-medium">{cancelLabel}</Text>
         </Pressable>
       </View>
     </View>

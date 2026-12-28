@@ -1,30 +1,21 @@
 import { useState } from "react";
-import { Pressable, View } from "react-native";
-import { Ionicons } from "@expo/vector-icons";
-
 import type { MonthFacts } from "@finance/core/month-facts";
 import {
   renderMonthRead,
   type MonthRead as MonthReadValue,
-  type ReadSegment,
 } from "@finance/core/month-read";
 import type { ReadFreshness } from "@finance/core/month-read-budget";
-
-import { ConnectAiInvite } from "@/components/ConnectAiInvite";
-import { PrivateAmount } from "@/components/PrivateAmount";
-import { Card } from "@/components/ui/Card";
-import { Text } from "@/components/ui/Text";
-import { cn } from "@/lib/cn";
-import { writeMonthRead } from "@/lib/month-read";
-import { useFormatCurrency } from "@/providers/CurrencyProvider";
-import { useToast } from "@/providers/ToastProvider";
-import { useThemeColors } from "@/theme/useThemeColors";
-import { ICON } from "@/theme/tokens";
 import { LOCALE_LABELS, type Locale } from "@finance/core/i18n/locale";
 import { exactModelLabel } from "@finance/core/model-name";
-import { BylineMark, WriterMark } from "@/components/AiMark";
+
+import { WrittenRead } from "@/components/ai/WrittenRead";
+import { ConnectAiInvite } from "@/components/ConnectAiInvite";
+import { Text } from "@/components/ui/Text";
+import { writeMonthRead } from "@/lib/month-read";
+import { useFormatCurrency } from "@/providers/CurrencyProvider";
 import { useLocale, useT } from "@/providers/LocaleProvider";
 import { useOwner } from "@/providers/OwnerProvider";
+import { useToast } from "@/providers/ToastProvider";
 
 interface MonthReadProps {
   year: number;
@@ -88,7 +79,6 @@ export function MonthRead({
 }: MonthReadProps) {
   const { toast } = useToast();
   const formatEuro = useFormatCurrency();
-  const colors = useThemeColors();
   const [pending, setPending] = useState(false);
   const [left, setLeft] = useState(writesLeft);
 
@@ -111,7 +101,7 @@ export function MonthRead({
   // Nothing to show and no way to write one: with no AI account connected,
   // the card that says how to connect one, where the read would be.
   if (!rendered && !writable) {
-    return !account ? <ConnectAiInvite variant="card" bare /> : null;
+    return !account ? <ConnectAiInvite variant="card" /> : null;
   }
 
   function write() {
@@ -141,149 +131,71 @@ export function MonthRead({
     })();
   }
 
+  const again = rendered !== null;
+  const label = pending
+    ? t("monthRead.writing")
+    : left <= 0
+      ? t("monthRead.noReadsLeftGeneric")
+      : account
+        ? t(again ? "aiAccount.writeAgain" : "aiAccount.writeOne", {
+            model: writerBrand,
+          })
+        : t(again ? "monthRead.writeAgain" : "monthRead.writeOne", {
+            left,
+            model: writerBrand,
+          });
+
   return (
-    <Card className="gap-4">
-      <View className="gap-1">
-        <View className="flex-row items-center gap-1.5">
-          <Ionicons
-            name="sparkles-outline"
-            size={ICON.sm}
-            color={colors.primary}
-          />
-          <Text className="text-sm font-medium">{t("monthRead.title")}</Text>
-        </View>
-        <Text className="text-xs text-muted-foreground">
-          {t("monthRead.subtitleMobile", { model: writerBrand })}
-        </Text>
-      </View>
-
-      {rendered ? (
-        <>
-          <Text className="text-lg font-semibold leading-snug">
-            <Segments segments={rendered.headline} />
-          </Text>
-
-          <View className="gap-2">
-            {rendered.observations.map((row, index) => (
-              <View key={index} className="flex-row items-start gap-2">
-                <View
-                  className={cn(
-                    "mt-2 h-1.5 w-1.5 rounded-full",
-                    row.tone === "good"
-                      ? "bg-success"
-                      : row.tone === "watch"
-                        ? "bg-destructive"
-                        : "bg-muted-foreground",
-                  )}
-                />
-                <Text className="min-w-0 flex-1 text-sm">
-                  <Segments segments={row.segments} />
-                </Text>
-              </View>
-            ))}
-          </View>
-
-          {/* Under a heading of its own, below a rule. Advice was asked for,
-              and a reader should still be able to tell which lines are
-              measurements and which are opinions. */}
-          {rendered.suggestions.length > 0 ? (
-            <View className="gap-2 pt-3">
-              <Text className="text-xs font-medium text-muted-foreground">
-                {t("monthRead.suggestionsHeading")}
-              </Text>
-              {rendered.suggestions.map((row, index) => (
-                <View key={index} className="flex-row items-start gap-2">
-                  <View className="mt-2 h-1.5 w-1.5 rounded-full bg-primary" />
-                  <Text className="min-w-0 flex-1 text-sm">
-                    <Segments segments={row.segments} />
-                  </Text>
-                </View>
-              ))}
-            </View>
-          ) : null}
-        </>
-      ) : (
-        <Text className="text-sm text-muted-foreground">
-          {t("monthRead.empty", { month: monthLabel })}
-        </Text>
-      )}
-
-      <View className="gap-2 pt-3">
-        {freshness ? <Standing freshness={freshness} /> : null}
-        {inAnotherLanguage ? (
-          <Text variant="micro" className="text-muted-foreground">
+    <WrittenRead
+      title={t("monthRead.title")}
+      source={t("monthRead.subtitleMobile", { model: writerBrand })}
+      written={
+        rendered
+          ? {
+              headline: rendered.headline,
+              observations: rendered.observations,
+              suggestions: rendered.suggestions,
+              suggestionsTitle: t("monthRead.suggestionsHeading"),
+            }
+          : null
+      }
+      empty={t("monthRead.empty", { month: monthLabel })}
+      notes={[
+        freshness ? <Standing key="standing" freshness={freshness} /> : null,
+        inAnotherLanguage ? (
+          <Text key="language" variant="muted" className="text-xs">
             {t("monthRead.writtenInOtherLanguage", {
               language: LOCALE_LABELS[readLocale],
             })}
           </Text>
-        ) : null}
-        {rendered ? (
-          <View className="flex-row items-center gap-1">
-            <BylineMark model={readModel} />
-            <Text variant="micro" className="flex-1 text-muted-foreground">
-              {/* The model recorded on this read, not today's configuration:
-                  a read written six weeks ago was written by whatever
-                  answered then, and this is the line whose job is to be
-                  exact. */}
-              {readModel === null
-                ? t("monthRead.writtenByUnknown")
-                : t("monthRead.writtenBy", {
-                    model: exactModelLabel(readModel),
-                  })}
-            </Text>
-          </View>
-        ) : null}
-
-        {!writable && !account ? (
-          <ConnectAiInvite />
-        ) : writable ? (
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={
-              rendered
-                ? t("monthRead.writeAgainLabel", { model: writerBrand })
-                : t("monthRead.writeLabel", { model: writerBrand })
+        ) : null,
+      ]}
+      // The model recorded on this read, not today's configuration: a read
+      // written six weeks ago was written by whatever answered then.
+      byline={
+        rendered
+          ? readModel === null
+            ? t("monthRead.writtenByUnknown")
+            : t("monthRead.writtenBy", { model: exactModelLabel(readModel) })
+          : undefined
+      }
+      model={readModel}
+      connect={!writable && !account}
+      write={
+        writable
+          ? {
+              label,
+              spoken: t(
+                again ? "monthRead.writeAgainLabel" : "monthRead.writeLabel",
+                { model: writerBrand },
+              ),
+              writer: writerBrand,
+              disabled: pending || left <= 0,
+              onPress: write,
             }
-            accessibilityState={{ disabled: pending || left <= 0 }}
-            disabled={pending || left <= 0}
-            onPress={() => write()}
-            className={cn(
-              "min-h-11 flex-row items-center justify-center gap-1.5 rounded-full px-4",
-              left > 0 ? "bg-primary" : "bg-foreground/20",
-              (pending || left <= 0) && "opacity-60",
-            )}
-          >
-            {/* The writer's own mark — Mistral's, OpenAI's, Claude's — or
-                the house sparkle, as on the web twin. */}
-            <WriterMark
-              model={writerBrand}
-              size={ICON.md}
-              color={
-                left > 0 ? colors.primaryForeground : colors.mutedForeground
-              }
-            />
-            <Text
-              className={cn(
-                "text-sm font-medium",
-                left > 0 ? "text-primary-foreground" : "text-muted-foreground",
-              )}
-            >
-              {pending
-                ? t("monthRead.writing")
-                : left <= 0
-                  ? t("monthRead.noReadsLeftGeneric")
-                  : rendered
-                    ? account
-                      ? t("aiAccount.writeAgain", { model: writerBrand })
-                      : t("monthRead.writeAgain", { left, model: writerBrand })
-                    : account
-                      ? t("aiAccount.writeOne", { model: writerBrand })
-                      : t("monthRead.writeOne", { left, model: writerBrand })}
-            </Text>
-          </Pressable>
-        ) : null}
-      </View>
-    </Card>
+          : undefined
+      }
+    />
   );
 }
 
@@ -296,48 +208,23 @@ export function MonthRead({
  */
 function Standing({ freshness }: { freshness: ReadFreshness }) {
   const t = useT();
-
-  if (freshness.standing === "moved") {
-    return (
-      <Text className="text-xs text-primary-ink">
-        {t("monthRead.standingMoved", {
-          count: freshness.moved.length,
-          age: freshness.writtenAge,
-        })}
-      </Text>
-    );
-  }
-
+  const { standing, writtenAge: age } = freshness;
   return (
-    <Text className="text-xs text-muted-foreground">
-      {freshness.standing === "provisional"
-        ? t("monthRead.standingProvisional", { age: freshness.writtenAge })
-        : t("monthRead.standingWritten", { age: freshness.writtenAge })}
+    <Text
+      className={
+        standing === "moved"
+          ? "text-xs text-primary-ink"
+          : "text-xs text-muted-foreground"
+      }
+    >
+      {standing === "moved"
+        ? t("monthRead.standingMoved", { count: freshness.moved.length, age })
+        : t(
+            standing === "provisional"
+              ? "monthRead.standingProvisional"
+              : "monthRead.standingWritten",
+            { age },
+          )}
     </Text>
-  );
-}
-
-/**
- * Prose and figures, interleaved.
- *
- * Each figure is its own element so privacy mode can blur it — which is not
- * something prose can do, and one of the reasons the model is never allowed
- * to write a number itself.
- */
-function Segments({ segments }: { segments: ReadSegment[] }) {
-  return (
-    <>
-      {segments.map((segment, index) =>
-        segment.kind === "text" ? (
-          <Text key={index} className="text-sm">
-            {segment.text}
-          </Text>
-        ) : (
-          <PrivateAmount key={index} className="text-sm font-medium">
-            {segment.display}
-          </PrivateAmount>
-        ),
-      )}
-    </>
   );
 }

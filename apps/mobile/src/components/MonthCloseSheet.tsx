@@ -405,7 +405,7 @@ export function MonthCloseSheet({
                 </View>
                 )}
 
-                <View className="rounded-2xl bg-foreground/[0.03] px-3.5 py-2.5">
+                <View className="rounded-control bg-foreground/[0.03] px-3.5 py-2.5">
                   <Figure
                     label={t("monthClose.cameIn")}
                     value={formatEuro(result.flows.income)}

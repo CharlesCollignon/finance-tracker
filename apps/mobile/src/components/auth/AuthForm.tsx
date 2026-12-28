@@ -1,28 +1,21 @@
 import { Link, type Href } from "expo-router";
 import { useRef, useState } from "react";
-import {
-  KeyboardAvoidingView,
-  Platform,
-  Pressable,
-  ScrollView,
-  TextInput,
-  View,
-} from "react-native";
+import { View, type TextInput } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import Animated from "react-native-reanimated";
 
-import { Orb } from "@/components/Orb";
+import { AuthError, AuthFrame } from "@/components/auth/AuthFrame";
+import { FADE_IN, FADE_OUT } from "@/components/motion/fade";
+import { Field } from "@/components/sheet/EntrySheet";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
-import { Screen } from "@/components/ui/Screen";
-import { Text } from "@/components/ui/Text";
+import { Press } from "@/components/ui/Press";
 import { ICON } from "@/theme/tokens";
 import { useThemeColors } from "@/theme/useThemeColors";
 import { validateAuthInput, validateSignUpInput } from "@/lib/mutations";
 import { useAuth } from "@/providers/AuthProvider";
 import { useT } from "@/providers/LocaleProvider";
 import { resolveMessage } from "@finance/core/i18n/t";
-import { FADE_IN, FADE_OUT } from "@/components/motion/fade";
 
 export interface AuthFormProps {
   title: string;
@@ -124,108 +117,67 @@ export function AuthForm({
   }
 
   return (
-    <Screen menu={false}>
-      <KeyboardAvoidingView
-        className="flex-1"
-        behavior={Platform.OS === "ios" ? "padding" : undefined}
-      >
-        {/* Centred while it fits, scrolled where it does not: a short phone,
-            large text, the keyboard up. */}
-        <ScrollView
-          contentContainerClassName="grow justify-center"
-          keyboardShouldPersistTaps="handled"
-        >
-        <View className="items-center gap-3 pb-8">
-          <Orb size="login" />
-          <Text className="font-logo text-4xl text-foreground">Pluclair</Text>
-        </View>
-        <View className="items-stretch gap-4 px-2">
-          <Text className="text-center text-2xl font-bold">{title}</Text>
-          <View className="gap-1.5">
-            <Text variant="label">{t("auth.email")}</Text>
+    <AuthFrame title={title}>
+      <View className="gap-4">
+        <Field label={t("auth.email")}>
+          <Input
+            accessibilityLabel={t("auth.emailAddress")}
+            placeholder={t("mix.emailPlaceholder")}
+            autoCapitalize="none"
+            autoComplete="email"
+            textContentType="emailAddress"
+            keyboardType="email-address"
+            returnKeyType="next"
+            submitBehavior="submit"
+            onSubmitEditing={() => passwordRef.current?.focus()}
+            invalid={badField === "email"}
+            value={email}
+            onChangeText={setEmail}
+          />
+        </Field>
+
+        <Field label={t("auth.password")}>
+          <View>
             <Input
-              accessibilityLabel={t("auth.emailAddress")}
-              placeholder="you@example.com"
+              ref={passwordRef}
+              accessibilityLabel={t("auth.password")}
+              placeholder={t("auth.passwordPlaceholder")}
+              secureTextEntry={!reveal}
               autoCapitalize="none"
-              autoComplete="email"
-              textContentType="emailAddress"
-              keyboardType="email-address"
-              returnKeyType="next"
-              submitBehavior="submit"
-              onSubmitEditing={() => passwordRef.current?.focus()}
-              invalid={badField === "email"}
-              value={email}
-              onChangeText={setEmail}
+              autoComplete={newPassword ? "new-password" : "current-password"}
+              textContentType={newPassword ? "newPassword" : "password"}
+              returnKeyType={newPassword ? "next" : "go"}
+              submitBehavior={newPassword ? "submit" : undefined}
+              onSubmitEditing={() =>
+                newPassword ? confirmRef.current?.focus() : void handleSubmit()
+              }
+              invalid={badField === "password"}
+              value={password}
+              onChangeText={setPassword}
+              // Over the class's own: the eye stands at the end of the field.
+              style={{ paddingRight: 56 }}
             />
+            <Press
+              accessibilityRole="button"
+              accessibilityLabel={
+                reveal ? t("auth.hidePassword") : t("auth.showPassword")
+              }
+              accessibilityState={{ selected: reveal }}
+              onPress={() => setReveal((value) => !value)}
+              className="absolute bottom-0 right-0 top-0 w-14 items-center justify-center"
+            >
+              <Ionicons
+                name={reveal ? "eye-off-outline" : "eye-outline"}
+                size={ICON.xl}
+                color={colors.mutedForeground}
+              />
+            </Press>
           </View>
+        </Field>
 
-          <View className="gap-1.5">
-            <Text variant="label">{t("auth.password")}</Text>
-            <View className="flex-row items-center gap-2">
-              {/*
-                Wrapped rather than given flex-1 directly: Input carries
-                w-full, and a plain class joiner would leave both on the same
-                element for Yoga to reconcile.
-              */}
-              <View className="flex-1">
-                <Input
-                  ref={passwordRef}
-                  accessibilityLabel={t("auth.password")}
-                  placeholder={t("auth.passwordPlaceholder")}
-                  secureTextEntry={!reveal}
-                  autoCapitalize="none"
-                  autoComplete={
-                    newPassword ? "new-password" : "current-password"
-                  }
-                  textContentType={newPassword ? "newPassword" : "password"}
-                  returnKeyType={newPassword ? "next" : "go"}
-                  submitBehavior={newPassword ? "submit" : undefined}
-                  onSubmitEditing={() =>
-                    newPassword
-                      ? confirmRef.current?.focus()
-                      : void handleSubmit()
-                  }
-                  invalid={badField === "password"}
-                  value={password}
-                  onChangeText={setPassword}
-                />
-              </View>
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel={
-                  reveal ? t("auth.hidePassword") : t("auth.showPassword")
-                }
-                accessibilityState={{ selected: reveal }}
-                hitSlop={8}
-                onPress={() => setReveal((value) => !value)}
-                className="h-12 w-12 items-center justify-center rounded-control bg-well"
-              >
-                <Ionicons
-                  name={reveal ? "eye-off-outline" : "eye-outline"}
-                  size={ICON.xl}
-                  color={colors.mutedForeground}
-                />
-              </Pressable>
-            </View>
-          </View>
-
-          {newPassword ? (
-            <View className="gap-1.5">
-              <View className="flex-row items-center justify-between">
-                <Text variant="label">{t("auth.confirmPassword")}</Text>
-                {matching ? (
-                  <Animated.View
-                    entering={FADE_IN}
-                    exiting={FADE_OUT}
-                  >
-                    <Ionicons
-                      name="checkmark-circle"
-                      size={ICON.lg}
-                      color={colors.primary}
-                    />
-                  </Animated.View>
-                ) : null}
-              </View>
+        {newPassword ? (
+          <Field label={t("auth.confirmPassword")}>
+            <View>
               <Input
                 ref={confirmRef}
                 accessibilityLabel={t("auth.confirmPassword")}
@@ -239,70 +191,73 @@ export function AuthForm({
                 invalid={badField === "confirm"}
                 value={confirm}
                 onChangeText={setConfirm}
+                style={{ paddingRight: 56 }}
               />
+              {matching ? (
+                <Animated.View
+                  entering={FADE_IN}
+                  exiting={FADE_OUT}
+                  pointerEvents="none"
+                  className="absolute bottom-0 right-0 top-0 w-14 items-center justify-center"
+                >
+                  <Ionicons
+                    name="checkmark-circle"
+                    size={ICON.xl}
+                    color={colors.success}
+                  />
+                </Animated.View>
+              ) : null}
             </View>
-          ) : null}
+          </Field>
+        ) : null}
+      </View>
 
-          {forgotHref ? (
-            <Link href={forgotHref} asChild>
-              <Pressable
-                accessibilityRole="link"
-                hitSlop={8}
-                className="min-h-11 justify-center self-end"
-              >
-                <Text className="text-sm underline">
-                  {t("auth.forgotPassword")}
-                </Text>
-              </Pressable>
-            </Link>
-          ) : null}
-
-          {message ? (
-            <Text
-              accessibilityRole="alert"
-              accessibilityLiveRegion="polite"
-              className="text-center text-destructive"
-            >
-              {resolveMessage(t, message)}
-            </Text>
-          ) : null}
-
+      <View className="gap-3">
+        {message ? <AuthError>{resolveMessage(t, message)}</AuthError> : null}
+        <Button
+          size="lg"
+          label={submitting ? t("auth.pleaseWait") : submitLabel}
+          disabled={
+            submitting || !email || !password || (newPassword && !confirm)
+          }
+          onPress={handleSubmit}
+        />
+        <Button
+          size="lg"
+          label={t("auth.withGoogleContinue")}
+          variant="secondary"
+          disabled={submitting}
+          onPress={handleGoogle}
+        />
+        {showPasskey ? (
           <Button
             size="lg"
-            label={submitting ? t("auth.pleaseWait") : submitLabel}
-            disabled={
-              submitting || !email || !password || (newPassword && !confirm)
-            }
-            onPress={handleSubmit}
-          />
-
-          <Button
-            size="lg"
-            label={t("auth.withGoogleContinue")}
+            label={t("auth.withPasskey")}
             variant="secondary"
             disabled={submitting}
-            onPress={handleGoogle}
+            onPress={handlePasskey}
           />
+        ) : null}
+      </View>
 
-          {showPasskey ? (
+      <View className="items-center">
+        {forgotHref ? (
+          <Link href={forgotHref} asChild>
             <Button
-              size="lg"
-              label={t("auth.withPasskey")}
-              variant="secondary"
-              disabled={submitting}
-              onPress={handlePasskey}
+              variant="ghost"
+              accessibilityRole="link"
+              label={t("auth.forgotPassword")}
             />
-          ) : null}
-
-          <View className="flex-row justify-center gap-1">
-            <Text variant="muted">{footerPrompt}</Text>
-            <Link href={footerHref}>
-              <Text className="font-bold underline">{footerLinkLabel}</Text>
-            </Link>
-          </View>
-        </View>
-        </ScrollView>
-      </KeyboardAvoidingView>
-    </Screen>
+          </Link>
+        ) : null}
+        <Link href={footerHref} asChild>
+          <Button
+            variant="ghost"
+            accessibilityRole="link"
+            label={`${footerPrompt} ${footerLinkLabel}`}
+          />
+        </Link>
+      </View>
+    </AuthFrame>
   );
 }

@@ -1,12 +1,12 @@
 import { useCallback, useRef, useState } from "react";
-import { Modal, Pressable, ScrollView, View } from "react-native";
+import { View } from "react-native";
 import * as WebBrowser from "expo-web-browser";
 
 import { resolveMessage } from "@finance/core/i18n/t";
 
+import { EntrySheet } from "@/components/sheet/EntrySheet";
 import { Button } from "@/components/ui/Button";
-import { SheetPanel } from "@/components/ui/SheetDrag";
-import { SheetGrabber } from "@/components/ui/SheetGrabber";
+import { NumberedStep } from "@/components/ui/NumberedStep";
 import { Text } from "@/components/ui/Text";
 import { useAppForeground } from "@/hooks/useAppForeground";
 import { findNewBankAccounts, OPEN_BANKING_APP } from "@/lib/bank-connect";
@@ -100,90 +100,53 @@ export function AddBankSheet({
   ];
 
   return (
-    <Modal
+    <EntrySheet
       visible={open}
-      transparent
-      animationType="fade"
-      statusBarTranslucent
-      onRequestClose={close}
+      title={t("bankAccounts.addBank")}
+      closeLabel={t("common.close")}
+      onClose={close}
+      footer={
+        <View className="gap-3" accessibilityLiveRegion="polite">
+          {look.state === "nothing" ? (
+            <Text variant="muted">{t("bankAccounts.addNothing")}</Text>
+          ) : look.state === "failed" ? (
+            <Text className="text-destructive">{look.message}</Text>
+          ) : null}
+          <Button
+            label={
+              look.state === "looking"
+                ? t("bankAccounts.addLooking")
+                : t("bankAccounts.addCheck")
+            }
+            variant="secondary"
+            size="lg"
+            disabled={look.state === "looking"}
+            onPress={() => void lookNow()}
+          />
+        </View>
+      }
     >
-      <View className="flex-1 justify-end bg-black/50">
-        <Pressable
-          accessibilityLabel={t("common.cancel")}
-          className="flex-1"
-          onPress={close}
-        />
-        <SheetPanel
-          onClose={close}
-          className="max-h-[88%] rounded-t-sheet bg-card p-card"
-        >
-          <SheetGrabber />
-          <Text className="font-semibold" style={{ fontSize: 18 }}>
-            {t("bankAccounts.addBank")}
-          </Text>
-          <ScrollView
-            className="mt-2"
-            contentContainerClassName="gap-5 pb-2"
-            showsVerticalScrollIndicator={false}
+      <View className="gap-6">
+        <Text variant="muted" className="text-base">
+          {t("bankAccounts.addLead")}
+        </Text>
+        {steps.map((step, index) => (
+          <NumberedStep
+            key={step.title}
+            number={index + 1}
+            title={step.title}
+            body={step.body}
           >
-            <Text variant="muted" className="text-sm">
-              {t("bankAccounts.addLead")}
-            </Text>
-
-            <View className="gap-4">
-              {steps.map((step, index) => (
-                <View key={step.title} className="flex-row gap-3">
-                  <View
-                    accessibilityElementsHidden
-                    importantForAccessibility="no-hide-descendants"
-                    className="h-7 w-7 items-center justify-center rounded-full bg-primary"
-                  >
-                    <Text className="text-sm font-semibold text-primary-foreground">
-                      {String(index + 1)}
-                    </Text>
-                  </View>
-                  <View className="min-w-0 flex-1 gap-0.5">
-                    <Text className="text-sm font-medium">{step.title}</Text>
-                    <Text variant="muted" className="text-sm">
-                      {step.body}
-                    </Text>
-                    {step.open ? (
-                      <Button
-                        label={t("bankConnect.openSite")}
-                        size="sm"
-                        className="mt-2 self-start"
-                        onPress={() => void openSite()}
-                      />
-                    ) : null}
-                  </View>
-                </View>
-              ))}
-            </View>
-
-            <View className="gap-2" accessibilityLiveRegion="polite">
+            {step.open ? (
               <Button
-                label={
-                  look.state === "looking"
-                    ? t("bankAccounts.addLooking")
-                    : t("bankAccounts.addCheck")
-                }
-                variant="secondary"
-                disabled={look.state === "looking"}
-                onPress={() => void lookNow()}
+                label={t("bankConnect.openSite")}
+                className="mt-3 self-start"
+                onPress={() => void openSite()}
               />
-              {look.state === "nothing" ? (
-                <Text variant="muted" className="text-sm">
-                  {t("bankAccounts.addNothing")}
-                </Text>
-              ) : look.state === "failed" ? (
-                <Text className="text-sm text-destructive">
-                  {look.message}
-                </Text>
-              ) : null}
-            </View>
-          </ScrollView>
-        </SheetPanel>
+            ) : null}
+          </NumberedStep>
+        ))}
       </View>
-    </Modal>
+    </EntrySheet>
   );
 }

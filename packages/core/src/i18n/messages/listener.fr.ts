@@ -7,7 +7,6 @@ export const listenerFr: typeof listenerEn = {
     "Avec l'« Accès aux notifications » d'Android, Pluclair lit, sur ce téléphone seulement, les notifications des applications bancaires que vous choisissez — « Paiement de 12,30 € chez MONOP' » — et chacune devient une ligne à vérifier au moment où elle s'affiche. Rien d'autre n'est lu, et rien ne quitte le téléphone que les lignes.",
   invite:
     "Chaque paiement que votre banque annonce, en ligne à vérifier, tout seul.",
-  open: "Mettre en place",
   notHere: "Ce téléphone ne peut pas lire les notifications",
   notHereBody:
     "Sur Android seulement, et seulement dans une version de Pluclair qui porte le lecteur.",

@@ -1,9 +1,10 @@
-import { Pressable, ScrollView, View } from "react-native";
+import { ScrollView, View } from "react-native";
 import { useRouter } from "expo-router";
 
 import type { Category, CategoryType } from "@finance/core/types/database";
 
 import { CategoryGlyph } from "@/components/CategoryIcon";
+import { Press } from "@/components/ui/Press";
 import { Text } from "@/components/ui/Text";
 import { useT } from "@/providers/LocaleProvider";
 import { useThemeColors } from "@/theme/useThemeColors";
@@ -42,27 +43,28 @@ export function CategoryGrid({
   const t = useT();
   const router = useRouter();
   const colors = useThemeColors();
-  const ink = colors[KIND_INK[kind]];
+  const ink = KIND_INK[kind];
 
   return (
     <ScrollView
       showsVerticalScrollIndicator={false}
       contentContainerStyle={{ paddingBottom: 8 }}
     >
-      <View className="mb-3 flex-row items-center justify-between">
-        <Text className="text-xs font-semibold text-muted-foreground">
+      <View className="mb-2 min-h-11 flex-row items-center justify-between gap-4">
+        <Text className="shrink font-medium text-muted-foreground">
           {t(QUESTION_KEY[kind])}
         </Text>
-        <Pressable
+        <Press
           accessibilityRole="link"
-          hitSlop={8}
+          hitSlop={4}
+          className="min-h-11 justify-center rounded-full bg-well px-4"
           onPress={() => {
             onLeave();
             router.push("/categories");
           }}
         >
-          <Text className="text-[13px] font-medium">{t("entry.manage")}</Text>
-        </Pressable>
+          <Text className="text-sm font-medium">{t("entry.manage")}</Text>
+        </Press>
       </View>
 
       {categories.length === 0 ? (
@@ -76,19 +78,19 @@ export function CategoryGrid({
           {categories.map((category) => {
             const selected = category.id === value;
             return (
-              <Pressable
+              <Press
                 key={category.id}
                 accessibilityRole="radio"
                 accessibilityState={{ selected }}
                 accessibilityLabel={category.name}
                 onPress={() => onChange(category.id)}
                 style={{ width: "25%" }}
-                className="items-center gap-1.5 px-0.5 pb-3 active:opacity-70"
+                className="items-center gap-2 px-0.5 pb-4"
               >
                 <View
-                  className="h-12 w-12 items-center justify-center rounded-2xl"
+                  className="h-14 w-14 items-center justify-center rounded-full"
                   style={{
-                    backgroundColor: selected ? ink : `${colors.foreground}0f`,
+                    backgroundColor: selected ? ink : `${colors.foreground}14`,
                   }}
                 >
                   <CategoryGlyph
@@ -97,16 +99,16 @@ export function CategoryGrid({
                   />
                 </View>
                 <Text
-                  numberOfLines={2}
+                  maxFontSizeMultiplier={1.2}
                   className={
                     selected
-                      ? "text-center text-xs font-medium text-foreground"
-                      : "text-center text-xs text-muted-foreground"
+                      ? "text-center text-[13px] font-medium text-foreground"
+                      : "text-center text-[13px] text-muted-foreground"
                   }
                 >
                   {category.name}
                 </Text>
-              </Pressable>
+              </Press>
             );
           })}
         </View>

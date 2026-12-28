@@ -1,18 +1,16 @@
 import { View } from "react-native";
-
+import { PHONE_PALETTE } from "@finance/core/phone-palettes";
 import {
   spaceBalanceIsEmpty,
   type SpaceBalance,
 } from "@finance/core/space-balance";
 
-import { HomeCard } from "@/components/bearing/card-parts";
+import { PageRow } from "@/components/pages/parts";
 import { PrivateAmount } from "@/components/PrivateAmount";
+import { Section } from "@/components/ui/Section";
 import { Text } from "@/components/ui/Text";
-import { cn } from "@/lib/cn";
 import { useFormatCurrency } from "@/providers/CurrencyProvider";
 import { useT } from "@/providers/LocaleProvider";
-
-/* ------------------------------------------------- the balance between two */
 
 /**
  * « Équilibre », under « Commun »: what each partner put into the joint
@@ -23,55 +21,37 @@ export function BalanceBetweenCard({ balance }: { balance: SpaceBalance }) {
   const t = useT();
   const format = useFormatCurrency();
 
+  if (spaceBalanceIsEmpty(balance)) {
+    return (
+      <Section title={t("space.balanceTitle")}>
+        <Text variant="muted">{t("space.balanceNothing")}</Text>
+      </Section>
+    );
+  }
   return (
-    <HomeCard icon="scale-outline" title={t("space.balanceTitle")}>
-      {spaceBalanceIsEmpty(balance) ? (
-        <Text variant="muted" className="text-sm">
-          {t("space.balanceNothing")}
-        </Text>
-      ) : (
-        <>
-          {balance.settle ? (
-            <PrivateAmount className="text-sm font-medium">
-              {t("space.balanceSettle", {
-                name: balance.settle.name,
-                amount: format(balance.settle.amount),
-              })}
-            </PrivateAmount>
-          ) : (
-            <Text className="text-sm font-medium">{t("space.balanceEven")}</Text>
-          )}
-          <View className="gap-1.5">
-            {balance.members.map((line) => (
-              <View
-                key={line.userId}
-                className="flex-row items-baseline justify-between gap-3"
-              >
-                <PrivateAmount className="min-w-0 flex-1 text-sm">
-                  {t("space.balancePut", {
-                    name: line.name,
-                    amount: format(line.put),
-                  })}
-                </PrivateAmount>
-                <PrivateAmount
-                  className={cn(
-                    "text-sm",
-                    line.diff >= 0 ? "text-muted-foreground" : "text-warning",
-                  )}
-                >
-                  {t("space.balancePart", { amount: format(line.part) })}
-                </PrivateAmount>
-              </View>
-            ))}
-          </View>
-          <Text variant="micro">
-            <PrivateAmount className="text-xs text-muted-foreground">
-              {t("space.balanceSpent", { amount: format(balance.spent) })}
-            </PrivateAmount>
-            {` · ${t("space.balanceHint")}`}
-          </Text>
-        </>
-      )}
-    </HomeCard>
+    <Section title={t("space.balanceTitle")} gap={8}>
+      <PrivateAmount className="text-base font-medium">
+        {balance.settle
+          ? t("space.balanceSettle", {
+              name: balance.settle.name,
+              amount: format(balance.settle.amount),
+            })
+          : t("space.balanceEven")}
+      </PrivateAmount>
+      <View>
+        {balance.members.map((line) => (
+          <PageRow
+            key={line.userId}
+            surface={PHONE_PALETTE.sheet}
+            name={line.name}
+            amount={format(line.put)}
+            under={t("space.balancePart", { amount: format(line.part) })}
+          />
+        ))}
+      </View>
+      <PrivateAmount className="text-sm text-muted-foreground">
+        {`${t("space.balanceSpent", { amount: format(balance.spent) })} · ${t("space.balanceHint")}`}
+      </PrivateAmount>
+    </Section>
   );
 }

@@ -15,9 +15,10 @@ import {
   type SpaceInvite,
 } from "@finance/data/spaces";
 
+import { FADE_IN } from "@/components/motion/fade";
 import { Button } from "@/components/ui/Button";
-import { Card } from "@/components/ui/Card";
-import { Screen } from "@/components/ui/Screen";
+import { EmptyState } from "@/components/ui/EmptyState";
+import { Screen, ScreenBody } from "@/components/ui/Screen";
 import { ScreenSkeleton } from "@/components/ui/Skeleton";
 import { Text } from "@/components/ui/Text";
 import { supabase } from "@/lib/supabase";
@@ -25,7 +26,6 @@ import { useAuth } from "@/providers/AuthProvider";
 import { useT } from "@/providers/LocaleProvider";
 import { useOwner } from "@/providers/OwnerProvider";
 import { useThemeColors } from "@/theme/useThemeColors";
-import { FADE_IN } from "@/components/motion/fade";
 
 /** How long the two discs hold together before Le point opens. */
 const JOINED_HOLD_MS = 900;
@@ -101,84 +101,63 @@ export default function JoinScreen() {
       title={t("space.section")}
       back={{ label: t("mix.month"), onPress: home }}
     >
-      {stage.kind === "loading" ? (
-        <ScreenSkeleton rows={2} />
-      ) : (
-        <Card className="items-center gap-4 px-6 py-8">
-          {stage.kind === "open" ? (
-            <>
-              <Pair
-                left={stage.invite.invitedBy}
-                right={self}
-                together={joined}
-              />
-              <Heading>
-                {t("space.joinTitle", {
-                  name: stage.invite.invitedBy,
-                  space: stage.invite.spaceName,
-                })}
-              </Heading>
-              <Body>
-                {t("space.joinBody", { name: stage.invite.invitedBy })}
-              </Body>
+      <ScreenBody gap={20}>
+        {stage.kind === "loading" ? (
+          <ScreenSkeleton rows={2} />
+        ) : stage.kind === "open" ? (
+          <>
+            <Pair
+              left={stage.invite.invitedBy}
+              right={self}
+              together={joined}
+            />
+            <EmptyState
+              title={t("space.joinTitle", {
+                name: stage.invite.invitedBy,
+                space: stage.invite.spaceName,
+              })}
+              description={t("space.joinBody", {
+                name: stage.invite.invitedBy,
+              })}
+            >
+              {error ? (
+                <Text accessibilityRole="alert" className="text-destructive">
+                  {error}
+                </Text>
+              ) : null}
               <Button
                 size="lg"
-                icon="arrow-forward"
                 label={joined ? t("space.joined") : t("space.join")}
                 disabled={pending || joined}
                 onPress={() => void join()}
               />
-              {error ? (
-                <Text variant="micro" className="text-center text-destructive">
-                  {error}
-                </Text>
-              ) : null}
-            </>
-          ) : stage.kind === "unusable" ? (
-            <>
-              <Heading>{t("space.inviteUnusable")}</Heading>
-              <Body>{t("space.joinUnusableBody")}</Body>
-              <Button variant="secondary" label={t("mix.month")} onPress={home} />
-            </>
-          ) : stage.kind === "here" ? (
-            <>
-              <Heading>{t("space.joinAlreadyHere")}</Heading>
-              <Button icon="arrow-forward" label={t("space.joinOpen")} onPress={home} />
-            </>
-          ) : (
-            <>
-              <Heading>{t("space.alreadyInOne")}</Heading>
-              <Body>{t("space.joinElsewhereBody")}</Body>
-              <Button
-                variant="secondary"
-                label={t("nav.profile")}
-                onPress={() => router.replace("/profile" as Href)}
-              />
-            </>
-          )}
-        </Card>
-      )}
+            </EmptyState>
+          </>
+        ) : stage.kind === "unusable" ? (
+          <EmptyState
+            title={t("space.inviteUnusable")}
+            description={t("space.joinUnusableBody")}
+          >
+            <Button variant="secondary" label={t("mix.month")} onPress={home} />
+          </EmptyState>
+        ) : stage.kind === "here" ? (
+          <EmptyState title={t("space.joinAlreadyHere")}>
+            <Button size="lg" label={t("space.joinOpen")} onPress={home} />
+          </EmptyState>
+        ) : (
+          <EmptyState
+            title={t("space.alreadyInOne")}
+            description={t("space.joinElsewhereBody")}
+          >
+            <Button
+              variant="secondary"
+              label={t("nav.profile")}
+              onPress={() => router.replace("/profile" as Href)}
+            />
+          </EmptyState>
+        )}
+      </ScreenBody>
     </Screen>
-  );
-}
-
-function Heading({ children }: { children: string }) {
-  return (
-    <Animated.View entering={FADE_IN}>
-      <Text variant="head" className="text-center text-2xl">
-        {children}
-      </Text>
-    </Animated.View>
-  );
-}
-
-function Body({ children }: { children: string }) {
-  return (
-    <Animated.View entering={FADE_IN}>
-      <Text variant="micro" className="text-center">
-        {children}
-      </Text>
-    </Animated.View>
   );
 }
 
@@ -209,6 +188,7 @@ function Pair({
     width: 64,
     height: 64,
     borderRadius: 32,
+    // The sheet's own ground: it shows only where the two overlap.
     borderWidth: 4,
     borderColor: colors.background,
     alignItems: "center" as const,
@@ -222,14 +202,14 @@ function Pair({
         <Animated.View
           style={[disc, { backgroundColor: colors.foreground, zIndex: 1 }, leftStyle]}
         >
-          <Text className="font-sans text-2xl font-semibold" style={{ color: colors.background }}>
+          <Text className="text-2xl font-semibold" style={{ color: colors.background }}>
             {initial(left)}
           </Text>
         </Animated.View>
       </Animated.View>
       <Animated.View entering={FADE_IN}>
         <Animated.View style={[disc, { backgroundColor: colors.muted }, rightStyle]}>
-          <Text className="font-sans text-2xl font-semibold text-foreground">
+          <Text className="text-2xl font-semibold">
             {initial(right)}
           </Text>
         </Animated.View>

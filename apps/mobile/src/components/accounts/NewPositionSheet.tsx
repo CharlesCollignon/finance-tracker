@@ -8,7 +8,6 @@ import type { WalletId } from "@finance/core/types/database";
 import { NumberField } from "@/components/plan/Fields";
 import { Input } from "@/components/ui/Input";
 import { EntrySheet, SaveButton } from "@/components/sheet/EntrySheet";
-import { useThemeColors } from "@/theme/useThemeColors";
 import { Text } from "@/components/ui/Text";
 import { createInvestmentPosition } from "@/lib/savings-accounts";
 import { useT } from "@/providers/LocaleProvider";
@@ -27,7 +26,6 @@ export function NewPositionSheet({
   wallet: WalletId | null;
   onClose: () => void;
 }) {
-  const colors = useThemeColors();
   const t = useT();
   const [name, setName] = useState("");
   const [invested, setInvested] = useState(0);
@@ -72,7 +70,6 @@ export function NewPositionSheet({
       onClose={close}
       title={`${t("position.addItem")} · ${t(ENVELOPE_SHORT_KEYS[wallet])}`}
       closeLabel={t("position.close")}
-      ink={colors.info}
       footer={
         <SaveButton
           label={
@@ -93,7 +90,6 @@ export function NewPositionSheet({
                   {t("position.nameLabel")}
                 </Text>
                 <Input
-                  tone="sheet"
                   value={name}
                   onChangeText={setName}
                   placeholder={t("position.namePlaceholder")}
