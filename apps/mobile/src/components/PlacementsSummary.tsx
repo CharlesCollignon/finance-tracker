@@ -1,8 +1,6 @@
-import { View } from "react-native";
+import { useState } from "react";
+import { Pressable, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
-import Animated, {
-  useReducedMotion,
-} from "react-native-reanimated";
 
 import { formatSigned } from "@finance/core/amount-sign";
 import { formatSignedPercentOf } from "@finance/core/constants";
@@ -12,23 +10,21 @@ import { AnimatedAmount } from "@/components/AnimatedAmount";
 import { PrivateAmount } from "@/components/PrivateAmount";
 import { Card } from "@/components/ui/Card";
 import { Text } from "@/components/ui/Text";
+import { FadeIn } from "@/components/motion/FadeIn";
 import { cn } from "@/lib/cn";
+import { hapticLight } from "@/lib/haptics";
 import { useFormatCurrency } from "@/providers/CurrencyProvider";
 import { useLocale, useT } from "@/providers/LocaleProvider";
 import { ICON, TYPE } from "@/theme/tokens";
 import { useThemeColors } from "@/theme/useThemeColors";
-import { FADE_IN } from "@/components/motion/fade";
 import { heroLabelFace } from "@/theme/design-blocks";
 
 /**
- * Every placement at once, at the top of the screen: what it is worth
- * today, what that has made, and the run of months money has gone in.
- *
- * Gamified the app's way — moments and markers, never a score: the figure
- * counts up, the bar fills with what was put in and then with what it
- * earned, and the months-running line is there to be kept going. It
- * replaces the screen's old total and the charts under each account, which
- * drew the same numbers three times.
+ * Every placement at once, in two lines at the top of the screen: what it is
+ * worth today and what that has made. The holdings under it are what the
+ * screen is for (the owner's ask, December 2026), so the rest — what was put
+ * in as a bar, the savings beside it, the months running, what goes in next
+ * — waits behind a press and unfolds in place.
  */
 export function PlacementsSummary({
   marketValue,
@@ -60,7 +56,7 @@ export function PlacementsSummary({
   const locale = useLocale();
   const formatEuro = useFormatCurrency();
   const colors = useThemeColors();
-  const reduce = useReducedMotion();
+  const [open, setOpen] = useState(false);
 
   const showGain = hasMarketValue && gainLoss !== 0 && invested > 0;
   const up = gainLoss > 0;
@@ -70,46 +66,44 @@ export function PlacementsSummary({
   const whole = Math.max(marketValue, invested, 1);
   const base = Math.min(marketValue, invested) / whole;
   const extra = Math.abs(marketValue - invested) / whole;
-
+  const hasMore =
+    invested > 0 || savingsTotal > 0 || streak > 0 || next !== null || monthly > 0;
 
   return (
-    <Card bezel accent innerClassName="gap-4 p-5">
-      <View className="flex-row items-start justify-between gap-3">
-        <View className="min-w-0 flex-1 gap-1">
-          <Text variant="muted" className="text-sm" style={heroLabelFace()}>
+    <Card accent className="gap-4 px-4 py-3">
+      <Pressable
+        disabled={!hasMore}
+        accessibilityRole="button"
+        accessibilityState={{ expanded: open }}
+        onPress={() => {
+          void hapticLight();
+          setOpen((shown) => !shown);
+        }}
+        className="flex-row items-center gap-3 active:opacity-70"
+      >
+        <View className="min-w-0 flex-1">
+          <Text variant="muted" className="text-xs" style={heroLabelFace()}>
             {t("wallets.summaryTitle")}
           </Text>
           <AnimatedAmount
             value={marketValue}
             startFrom={0}
             format={formatEuro}
-            style={TYPE.figure}
+            style={[TYPE.figure, { fontSize: 20 }]}
             numberOfLines={1}
             adjustsFontSizeToFit
           />
         </View>
         {showGain ? (
-          <View className="items-end gap-1">
-            <View
+          <View className="items-end">
+            <PrivateAmount
               className={cn(
-                "flex-row items-center gap-1 rounded-full px-2.5 py-1",
-                up ? "bg-success/15" : "bg-destructive/15",
+                "text-sm font-semibold",
+                up ? "text-success" : "text-destructive",
               )}
             >
-              <Ionicons
-                name={up ? "trending-up" : "trending-down"}
-                size={ICON.sm}
-                color={up ? colors.success : colors.destructive}
-              />
-              <PrivateAmount
-                className={cn(
-                  "text-sm font-semibold",
-                  up ? "text-success" : "text-destructive",
-                )}
-              >
-                {formatSigned(gainLoss, formatEuro)}
-              </PrivateAmount>
-            </View>
+              {formatSigned(gainLoss, formatEuro)}
+            </PrivateAmount>
             <PrivateAmount
               className={cn(
                 "text-xs font-medium",
@@ -120,94 +114,98 @@ export function PlacementsSummary({
             </PrivateAmount>
           </View>
         ) : null}
-      </View>
+        {hasMore ? (
+          <Ionicons
+            name={open ? "chevron-up" : "chevron-down"}
+            size={ICON.md}
+            color={colors.mutedForeground}
+          />
+        ) : null}
+      </Pressable>
 
-      {invested > 0 ? (
-        <View className="gap-2">
-          <View className="h-2 flex-row overflow-hidden rounded-full bg-muted">
-            <Animated.View
-              entering={reduce ? undefined : FADE_IN}
-              style={{ width: `${base * 100}%` }}
-            >
-              <View className="flex-1 bg-foreground/45" />
-            </Animated.View>
-            {showGain ? (
-              <Animated.View
-                entering={reduce ? undefined : FADE_IN}
-                style={{ width: `${extra * 100}%` }}
-              >
-                <View
-                  className={cn(
-                    "flex-1",
-                    up ? "bg-success" : "bg-destructive/60",
-                  )}
-                />
-              </Animated.View>
+      {open ? (
+        <FadeIn>
+          <View className="gap-4">
+            {invested > 0 ? (
+              <View className="gap-2">
+                <View className="h-2 flex-row overflow-hidden rounded-full bg-muted">
+                  <View
+                    className="bg-foreground/45"
+                    style={{ width: `${base * 100}%` }}
+                  />
+                  {showGain ? (
+                    <View
+                      className={up ? "bg-success" : "bg-destructive/60"}
+                      style={{ width: `${extra * 100}%` }}
+                    />
+                  ) : null}
+                </View>
+                <PrivateAmount className="text-xs text-muted-foreground">
+                  {`${formatEuro(invested)} ${t("wallets.investedSuffix")}`}
+                </PrivateAmount>
+              </View>
             ) : null}
-          </View>
-          <PrivateAmount className="text-xs text-muted-foreground">
-            {`${formatEuro(invested)} ${t("wallets.investedSuffix")}`}
-          </PrivateAmount>
-        </View>
-      ) : null}
 
-      {savingsTotal > 0 ? (
-        <PrivateAmount className="text-xs text-muted-foreground">
-          {t("wallets.summarySavings", {
-            amount: formatEuro(savingsTotal),
-            total: formatEuro(savingsTotal + marketValue),
-          })}
-        </PrivateAmount>
-      ) : null}
-
-      {streak > 0 || next || monthly > 0 ? (
-        <View className="gap-2.5 border-t border-border pt-4">
-          {streak > 0 ? (
-            <View className="flex-row items-center gap-2.5">
-              <View className="h-7 w-7 items-center justify-center rounded-full bg-primary">
-                <Ionicons
-                  name="flame"
-                  size={ICON.sm}
-                  color={colors.primaryForeground}
-                />
-              </View>
-              <Text className="min-w-0 flex-1 text-sm font-medium">
-                {t("wallets.contributionStreak", { count: streak })}
-              </Text>
-            </View>
-          ) : null}
-          {next ? (
-            <View className="flex-row items-center gap-2.5">
-              <View className="h-7 w-7 items-center justify-center rounded-full bg-muted">
-                <Ionicons
-                  name="calendar-outline"
-                  size={ICON.sm}
-                  color={colors.foreground}
-                />
-              </View>
-              <PrivateAmount className="min-w-0 flex-1 text-sm">
-                {t("wallets.nextContributionOn", {
-                  date: next.dateLabel,
-                  amount: formatEuro(next.amount),
+            {savingsTotal > 0 ? (
+              <PrivateAmount className="text-xs text-muted-foreground">
+                {t("wallets.summarySavings", {
+                  amount: formatEuro(savingsTotal),
+                  total: formatEuro(savingsTotal + marketValue),
                 })}
               </PrivateAmount>
-            </View>
-          ) : null}
-          {monthly > 0 ? (
-            <View className="flex-row items-center gap-2.5">
-              <View className="h-7 w-7 items-center justify-center rounded-full bg-muted">
-                <Ionicons
-                  name="repeat"
-                  size={ICON.sm}
-                  color={colors.foreground}
-                />
+            ) : null}
+
+            {streak > 0 || next || monthly > 0 ? (
+              <View className="gap-2.5 border-t border-border pt-4">
+                {streak > 0 ? (
+                  <View className="flex-row items-center gap-2.5">
+                    <View className="h-7 w-7 items-center justify-center rounded-full bg-primary">
+                      <Ionicons
+                        name="flame"
+                        size={ICON.sm}
+                        color={colors.primaryForeground}
+                      />
+                    </View>
+                    <Text className="min-w-0 flex-1 text-sm font-medium">
+                      {t("wallets.contributionStreak", { count: streak })}
+                    </Text>
+                  </View>
+                ) : null}
+                {next ? (
+                  <View className="flex-row items-center gap-2.5">
+                    <View className="h-7 w-7 items-center justify-center rounded-full bg-muted">
+                      <Ionicons
+                        name="calendar-outline"
+                        size={ICON.sm}
+                        color={colors.foreground}
+                      />
+                    </View>
+                    <PrivateAmount className="min-w-0 flex-1 text-sm">
+                      {t("wallets.nextContributionOn", {
+                        date: next.dateLabel,
+                        amount: formatEuro(next.amount),
+                      })}
+                    </PrivateAmount>
+                  </View>
+                ) : null}
+                {monthly > 0 ? (
+                  <View className="flex-row items-center gap-2.5">
+                    <View className="h-7 w-7 items-center justify-center rounded-full bg-muted">
+                      <Ionicons
+                        name="repeat"
+                        size={ICON.sm}
+                        color={colors.foreground}
+                      />
+                    </View>
+                    <PrivateAmount className="min-w-0 flex-1 text-sm">
+                      {`${formatEuro(monthly)} ${t("wallets.perMonth")}`}
+                    </PrivateAmount>
+                  </View>
+                ) : null}
               </View>
-              <PrivateAmount className="min-w-0 flex-1 text-sm">
-                {`${formatEuro(monthly)} ${t("wallets.perMonth")}`}
-              </PrivateAmount>
-            </View>
-          ) : null}
-        </View>
+            ) : null}
+          </View>
+        </FadeIn>
       ) : null}
     </Card>
   );

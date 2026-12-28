@@ -119,7 +119,7 @@ operations, returns, fund costs and what the funds are made of.
   (`analysis/AnalysisView`, `analysis/HoldingsCard` « Toutes vos lignes »,
   `FundCostCard`, `AllocationCard`), `/investments/look-through`
   (`LookThroughView`, `look-through/`).
-- **Phone:** `(tabs)/investments` (`InvestmentPositionTile`,
+- **Phone:** `(tabs)/investments` (`InvestmentPositionCard`,
   `accounts/AccountChipRow`, `WalletEventsSheet`), `(tabs)/analysis`
   (`HoldingsCard`), `(tabs)/look-through`.
 - **Core:** `investments`, `investment-positions`, `holdings-overview`,

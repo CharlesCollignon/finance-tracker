@@ -460,8 +460,11 @@ Reduced motion turns every fade and pop into a cut.
 ### Placements
 
 What the user owns, one account at a time (`app/(tabs)/investments.tsx`).
-The hero is everything together, savings and investments, with the split
-under it. **Your accounts** is the `ChipRow`: the savings accounts declared
+The summary at the top is two lines — what every investment is worth, and
+what that made in euros and in percent — and unfolds on a press into what was
+put in, the savings beside it, the months running and what goes in next: the
+holdings are what the screen puts forward (the owner's ask, December 2026).
+**Your accounts** is the `ChipRow`: the savings accounts declared
 (Livret A, LDDS, LEP, CEL, PEL, another livret), then the wallets kept — the
 ones with positions or that the user added — and a last chip, "+ Add an
 account", which opens the add sheet rather than selecting anything. The
@@ -470,13 +473,14 @@ one; a savings account then asks what is in it, or which bank account to
 read it from. A savings account's card is its balance and the day it was
 true, its rate and a year's interest after tax, how full it is against its
 ceiling, what goes in each month — and a row of quiet outline buttons to
-update it. A wallet's card is its holdings, with "Add a holding" and
-"Remove this account" under them. Removing asks first, in a `ConfirmSheet`.
+update it. A wallet's holdings are cards the width of the screen, one to a line
+(`InvestmentPositionCard`): the name, the value over what was put in, the
+gain or loss in euros above its percentage, and the price line at the foot;
+"Add a holding" and "Remove this account" sit under them. Removing asks first, in a `ConfirmSheet`.
 
 Three views under one strip, **Accounts · Analysis · What's inside**
 (`investments.tsx`, `analysis.tsx`, `look-through.tsx`). Accounts is the
-hero, one row of "€X / month" tags — the wallets, then each savings account
-with something planned, after Crypto — the chips and the selected account;
+summary, the chips and the selected account;
 the PEA's ceiling and five-year clock sit under the PEA itself (`PeaCard`).
 Analysis is what used to trail under it: the return per year of every
 account (a savings account's is its rate after tax, said as such), the
@@ -487,8 +491,8 @@ savings account reads "No fees". An account is named by its short name
 Analysis also carries « Toutes vos lignes » (`HoldingsCard`): every holding
 of every wallet, largest first, with its value, its share as one neutral
 bar, the holder's return (coloured) and the instrument's price move over a
-chosen range (grey). The same two percentages sit on a tile: the return in
-its pill, the year's price move at the end of the grey line. They are never
+chosen range (grey). The same two percentages sit on a holding's card: the return in
+its pill under the euros, the year's price move at the end of the grey line. They are never
 shown in the same colour.
 
 ### Immobilier

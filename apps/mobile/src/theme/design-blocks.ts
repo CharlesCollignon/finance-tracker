@@ -540,7 +540,7 @@ export function accountChip(selected: boolean): {
 }
 
 /**
- * A holding's tile: a ruled entry on « Papier », a grey tile inside
+ * A holding's card: a ruled entry on « Papier », a grey tile inside
  * « Bento »'s white account tile (white on white would vanish), a square
  * panel on « Console ».
  */
