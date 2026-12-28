@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { Pressable, View } from "react-native";
+import { useState, type ComponentProps } from "react";
+import { View } from "react-native";
 import { useRouter, type Href } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 
@@ -9,29 +9,37 @@ import {
   PURCHASES_HREF,
   type AttentionItem,
 } from "@finance/core/attention";
-import { formatShortDate } from "@finance/core/constants";
+import { formatFullDate } from "@finance/core/constants";
 
+import { Button } from "@/components/ui/Button";
+import { Press } from "@/components/ui/Press";
+import { Section } from "@/components/ui/Section";
 import { Text } from "@/components/ui/Text";
-import { cn } from "@/lib/cn";
 import { reviewAsk } from "@/lib/review-ask";
 import { useLocale, useT } from "@/providers/LocaleProvider";
-import { ICON, TYPE } from "@/theme/tokens";
+import { ICON } from "@/theme/tokens";
 import { useThemeColors } from "@/theme/useThemeColors";
 
-/** How many items the strip shows before folding the rest behind « +N ». */
+/** How many items show before the rest is folded away. */
 const SHOWN = 3;
 
+/** What each item is about, by the id core gives it. */
+const MARK: Record<string, ComponentProps<typeof Ionicons>["name"]> = {
+  swallowed: "eye-off-outline",
+  close: "checkmark-done",
+  statement: "document-text-outline",
+  proposals: "repeat",
+  bankStopped: "alert-circle-outline",
+  bankRenew: "business-outline",
+  accounts: "wallet-outline",
+  cards: "card-outline",
+};
+
 /**
- * « À faire »: everything waiting for the reader, in one strip under the
- * month picker, with its count — the web's strip.
- *
- * It replaces a row that named the top item and a « +N » for the rest, and
- * the two banners above it that each counted on their own. The decision
- * cards keep their place below; each line leads to where its thing is done,
- * or says so where it is done right here on this screen.
- *
- * Renders nothing when nothing is waiting — `buildAttention` builds no "all
- * clear" item.
+ * « À faire »: what waits for the reader somewhere else in the app, each a
+ * line that opens where it is done. What is done on this very sheet (the
+ * charges and purchases to confirm, the lines without a category) is not
+ * said twice: it is there already.
  */
 export function TodoStrip({ items }: { items: AttentionItem[] }) {
   const t = useT();
@@ -40,104 +48,66 @@ export function TodoStrip({ items }: { items: AttentionItem[] }) {
   const colors = useThemeColors();
   const [open, setOpen] = useState(false);
 
-  if (items.length === 0) {
-    return null;
-  }
   const shown = open ? items : items.slice(0, SHOWN);
   const hidden = items.length - shown.length;
 
   return (
-    <View
-      accessibilityRole="summary"
-      accessibilityLabel={`${t("month.todo")} · ${items.length}`}
-      className="rounded-card bg-card px-card py-3"
-    >
-      <View className="mb-1 flex-row items-center gap-2">
-        <Ionicons
-          name="checkmark-done-outline"
-          size={ICON.sm}
-          color={colors.mutedForeground}
-        />
-        <Text className="text-sm font-medium text-muted-foreground">
-          {t("month.todo")}
-        </Text>
-        <View className="rounded-full bg-muted px-2 py-0.5">
-          <Text style={TYPE.micro} className="text-foreground">
-            {String(items.length)}
-          </Text>
-        </View>
-      </View>
-      {shown.map((item) => {
-        const vars = {
-          ...item.params,
-          ...(item.date ? { date: formatShortDate(item.date, locale) } : {}),
-        };
-        const to = attentionHref(item.href);
-        const row = (
-          <View className="min-h-11 flex-row items-center gap-3 py-1">
-            <View
-              className={cn(
-                "h-2 w-2 shrink-0 rounded-full",
-                item.tone === "wrong" ? "bg-destructive" : "bg-foreground",
-              )}
-            />
-            <Text className="flex-1 text-sm">{t(item.messageKey, vars)}</Text>
-            {to ? (
-              <View className="shrink-0 flex-row items-center gap-1">
-                <Text className="text-sm font-medium text-primary-ink">
-                  {t(item.actionKey, vars)}
-                </Text>
+    <View className="mt-7">
+      <Section title={t("month.todo")}>
+        <View className="gap-2">
+          {shown.map((item) => {
+            const vars = {
+              ...item.params,
+              ...(item.date
+                ? { date: formatFullDate(item.date, locale) }
+                : {}),
+            };
+            const to = attentionHref(item.href);
+            const text = t(item.messageKey, vars);
+            return (
+              <Press
+                key={item.id}
+                accessibilityRole="button"
+                accessibilityLabel={`${text} ${t(item.actionKey, vars)}`}
+                onPress={() => {
+                  if (to) {
+                    router.push(to);
+                  }
+                }}
+                className="min-h-16 flex-row items-center gap-3.5 rounded-card bg-well py-3 pl-[18px] pr-3"
+              >
                 <Ionicons
-                  name="arrow-forward"
-                  size={ICON.sm}
-                  color={colors.primaryInk}
+                  name={MARK[item.id] ?? "ellipse-outline"}
+                  size={ICON.xl}
+                  color={
+                    item.tone === "wrong"
+                      ? colors.destructive
+                      : colors.foreground
+                  }
                 />
-              </View>
-            ) : (
-              <Ionicons
-                name="arrow-down"
-                size={ICON.sm}
-                color={colors.mutedForeground}
-              />
-            )}
-          </View>
-        );
-        return to ? (
-          <Pressable
-            key={item.id}
-            accessibilityRole="button"
-            accessibilityLabel={`${t(item.messageKey, vars)}. ${t(item.actionKey, vars)}`}
-            hitSlop={4}
-            onPress={() => router.push(to)}
-          >
-            {row}
-          </Pressable>
-        ) : (
-          <View key={item.id} accessible accessibilityLabel={t(item.messageKey, vars)}>
-            {row}
-          </View>
-        );
-      })}
-      {hidden > 0 || open ? (
-        <Pressable
-          accessibilityRole="button"
-          accessibilityState={{ expanded: open }}
-          hitSlop={8}
-          onPress={() => setOpen((value) => !value)}
-          className="mt-1 flex-row items-center gap-1 self-start"
-        >
-          <Text style={TYPE.micro} className="text-muted-foreground">
-            {open
-              ? t("month.todoLess")
-              : t("bearing.spine.moreWaiting", { count: hidden })}
-          </Text>
-          <Ionicons
-            name={open ? "chevron-up" : "chevron-down"}
-            size={ICON.sm}
-            color={colors.mutedForeground}
+                <Text className="min-w-0 flex-1">{text}</Text>
+                <Ionicons
+                  name="chevron-forward"
+                  size={ICON.md}
+                  color={colors.mutedForeground}
+                />
+              </Press>
+            );
+          })}
+        </View>
+        {hidden > 0 || open ? (
+          <Button
+            variant="secondary"
+            accessibilityState={{ expanded: open }}
+            label={
+              open
+                ? t("month.todoLess")
+                : t("mix.othersToDo", { count: hidden })
+            }
+            onPress={() => setOpen((value) => !value)}
           />
-        </Pressable>
-      ) : null}
+        ) : null}
+      </Section>
     </View>
   );
 }

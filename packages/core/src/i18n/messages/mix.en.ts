@@ -156,6 +156,10 @@ export const mixEn = {
   keepImport: "Keep it",
   askQuestion: "Ask a question",
   emailPlaceholder: "you@example.com",
+  withPasskey: "Use a passkey",
+  haveAccount: "I already have an account",
+  changeAddress: "Change the address",
+  othersToDo: { one: "{count} more to see", other: "{count} more to see" },
 
   inYears: {
     one: "In {count} year, in today's euros, between {low} and {high}",

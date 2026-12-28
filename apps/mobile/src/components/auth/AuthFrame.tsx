@@ -9,11 +9,14 @@ import { Text } from "@/components/ui/Text";
 import { PAGE } from "@/theme/pages";
 import { COLORS } from "@/theme/tokens";
 
-/** The mark and the name, as large as they are anywhere. */
-export function AuthMark() {
+/**
+ * The mark and the name: as large as they are anywhere where nothing is
+ * asked, smaller over a form, which has to be seen whole.
+ */
+export function AuthMark({ small = false }: { small?: boolean }) {
   return (
     <View className="items-center gap-3">
-      <Orb size="login" />
+      <Orb size={small ? "hero" : "login"} />
       <Text className="font-logo text-4xl text-foreground">Pluclair</Text>
     </View>
   );
@@ -48,7 +51,7 @@ export function AuthFrame({
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
         >
-          <AuthMark />
+          <AuthMark small />
           <View className="gap-6">
             <Text
               accessibilityRole="header"

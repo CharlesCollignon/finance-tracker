@@ -25,9 +25,10 @@ export function Invite({
 }: {
   title: string;
   body: string;
-  action: string;
+  /** None where there is only something to know: a date to come back on. */
+  action?: string;
   pending?: boolean;
-  onPress: () => void;
+  onPress?: () => void;
   dismissLabel?: string;
   onDismiss?: () => void;
   className?: string;
@@ -57,12 +58,14 @@ export function Invite({
           </Press>
         ) : null}
       </View>
-      <Button
-        label={action}
-        className="self-start"
-        disabled={pending}
-        onPress={onPress}
-      />
+      {action ? (
+        <Button
+          label={action}
+          className="self-start"
+          disabled={pending}
+          onPress={onPress}
+        />
+      ) : null}
     </View>
   );
 }

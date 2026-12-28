@@ -73,6 +73,15 @@ export function figureSize(
   return Math.max(FIGURE_MIN, Math.min(max, fits));
 }
 
+/**
+ * How far back a large figure is pulled so its first digit stands on the
+ * margin the words under it stand on: the face keeps a little air before
+ * each digit, which shows at this size.
+ */
+export function figureInset(size: number): number {
+  return -Math.round(size * 0.048);
+}
+
 export function figureStyle(size: number): TextStyle {
   return {
     ...TRIM,

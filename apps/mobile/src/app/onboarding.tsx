@@ -3,7 +3,7 @@ import { BackHandler, View } from "react-native";
 import { useLocalSearchParams, useRouter, type Href } from "expo-router";
 import Animated from "react-native-reanimated";
 
-import { CURRENCY_LABELS, type CurrencyCode } from "@finance/core/constants";
+import { CURRENCIES } from "@finance/core/constants";
 import { groupCategoriesByType } from "@finance/core/categories";
 import {
   monthLabels,
@@ -36,8 +36,6 @@ import { useAuth } from "@/providers/AuthProvider";
 import { useCurrency } from "@/providers/CurrencyProvider";
 import { useToast } from "@/providers/ToastProvider";
 import { useLocale, useT } from "@/providers/LocaleProvider";
-
-const CURRENCIES: CurrencyCode[] = ["EUR", "USD"];
 
 type Step = "currency" | "income" | "recurring" | "bank" | "ai";
 
@@ -342,21 +340,24 @@ export default function OnboardingScreen() {
       <ScreenBody key={step} gap={36}>
         {step === "currency" ? (
           <>
-            <Field
-              label={t("onboarding.currencyTitle")}
-              hint={t("onboarding.currencyBody")}
-            >
+            <View className="gap-5">
+              <View className="gap-1.5">
+                <Text className="text-xl font-semibold">
+                  {t("onboarding.currencyTitle")}
+                </Text>
+                <Text variant="muted">{t("onboarding.currencyBody")}</Text>
+              </View>
               <View accessibilityRole="radiogroup" className="gap-2">
                 {CURRENCIES.map((code) => (
                   <ChoiceRow
                     key={code}
-                    label={CURRENCY_LABELS[code]}
+                    label={t(`common.currencies.${code}`)}
                     selected={currency === code}
                     onPress={() => setCurrency(code)}
                   />
                 ))}
               </View>
-            </Field>
+            </View>
             <Button
               label={t("onboarding.continue")}
               size="lg"

@@ -6,7 +6,14 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { Image, ScrollView, StyleSheet, View, useWindowDimensions } from "react-native";
+import {
+  Image,
+  ScrollView,
+  StyleSheet,
+  Text as RNText,
+  View,
+  useWindowDimensions,
+} from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { StatusBar } from "expo-status-bar";
@@ -57,7 +64,13 @@ import { useAuth } from "@/providers/AuthProvider";
 import { useFormatCurrency } from "@/providers/CurrencyProvider";
 import { useLocale, useT } from "@/providers/LocaleProvider";
 import { useToast } from "@/providers/ToastProvider";
-import { figureSize, figureStyle, PAGE, readsDark } from "@/theme/pages";
+import {
+  figureInset,
+  figureSize,
+  figureStyle,
+  PAGE,
+  readsDark,
+} from "@/theme/pages";
 import { ICON } from "@/theme/tokens";
 
 /** How long a slide stays before the next one, when nothing holds it. */
@@ -474,16 +487,17 @@ function SlideTitle({ children }: { children: string }) {
   );
 }
 
-/** A slide's figure is set as large as a page's own, and never cut. */
+/**
+ * A slide's figure is set as large as a page's own, and never cut: drawn
+ * without a class, whose line height would be the words'.
+ */
 const HERO = 96;
 
 function useHero(text: string) {
   const { ink } = useSurface();
   const { width } = useWindowDimensions();
-  return [
-    figureStyle(figureSize(text, width - PAGE.gutter * 2, HERO)),
-    { color: ink },
-  ];
+  const size = figureSize(text, width - PAGE.gutter * 2, HERO);
+  return [figureStyle(size), { color: ink, marginLeft: figureInset(size) }];
 }
 
 function IntroSlide({ year }: { year: number }) {
@@ -496,7 +510,12 @@ function IntroSlide({ year }: { year: number }) {
       <Rise order={0}>
         <Ink className="text-lg font-semibold">{t("nav.yearReview")}</Ink>
       </Rise>
-      <View className="flex-row" accessible accessibilityLabel={String(year)}>
+      <View
+        className="flex-row"
+        style={{ marginLeft: figureInset(size) }}
+        accessible
+        accessibilityLabel={String(year)}
+      >
         {String(year)
           .split("")
           .map((digit, position) => (
@@ -615,12 +634,12 @@ function Ring({ value, label }: { value: number; label: string }) {
           animatedProps={props}
         />
       </Svg>
-      <Ink
+      <RNText
         maxFontSizeMultiplier={1}
         style={[figureStyle(34), { color: ink }]}
       >
         {label}
-      </Ink>
+      </RNText>
     </View>
   );
 }
@@ -704,9 +723,9 @@ function CategorySlide({ review }: { review: YearReview }) {
       <>
         <SlideTitle>{t("yearReview.categoryTitle")}</SlideTitle>
         <Rise order={1}>
-          <Ink maxFontSizeMultiplier={1} style={hero}>
+          <RNText maxFontSizeMultiplier={1} style={hero}>
             {figure}
-          </Ink>
+          </RNText>
           <Ink className="pt-1 text-lg">
             {t("yearReview.categoryShareCaption", { name: category.name })}
           </Ink>
@@ -726,9 +745,9 @@ function CategorySlide({ review }: { review: YearReview }) {
     <>
       <SlideTitle>{t("yearReview.categoryTitle")}</SlideTitle>
       <Rise order={1}>
-        <Ink maxFontSizeMultiplier={1} style={hero}>
+        <RNText maxFontSizeMultiplier={1} style={hero}>
           {figure}
-        </Ink>
+        </RNText>
         <Ink className="pt-1 text-lg">{category.name}</Ink>
       </Rise>
       <View className="gap-5">

@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from "react";
+import { useState } from "react";
 import { View } from "react-native";
 import { useRouter, type Href } from "expo-router";
 
@@ -9,11 +9,10 @@ import type { SetupStep } from "@finance/core/setup-steps";
 import { ConnectBankInvite } from "@/components/bank/ConnectBankInvite";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
+import { Invite } from "@/components/ui/Invite";
 import { Text } from "@/components/ui/Text";
 import type { BankState } from "@/hooks/useBankState";
-import { dismissBankInvite } from "@/lib/bank-connect";
 import { dismissSetupStep, saveBalanceReading } from "@/lib/mutations";
-import { useAuth } from "@/providers/AuthProvider";
 import { useLocale, useT } from "@/providers/LocaleProvider";
 import { useToast } from "@/providers/ToastProvider";
 
@@ -22,8 +21,8 @@ import { useToast } from "@/providers/ToastProvider";
  * say something worth reading (`nextSetupStep`), and nothing once it has it.
  *
  * The balance is typed here, in place; the salary and the charges open the
- * welcome steps on their own (`/onboarding?from=`). « Plus tard » puts the
- * card away for good.
+ * welcome steps on their own (`/onboarding?from=`). The cross puts the card
+ * away for good; the bank's own invitation brings its own.
  */
 export function SetupCard({
   step,
@@ -38,47 +37,23 @@ export function SetupCard({
   const t = useT();
   const locale = useLocale();
   const router = useRouter();
-  const { user } = useAuth();
   const [gone, setGone] = useState(false);
 
   if (gone) {
     return null;
   }
 
-  function later() {
-    setGone(true);
-    if (step === "bank") {
-      if (user) {
-        void dismissBankInvite(user.id, "bearing", locale);
-      }
-    } else {
-      void dismissSetupStep(step, locale);
-    }
+  if (step === "bank") {
+    return <ConnectBankInvite surface="bearing" bank={bank} className="mt-7" />;
   }
 
-  const laterButton = (
-    <Button
-      label={t(step === "bank" ? "setup.withoutBank" : "setup.later")}
-      variant="ghost"
-      size="sm"
-      className="self-start"
-      onPress={later}
-    />
-  );
-
-  if (step === "bank") {
-    return (
-      <View
-        className="gap-3 rounded-card bg-card p-card"
-      >
-        <ConnectBankInvite surface="bearing" bank={bank} />
-        {laterButton}
-      </View>
-    );
+  function later() {
+    setGone(true);
+    void dismissSetupStep(step as Exclude<SetupStep, "bank">, locale);
   }
 
   if (step === "balance") {
-    return <BalanceStep laterButton={laterButton} />;
+    return <BalanceStep onLater={later} />;
   }
 
   const copy = {
@@ -104,34 +79,22 @@ export function SetupCard({
     },
   }[step];
 
+  const { href } = copy;
   return (
-    <View
-      className="gap-3 rounded-card bg-card p-card"
-    >
-      <View className="gap-1">
-        <Text accessibilityRole="header" className="text-base font-semibold">
-          {copy.title}
-        </Text>
-        <Text variant="muted" className="text-sm">
-          {copy.body}
-        </Text>
-      </View>
-      <View className="flex-row flex-wrap items-center gap-2">
-        {copy.href && copy.action ? (
-          <Button
-            label={copy.action}
-            size="sm"
-            onPress={() => router.push(copy.href as Href)}
-          />
-        ) : null}
-        {laterButton}
-      </View>
-    </View>
+    <Invite
+      className="mt-7"
+      title={copy.title}
+      body={copy.body}
+      action={copy.action ?? undefined}
+      onPress={href ? () => router.push(href as Href) : undefined}
+      dismissLabel={t("setup.later")}
+      onDismiss={later}
+    />
   );
 }
 
 /** What the account holds today, typed once. */
-function BalanceStep({ laterButton }: { laterButton: ReactNode }) {
+function BalanceStep({ onLater }: { onLater: () => void }) {
   const t = useT();
   const { toast } = useToast();
   const [value, setValue] = useState("");
@@ -154,40 +117,44 @@ function BalanceStep({ laterButton }: { laterButton: ReactNode }) {
   }
 
   return (
-    <View
-      className="gap-3 rounded-card bg-card p-card"
-    >
+    <View className="mt-7 gap-4 rounded-card bg-well p-card">
       <View className="gap-1">
-        <Text accessibilityRole="header" className="text-base font-semibold">
+        <Text accessibilityRole="header" className="font-semibold">
           {t("setup.balance.title")}
         </Text>
-        <Text variant="muted" className="text-sm">
-          {t("setup.balance.body")}
-        </Text>
+        <Text variant="muted">{t("setup.balance.body")}</Text>
       </View>
-      <Input
-        keyboardType="decimal-pad"
-        placeholder={t("monthClose.balancePlaceholder")}
-        value={value}
-        onChangeText={setValue}
-        invalid={unreadable}
-        accessibilityLabel={t("setup.balance.title")}
-        returnKeyType="done"
-        onSubmitEditing={() => void save()}
-      />
-      {unreadable ? (
-        <Text accessibilityRole="alert" className="text-sm text-destructive">
-          {t("errors.notABalance")}
-        </Text>
-      ) : null}
-      <View className="flex-row flex-wrap items-center gap-2">
+      <View className="gap-2">
+        <Input
+          keyboardType="decimal-pad"
+          placeholder={t("monthClose.balancePlaceholder")}
+          value={value}
+          onChangeText={setValue}
+          invalid={unreadable}
+          accessibilityLabel={t("setup.balance.title")}
+          returnKeyType="done"
+          onSubmitEditing={() => void save()}
+        />
+        {unreadable ? (
+          <Text accessibilityRole="alert" className="text-destructive">
+            {t("errors.notABalance")}
+          </Text>
+        ) : null}
+      </View>
+      <View className="flex-row flex-wrap gap-2">
         <Button
           label={t("setup.balance.save")}
-          size="sm"
+          className="grow"
           disabled={pending || amount === null}
           onPress={() => void save()}
         />
-        {laterButton}
+        <Button
+          label={t("setup.later")}
+          variant="secondary"
+          className="grow"
+          disabled={pending}
+          onPress={onLater}
+        />
       </View>
     </View>
   );

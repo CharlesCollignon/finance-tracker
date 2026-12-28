@@ -1,23 +1,20 @@
 import { useState } from "react";
-import { Pressable, View } from "react-native";
-import { Ionicons } from "@expo/vector-icons";
+import { View } from "react-native";
 
 import { amountSign } from "@finance/core/amount-sign";
-import { TYPE_AMOUNT_CLASS } from "@finance/core/category-styles";
 import { formatShortDate } from "@finance/core/constants";
 import type { PurchaseToConfirm } from "@finance/core/purchases-to-confirm";
 
-import { PrivateAmount } from "@/components/PrivateAmount";
+import { AskCard } from "@/components/pages/AskCard";
+import { Button } from "@/components/ui/Button";
+import { Section } from "@/components/ui/Section";
 import { Text } from "@/components/ui/Text";
-import { cn } from "@/lib/cn";
 import {
   recordPurchaseInsideWallet,
   skipPlannedOccurrence,
 } from "@/lib/mutations";
 import { useFormatCurrency } from "@/providers/CurrencyProvider";
 import { useToast } from "@/providers/ToastProvider";
-import { useThemeColors } from "@/theme/useThemeColors";
-import { ICON } from "@/theme/tokens";
 import { useLocale, useT } from "@/providers/LocaleProvider";
 
 /**
@@ -36,7 +33,6 @@ export function PurchasesToConfirm({
   const t = useT();
   const locale = useLocale();
   const { toast } = useToast();
-  const colors = useThemeColors();
   const formatEuro = useFormatCurrency();
   const [pending, setPending] = useState(false);
   const [answered, setAnswered] = useState<Set<string>>(new Set());
@@ -91,181 +87,106 @@ export function PurchasesToConfirm({
   }
 
   return (
-    <View
-      accessibilityLabel={t("fulfilment.purchaseTitle", {
-        count: waiting.length,
-      })}
-    >
-      <View className="gap-0.5 px-4 py-2">
-        <Text className="text-xs font-medium text-muted-foreground">
-          {t("fulfilment.purchaseTitle", { count: waiting.length })}
-        </Text>
-        <Text className="text-xs text-muted-foreground">
-          {t("fulfilment.purchaseWhy")}
-        </Text>
-      </View>
-
-      {waiting.map((purchase, index) => {
-        const date = formatShortDate(purchase.occurredOn, locale);
-        return (
-          <View
-            key={purchase.key}
-            className="gap-2 px-4 py-3"
-          >
-            <View className="flex-row flex-wrap items-baseline gap-x-2">
-              <Text className="text-sm font-medium">{purchase.label}</Text>
-              <PrivateAmount
-                className={cn("text-sm", TYPE_AMOUNT_CLASS.investment)}
+    <View className="mt-7">
+      <Section
+        title={t("fulfilment.purchaseTitle", { count: waiting.length })}
+        detail={t("fulfilment.purchaseWhy")}
+      >
+        <View className="gap-2">
+          {waiting.map((purchase) => {
+            const date = formatShortDate(purchase.occurredOn, locale);
+            const record = (day?: string) =>
+              answer(
+                purchase,
+                () =>
+                  recordPurchaseInsideWallet(
+                    purchase.templateId,
+                    purchase.occurredOn,
+                    day,
+                  ),
+                t("fulfilment.done"),
+              );
+            return (
+              <AskCard
+                key={purchase.key}
+                name={purchase.label}
+                amount={`${amountSign("investment")}${formatEuro(purchase.amount)}`}
+                type="investment"
+                details={[t("fulfilment.purchaseDue", { date })]}
               >
-                {`${amountSign("investment")}${formatEuro(purchase.amount)}`}
-              </PrivateAmount>
-            </View>
-
-            <Text className="text-xs text-muted-foreground">
-              {t("fulfilment.purchaseDue", { date })}
-            </Text>
-
-            {choosing === purchase.key ? (
-              <View className="mt-1 gap-2">
-                <Text className="text-xs text-muted-foreground">
-                  {t("fulfilment.purchaseLaterWhich")}
-                </Text>
-                <View className="flex-row flex-wrap items-center gap-2">
-                  {purchase.laterDays.map((day) => {
-                    const on = formatShortDate(day, locale);
-                    return (
-                      <Pressable
-                        key={day}
-                        accessibilityRole="button"
-                        accessibilityLabel={`${t("fulfilment.purchaseLaterOn", { date: on })} — ${purchase.label}`}
-                        accessibilityState={{ disabled: pending }}
-                        disabled={pending}
-                        onPress={() => {
-                          answer(
-                            purchase,
-                            () =>
-                              recordPurchaseInsideWallet(
-                                purchase.templateId,
-                                purchase.occurredOn,
-                                day,
-                              ),
-                            t("fulfilment.done"),
-                          );
-                        }}
-                        className={cn(
-                          "min-h-11 justify-center rounded-full bg-well px-4",
-                          pending && "opacity-60",
-                        )}
-                      >
-                        <Text className="text-sm">{on}</Text>
-                      </Pressable>
-                    );
-                  })}
-                  <Pressable
-                    accessibilityRole="button"
-                    accessibilityLabel={t("common.cancel")}
-                    onPress={() => setChoosing(null)}
-                    className="min-h-11 min-w-11 items-center justify-center rounded-full"
-                  >
-                    <Ionicons
-                      name="close"
-                      size={ICON.md}
-                      color={colors.mutedForeground}
-                    />
-                  </Pressable>
-                </View>
-              </View>
-            ) : (
-              <View className="mt-1 flex-row flex-wrap items-center gap-2">
-                <Pressable
-                  accessibilityRole="button"
-                  accessibilityLabel={`${t("fulfilment.purchaseYes")} — ${purchase.label}`}
-                  accessibilityState={{ disabled: pending }}
-                  disabled={pending}
-                  onPress={() => {
-                    answer(
-                      purchase,
-                      () =>
-                        recordPurchaseInsideWallet(
-                          purchase.templateId,
-                          purchase.occurredOn,
-                        ),
-                      t("fulfilment.done"),
-                    );
-                  }}
-                  className={cn(
-                    "min-h-11 flex-row items-center gap-1.5 rounded-full bg-primary px-4",
-                    pending && "opacity-60",
-                  )}
-                >
-                  <Ionicons
-                    name="checkmark"
-                    size={ICON.md}
-                    color={colors.primaryForeground}
-                  />
-                  <Text className="text-sm font-medium text-primary-foreground">
-                    {t("fulfilment.purchaseYes")}
-                  </Text>
-                </Pressable>
-
-                {purchase.laterDays.length > 0 && (
-                  <Pressable
-                    accessibilityRole="button"
-                    accessibilityLabel={`${t("fulfilment.purchaseLater")} — ${purchase.label}`}
-                    accessibilityState={{ disabled: pending }}
-                    disabled={pending}
-                    onPress={() => setChoosing(purchase.key)}
-                    className={cn(
-                      "min-h-11 flex-row items-center gap-1.5 rounded-full px-4",
-                      pending && "opacity-60",
-                    )}
-                  >
-                    <Ionicons
-                      name="calendar-outline"
-                      size={ICON.md}
-                      color={colors.mutedForeground}
-                    />
-                    <Text className="text-sm text-muted-foreground">
-                      {t("fulfilment.purchaseLater")}
+                {choosing === purchase.key ? (
+                  <>
+                    <Text className="w-full">
+                      {t("fulfilment.purchaseLaterWhich")}
                     </Text>
-                  </Pressable>
+                    {purchase.laterDays.map((day) => {
+                      const on = formatShortDate(day, locale);
+                      return (
+                        <Button
+                          key={day}
+                          size="sm"
+                          variant="secondary"
+                          label={on}
+                          accessibilityLabel={`${t("fulfilment.purchaseLaterOn", { date: on })}, ${purchase.label}`}
+                          disabled={pending}
+                          onPress={() => record(day)}
+                        />
+                      );
+                    })}
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      label={t("common.cancel")}
+                      onPress={() => setChoosing(null)}
+                    />
+                  </>
+                ) : (
+                  <>
+                    <Button
+                      className="grow"
+                      size="sm"
+                      label={t("fulfilment.purchaseYes")}
+                      accessibilityLabel={`${t("fulfilment.purchaseYes")}, ${purchase.label}`}
+                      disabled={pending}
+                      onPress={() => record()}
+                    />
+                    <Button
+                      className="grow"
+                      size="sm"
+                      variant="secondary"
+                      label={t("fulfilment.purchaseNo")}
+                      accessibilityLabel={`${t("fulfilment.purchaseNo")}, ${purchase.label}`}
+                      disabled={pending}
+                      onPress={() =>
+                        answer(
+                          purchase,
+                          () =>
+                            skipPlannedOccurrence(
+                              purchase.templateId,
+                              purchase.occurredOn,
+                            ),
+                          t("planned.skipped", { date }),
+                        )
+                      }
+                    />
+                    {purchase.laterDays.length > 0 ? (
+                      <Button
+                        className="grow"
+                        size="sm"
+                        variant="secondary"
+                        label={t("fulfilment.purchaseLater")}
+                        accessibilityLabel={`${t("fulfilment.purchaseLater")}, ${purchase.label}`}
+                        disabled={pending}
+                        onPress={() => setChoosing(purchase.key)}
+                      />
+                    ) : null}
+                  </>
                 )}
-
-                <Pressable
-                  accessibilityRole="button"
-                  accessibilityLabel={`${t("fulfilment.purchaseNo")} — ${purchase.label}`}
-                  accessibilityState={{ disabled: pending }}
-                  disabled={pending}
-                  onPress={() => {
-                    answer(
-                      purchase,
-                      () =>
-                        skipPlannedOccurrence(
-                          purchase.templateId,
-                          purchase.occurredOn,
-                        ),
-                      t("planned.skipped", { date }),
-                    );
-                  }}
-                  className={cn(
-                    "min-h-11 flex-row items-center gap-1.5 rounded-full px-4",
-                    pending && "opacity-60",
-                  )}
-                >
-                  <Ionicons
-                    name="close"
-                    size={ICON.md}
-                    color={colors.mutedForeground}
-                  />
-                  <Text className="text-sm text-muted-foreground">
-                    {t("fulfilment.purchaseNo")}
-                  </Text>
-                </Pressable>
-              </View>
-            )}
-          </View>
-        );
-      })}
+              </AskCard>
+            );
+          })}
+        </View>
+      </Section>
     </View>
   );
 }

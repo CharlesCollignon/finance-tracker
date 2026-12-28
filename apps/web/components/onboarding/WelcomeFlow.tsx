@@ -10,7 +10,7 @@ import {
 } from "react";
 import { useRouter } from "next/navigation";
 import { CaretLeft } from "@phosphor-icons/react";
-import { CURRENCY_LABELS, type CurrencyCode } from "@finance/core/constants";
+import { CURRENCIES } from "@finance/core/constants";
 import {
   monthLabels,
   MONTH_STEPS,
@@ -37,7 +37,6 @@ import { cn } from "@/lib/utils";
 import { ICON } from "@/lib/icon-scale";
 import { useLocale, useT } from "@/lib/locale-context";
 
-const CURRENCIES: CurrencyCode[] = ["EUR", "USD"];
 
 type Step = "currency" | "income" | "recurring" | "bank" | "ai";
 
@@ -443,7 +442,7 @@ export function WelcomeFlow({
                       : "border-transparent hover:bg-muted bg-muted/60",
                   )}
                 >
-                  {CURRENCY_LABELS[code]}
+                  {t(`common.currencies.${code}`)}
                 </button>
               ))}
             </div>

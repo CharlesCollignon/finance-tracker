@@ -144,6 +144,10 @@ export const mixFr: typeof mixEn = {
   keepImport: "Le garder",
   askQuestion: "Poser une question",
   emailPlaceholder: "vous@exemple.fr",
+  withPasskey: "Utiliser une clé d'accès",
+  haveAccount: "J'ai déjà un compte",
+  changeAddress: "Modifier l'adresse",
+  othersToDo: { one: "{count} autre à voir", other: "{count} autres à voir" },
 
   inYears: {
     one: "Dans {count} an, en euros d'aujourd'hui, entre {low} et {high}",

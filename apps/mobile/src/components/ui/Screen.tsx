@@ -38,7 +38,13 @@ import { useOwner } from "@/providers/OwnerProvider";
 import { usePagesOrNull } from "@/providers/PagesProvider";
 import { usePrivacy } from "@/providers/PrivacyProvider";
 import { useTabBarClearance } from "@/theme/chrome";
-import { figureSize, figureStyle, PAGE, readsDark } from "@/theme/pages";
+import {
+  figureInset,
+  figureSize,
+  figureStyle,
+  PAGE,
+  readsDark,
+} from "@/theme/pages";
 
 /**
  * The colour a screen's head is on: that of the page it is behind, or of the
@@ -342,7 +348,7 @@ function HeadContent() {
                 hidden ? t("common.showAmounts") : t("common.hideAmounts")
               }
               onPress={() => toggle()}
-              style={{ alignSelf: "flex-start" }}
+              style={{ alignSelf: "flex-start", marginLeft: figureInset(size) }}
             >
               {figure.reading == null ? (
                 <AnimatedAmount

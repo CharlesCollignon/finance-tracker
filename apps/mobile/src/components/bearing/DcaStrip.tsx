@@ -99,16 +99,27 @@ export function DcaStrip({
         feel="row"
         accessibilityRole="button"
         accessibilityState={{ expanded: unfolded }}
-        accessibilityLabel={`${t("dcaTransfer.headerTitle")} · ${Name}`}
+        accessibilityLabel={`${t("dcaTransfer.headerTitle")}, ${Name}`}
         onPress={() => setOpen((current) => !current)}
         className="min-h-[76px] flex-row items-center gap-3.5 px-card py-4"
       >
         <Coin shaking={state === "to-send"} />
         <View className="min-w-0 flex-1 gap-1">
-          <Text className="font-medium">{t("dcaTransfer.headerTitle")}</Text>
-          <View className="flex-row flex-wrap items-center gap-x-2 gap-y-1">
-            <View className="flex-row items-center gap-1">
-              <Text variant="muted">
+          <View className="flex-row flex-wrap items-baseline gap-x-3">
+            <Text className="shrink grow font-medium">
+              {t("dcaTransfer.headerTitle")}
+            </Text>
+            <AnimatedAmount
+              value={dca.need.amount}
+              format={formatEuro}
+              startFrom={state === "to-send" ? 0 : undefined}
+              numberOfLines={1}
+              className="text-base font-semibold"
+            />
+          </View>
+          <View className="flex-row flex-wrap items-center gap-x-2.5 gap-y-1">
+            <View className="max-w-full flex-row items-center gap-1">
+              <Text variant="muted" className="shrink">
                 {`${Name}, ${
                   state === "sent"
                     ? t("dcaTransfer.stripSent")
@@ -133,13 +144,6 @@ export function DcaStrip({
             {dca.run >= 2 ? <RunFlame run={dca.run} /> : null}
           </View>
         </View>
-        <AnimatedAmount
-          value={dca.need.amount}
-          format={formatEuro}
-          startFrom={state === "to-send" ? 0 : undefined}
-          numberOfLines={1}
-          className="font-semibold"
-        />
         <Ionicons
           name={unfolded ? "chevron-up" : "chevron-down"}
           size={ICON.md}
@@ -180,16 +184,13 @@ export function DcaStrip({
           ) : null}
 
           {started && total > 0 ? (
-            <Text
-              className={cn(
-                "text-sm",
-                allDone ? "font-medium" : "text-muted-foreground",
-              )}
-            >
+            <Text variant="muted">
               {allDone ? t("dcaTransfer.allDone", { month: name }) : progressLabel}
-              {dca.run >= 2
-                ? ` · ${t("dcaTransfer.run", { count: dca.run })}`
-                : ""}
+            </Text>
+          ) : null}
+          {dca.run >= 2 ? (
+            <Text variant="muted">
+              {t("dcaTransfer.run", { count: dca.run })}
             </Text>
           ) : null}
 
@@ -212,21 +213,23 @@ function Coin({ shaking }: { shaking: boolean }) {
   const turn = useSharedValue(0);
   useEffect(() => {
     if (!shaking || reduce) {
-      turn.value = 0;
+      turn.set(0);
       return;
     }
-    turn.value = withRepeat(
-      withSequence(
-        withDelay(2700, withTiming(-14, { duration: 120 })),
-        withTiming(12, { duration: 120 }),
-        withTiming(-6, { duration: 120 }),
-        withTiming(0, { duration: 120 }),
+    turn.set(
+      withRepeat(
+        withSequence(
+          withDelay(2700, withTiming(-14, { duration: 120 })),
+          withTiming(12, { duration: 120 }),
+          withTiming(-6, { duration: 120 }),
+          withTiming(0, { duration: 120 }),
+        ),
+        -1,
       ),
-      -1,
     );
   }, [shaking, reduce, turn]);
   const style = useAnimatedStyle(() => ({
-    transform: [{ rotate: `${turn.value}deg` }],
+    transform: [{ rotate: `${turn.get()}deg` }],
   }));
   return (
     <Animated.View style={style}>
@@ -247,9 +250,7 @@ function Dots({
 }) {
   if (total > MAX_DOTS) {
     return (
-      <Text variant="muted" className="text-xs">
-        {`${done}/${total}`}
-      </Text>
+      <Text variant="muted">{`${done}/${total}`}</Text>
     );
   }
   return (
@@ -326,8 +327,8 @@ function RunFlame({ run }: { run: number }) {
     >
       {/* Classes on a plain View: the web build drops them on Animated's. */}
       <View className="flex-row items-center gap-0.5">
-        <Ionicons name="flame" size={ICON.xs} color={colors.primary} />
-        <Text className="text-xs font-medium text-primary">{run}</Text>
+        <Ionicons name="flame" size={ICON.sm} color={colors.primary} />
+        <Text className="text-sm font-medium text-primary">{run}</Text>
       </View>
     </Animated.View>
   );

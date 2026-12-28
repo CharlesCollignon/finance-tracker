@@ -102,7 +102,7 @@ export function CheckInbox({
           <Button
             size="lg"
             accessibilityRole="link"
-            label={`${t("auth.alreadyConfirmed")} ${t("auth.signIn")}`}
+            label={t("auth.signIn")}
           />
         </Link>
         <Button
@@ -122,7 +122,7 @@ export function CheckInbox({
 
       <Button
         variant="ghost"
-        label={`${t("auth.wrongAddress")} ${t("auth.changeAddress")}`}
+        label={t("mix.changeAddress")}
         onPress={onChangeAddress}
       />
     </AuthFrame>

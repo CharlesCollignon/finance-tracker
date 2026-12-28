@@ -246,7 +246,7 @@ function SpendBar({
       accessibilityRole={onPress ? "button" : "text"}
       disabled={!onPress}
       onPress={onPress}
-      className="min-h-[60px] flex-row items-center gap-4 overflow-hidden rounded-card bg-well px-5 py-3"
+      className="min-h-[60px] flex-row flex-wrap items-center gap-x-4 overflow-hidden rounded-card bg-well px-5 py-3"
     >
       {/* Hidden, the lengths go too: they are the amounts drawn. */}
       {hidden ? null : (
@@ -261,7 +261,8 @@ function SpendBar({
           }}
         />
       )}
-      <Text className="min-w-0 flex-1 font-semibold">{name}</Text>
+      {/* Too long for the two of them: the amount goes under the name. */}
+      <Text className="shrink grow font-semibold">{name}</Text>
       <PrivateAmount numberOfLines={1} style={figureStyle(26)}>
         {formatMoney(amount)}
       </PrivateAmount>

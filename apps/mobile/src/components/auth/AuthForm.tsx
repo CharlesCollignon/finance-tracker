@@ -21,8 +21,8 @@ export interface AuthFormProps {
   title: string;
   submitLabel: string;
   onSubmit: (email: string, password: string) => Promise<{ error?: string }>;
-  footerPrompt: string;
-  footerLinkLabel: string;
+  /** The way to the other form. */
+  footerLabel: string;
   footerHref: Href;
   showPasskey?: boolean;
   /**
@@ -41,8 +41,7 @@ export function AuthForm({
   title,
   submitLabel,
   onSubmit,
-  footerPrompt,
-  footerLinkLabel,
+  footerLabel,
   footerHref,
   showPasskey = false,
   newPassword = false,
@@ -232,7 +231,7 @@ export function AuthForm({
         {showPasskey ? (
           <Button
             size="lg"
-            label={t("auth.withPasskey")}
+            label={t("mix.withPasskey")}
             variant="secondary"
             disabled={submitting}
             onPress={handlePasskey}
@@ -240,7 +239,7 @@ export function AuthForm({
         ) : null}
       </View>
 
-      <View className="items-center">
+      <View className="flex-row flex-wrap justify-center">
         {forgotHref ? (
           <Link href={forgotHref} asChild>
             <Button
@@ -254,7 +253,7 @@ export function AuthForm({
           <Button
             variant="ghost"
             accessibilityRole="link"
-            label={`${footerPrompt} ${footerLinkLabel}`}
+            label={footerLabel}
           />
         </Link>
       </View>

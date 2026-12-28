@@ -45,7 +45,6 @@ import type { Space } from "@finance/data/spaces";
 import type { SpaceBalance } from "@finance/core/space-balance";
 import { SpaceSection } from "@/components/profile/SpaceSection";
 import { setCurrencyPreference, useCurrency } from "@/lib/use-currency";
-import { CURRENCY_LABELS } from "@finance/core/constants";
 import { useLocale, useT } from "@/lib/locale-context";
 import { setLocalePreference } from "@/lib/actions/locale";
 import { LOCALE_LABELS, LOCALES } from "@finance/core/i18n/locale";
@@ -293,7 +292,7 @@ export function ProfileView({
           <ListRow
             icon={CreditCard}
             label={t("profile.currency")}
-            value={CURRENCY_LABELS[currency]}
+            value={t(`common.currencies.${currency}`)}
             onClick={() =>
               setCurrencyPreference(currency === "EUR" ? "USD" : "EUR")
             }

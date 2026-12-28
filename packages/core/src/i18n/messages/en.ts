@@ -1613,8 +1613,6 @@ export const en = {
     termsLink: "terms of use",
     privacyLink: "privacy policy",
     noAccount: "No account?",
-    noAccountYet: "No account yet?",
-    createOne: "Create one",
     or: "or",
     welcomeBack: "Welcome back",
     signUpHeading: "Start tracking income and expenses",
@@ -1959,6 +1957,7 @@ export const en = {
     date: "Date",
     pickADate: "Pick a date",
     setUp: "Set up",
+    currencies: { EUR: "Euro (€)", USD: "US dollar ($)" },
     usePassword: "Use password",
     browserNotifications: "Browser notifications",
     /**
@@ -3530,7 +3529,7 @@ export const en = {
       other: "Longest run: {count} months",
     },
     categoryChangeCaption: "{name}, against {previous}",
-    categoryShareCaption: "{name}, of your spending",
+    categoryShareCaption: "of your spending, on {name}",
     milestonesCaption: {
       one: "milestone reached",
       other: "milestones reached",

@@ -1,9 +1,5 @@
 import { View } from "react-native";
-import {
-  formatMonthLabel,
-  formatPercentLabel,
-  shiftMonth,
-} from "@finance/core/constants";
+import { formatMonthLabel, shiftMonth } from "@finance/core/constants";
 import { monthShort } from "@finance/core/i18n/calendar-names";
 
 import { AnimatedAmount } from "@/components/AnimatedAmount";
@@ -11,7 +7,6 @@ import { MyShareToggle } from "@/components/bearing/MyShareToggle";
 import { BarSeries } from "@/components/charts/BarSeries";
 import { PrivateAmount } from "@/components/PrivateAmount";
 import { Section } from "@/components/ui/Section";
-import { Text } from "@/components/ui/Text";
 import type { HomeMonth } from "@/lib/home-data";
 import { useFormatCurrency } from "@/providers/CurrencyProvider";
 import { useLocale, useT } from "@/providers/LocaleProvider";
@@ -59,11 +54,7 @@ export function SpentCard({ data }: { data: HomeMonth }) {
   })();
 
   return (
-    <Section
-      title={t("bearingMonth.spent")}
-      action={myShare ? <MyShareToggle /> : null}
-      gap={20}
-    >
+    <Section title={t("bearingMonth.spent")} gap={20}>
       <View style={{ gap: 6 }}>
         <AnimatedAmount
           value={spent.total}
@@ -84,13 +75,6 @@ export function SpentCard({ data }: { data: HomeMonth }) {
             {comparison.text}
           </PrivateAmount>
         ) : null}
-        {myShare?.on && myShare.part !== null ? (
-          <Text variant="muted">
-            {t("space.myShareCaption", {
-              part: formatPercentLabel(myShare.part * 100, locale),
-            })}
-          </Text>
-        ) : null}
       </View>
       <BarSeries
         bars={spent.trend.map((point) => {
@@ -106,6 +90,7 @@ export function SpentCard({ data }: { data: HomeMonth }) {
         lit={`${data.year}-${String(data.month).padStart(2, "0")}`}
         height={112}
       />
+      {myShare ? <MyShareToggle part={myShare.part} /> : null}
     </Section>
   );
 }

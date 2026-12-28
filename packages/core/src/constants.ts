@@ -266,10 +266,8 @@ export type CurrencyCode = "EUR" | "USD";
 
 export const DEFAULT_CURRENCY: CurrencyCode = "EUR";
 
-export const CURRENCY_LABELS: Record<CurrencyCode, string> = {
-  EUR: "Euro (€)",
-  USD: "US Dollar ($)",
-};
+/** Named by the catalogue: `common.currencies.EUR`. */
+export const CURRENCIES: readonly CurrencyCode[] = ["EUR", "USD"];
 
 /** The symbol alone, where a short amount is written without `formatCurrency`. */
 export const CURRENCY_SYMBOLS: Record<CurrencyCode, string> = {

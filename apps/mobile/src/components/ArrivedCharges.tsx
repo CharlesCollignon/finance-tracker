@@ -1,6 +1,5 @@
 import { useState } from "react";
-import { Pressable, View } from "react-native";
-import { Ionicons } from "@expo/vector-icons";
+import { View } from "react-native";
 
 import {
   confirmLabel,
@@ -9,14 +8,12 @@ import {
 } from "@finance/core/recurring-fulfilment";
 import { formatShortDate, relativeDayLabel } from "@finance/core/constants";
 
-import { PrivateAmount } from "@/components/PrivateAmount";
-import { Text } from "@/components/ui/Text";
-import { cn } from "@/lib/cn";
+import { AskCard } from "@/components/pages/AskCard";
+import { Button } from "@/components/ui/Button";
+import { Section } from "@/components/ui/Section";
 import { fulfilOccurrence, refuseFulfilment } from "@/lib/mutations";
 import { useFormatCurrency } from "@/providers/CurrencyProvider";
 import { useToast } from "@/providers/ToastProvider";
-import { useThemeColors } from "@/theme/useThemeColors";
-import { ICON } from "@/theme/tokens";
 import { useLocale, useT } from "@/providers/LocaleProvider";
 
 interface ArrivedChargesProps {
@@ -44,7 +41,6 @@ export function ArrivedCharges({
   const t = useT();
   const locale = useLocale();
   const { toast } = useToast();
-  const colors = useThemeColors();
   const formatEuro = useFormatCurrency();
   const [pending, setPending] = useState(false);
   const [answered, setAnswered] = useState<Set<string>>(new Set());
@@ -152,142 +148,77 @@ export function ArrivedCharges({
   }
 
   return (
-    <View accessibilityLabel={t("common.arrivedCharges")}>
-      {waiting.length > 0 ? (
-        <View className="flex-row items-center justify-between gap-3 px-4 py-2">
-          <Text className="min-w-0 flex-1 text-xs font-medium text-muted-foreground">
-            {t("fulfilment.askTitle", { count: waiting.length })}
-          </Text>
-          {waiting.length > 1 ? (
-            <Pressable
-              accessibilityRole="button"
-              disabled={pending}
-              onPress={() => confirmAll()}
-              hitSlop={6}
-              className={cn(
-                "min-h-9 flex-row items-center gap-1.5 rounded-full bg-well px-3",
-                pending && "opacity-60",
-              )}
-            >
-              <Ionicons
-                name="checkmark-done"
-                size={ICON.sm}
-                color={colors.foreground}
-              />
-              <Text className="text-xs font-medium">
-                {t("fulfilment.confirmAll")}
-              </Text>
-            </Pressable>
-          ) : null}
-        </View>
-      ) : null}
-
-      {waiting.map((proposal, index) => {
-        const income = proposal.categoryType === "income";
-        return (
-          <View
-            key={proposal.key}
-            className="gap-2 px-4 py-3"
-          >
-            <View className="flex-row flex-wrap items-baseline gap-x-2">
-              <Text className="text-sm font-medium">{proposal.label}</Text>
-              <PrivateAmount
-                className={cn(
-                  "text-sm",
-                  income ? "text-success" : "text-destructive",
-                )}
+    <View className="mt-7">
+      <Section title={t("fulfilment.askTitle", { count: waiting.length })}>
+        <View className="gap-2">
+          {waiting.map((proposal) => {
+            const income = proposal.categoryType === "income";
+            return (
+              <AskCard
+                key={proposal.key}
+                name={proposal.label}
+                amount={`${income ? "+" : "−"}${formatEuro(proposal.actualAmount)}`}
+                type={proposal.categoryType}
+                details={[
+                  relativeDayLabel(proposal.actualOn, formatShortDate, locale),
+                  // The bank's own words, so the row is recognisable as the
+                  // thing on the statement rather than our summary of it.
+                  proposal.actualNote,
+                  describeFulfilment(proposal, formatEuro, locale),
+                ]}
               >
-                {`${income ? "+" : "−"}${formatEuro(proposal.actualAmount)}`}
-              </PrivateAmount>
-              <Text className="text-sm text-muted-foreground">
-                {relativeDayLabel(proposal.actualOn, formatShortDate, locale)}
-              </Text>
-            </View>
-
-            {/* The bank's own words, so the row is recognisable as the thing
-                on the statement rather than as our summary of it. */}
-            {proposal.actualNote ? (
-              <Text numberOfLines={1} className="text-xs text-muted-foreground">
-                {proposal.actualNote}
-              </Text>
-            ) : null}
-
-            <Text className="text-xs text-muted-foreground">
-              {describeFulfilment(proposal, formatEuro, locale)}
-            </Text>
-
-            <View className="mt-1 flex-row items-center gap-2">
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel={`${confirmLabel(proposal, locale)} — ${proposal.label}`}
-                accessibilityState={{ disabled: pending }}
-                disabled={pending}
-                onPress={() => {
-                  answer(
-                    proposal,
-                    () =>
+                <Button
+                  className="grow"
+                  size="sm"
+                  // "Compter pour octobre" for a salary paid early for next
+                  // month: that is what pressing it does.
+                  label={confirmLabel(proposal, locale)}
+                  accessibilityLabel={`${confirmLabel(proposal, locale)}, ${proposal.label}`}
+                  disabled={pending}
+                  onPress={() =>
+                    answer(proposal, () =>
                       fulfilOccurrence(
                         proposal.templateId,
                         proposal.occurredOn,
                         proposal.transactionId,
                         locale,
                       ),
-                  );
-                }}
-                className={cn(
-                  "min-h-11 flex-row items-center gap-1.5 rounded-full bg-primary px-4",
-                  pending && "opacity-60",
-                )}
-              >
-                <Ionicons
-                  name="checkmark"
-                  size={ICON.md}
-                  color={colors.primaryForeground}
+                    )
+                  }
                 />
-                <Text className="text-sm font-medium text-primary-foreground">
-                  {/* "Compter pour octobre" for a salary paid early for
-                      next month: that is what pressing it does. */}
-                  {confirmLabel(proposal, locale)}
-                </Text>
-              </Pressable>
-
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel={t("fulfilment.notThis", {
-                  name: proposal.label,
-                })}
-                accessibilityState={{ disabled: pending }}
-                disabled={pending}
-                onPress={() => {
-                  answer(
-                    proposal,
-                    () =>
+                <Button
+                  className="grow"
+                  size="sm"
+                  variant="secondary"
+                  label={t("fulfilment.notIt")}
+                  accessibilityLabel={t("fulfilment.notThis", {
+                    name: proposal.label,
+                  })}
+                  disabled={pending}
+                  onPress={() =>
+                    answer(proposal, () =>
                       refuseFulfilment(
                         proposal.templateId,
                         proposal.occurredOn,
                         proposal.transactionId,
                       ),
-                  );
-                }}
-                className={cn(
-                  "min-h-11 flex-row items-center gap-1.5 rounded-full px-4",
-                  pending && "opacity-60",
-                )}
-              >
-                <Ionicons
-                  name="close"
-                  size={ICON.md}
-                  color={colors.mutedForeground}
+                    )
+                  }
                 />
-                <Text className="text-sm text-muted-foreground">
-                  {t("fulfilment.notIt")}
-                </Text>
-              </Pressable>
-            </View>
-          </View>
-        );
-      })}
-
+              </AskCard>
+            );
+          })}
+        </View>
+        {/* Under them: read first, then settled in one press. */}
+        {waiting.length > 1 ? (
+          <Button
+            label={t("fulfilment.confirmAll")}
+            variant="secondary"
+            disabled={pending}
+            onPress={confirmAll}
+          />
+        ) : null}
+      </Section>
     </View>
   );
 }

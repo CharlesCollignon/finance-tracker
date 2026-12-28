@@ -13,6 +13,7 @@ import { Text } from "@/components/ui/Text";
 import { useT } from "@/providers/LocaleProvider";
 import { usePrivacy } from "@/providers/PrivacyProvider";
 import {
+  figureInset,
   figureSize,
   figureStyle,
   PAGE,
@@ -108,7 +109,7 @@ export function PageFace({
         style={[
           {
             position: "absolute",
-            left: PAGE.gutter,
+            left: PAGE.gutter + figureInset(size),
             top: top + PAGE.figureTop,
             height: PAGE.figureHeight,
             justifyContent: "center",

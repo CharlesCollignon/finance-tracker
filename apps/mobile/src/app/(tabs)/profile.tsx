@@ -45,7 +45,7 @@ import {
   remindersEnabled,
 } from "@/lib/notifications";
 import { useCurrency } from "@/providers/CurrencyProvider";
-import { CURRENCY_LABELS, type CurrencyCode } from "@finance/core/constants";
+import { CURRENCIES } from "@finance/core/constants";
 import { useLocaleContext } from "@/providers/LocaleProvider";
 import { LOCALE_LABELS, LOCALES } from "@finance/core/i18n/locale";
 import {
@@ -60,7 +60,6 @@ import {
 } from "@/lib/queries";
 import { supabase } from "@/lib/supabase";
 
-const CURRENCIES = Object.keys(CURRENCY_LABELS) as CurrencyCode[];
 
 /** Which row has opened its sheet: one at a time. */
 type OpenRow =
@@ -372,7 +371,7 @@ export default function ProfileScreen() {
               fill
               options={CURRENCIES.map((value) => ({
                 value,
-                label: CURRENCY_LABELS[value],
+                label: t(`common.currencies.${value}`),
               }))}
               value={currency}
               onChange={setCurrency}

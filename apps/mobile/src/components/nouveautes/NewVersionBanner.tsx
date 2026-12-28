@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Linking, Platform, Pressable, View } from "react-native";
-import { Ionicons } from "@expo/vector-icons";
+import { Linking, Platform, View } from "react-native";
 import Animated from "react-native-reanimated";
 
+import { Button } from "@/components/ui/Button";
 import { Text } from "@/components/ui/Text";
 import {
   downloadApk,
@@ -18,8 +18,6 @@ import {
 } from "@/lib/nouveautes";
 import { useAuth } from "@/providers/AuthProvider";
 import { useT } from "@/providers/LocaleProvider";
-import { ICON } from "@/theme/tokens";
-import { useThemeColors } from "@/theme/useThemeColors";
 import { FADE_IN, FADE_OUT } from "@/components/motion/fade";
 import type { File } from "expo-file-system";
 
@@ -34,7 +32,6 @@ import type { File } from "expo-file-system";
  */
 export function NewVersionBanner() {
   const t = useT();
-  const colors = useThemeColors();
   const { user } = useAuth();
   const { feed } = useNouveautes(user?.id ?? null);
   const apk = Platform.OS === "android" ? newerApk(feed) : null;
@@ -118,39 +115,45 @@ export function NewVersionBanner() {
     <Animated.View
       entering={FADE_IN}
       exiting={FADE_OUT}
-      className="gap-3 rounded-card bg-success/10 p-card"
+      className="mt-7 gap-4 rounded-card bg-well p-card"
     >
-      <View className="flex-row items-center gap-2">
-        <Ionicons name="sparkles-outline" size={ICON.md} color={colors.foreground} />
-        <Text variant="head" className="flex-1">
+      <View className="gap-1">
+        <Text accessibilityRole="header" className="font-semibold">
           {t("nouveautes.updateTitle")}
         </Text>
+        <Text variant="muted">
+          {phase.kind === "failed"
+            ? t("apkUpdate.failed")
+            : phase.kind === "ready"
+              ? t("apkUpdate.installHint")
+              : t("nouveautes.updateBody", { version: apk.version })}
+        </Text>
       </View>
-      <Text variant="muted">
-        {phase.kind === "failed"
-          ? t("apkUpdate.failed")
-          : phase.kind === "ready"
-            ? t("apkUpdate.installHint")
-            : t("nouveautes.updateBody", { version: apk.version })}
-      </Text>
       {phase.kind === "downloading" ? (
-        <View className="gap-1.5">
-          <View className="h-1.5 overflow-hidden rounded-full bg-foreground/10">
+        <View className="gap-2">
+          <View className="h-2.5 overflow-hidden rounded-full bg-foreground/10">
             <View
-              className="h-full rounded-full bg-success"
+              className="h-full rounded-full bg-primary"
               style={{ width: `${percent ?? 15}%` }}
             />
           </View>
-          <Text variant="micro">
+          <Text variant="muted">
             {percent === null
               ? t("apkUpdate.downloading")
               : t("apkUpdate.downloadingPercent", { percent })}
           </Text>
         </View>
       ) : (
-        <View className="flex-row gap-2">
-          <Pressable
-            accessibilityRole="button"
+        <View className="flex-row flex-wrap gap-2">
+          <Button
+            className="grow"
+            label={
+              phase.kind === "ready"
+                ? t("apkUpdate.install")
+                : phase.kind === "failed"
+                  ? t("apkUpdate.fromSite")
+                  : t("apkUpdate.update")
+            }
             onPress={() => {
               if (phase.kind === "ready") {
                 void installApk(phase.file).catch(() =>
@@ -163,29 +166,17 @@ export function NewVersionBanner() {
                 void update();
               }
             }}
-            className="min-h-11 flex-1 items-center justify-center rounded-full bg-foreground"
-          >
-            <Text className="text-sm font-semibold text-background">
-              {phase.kind === "ready"
-                ? t("apkUpdate.install")
-                : phase.kind === "failed"
-                  ? t("apkUpdate.fromSite")
-                  : t("apkUpdate.update")}
-            </Text>
-          </Pressable>
-          <Pressable
-            accessibilityRole="button"
+          />
+          <Button
+            className="grow"
+            variant="secondary"
+            label={t("nouveautes.updateLater")}
             onPress={() => {
               setAsked(null);
               setLater(apk.version);
               void setApkLater(apk.version);
             }}
-            className="min-h-11 items-center justify-center rounded-full bg-well px-5"
-          >
-            <Text className="text-sm font-medium">
-              {t("nouveautes.updateLater")}
-            </Text>
-          </Pressable>
+          />
         </View>
       )}
     </Animated.View>

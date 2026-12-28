@@ -137,9 +137,7 @@ export default function JoinScreen() {
           <EmptyState
             title={t("space.inviteUnusable")}
             description={t("space.joinUnusableBody")}
-          >
-            <Button variant="secondary" label={t("mix.month")} onPress={home} />
-          </EmptyState>
+          />
         ) : stage.kind === "here" ? (
           <EmptyState title={t("space.joinAlreadyHere")}>
             <Button size="lg" label={t("space.joinOpen")} onPress={home} />
