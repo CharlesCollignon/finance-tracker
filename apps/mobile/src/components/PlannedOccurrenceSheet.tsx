@@ -259,11 +259,6 @@ export function PlannedOccurrenceSheet({
         </View>
       ) : (
         <View className="mt-8 gap-2">
-          {offersRecord ? (
-            <Text variant="muted" className="mb-2 text-center">
-              {t("planned.recordNowHint")}
-            </Text>
-          ) : null}
           <Button
             label={t("planned.skip")}
             variant="secondary"
@@ -278,6 +273,12 @@ export function PlannedOccurrenceSheet({
             disabled={pending}
             onPress={editCharge}
           />
+          {/* Last, so it stands right over the button it is about. */}
+          {offersRecord ? (
+            <Text variant="muted" className="mt-4 text-center">
+              {t("planned.recordNowHint")}
+            </Text>
+          ) : null}
         </View>
       )}
     </EntrySheet>

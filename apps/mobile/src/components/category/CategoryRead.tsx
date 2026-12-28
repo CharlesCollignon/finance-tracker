@@ -127,7 +127,7 @@ export function CategoryRead({
       empty={t("categoryRead.empty")}
       notes={[
         inAnotherLanguage ? (
-          <Text key="language" variant="muted" className="text-xs">
+          <Text key="language" variant="muted">
             {t("categoryRead.writtenInOtherLanguage", {
               language: LOCALE_LABELS[readLocale],
             })}

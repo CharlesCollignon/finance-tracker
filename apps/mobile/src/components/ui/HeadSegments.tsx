@@ -12,8 +12,8 @@ export interface HeadSegment {
 }
 
 /**
- * A few ways to look at a screen, side by side across its head: equal parts
- * of one track, all in view, the one read in the head's ink.
+ * A few ways to look at a screen, side by side across its head: one track,
+ * all of them in view, the one read in the head's ink.
  */
 export function HeadSegments({
   label,
@@ -46,10 +46,13 @@ export function HeadSegments({
             }
           }}
           style={{
-            flex: 1,
+            flexGrow: 1,
+            flexShrink: 1,
+            // Equal parts, until there are too many for that: then each
+            // takes what its word needs, and shares what is left.
+            flexBasis: segments.length > 3 ? "auto" : 0,
             minHeight: 44,
-            // Five of them, or a long word: the most room there is.
-            paddingHorizontal: segments.length > 3 ? 2 : 6,
+            paddingHorizontal: 6,
             borderRadius: 22,
             alignItems: "center",
             justifyContent: "center",
@@ -60,7 +63,7 @@ export function HeadSegments({
             numberOfLines={1}
             adjustsFontSizeToFit
             minimumFontScale={0.8}
-            maxFontSizeMultiplier={1.15}
+            maxFontSizeMultiplier={segments.length > 3 ? 1 : 1.15}
             className="font-semibold"
             style={{
               fontSize: 15,

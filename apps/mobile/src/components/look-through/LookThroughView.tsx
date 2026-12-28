@@ -226,7 +226,7 @@ export function LookThroughView({ data }: { data: LookThroughData }) {
   }
 
   const note = (text: string) => (
-    <Text key={text} variant="muted" className="text-xs">
+    <Text key={text} variant="muted">
       {text}
     </Text>
   );

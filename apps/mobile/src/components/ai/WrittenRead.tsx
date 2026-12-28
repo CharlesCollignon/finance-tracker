@@ -96,9 +96,9 @@ export function WrittenRead({
         <View className="gap-1">
           {notes}
           {byline ? (
-            <View className="flex-row items-center gap-1.5">
+            <View className="flex-row items-center gap-2">
               <BylineMark model={model} />
-              <Text variant="muted" className="flex-1 text-xs">
+              <Text variant="muted" className="flex-1">
                 {byline}
               </Text>
             </View>

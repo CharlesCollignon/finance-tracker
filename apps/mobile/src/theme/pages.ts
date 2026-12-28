@@ -142,6 +142,6 @@ export function sheetPlaces(
   return {
     restY,
     raisedY: top + PAGE.raisedTop,
-    graph: Math.min(170, Math.max(56, restY - top - PAGE.graphTop - 24)),
+    graph: Math.min(260, Math.max(56, restY - top - PAGE.graphTop - 24)),
   };
 }

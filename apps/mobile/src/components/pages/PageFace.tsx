@@ -204,6 +204,8 @@ export function PageTitle({
     <Text
       accessibilityRole={onPress ? undefined : "header"}
       numberOfLines={1}
+      adjustsFontSizeToFit
+      minimumFontScale={0.75}
       maxFontSizeMultiplier={1.2}
       className="shrink font-semibold"
       style={{ fontSize: 20, color: ink }}

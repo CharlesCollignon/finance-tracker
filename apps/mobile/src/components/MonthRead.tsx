@@ -163,7 +163,7 @@ export function MonthRead({
       notes={[
         freshness ? <Standing key="standing" freshness={freshness} /> : null,
         inAnotherLanguage ? (
-          <Text key="language" variant="muted" className="text-xs">
+          <Text key="language" variant="muted">
             {t("monthRead.writtenInOtherLanguage", {
               language: LOCALE_LABELS[readLocale],
             })}
@@ -213,8 +213,8 @@ function Standing({ freshness }: { freshness: ReadFreshness }) {
     <Text
       className={
         standing === "moved"
-          ? "text-xs text-primary-ink"
-          : "text-xs text-muted-foreground"
+          ? "text-sm text-primary-ink"
+          : "text-sm text-muted-foreground"
       }
     >
       {standing === "moved"

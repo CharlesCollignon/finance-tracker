@@ -267,7 +267,7 @@ export function MonthPage({ width, height, top, active }: PageProps) {
                 onPress={() => setMonth(now.year, now.month)}
               />
             ) : (
-              <OwnerSwitch />
+              <OwnerSwitch surface={colors.month} marks />
             )}
           </>
         }

@@ -232,7 +232,7 @@ export function PageTiles({
             flex: 1,
             minHeight: across ? 60 : 82,
             borderRadius: 24,
-            paddingHorizontal: across ? 14 : 4,
+            paddingHorizontal: across ? 14 : 2,
             flexDirection: across ? "row" : "column",
             alignItems: "center",
             justifyContent: "center",
@@ -245,11 +245,12 @@ export function PageTiles({
             numberOfLines={1}
             adjustsFontSizeToFit
             minimumFontScale={0.8}
-            maxFontSizeMultiplier={1.15}
+            // Side by side in fours, the words have no room to grow in.
+            maxFontSizeMultiplier={across ? 1.15 : 1}
             className="font-medium"
             style={{
               flexShrink: 1,
-              fontSize: across ? 16 : 13.5,
+              fontSize: across ? 16 : 13,
               textAlign: "center",
               color: ink,
             }}

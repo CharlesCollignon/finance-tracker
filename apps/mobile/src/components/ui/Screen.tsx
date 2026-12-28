@@ -183,7 +183,7 @@ export function Screen({
       under: switchShown ? (
         <>
           <View style={{ flexDirection: "row" }}>
-            <OwnerSwitch />
+            <OwnerSwitch surface={surface} />
           </View>
           {under}
         </>

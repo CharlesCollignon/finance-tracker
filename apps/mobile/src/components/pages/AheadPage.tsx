@@ -135,7 +135,7 @@ export function AheadPage({ width, height, top, active }: PageProps) {
   const title = (
     <>
       <PageTitle label={t("mix.ahead")} ink={colors.ahead.ink} />
-      <OwnerSwitch />
+      <OwnerSwitch surface={colors.ahead} marks />
     </>
   );
   const face = {

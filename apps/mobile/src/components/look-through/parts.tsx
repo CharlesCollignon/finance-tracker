@@ -79,7 +79,7 @@ export function Bias({
       <Text style={figureStyle(28)}>{share(weight, locale)}</Text>
       <Text className="text-sm font-medium">{label}</Text>
       {factor !== null && factor > 0 ? (
-        <Text variant="micro">
+        <Text variant="muted">
           {/* Within a sixth of the market's weight is "in line": the
               reference is approximate itself. */}
           {Math.abs(factor - 1) < 0.15

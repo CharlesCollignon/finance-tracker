@@ -484,7 +484,7 @@ export function WealthPage({ width, height, top, active, onCover }: PageProps) {
         title={
           <>
             <PageTitle label={t("mix.wealth")} ink={colors.wealth.ink} />
-            <OwnerSwitch />
+            <OwnerSwitch surface={colors.wealth} marks />
           </>
         }
         value={ready ? worth.net : null}

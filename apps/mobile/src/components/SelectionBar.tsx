@@ -12,7 +12,10 @@ import {
 } from "@finance/core/selection";
 import type { Category } from "@finance/core/types/database";
 
+import { CategoryGlyph } from "@/components/CategoryIcon";
+import { PrivateAmount } from "@/components/PrivateAmount";
 import { Button } from "@/components/ui/Button";
+import { Press } from "@/components/ui/Press";
 import { Text } from "@/components/ui/Text";
 import { cn } from "@/lib/cn";
 import { useFormatCurrency } from "@/providers/CurrencyProvider";
@@ -106,14 +109,12 @@ export function SelectionBar({
           count: summary.count,
         })}
         // No shadow, as everywhere: a lighter ground lifts it off the rows.
-        className="gap-3 rounded-card p-row bg-secondary"
+        className="gap-4 rounded-card bg-secondary p-card"
       >
         {confirming ? (
           <>
-            <Text className="text-sm">
-              {describeSelectionDeletion(summary, locale)}
-            </Text>
-            <View className="flex-row gap-2">
+            <Text>{describeSelectionDeletion(summary, locale)}</Text>
+            <View className="flex-row flex-wrap gap-2">
               <Button
                 label={
                   pending
@@ -121,14 +122,14 @@ export function SelectionBar({
                     : t("selectionBar.confirmDelete")
                 }
                 variant="danger"
-                className="flex-1"
+                className="grow"
                 disabled={pending}
                 onPress={onDelete}
               />
               <Button
                 label={t("selectionBar.cancel")}
                 variant="secondary"
-                className="flex-1"
+                className="grow"
                 disabled={pending}
                 onPress={() => setConfirming(false)}
               />
@@ -136,56 +137,61 @@ export function SelectionBar({
           </>
         ) : choosing ? (
           <>
-            <Text className="text-sm font-semibold">
+            <Text className="text-lg font-semibold">
               {t("selectionBar.moveTo", { count: summary.count })}
             </Text>
 
             <ScrollView
               style={{ maxHeight: PICKER_MAX_HEIGHT }}
-              className="rounded-control bg-well"
               keyboardShouldPersistTaps="handled"
             >
               {groups.map((group) => (
                 <View key={group.type}>
-                  <Text
-                    variant="muted"
-                    className="px-3 pb-1 pt-2 text-xs"
-                  >
+                  <Text variant="label" className="pb-1 pt-3">
                     {group.label}
                   </Text>
-                  {group.categories.map((category) => (
-                    <Pressable
-                      key={category.id}
-                      accessibilityRole="button"
-                      accessibilityState={{ selected: target === category.id }}
-                      disabled={pending}
-                      onPress={() => setTarget(category.id)}
-                      className={cn(
-                        "min-h-11 flex-row items-center justify-between px-3 py-2",
-                        target === category.id && "bg-primary/10",
-                      )}
-                    >
-                      <Text className="text-sm">{category.name}</Text>
-                      {target === category.id ? (
-                        <Ionicons
-                          name="checkmark"
+                  {group.categories.map((category) => {
+                    const chosen = target === category.id;
+                    return (
+                      <Press
+                        key={category.id}
+                        feel="row"
+                        accessibilityRole="button"
+                        accessibilityState={{ selected: chosen }}
+                        disabled={pending}
+                        onPress={() => setTarget(category.id)}
+                        className="min-h-12 flex-row items-center gap-3"
+                      >
+                        <CategoryGlyph
+                          icon={category.icon}
+                          color={colors.foreground}
                           size={ICON.md}
-                          color={colors.primary}
                         />
-                      ) : null}
-                    </Pressable>
-                  ))}
+                        <Text
+                          className={cn(
+                            "min-w-0 flex-1",
+                            chosen && "font-semibold",
+                          )}
+                        >
+                          {category.name}
+                        </Text>
+                        {chosen ? (
+                          <Ionicons
+                            name="checkmark"
+                            size={ICON.lg}
+                            color={colors.foreground}
+                          />
+                        ) : null}
+                      </Press>
+                    );
+                  })}
                 </View>
               ))}
             </ScrollView>
 
-            {moveNote ? (
-              <Text variant="muted" className="text-sm">
-                {moveNote}
-              </Text>
-            ) : null}
+            {moveNote ? <Text variant="muted">{moveNote}</Text> : null}
 
-            <View className="flex-row gap-2">
+            <View className="flex-row flex-wrap gap-2">
               <Button
                 label={
                   pending
@@ -194,8 +200,7 @@ export function SelectionBar({
                       ? t("selectionBar.confirmMove")
                       : t("selectionBar.move")
                 }
-                variant="secondary"
-                className="flex-1"
+                className="grow"
                 disabled={pending || !target}
                 onPress={() => {
                   onMove(target);
@@ -205,54 +210,41 @@ export function SelectionBar({
               <Button
                 label={t("selectionBar.cancel")}
                 variant="secondary"
-                className="flex-1"
+                className="grow"
                 disabled={pending}
                 onPress={close}
               />
             </View>
           </>
         ) : (
-          <View className="flex-row items-center justify-between gap-3">
-            <View className="min-w-0 flex-1">
-              <Text className="text-sm font-semibold">
-                {`${t("selectionBar.countSelected", { count: summary.count })}`}
-                {summary.total > 0 ? (
-                  <Text
-                    variant="muted"
-                    className="font-sans tabular-nums text-xs"
-                  >
-                    {`  ${formatEuro(summary.total)}`}
+          <>
+            <View className="flex-row items-start gap-3">
+              <View className="min-w-0 flex-1 gap-0.5">
+                <View className="flex-row flex-wrap items-baseline gap-x-3">
+                  <Text className="text-lg font-semibold">
+                    {t("selectionBar.countSelected", { count: summary.count })}
+                  </Text>
+                  {summary.total > 0 ? (
+                    <PrivateAmount
+                      numberOfLines={1}
+                      className="text-base text-muted-foreground"
+                    >
+                      {formatEuro(summary.total)}
+                    </PrivateAmount>
+                  ) : null}
+                </View>
+                {summary.recurringCount > 0 ? (
+                  <Text variant="muted">
+                    {t("selectionBar.fromRecurring", {
+                      count: summary.recurringCount,
+                    })}
                   </Text>
                 ) : null}
-              </Text>
-              {summary.recurringCount > 0 ? (
-                <Text variant="muted" className="text-xs">
-                  {t("selectionBar.fromRecurring", {
-                    count: summary.recurringCount,
-                  })}
-                </Text>
-              ) : null}
-            </View>
-
-            <View className="flex-row items-center gap-2">
-              <Button
-                label={t("selectionBar.move")}
-                variant="secondary"
-                size="sm"
-                disabled={pending}
-                onPress={() => setChoosing(true)}
-              />
-              <Button
-                label={t("selectionBar.delete")}
-                variant="danger"
-                size="sm"
-                disabled={pending}
-                onPress={() => setConfirming(true)}
-              />
-              <Pressable
+              </View>
+              <Press
                 accessibilityRole="button"
                 accessibilityLabel={t("selectionBar.clear")}
-                hitSlop={8}
+                hitSlop={12}
                 disabled={pending}
                 onPress={onCancel}
               >
@@ -261,9 +253,25 @@ export function SelectionBar({
                   size={ICON.xl}
                   color={colors.foreground}
                 />
-              </Pressable>
+              </Press>
             </View>
-          </View>
+            <View className="flex-row flex-wrap gap-2">
+              <Button
+                label={t("selectionBar.move")}
+                variant="secondary"
+                className="grow"
+                disabled={pending}
+                onPress={() => setChoosing(true)}
+              />
+              <Button
+                label={t("selectionBar.delete")}
+                variant="danger"
+                className="grow"
+                disabled={pending}
+                onPress={() => setConfirming(true)}
+              />
+            </View>
+          </>
         )}
       </View>
     </View>

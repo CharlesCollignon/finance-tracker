@@ -98,9 +98,7 @@ export function FindingBand({
         </View>
       )}
       {note ? (
-        <Text variant="muted" className="text-xs">
-          {note}
-        </Text>
+        <Text variant="muted">{note}</Text>
       ) : null}
       {rerankWritable ? (
         <Button
@@ -112,7 +110,6 @@ export function FindingBand({
                 : t("categoryFindings.rerank")
           }
           variant="secondary"
-          size="sm"
           className="self-start"
           disabled={pending || left <= 0}
           onPress={() => void rerank()}
@@ -169,9 +166,7 @@ function FindingRow({
           {formatMoney(finding.severity)}
         </PrivateAmount>
         {perMonth ? (
-          <Text variant="muted" className="text-xs">
-            {t("mix.perMonth")}
-          </Text>
+          <Text variant="muted">{t("mix.perMonth")}</Text>
         ) : null}
       </View>
     </Press>

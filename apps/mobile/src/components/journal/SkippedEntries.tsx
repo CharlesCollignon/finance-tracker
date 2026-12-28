@@ -67,9 +67,7 @@ export function SkippedEntries({
       </Press>
       {open ? (
         <View className="gap-1 pb-2">
-          <Text variant="muted" className="text-xs">
-            {t("ledger.skippedBody")}
-          </Text>
+          <Text variant="muted">{t("ledger.skippedBody")}</Text>
           {skipped.map((entry) => (
             <View
               key={`${entry.templateId}:${entry.occurredOn}`}
@@ -79,7 +77,7 @@ export function SkippedEntries({
                 <Text className="font-medium">
                   {entry.name || t("ledger.recurringEntry")}
                 </Text>
-                <Text variant="muted" className="text-xs">
+                <Text variant="muted">
                   {formatDayMonth(entry.occurredOn, locale)}
                 </Text>
               </View>
