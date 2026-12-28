@@ -8,6 +8,7 @@ import {
   type InstrumentSearchResult,
 } from "@finance/core/market/yahoo";
 import { fetchInstrumentQuoteInEur } from "@finance/core/market/fx";
+import { findIsin } from "@finance/core/market/isin";
 import { updateTag } from "next/cache";
 
 import { getAuthUser } from "@/lib/auth/get-user";
@@ -32,6 +33,18 @@ export async function searchInstrumentsAction(
   } catch {
     return { error: "actions.couldNotSearch" };
   }
+}
+
+/** The ISIN behind a listing; null when no register confirms one. */
+export async function findIsinAction(
+  symbol: string,
+  name: string,
+): Promise<string | null> {
+  const user = await requireUser();
+  if (!user || symbol.length > 32 || name.length > 200) {
+    return null;
+  }
+  return findIsin({ symbol, name });
 }
 
 export async function fetchInstrumentQuoteAction(

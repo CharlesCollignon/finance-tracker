@@ -190,10 +190,11 @@ export const investmentPositionSchema = z
     const hasOverride = data.currentValue !== null;
 
     if (hasInstrument && !hasShares && !hasOverride) {
-      const label = isCryptoWallet(data.wallet) ? "BTC" : "shares";
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
-        message: `Enter total ${label} held for live market value`,
+        message: isCryptoWallet(data.wallet)
+          ? "errors.btcForLivePrice"
+          : "errors.sharesForLivePrice",
         path: ["shareCount"],
       });
     }

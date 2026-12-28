@@ -93,6 +93,7 @@
     "./look-through-facts": "./src/look-through-facts.ts",
     "./look-through-target": "./src/look-through-target.ts",
     "./market/fx": "./src/market/fx.ts",
+    "./market/isin": "./src/market/isin.ts",
     "./market/logo": "./src/market/logo.ts",
     "./market/quote-source": "./src/market/quote-source.ts",
     "./market/yahoo": "./src/market/yahoo.ts",

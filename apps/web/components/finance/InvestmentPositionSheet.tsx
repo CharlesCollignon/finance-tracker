@@ -19,6 +19,7 @@ import { formatSigned } from "@finance/core/amount-sign";
 import { useToast } from "@/components/layout/ToastProvider";
 import { InstrumentSearch } from "@/components/finance/InstrumentSearch";
 import { InstrumentLogo } from "@/components/finance/InstrumentLogo";
+import { useIsinLookup } from "@/components/finance/use-isin-lookup";
 import {
   removeInvestmentPosition,
   saveInvestmentPosition,
@@ -26,6 +27,7 @@ import {
 import { estimateSharesAmountAction } from "@/lib/actions/market";
 import { useFormatCurrency } from "@/lib/use-currency";
 import { formatMoney } from "@finance/core/market/fx";
+import { instrumentQueryKind } from "@finance/core/market/yahoo";
 import {
   BITCOIN_INSTRUMENT,
   isCryptoWallet,
@@ -113,14 +115,17 @@ function InvestmentPositionForm({
     item?.instrumentName ?? "",
   );
   /**
-   * The ISIN behind the symbol.
-   *
-   * The search has always returned it and always dropped it here, which left
-   * positions identified only by one vendor's ticker — enough to price them,
-   * not enough to look up what they hold. The look-through joins a reading to
-   * a position on this and nothing else.
+   * The ISIN behind the symbol: what the look-through joins a reading to a
+   * position on, and what its logo is known by.
    */
   const [isin, setIsin] = useState(item?.isin ?? "");
+  const isinLookup = useIsinLookup({
+    symbol: isCryptoWallet(walletId) ? "" : instrumentSymbol,
+    // Its listing's name, never the one a person gave the line.
+    name: instrumentName,
+    isin,
+    onFound: setIsin,
+  });
   /**
    * Whether the broker figure should outrank the market.
    *
@@ -414,16 +419,17 @@ function InvestmentPositionForm({
               onSelect={(instrument) => {
                 setInstrumentSymbol(instrument.symbol);
                 setInstrumentName(instrument.name);
-                // Kept when the search did not return one rather than
-                // cleared: a symbol changing does not make a known ISIN
-                // wrong, and an ISIN search is how most of these are found.
+                // The one before went with its listing (`onClear`). Found by
+                // name, there is none yet: `useIsinLookup` sees to it.
                 setIsin(instrument.isin ?? isin);
+                setName((typed) => typed || instrument.name.slice(0, 120));
               }}
               onClear={() => {
                 setInstrumentSymbol("");
                 setInstrumentName("");
                 setIsin("");
               }}
+              onUnpricedIsin={setIsin}
             />
             <input
               type="hidden"
@@ -438,12 +444,11 @@ function InvestmentPositionForm({
             takes — including the recurring-linked one, where the instrument
             fields are rendered read-only further up.
 
-            Typed, not hidden. The instrument search fills it only when the
-            query was itself an ISIN, because Yahoo's search returns a symbol
-            and a name and never an identifier — so for everything found by
-            name this field is the only way one is ever set, and the
-            look-through is blind without it. Bitcoin has no ISIN to give, so
-            the crypto shape keeps the hidden input and says nothing. */}
+            Shown, not hidden, though it mostly fills itself: the search has
+            it when the query was an ISIN, and `useIsinLookup` when it was a
+            name. For what neither finds, this field is the only way one is
+            set. Bitcoin has no ISIN to give, so the crypto shape keeps the
+            hidden input and says nothing. */}
         {isCrypto ? (
           <input type="hidden" name="isin" value={isin} />
         ) : (
@@ -455,18 +460,36 @@ function InvestmentPositionForm({
               id="isin"
               name="isin"
               type="text"
-              className="text-base"
+              className={SHEET_FIELD}
               value={isin}
-              onChange={(event) => setIsin(event.target.value.toUpperCase())}
+              onChange={(event) =>
+                setIsin(
+                  event.target.value
+                    .toUpperCase()
+                    .replace(/[^A-Z0-9]/g, "")
+                    .slice(0, 12),
+                )
+              }
               placeholder="IE00B4L5Y983"
-              maxLength={12}
               autoCapitalize="characters"
               autoCorrect="off"
               spellCheck={false}
             />
-            <Text className="text-xs text-muted-foreground">
-              {t("position.isinHint")}
-            </Text>
+            {instrumentQueryKind(isin) === "wrong-isin" ? (
+              <Text className="text-xs text-destructive">
+                {t("instrument.isinWrong")}
+              </Text>
+            ) : (
+              <Text role="status" className="text-xs text-muted-foreground">
+                {t(
+                  isinLookup === "looking"
+                    ? "position.isinLooking"
+                    : isinLookup === "found"
+                      ? "position.isinFound"
+                      : "position.isinHint",
+                )}
+              </Text>
+            )}
           </div>
         )}
 
