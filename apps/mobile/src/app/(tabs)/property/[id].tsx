@@ -1,7 +1,7 @@
-import { useState, useSyncExternalStore, type ReactNode } from "react";
-import { Pressable, RefreshControl, ScrollView, View } from "react-native";
+import { useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
+import { BackHandler, Pressable, RefreshControl, ScrollView, View } from "react-native";
 import Animated, { useReducedMotion, ZoomIn } from "react-native-reanimated";
-import { useLocalSearchParams, useRouter } from "expo-router";
+import { useIsFocused, useLocalSearchParams, useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 
 import { parseTypedAmount } from "@finance/core/amount-input";
@@ -79,6 +79,7 @@ import {
   type AttachedTemplate,
 } from "@/lib/properties";
 import { useOwner } from "@/providers/OwnerProvider";
+import { usePages } from "@/providers/PagesProvider";
 import { useFormatCurrency } from "@/providers/CurrencyProvider";
 import { useLocale, useT } from "@/providers/LocaleProvider";
 import { useToast } from "@/providers/ToastProvider";
@@ -102,7 +103,22 @@ export default function PropertyDetailScreen() {
   const { toast } = useToast();
   // The person's homes, or their space's under « Commun ».
   const { ownerId, userId, space, joint } = useOwner();
-  const { id } = useLocalSearchParams<{ id: string }>();
+  const { id, from } = useLocalSearchParams<{ id: string; from?: string }>();
+  const pages = usePages();
+  const focused = useIsFocused();
+  const fromPages = from === "pages";
+  const { leave } = pages;
+  // The system's back too: this stack may hold the property seen before.
+  useEffect(() => {
+    if (!fromPages || !focused) {
+      return;
+    }
+    const press = BackHandler.addEventListener("hardwareBackPress", () => {
+      leave();
+      return true;
+    });
+    return () => press.remove();
+  }, [fromPages, focused, leave]);
   const [editing, setEditing] = useState(false);
   const [loanSheet, setLoanSheet] = useState<{ loan: PropertyLoan | null } | null>(
     null,
@@ -141,12 +157,21 @@ export default function PropertyDetailScreen() {
       : null;
   const today = todayIsoLocal();
 
-  // Back to the list — or to it, when the property was opened from
-  // elsewhere and there is nothing under it in this tab.
+  // Opened from Patrimoine's card, back to it. Otherwise back to the list —
+  // or to it, when the property was opened from elsewhere and there is
+  // nothing under it here.
+  const goBack = () => {
+    if (fromPages) {
+      pages.leave();
+    } else if (router.canGoBack()) {
+      router.back();
+    } else {
+      router.replace("/property");
+    }
+  };
   const back = {
-    label: t("property.backToList"),
-    onPress: () =>
-      router.canGoBack() ? router.back() : router.replace("/property"),
+    label: fromPages ? t("mix.back") : t("property.backToList"),
+    onPress: goBack,
   };
 
   async function confirmRemove() {
@@ -164,7 +189,7 @@ export default function PropertyDetailScreen() {
     }
     void hapticSuccess();
     toast(t("property.removed", { name: detail.property.name }));
-    router.back();
+    goBack();
   }
 
   if (loading && !data) {
@@ -203,7 +228,7 @@ export default function PropertyDetailScreen() {
       <ScrollView
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefreshAll} />}
         contentContainerClassName="gap-5 pt-2"
-        // Under the tab bar now, as every tab's screen is.
+        // Under the dock, as every screen behind the pages is.
         contentContainerStyle={{ paddingBottom: tabBarClearance }}
       >
         <FadeIn>

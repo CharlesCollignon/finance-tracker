@@ -19,14 +19,14 @@ change, and to see what else a change touches.
 
 ## Navigation
 
-| Place             | Web                                                                                                                         | Phone                                                                                                                           |
-| ----------------- | --------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| Main bar          | Le point, Journal, Récurrents, Placements, Immobilier, Plan (`lib/navigation.ts`, shell per design in `components/layout/`) | Same six tabs (`app/(tabs)/_layout.tsx`). Journal's tab is `(tabs)/calendar`; its other views are hidden tabs that keep it lit. |
-| A surface's views | `SurfaceTabs`: Journal → Calendrier / Liste / Par catégorie; Placements → Comptes / Analyse / Composition                   | `components/layout/SurfaceTabs`, same views                                                                                     |
-| Account menu      | `components/layout/AccountMenu.tsx`: Profil, Catégories, Importer, Banque, Nouveautés, Entraide, sign out                   | Profil tab and its rows                                                                                                         |
-| Add               | The floating « + » and the command palette open the add sheet (`QuickAddProvider`)                                          | The bar's « + », and the `add` deep link (`pluclair://add`)                                                                     |
-| Search and go-to  | Cmd+K / Ctrl+K: `components/layout/CommandPalette.tsx` (« 23,45 courses », search, `G` then a letter)                       | Search inside the Journal                                                                                                       |
-| Shared space      | Owner switch in the header (`OwnerSwitch`, cookie `pluclair-owner`)                                                         | `OwnerProvider`, switch in Profil                                                                                               |
+| Place             | Web                                                                                                                         | Phone                                                                                                                                                                                                                               |
+| ----------------- | --------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Main bar          | Le point, Journal, Récurrents, Placements, Immobilier, Plan (`lib/navigation.ts`, shell per design in `components/layout/`) | Three pages, Mois, Patrimoine and Demain, turned by the finger (`(tabs)/index`, `components/pages/`), and the dock that names them (`pages/Dock`). Every other route of `(tabs)/` is a screen behind one of them (`PagesProvider`). |
+| A surface's views | `SurfaceTabs`: Journal → Calendrier / Liste / Par catégorie; Placements → Comptes / Analyse / Composition                   | `components/layout/SurfaceTabs`, same views                                                                                                                                                                                         |
+| Account menu      | `components/layout/AccountMenu.tsx`: Profil, Catégories, Importer, Banque, Nouveautés, Entraide, sign out                   | The orb's menu, on every page (`pages/PageOrb`): Questions, hide amounts, refresh, statements, Nouveautés, Entraide, Profil, sign out                                                                                               |
+| Add               | The floating « + » and the command palette open the add sheet (`QuickAddProvider`)                                          | The dock's « + », pressed or pulled up, and the `add` deep link (`pluclair://add`)                                                                                                                                                  |
+| Search and go-to  | Cmd+K / Ctrl+K: `components/layout/CommandPalette.tsx` (« 23,45 courses », search, `G` then a letter)                       | « Chercher », on Mois's sheet: the Journal's list                                                                                                                                                                                   |
+| Shared space      | Owner switch in the header (`OwnerSwitch`, cookie `pluclair-owner`)                                                         | `OwnerProvider`, `OwnerSwitch` beside the page's name                                                                                                                                                                               |
 
 Personal-only surfaces (Plan, Placements) are hidden while a shared space is
 shown.
@@ -42,8 +42,9 @@ the month close, setup steps and moments.
 - **Web:** `/bearing` (`/bearing?close=1` opens the month close).
   `components/finance/bearing/` (`BearingMonthView`, `MonthReadSlot`,
   `RecapSlot`), `MonthCloseSheet`, `ArrivedCharges`, `PurchasesToConfirm`.
-- **Phone:** `(tabs)/index`. `components/bearing/` (`BalanceCard`,
-  `SpentCard`, `UpcomingCard`, `WhereItWentCard`, `TodoStrip`, `TrustCard`,
+- **Phone:** the page « Mois » (`pages/MonthPage`, what waits in
+  `pages/MonthAsks`) and, behind it, « Le mois en détail » (`(tabs)/month`).
+  `components/bearing/` (`BalanceCard`, `SpentCard`, `UpcomingCard`, `WhereItWentCard`, `TodoStrip`, `TrustCard`,
   `WeeklyRecapCard`, `MomentumCard`…), `MonthRead`, `ArrivedCharges`,
   `PurchasesToConfirm`.
 - **Core:** `month-balance`, `still-to-come`, `left-to-spend`, `month-pulse`,
@@ -68,7 +69,7 @@ list with the bank's review inbox (« À vérifier »), and categories over time
 - **Web:** `/calendar` (`CalendarView`, `CalendarPulse`), `/transactions`
   (`TransactionsView`, `BankInbox`, `SwallowedRecovery`, `ImportInvite`,
   `SelectionBar`), `/history` (`category/CategoryHistoryView`).
-- **Phone:** `(tabs)/calendar`, `(tabs)/transactions` (`BankInboxSheet`),
+- **Phone:** the sheet of « Mois » (`pages/MonthPage`), `(tabs)/calendar`, `(tabs)/transactions` (`BankInboxSheet`),
   `(tabs)/history` (`components/category/`).
 - **Core:** `ledger-view` (`buildLedgerView`, one Journal for both apps),
   `calendar`, `ledger-search`, `ledger-csv`, `bank-inbox-groups`,
@@ -93,7 +94,7 @@ kept under the hood.
 
 - **Web:** `/recurring` (`RecurringView`, `RecurringForm`,
   `RecurringProposals`, `DcaStrip`, `PlannedOccurrenceSheet`).
-- **Phone:** `(tabs)/recurring` (`RecurringFormModal`, `RecurringProposals`,
+- **Phone:** the sheet of « Demain » (`pages/AheadPage`), `(tabs)/recurring` (`RecurringFormModal`, `RecurringProposals`,
   `WhereItGoes`).
 - **Core:** `recurrence`, `apply-recurring`, `recurring-fulfilment`,
   `recurring-detection`, `recurring-rollup`, `recurring-shares`, `dca-need`,
@@ -119,7 +120,8 @@ operations, returns, fund costs and what the funds are made of.
   (`analysis/AnalysisView`, `analysis/HoldingsCard` « Toutes vos lignes »,
   `FundCostCard`, `AllocationCard`), `/investments/look-through`
   (`LookThroughView`, `look-through/`).
-- **Phone:** `(tabs)/investments` (`InvestmentPositionCard`,
+- **Phone:** the cards of « Patrimoine » (`pages/WealthPage`),
+  `(tabs)/investments` (`InvestmentPositionCard`,
   `accounts/AccountChipRow`, `WalletEventsSheet`), `(tabs)/analysis`
   (`HoldingsCard`), `(tabs)/look-through`.
 - **Core:** `investments`, `investment-positions`, `holdings-overview`,
@@ -147,7 +149,7 @@ Behind the `property.track` flag (on by default).
 
 - **Web:** `/property` (`property/PropertyList`), `/property/[id]`
   (`property/PropertyDetail`, `PriceHistoryCard`, `JointDeed`).
-- **Phone:** `(tabs)/property/index`, `(tabs)/property/[id]`
+- **Phone:** a card of « Patrimoine » (`pages/WealthPage`), `(tabs)/property/index`, `(tabs)/property/[id]`
   (`components/property/`, with its `PriceHistoryCard`).
 - **Core:** `property`, `property-form`, `property-progress`,
   `property-history` (« Évolution du prix »), `property-future`,
@@ -167,7 +169,7 @@ since 1970, « Vos comptes » (editable growth per account), « Progression »
 (milestones, cushion, run).
 
 - **Web:** `/plan` (`plan/PlanView` and its cards).
-- **Phone:** `(tabs)/planning` (`components/plan/`: `TrajectoryCard`,
+- **Phone:** « Demain » at rest (`pages/AheadPage`), `(tabs)/planning` (`components/plan/`: `TrajectoryCard`,
   `PlanAccounts`, `ProgressionCard`, `use-plan-replay`).
 - **Core:** `history/` (`replay`, `mix`, `plan-accounts`, `plan-figures`,
   `plan-settings`), `projection`, `future-plan`, `year-ahead`.
@@ -527,11 +529,12 @@ under `apps/mobile/src/app/`. Checked by `pnpm check:docs`.
 - `(auth)/reset` — password reset
 - `(auth)/signup` — sign up
 - `(tabs)/analysis` — Placements, Analyse
-- `(tabs)/calendar` — Journal (the bar's tab)
+- `(tabs)/calendar` — Journal, Calendrier
 - `(tabs)/history` — Journal, Par catégorie
-- `(tabs)/index` — Le point
+- `(tabs)/index` — the three pages: Mois, Patrimoine, Demain
 - `(tabs)/investments` — Placements, Comptes
 - `(tabs)/look-through` — Placements, Composition
+- `(tabs)/month` — Le mois en détail
 - `(tabs)/planning` — Plan
 - `(tabs)/profile` — Profil
 - `(tabs)/property/[id]` — one property

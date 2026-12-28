@@ -83,7 +83,8 @@ One branch each, merged by the owner. The « Nouveautés » entry is written
 with the next APK.
 
 1. **The frame** — colours, the condensed face, the dock, the pager and the
-   three pages with their real figures and gestures. _In progress._
+   three pages with their real figures and gestures. _Built on
+   `phone-mix-frame`, drawn in the harness, not yet on a device._
 2. **The other screens** — everything behind the pages in the same look: no
    borders, one header, the per-design layouts removed.
 3. **À vérifier** — the review as a deck of cards.

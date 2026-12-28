@@ -469,7 +469,7 @@ export default function TransactionsScreen() {
       {/* Under the tabs, not above them: the By category view has no month,
           and a month bar above the tabs would make them jump when switching
           views. Prominent, because the month is what everything below is
-          about. No Add beside it: the "+" in the tab bar opens the same
+          about. No Add beside it: the "+" in the dock opens the same
           sheet, on this month. */}
       <MonthPicker prominent year={year} month={month} onChange={setMonth} />
 
@@ -525,7 +525,7 @@ export default function TransactionsScreen() {
           accessibilityRole="link"
           onPress={() => {
             void hapticLight();
-            // Le point asks on the month in progress, and shares its month
+            // Mois asks on the month in progress, and shares its month
             // with this screen.
             const now = getCurrentMonth();
             setMonth(now.year, now.month);
@@ -540,7 +540,7 @@ export default function TransactionsScreen() {
             )}
           />
           <Text className="min-w-0 flex-1 text-sm">
-            {t("ledger.toConfirm", { count: toConfirm })}
+            {t("mix.toConfirm", { count: toConfirm })}
           </Text>
           <Ionicons
             name="arrow-forward"

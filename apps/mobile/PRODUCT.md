@@ -82,14 +82,16 @@ the Next.js web app in `apps/web`, and the domain modules in `packages/core`,
 over one Supabase backend. A row added on the phone is on the other clients
 without a reconciliation step, because there is only ever one record.
 
-Surfaces here: five tabs — Le point (`index`), Journal (`transactions`),
-Récurrents (`recurring`), Plan (`planning`) and Placements (`investments`), in
-English Overview, Ledger, Recurring, Plan and Investments — with the calendar
-(a view of the Journal), the look-through (a view of Placements, "Composition"),
-categories, import, profile, onboarding and the auth flow alongside them. Le
+Surfaces here: three pages turned by the finger (« Le mix », December 2026,
+`docs/decisions/0029-phone-le-mix.md`) — Mois, the balance and the Journal
+under it; Patrimoine, savings, property and investments less what is owed;
+Demain, the Plan's figure and the recurring entries — with the full screens
+behind them (Le mois en détail, the Journal's views, Placements and its
+views, Immobilier, Récurrents, the Plan), and categories, import, profile,
+onboarding and the auth flow alongside. « Le mois en détail », once Le
 point is the web's one-month Bearing at phone width: one month at a time,
 chosen with the month picker, its balance drawn as a curve. The month chosen on
-Le point, the Journal or the calendar is the month the other two open on, for
+Mois, the Journal or the calendar is the month the other two open on, for
 as long as the app is open. A new account starts with its default categories
 named in its language ("Courses", "Salaire"…); `DEFAULT_CATEGORIES` keeps both
 names so an account seeded in English is never handed French duplicates. Money reaches the ledger typed by

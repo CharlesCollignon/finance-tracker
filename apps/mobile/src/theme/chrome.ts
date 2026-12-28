@@ -1,13 +1,12 @@
 import { useWindowDimensions } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { currentDesign } from "@/theme/designs";
-
 /**
- * Tab bar height, at the system's default text size. A hair above the web's
- * 3.5rem since December 2026, at the owner's ask.
+ * The dock's height above the bottom inset: the « + » is 64, with room either
+ * side. One height at every text size — its three names stop growing before
+ * they would need more.
  */
-const TAB_BAR_BASE = 60;
+export const DOCK_HEIGHT = 84;
 
 /**
  * How far fixed chrome is allowed to grow with the system text size.
@@ -26,37 +25,10 @@ export function useChromeFontScale() {
 }
 
 /**
- * Height of the tab bar itself, excluding the bottom safe-area inset. The bar
- * is docked to the bottom edge and extends under the inset, so the screen's
- * last pixels are its own ground rather than a gap.
+ * Bottom padding a scrolling screen needs so its last row clears the dock,
+ * which is laid over the content rather than beside it.
  */
-export function useTabBarHeight() {
-  return Math.round(TAB_BAR_BASE * useChromeFontScale());
-}
-
-/**
- * Bottom padding a scrolling screen needs so its last row clears the tab bar.
- *
- * The bar is laid over the content rather than beside it, so nothing pads for
- * it automatically, and expo-router 57 exports no tab-bar-height hook to ask. Screens take the
- * number from here so it tracks the bar it is clearing instead of being
- * restated as a `pb-` class on each one.
- */
-/**
- * Room for the floating add button (56) and a gap either side (16 + 16), so
- * the last row of a list can always scroll clear of it — the right-hand
- * column of the bottom rows used to sit permanently under the "+".
- */
-const ADD_BUTTON_CLEARANCE = 88;
-
-export function useTabBarClearance(extra = ADD_BUTTON_CLEARANCE) {
+export function useTabBarClearance(extra = 24) {
   const insets = useSafeAreaInsets();
-  // « Bento »'s bar floats above the edge (`DesignTabBar`), so its
-  // screens clear that lift too.
-  const lift = currentDesign() === "bento" ? BENTO_LIFT : 0;
-  return useTabBarHeight() + insets.bottom + extra + lift;
+  return DOCK_HEIGHT + insets.bottom + extra;
 }
-
-/** How far « Bento »'s floating pill stands above where the docked bars
- * end: 12 off the edge and 4 taller (`DesignTabBar`). */
-const BENTO_LIFT = 16;

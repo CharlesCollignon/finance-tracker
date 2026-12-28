@@ -120,6 +120,12 @@ components:
 
 ## Overview
 
+> **December 2026: « Le mix ».** The three pages, their dock and their cards
+> are described under « The Three Pages » and hold first. The screens behind
+> them still follow the rest of this file until phase 2 of
+> [`docs/plans/PHONE_MIX_PLAN.md`](../../docs/plans/PHONE_MIX_PLAN.md) brings
+> them over; where the two disagree, a page wins.
+
 **Creative North Star: "The Quiet Ledger, on glass"**
 
 The phone runs the same ledger as the web, on the same material. Both clients
@@ -159,6 +165,32 @@ either client that did.
 - Amounts coloured by what kind of money they are, not by sign
 - One shared palette with the web, stated in both and drifting in neither
 - Everything that arrives or leaves fades, quickly — 180ms in, 120ms out
+
+## The Three Pages
+
+Mois, Patrimoine and Demain (`src/components/pages/`), one screen and one
+figure each.
+
+- **Colour is the page.** Each has its own flat ground, and each card of the
+  pile its own. No border, no shadow, no translucency: grounds separate
+  things. Nothing is coloured to decorate.
+- **One layout, four sets of colours.** Nuit, Papier, Bento and Console only
+  change the values in `@finance/core/phone-palettes`, read with
+  `pageColors()`. Its tests hold every ink to AA on its ground.
+- **The figure** is Instrument Sans condensed at 84, smaller when the amount
+  is long, never under 40 (`figureSize`). The font has no narrow no-break
+  space: write amounts through `condensedAmount`. Pressing the figure hides
+  or shows every amount.
+- **Measures** live in `PAGE` (`src/theme/pages.ts`): a 24 gutter, one radius
+  of 34 for sheets and cards, strips of 88. A row is a press of 48 or more.
+- **What the finger moves** follows it exactly and settles in 380 ms
+  (`settleTo`): the page sideways, the sheet and the cards up and down, a row
+  to the left, the reading along a curve. Reduced motion lands at once.
+- **Every gesture has a press that does the same**, and a screen reader's
+  action: the name in the dock, the handle, the card, the row's editor.
+- **One finger, one meaning.** A curve or a row that wants a sideways drag
+  blocks the pager's (`usePagerGesture`); a list scrolls only once its sheet
+  is up (`usePull`).
 
 ## Colors
 
@@ -386,20 +418,20 @@ same component disagreed. Change the three together or not at all.
 
 ### Navigation
 
-The web's phone chrome: a header band with the orb and the screen title on the
-left and the refresh, privacy and account controls on the right, and the five
-tabs — six with Immobilier, for an account with `property.track` — in a bar
-docked to the bottom edge, 60 tall (`theme/chrome.ts`), in the web's order:
-Le point, Journal, Charges, Placements, Immobilier, then Plan, last at the
-owner's ask (October 2026). The bar is opaque, with a hairline on top: the
-ground's own colour, no blur (the owner's ask, December 2026). Every design
-draws its own (`DesignTabBar`). In « Nuit » only the tab you are in carries
-its name: its icon, filled and in the foreground, never gold, rises 8 as the
-name fades in under it, and the others are icons alone, named for a screen
-reader. Screens pad their scroll content with `useTabBarClearance()`, which
-already counts the bar and the "+" above it. A view of a surface (the calendar, the look-through) is a hidden
-tab, so the bar stays on it; a property's own screen is pushed over the tabs,
-as Catégories is.
+The dock (`components/pages/Dock.tsx`) is on every page and on every screen
+behind them: the three pages by name, never an icon, and a round « + » of 64. The page in view is at full ink and the others at 62%, following the
+finger as a page turns; pressing the page in view puts away what is open on
+it. A dot of the accent beside a name says something waits there. It is 84
+tall over the safe area (`DOCK_HEIGHT`), opaque and without a hairline, in
+the sheet's own ground.
+
+The orb, top right of a page, opens the one menu. Patrimoine and Demain have
+no other chrome.
+
+A screen behind a page (`(tabs)/month`, `/calendar`, `/investments`…) keeps
+the header band with its title and a chevron back to its page, and pads its
+scroll content with `useTabBarClearance()`. `PagesProvider` says which page a
+screen is behind.
 
 ### The Orb
 
@@ -540,7 +572,7 @@ its turn — `FadeIn` is one fade for a block, where `StaggerItem` used to
 deal a screen in. A bar, a ring or a chart stands at its value as it fades
 in; a later change still eases to the new one. Screens push with the native
 stack's fade (`animationDuration` is iOS's; Android keeps its own length),
-and one tab gives way to the next the same way: the screen left fades out,
+and one screen of `(tabs)` gives way to the next the same way: the screen left fades out,
 then the other fades in (`TAB_FADE` in `(tabs)/_layout.tsx`), never the two
 through each other. Reduced motion cuts instead.
 What moves beyond a fade is the web's list: what follows the finger (a knob,

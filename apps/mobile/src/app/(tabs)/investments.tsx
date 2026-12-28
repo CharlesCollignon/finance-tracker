@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useLocalSearchParams } from "expo-router";
 import { RefreshControl, ScrollView, View } from "react-native";
 
 import { ENVELOPE_SHORT_KEYS } from "@finance/core/future-plan";
@@ -66,7 +67,19 @@ export default function InvestmentsScreen() {
   const { user } = useAuth();
   const formatEuro = useFormatCurrency();
   const { toast } = useToast();
-  const [chosen, setChosen] = useState<AccountKey | null>(null);
+  // `?account=pea`, from Patrimoine's cards: the account to open on. Taken
+  // once per link, since the screen stays mounted behind the pages.
+  const params = useLocalSearchParams<{ account?: string }>();
+  const [chosen, setChosen] = useState<AccountKey | null>(
+    (params.account as AccountKey | undefined) ?? null,
+  );
+  const [linked, setLinked] = useState(params.account);
+  if (linked !== params.account) {
+    setLinked(params.account);
+    if (params.account) {
+      setChosen(params.account as AccountKey);
+    }
+  }
   const [adding, setAdding] = useState(false);
   const [newPositionIn, setNewPositionIn] = useState<InvestmentWalletId | null>(
     null,

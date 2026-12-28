@@ -16,7 +16,7 @@ import { Button } from "@/components/ui/Button";
 import { Text } from "@/components/ui/Text";
 import { cn } from "@/lib/cn";
 import { useFormatCurrency } from "@/providers/CurrencyProvider";
-import { useTabBarHeight } from "@/theme/chrome";
+import { DOCK_HEIGHT } from "@/theme/chrome";
 import { useThemeColors } from "@/theme/useThemeColors";
 import { ICON } from "@/theme/tokens";
 import { useLocale, useT } from "@/providers/LocaleProvider";
@@ -38,7 +38,7 @@ interface SelectionBarProps {
 /**
  * The bar that appears once rows are selected.
  *
- * Floats above the tab bar rather than sitting in the list, because the
+ * Floats above the dock rather than sitting in the list, because the
  * selection is made by scrolling and the action has to stay reachable from
  * wherever the user stopped. Deleting is behind a second press: it cannot be
  * undone, and on a list of checkboxes a stray tap is easy.
@@ -65,7 +65,6 @@ export function SelectionBar({
   const locale = useLocale();
   const formatEuro = useFormatCurrency();
   const insets = useSafeAreaInsets();
-  const barHeight = useTabBarHeight();
   const colors = useThemeColors();
   const [confirming, setConfirming] = useState(false);
   const [choosing, setChoosing] = useState(false);
@@ -99,7 +98,7 @@ export function SelectionBar({
         position: "absolute",
         left: 12,
         right: 12,
-        bottom: barHeight + insets.bottom + 12,
+        bottom: DOCK_HEIGHT + insets.bottom + 12,
       }}
     >
       <View

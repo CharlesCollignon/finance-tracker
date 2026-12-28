@@ -1,6 +1,7 @@
 import type { MessageTree } from "../t";
 import { removalEn } from "./removal.en";
 import { planPhoneEn } from "./plan-phone.en";
+import { mixEn } from "./mix.en";
 import { planWebEn } from "./plan-web.en";
 import { futurePlanEn } from "./future-plan.en";
 import { trajectoryEn } from "./trajectory.en";
@@ -3916,6 +3917,7 @@ export const en = {
   actions: actionsEn,
   removal: removalEn,
   planPhone: planPhoneEn,
+  mix: mixEn,
   planWeb: planWebEn,
   futurePlan: futurePlanEn,
   trajectory: trajectoryEn,

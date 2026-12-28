@@ -10,8 +10,10 @@ phone.
 
 ## Shape
 
-- Screens live in `src/app/` (expo-router). The bar's tabs are in
-  `src/app/(tabs)/`, and screens pushed over them sit beside it. The
+- Screens live in `src/app/` (expo-router). `(tabs)/index`
+  is the three pages (`src/components/pages/`); the other routes of `(tabs)/`
+  are screens behind one of them and need a line in `PagesProvider`'s
+  `BEHIND`. Screens pushed over the dock sit beside `(tabs)/`. The
   route ↔ feature table is in `docs/feature-map.md`.
 - `src/lib/queries.ts` reads and `src/lib/mutations.ts` writes. Both call
   `@finance/data` with the phone's own client (`src/lib/supabase.ts`).
@@ -53,7 +55,11 @@ that area reload in place, or are marked stale until they are shown again.
 - **Entry sheets** are built on `src/components/sheet/EntrySheet.tsx`
   (`FigureInput`, `Field`, `SaveButton`, `DangerAction`). Don't build a new
   sheet frame.
-- **Designs** (Nuit, Papier, Bento, Console) shape blocks through
+- **The three pages** read their colours from `pageColors()` at render, never
+  a class: see « The Three Pages » in `DESIGN.md`. A list inside a sheet or a
+  card is wired to the same `usePull` as what holds it.
+- **Designs** (Nuit, Papier, Bento, Console) on the screens behind them still
+  shape blocks through
   `src/theme/design-blocks.ts` and `DesignProvider`. Phone radii don't change
   per design; the web's do. The logo never changes.
 - **Native modules only load where they exist.** The Android widget
@@ -67,6 +73,9 @@ that area reload in place, or are marked stale until they are shown again.
 The phone can't be checked visually on the development machine: the Expo web
 build needs about 4 GB and has crashed the terminal. So:
 
+- draw a component in a browser harness outside the repo (esbuild,
+  `babel-preset-expo`, react-native-web, the data modules stubbed). A drag
+  there ends in a click a phone would have cancelled;
 - check logic with tests in `@finance/core`, and data with a throwaway vitest
   against the local Supabase;
 - say plainly in the merge message and in « Nouveautés » notes that the

@@ -81,11 +81,7 @@ export function SurfaceTabs({ tabs, className }: SurfaceTabsProps) {
   );
 }
 
-/**
- * The Ledger's views: the same record, looked at four ways, as on the web.
- * The calendar first, where the bar's Journal lands (the owner's call,
- * November 2026).
- */
+/** The Ledger's views: the same record, looked at three ways. */
 export const LEDGER_TABS: SurfaceTab[] = [
   { href: "/calendar", labelKey: "nav.ledgerCalendar" },
   { href: "/transactions", labelKey: "nav.ledgerList" },
@@ -96,7 +92,7 @@ export const LEDGER_TABS: SurfaceTab[] = [
 /**
  * Placements' views: the accounts; what they earn, how the money is spread
  * and what it costs; and what the funds are made of. All live inside the
- * tabs, as the Ledger's do, so the tab bar stays on every one.
+ * tabs, as the Ledger's do, so the dock stays on every one.
  */
 export const WALLET_TABS: SurfaceTab[] = [
   { href: "/investments", labelKey: "nav.walletsPositions" },
@@ -104,24 +100,3 @@ export const WALLET_TABS: SurfaceTab[] = [
   { href: "/analysis" as Href, labelKey: "nav.walletsAnalysis" },
   { href: "/look-through" as Href, labelKey: "nav.walletsLookThrough" },
 ];
-
-/**
- * The bar's tab a screen belongs to, by route name: a view of the Ledger
- * or of Placements lights its surface, not nothing. Each view is a hidden
- * route of the tabs navigator, so left to itself the bar lit only the route
- * on screen — and on Liste or Analyse that is no tab at all.
- */
-export function barTabOf(pathname: string): string {
-  const path = pathname.split("?")[0] ?? pathname;
-  if (LEDGER_TABS.some((tab) => String(tab.href) === path)) {
-    return "calendar";
-  }
-  if (WALLET_TABS.some((tab) => String(tab.href) === path)) {
-    return "investments";
-  }
-  if (path === "/" || path === "") {
-    return "index";
-  }
-  // `/property/abc` → `property`, `/planning` → `planning`.
-  return path.split("/")[1] ?? "";
-}

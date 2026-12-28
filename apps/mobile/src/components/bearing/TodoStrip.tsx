@@ -158,9 +158,9 @@ export function TodoStrip({ items }: { items: AttentionItem[] }) {
  * `buildAttention`'s `href`s are web routes from a closed set
  * (`/transactions`, `/transactions?review=inbox`, Le point asked to close,
  * its own two cards, `/recurring`, `/bank`, `/import`). The tabs and the
- * screens answer most of them unchanged; Le point is `index.tsx` here, where
- * the close lives on the momentum card, and its two cards are a little
- * further down this very screen. The review and the close are asked for
+ * screens answer most of them unchanged; the close lives on « Le mois en
+ * détail » (`month.tsx`), and its two cards are a little further down this
+ * very sheet. The review and the close are asked for
  * with a fresh stamp, so each opens even after it was closed once. The
  * « Fiabilité du mois » card's lines lead to the same places.
  */
@@ -177,9 +177,10 @@ export function attentionHref(href: string): Href | null {
   }
   if (href === CLOSE_HREF) {
     return {
-      pathname: "/",
+      pathname: "/month",
       params: { close: "1", at: String(Date.now()) },
-    } as Href;
+      // Cast until the typed-routes list next regenerates with the new file.
+    } as unknown as Href;
   }
   return href as Href;
 }

@@ -7,29 +7,12 @@ import {
   type ReactNode,
 } from "react";
 import { useGlobalSearchParams, useRouter } from "expo-router";
-import { Pressable, StyleSheet, View } from "react-native";
-import { Ionicons } from "@expo/vector-icons";
-import Animated, {
-  useAnimatedStyle,
-  useSharedValue,
-  withTiming,
-} from "react-native-reanimated";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { QuickAddSheet, type AddKind } from "@/components/QuickAddSheet";
 import { useRefreshable } from "@/hooks/useRefreshable";
-import { hapticMedium } from "@/lib/haptics";
 import { getQuickEntryContext, type QuickEntryContext } from "@/lib/queries";
-import { Blur } from "@/components/ui/Blur";
-import { useTabBarHeight } from "@/theme/chrome";
-import { useThemeColors } from "@/theme/useThemeColors";
-import { COLORS, ICON, RADIUS } from "@/theme/tokens";
-import { useDesign } from "@/providers/DesignProvider";
-import { useT } from "@/providers/LocaleProvider";
 import { useOwner } from "@/providers/OwnerProvider";
-import { DURATION } from "@finance/core/motion";
 import type { CategoryType } from "@finance/core/types/database";
-import type { Design } from "@finance/core/designs";
 
 const EMPTY: QuickEntryContext = {
   categories: [],
@@ -57,14 +40,11 @@ interface QuickAddValue {
 
 const QuickAddContext = createContext<QuickAddValue | null>(null);
 
-const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
-
 /**
  * Adding a transaction or a charge from anywhere in the tab stack.
  *
- * Sits above the tabs rather than inside them: the bar already carries six
- * destinations, and the app's primary action should not have to compete with
- * them for a slot — nor should logging a coffee start with choosing a tab.
+ * Sits above the pages rather than inside one: the dock's « + » is on every
+ * one of them, and logging a coffee does not start with choosing a page.
  * Every Add in the app opens this one sheet, so there is a single way in
  * whichever button was pressed.
  */
@@ -124,7 +104,6 @@ export function QuickAddProvider({ children }: { children: ReactNode }) {
   return (
     <QuickAddContext.Provider value={value}>
       {children}
-      {ownerId ? <QuickAddFab /> : null}
       <QuickAddSheet
         open={isOpen || linked}
         onClose={close}
@@ -143,105 +122,4 @@ export function QuickAddProvider({ children }: { children: ReactNode }) {
 /** Null outside the tab stack (auth, onboarding), so callers can no-op. */
 export function useQuickAdd(): QuickAddValue | null {
   return useContext(QuickAddContext);
-}
-
-/** The add button's ground: the accent (`COLORS.primary`), at 72 %. */
-const GOLD_GLASS = "rgba(250,152,66,0.72)";
-/** A lighter edge, so the glass reads as a surface over the content. */
-const GLASS_RIM = "rgba(255,240,210,0.35)";
-
-/**
- * The add button's shape in each design: « Nuit »'s orange glass; a square
- * of ink on « Papier »; a square of the accent on « Console ». « Bento »
- * draws none: its pill carries the add (`DesignTabBar`). Solid outside « Nuit »: there is no
- * lit ground behind them to show through.
- */
-function fabLook(design: Design) {
-  switch (design) {
-    case "papier":
-      return { radius: 4, ground: COLORS.foreground, ink: COLORS.background };
-    case "console":
-      return { radius: 0, ground: COLORS.primary, ink: COLORS.primaryForeground };
-    default:
-      return null;
-  }
-}
-
-function QuickAddFab() {
-  const t = useT();
-  const { design } = useDesign();
-  const look = fabLook(design);
-  const quickAdd = useQuickAdd();
-  const insets = useSafeAreaInsets();
-  const colors = useThemeColors();
-  // Asked for rather than restated: the bar grows with the system text size,
-  // and the copy of its height that used to live here did not, so the button
-  // drifted into the bar at the larger accessibility sizes.
-  const barHeight = useTabBarHeight();
-  const scale = useSharedValue(1);
-  const animatedStyle = useAnimatedStyle(() => ({
-    transform: [{ scale: scale.get() }],
-  }));
-
-  // « Bento »'s pill carries the add in its middle (`DesignTabBar`).
-  if (!quickAdd || quickAdd.isOpen || design === "bento") {
-    return null;
-  }
-
-  return (
-    <View
-      pointerEvents="box-none"
-      style={{
-        position: "absolute",
-        right: 16,
-        // Above the tab bar, docked to the bottom edge.
-        bottom: barHeight + insets.bottom + 16,
-      }}
-    >
-      <AnimatedPressable
-        accessibilityRole="button"
-        accessibilityLabel={t("add.open")}
-        onPressIn={() => {
-          scale.set(withTiming(0.92, { duration: DURATION.press }));
-        }}
-        onPressOut={() => {
-          scale.set(withTiming(1, { duration: DURATION.press }));
-        }}
-        onPress={() => {
-          void hapticMedium();
-          quickAdd.open();
-        }}
-        style={[
-          {
-            height: 56,
-            width: 56,
-            borderRadius: look ? look.radius : RADIUS.pill,
-            alignItems: "center",
-            justifyContent: "center",
-            overflow: "hidden",
-            borderWidth: look ? 0 : StyleSheet.hairlineWidth,
-            borderColor: GLASS_RIM,
-            backgroundColor: look ? look.ground : "transparent",
-          },
-          animatedStyle,
-        ]}
-      >
-        {/* Orange glass: still the one accent control on the screen, but what
-            scrolls under it shows through, frosted, rather than being cut
-            off by a solid disc. */}
-        {look ? null : (
-          <Blur
-            // Its own corners too: Android's blur clips to its own outline.
-            style={[StyleSheet.absoluteFill, { borderRadius: RADIUS.pill }]}
-            overlayColor={GOLD_GLASS}
-          />
-        )}
-        <Ionicons
-          name="add"
-          size={ICON.hero}
-          color={look ? look.ink : colors.primaryForeground}
-        />
-      </AnimatedPressable>
-    </View>
-  );
 }
