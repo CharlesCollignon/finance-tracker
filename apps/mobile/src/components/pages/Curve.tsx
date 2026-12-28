@@ -7,11 +7,12 @@ import { scheduleOnRN } from "react-native-worklets";
 
 import { usePagerGesture } from "@/components/pages/PagerContext";
 import { usePrivacy } from "@/providers/PrivacyProvider";
+import { PAGE } from "@/theme/pages";
 
 /** Room above and below, so a dot at the top or the foot stays round. */
 const PAD_Y = 12;
-/** Room either side, for the dots at the two ends. */
-const PAD_X = 12;
+/** The line starts under the page's words and ends where they may. */
+const PAD_X = PAGE.gutter;
 const STROKE = 4;
 const DOT = 7;
 

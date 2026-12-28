@@ -12,10 +12,10 @@ import {
 import { Ionicons } from "@expo/vector-icons";
 import Svg, { Defs, RadialGradient, Rect, Stop } from "react-native-svg";
 
+import { PrivateAmount } from "@/components/PrivateAmount";
 import { Text } from "@/components/ui/Text";
 import { cn } from "@/lib/cn";
-import { usePrivacy } from "@/providers/PrivacyProvider";
-import { FIGURE_FACE, ICON } from "@/theme/tokens";
+import { FIGURE_FACE, ICON, TRIM, TYPE } from "@/theme/tokens";
 import { useThemeColors } from "@/theme/useThemeColors";
 
 import { withAlpha } from "../add/kind-ink";
@@ -206,6 +206,7 @@ export function FigureInput({
           adjustsFontSizeToFit
           minimumFontScale={0.5}
           style={{
+            ...TRIM,
             fontFamily: FIGURE_FACE,
             fontSize: 68,
             letterSpacing: -1.3,
@@ -275,24 +276,16 @@ export function FigureValue({
   /** Under the caption: a reason, a note. */
   children?: ReactNode;
 }) {
-  // Privacy mode masks a figure that is only shown, as `PrivateAmount` does.
-  const { hidden } = usePrivacy();
   return (
     <View className="items-center gap-1 pb-1 pt-4">
-      <RNText
+      <PrivateAmount
         numberOfLines={1}
         adjustsFontSizeToFit
         minimumFontScale={0.5}
-        style={{
-          fontFamily: FIGURE_FACE,
-          fontSize: 60,
-          letterSpacing: -1.2,
-          color: ink,
-          fontVariant: ["tabular-nums"],
-        }}
+        style={[TYPE.hero, { color: ink }]}
       >
-        {hidden ? "••••••" : value}
-      </RNText>
+        {value}
+      </PrivateAmount>
       {caption ? (
         <Text variant="muted" className="px-4 text-center text-[13px]">
           {caption}

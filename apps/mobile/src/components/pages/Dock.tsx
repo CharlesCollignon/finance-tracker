@@ -194,8 +194,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    paddingLeft: PAGE.gutter,
-    paddingRight: 20,
+    paddingHorizontal: PAGE.gutter,
   },
   name: { height: 64, justifyContent: "center" },
   mark: {

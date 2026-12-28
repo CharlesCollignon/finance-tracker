@@ -1,9 +1,11 @@
+import { Fragment, type ReactNode } from "react";
 import {
   Text as RNText,
   type TextProps as RNTextProps,
   type TextStyle,
 } from "react-native";
 
+import { blurStyle, MASK, MASK_FIGURE } from "@/lib/blur-text";
 import { cn } from "@/lib/cn";
 import {
   hasTextColor,
@@ -71,6 +73,7 @@ export function Text({
   style,
   numberOfLines,
   adjustsFontSizeToFit,
+  children,
   ...props
 }: TextProps) {
   // A colour on the call site must win over the variant's; NativeWind would
@@ -84,21 +87,56 @@ export function Text({
   // wraps ("1 281,84 / €"), unless the call site asks for something else.
   const display = variant === "hero" || variant === "figure";
 
+  const own = [
+    TRIM,
+    VARIANT_STYLE[variant],
+    // `tabular-nums` as a class only reaches the web; native reads this.
+    /(^|\s)tabular-nums(\s|$)/.test(classes) ? TABULAR : undefined,
+    sansWeightFace(classes),
+    style,
+  ];
+
   return (
     <RNText
       className={classes}
-      style={[
-        TRIM,
-        VARIANT_STYLE[variant],
-        // `tabular-nums` as a class only reaches the web; native reads this.
-        /(^|\s)tabular-nums(\s|$)/.test(classes) ? TABULAR : undefined,
-        sansWeightFace(classes),
-        style,
-      ]}
+      style={own}
       numberOfLines={numberOfLines ?? (display ? 1 : undefined)}
       adjustsFontSizeToFit={adjustsFontSizeToFit ?? display}
       minimumFontScale={display ? 0.6 : undefined}
       {...props}
-    />
+    >
+      {hasMask(children)
+        ? blurMasks(children, blurStyle(classes, own))
+        : children}
+    </RNText>
   );
+}
+
+/** Whether a sentence holds a hidden amount (`MASK`). */
+function hasMask(children: ReactNode): boolean {
+  return Array.isArray(children)
+    ? children.some(hasMask)
+    : typeof children === "string" && children.includes(MASK);
+}
+
+/** The same sentence, its hidden amounts drawn out of focus. */
+function blurMasks(children: ReactNode, style: TextStyle): ReactNode {
+  if (Array.isArray(children)) {
+    return children.map((child: ReactNode, index) => (
+      <Fragment key={index}>{blurMasks(child, style)}</Fragment>
+    ));
+  }
+  if (typeof children !== "string" || !children.includes(MASK)) {
+    return children;
+  }
+  return children.split(MASK).map((words, index) => (
+    <Fragment key={index}>
+      {index > 0 ? (
+        <RNText style={style} accessibilityLabel={MASK}>
+          {MASK_FIGURE}
+        </RNText>
+      ) : null}
+      {words}
+    </Fragment>
+  ));
 }

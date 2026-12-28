@@ -225,9 +225,7 @@ function KeptRing({
           animatedProps={animatedProps}
         />
       </Svg>
-      <Text className="font-sans tabular-nums text-xs font-semibold">
-        {hidden ? "••" : label}
-      </Text>
+      <PrivateAmount className="text-xs font-semibold">{label}</PrivateAmount>
     </View>
   );
 }

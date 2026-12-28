@@ -24,6 +24,7 @@ import { DURATION, EASE_STANDARD } from "@finance/core/motion";
 import type { DayOutflows, MonthBalancePoint } from "@finance/core/month-balance";
 
 import { Text } from "@/components/ui/Text";
+import { MASK } from "@/lib/blur-text";
 import { useLocale, useT } from "@/providers/LocaleProvider";
 import { usePrivacy } from "@/providers/PrivacyProvider";
 import { useThemeColors } from "@/theme/useThemeColors";
@@ -341,7 +342,7 @@ export function BalanceCurve({
           <Readout
             left={geometry.x(active)}
             width={width}
-            value={hidden ? "••••••" : format(shown.value)}
+            value={hidden ? MASK : format(shown.value)}
             date={`${formatShortDate(shown.date, locale)}${
               shown.planned ? ` · ${t("ledger.planned")}` : ""
             }`}

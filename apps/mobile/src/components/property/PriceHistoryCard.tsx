@@ -9,6 +9,7 @@ import { HistoryLine } from "@/components/charts/HistoryLine";
 import { PrivateAmount } from "@/components/PrivateAmount";
 import { Card } from "@/components/ui/Card";
 import { Text } from "@/components/ui/Text";
+import { MASK } from "@/lib/blur-text";
 import { useFormatCurrency } from "@/providers/CurrencyProvider";
 import { useLocale, useT } from "@/providers/LocaleProvider";
 import { usePrivacy } from "@/providers/PrivacyProvider";
@@ -67,7 +68,7 @@ export function PriceHistoryCard({ history }: { history: PriceHistory }) {
           label={`${t("property.historyChartLabel")} · ${t("property.historySince", {
             quarter: quarterLabel(first.quarter, locale),
           })} ${change}`}
-          format={(value) => (hidden ? "••••" : format(value))}
+          format={(value) => (hidden ? MASK : format(value))}
         />
         <View className="mt-1 flex-row justify-between" style={{ paddingLeft: 62, paddingRight: 7 }}>
           <Text variant="micro">{quarterLabel(first.quarter, locale)}</Text>

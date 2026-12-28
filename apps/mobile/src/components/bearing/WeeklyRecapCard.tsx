@@ -12,13 +12,11 @@ import { Text } from "@/components/ui/Text";
 import { dismissWeeklyRecap } from "@/lib/mutations";
 import { useFormatCurrency } from "@/providers/CurrencyProvider";
 import { useLocale, useT } from "@/providers/LocaleProvider";
+import { MASK } from "@/lib/blur-text";
 import { usePrivacy } from "@/providers/PrivacyProvider";
 import { ICON } from "@/theme/tokens";
 import { useThemeColors } from "@/theme/useThemeColors";
 import { FADE_IN, FADE_OUT } from "@/components/motion/fade";
-
-/** The mask `PrivateAmount` shows, here inside a sentence. */
-const MASK = "••••••";
 
 /**
  * Monday's recap, as a card on Le point: the push opened, in the same

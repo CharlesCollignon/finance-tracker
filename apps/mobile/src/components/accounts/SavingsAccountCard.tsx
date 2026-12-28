@@ -22,6 +22,7 @@ import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { ConfirmSheet } from "@/components/ui/ConfirmSheet";
 import { Text } from "@/components/ui/Text";
+import { MASK } from "@/lib/blur-text";
 import {
   removeSavingsAccount,
   unlinkSavingsAccount,
@@ -73,7 +74,7 @@ export function SavingsAccountCard({
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const money = (value: number) => (hidden ? "••••••" : formatEuro(value));
+  const money = (value: number) => (hidden ? MASK : formatEuro(value));
 
   function open(next: Editing) {
     setError(null);

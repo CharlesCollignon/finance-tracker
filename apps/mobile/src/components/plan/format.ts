@@ -3,18 +3,17 @@ import { useCallback } from "react";
 import { formatMonthLabel, formatPercent } from "@finance/core/constants";
 import { INTL_LOCALES, type Locale } from "@finance/core/i18n/locale";
 
+import { MASK } from "@/lib/blur-text";
 import { useFormatCurrency } from "@/providers/CurrencyProvider";
 import { usePrivacy } from "@/providers/PrivacyProvider";
 
-/** What an amount reads as under the privacy blur. */
-export const MASK = "••••••";
 
 /**
  * Amounts as the Plan shows them: whole euros, because these are estimates
  * and the cents of a figure twenty years out are noise.
  *
- * `whole` is for `AnimatedAmount` and `PrivateAmount`, which mask on their
- * own; `shown` is for an amount inside a sentence, which nothing else would.
+ * `whole` is for `AnimatedAmount` and `PrivateAmount`, which blur on their
+ * own; `shown` is for an amount inside a sentence, which `Text` then blurs.
  */
 export function usePlanMoney() {
   const format = useFormatCurrency();
