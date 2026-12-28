@@ -48,9 +48,9 @@ export function HeadSegments({
           style={{
             flexGrow: 1,
             flexShrink: 1,
-            // Equal parts, until there are too many for that: then each
-            // takes what its word needs, and shares what is left.
-            flexBasis: segments.length > 3 ? "auto" : 0,
+            // What its word needs, and an equal share of what is left: in
+            // equal parts, the longest word alone came out smaller.
+            flexBasis: "auto",
             minHeight: 44,
             paddingHorizontal: 6,
             borderRadius: 22,

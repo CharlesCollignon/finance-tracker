@@ -464,9 +464,11 @@ export function WealthPage({ width, height, top, active, onCover }: PageProps) {
                   ),
                 ),
         })
-      : account?.amount == null
-        ? t("mix.withoutAccount")
-        : t("mix.withAccount", { amount: shown(account.amount) });
+      : joint && cards.length === 0
+        ? t("mix.jointWealth")
+        : account?.amount == null
+          ? t("mix.withoutAccount")
+          : t("mix.withAccount", { amount: shown(account.amount) });
   const spoken = [
     `${shown(then?.total ?? past.at(-1)?.total ?? 0)}. ${line}`,
     ...cards.map((card) => `${t(`mix.${card.id}`)} ${hidden ? MASK : card.amount}`),
@@ -501,31 +503,34 @@ export function WealthPage({ width, height, top, active, onCover }: PageProps) {
             label={t("mix.startWealth")}
             onPress={() => setAdding(true)}
           />
+        ) : cards.length === 0 && ready && tracksProperty ? (
+          // Together, a home is all there is to hold here.
+          <PageAction label={t("property.add")} onPress={to("/property")} />
         ) : ready ? (
           <>
             {offers ? (
-            <View
-              style={{
-                height: OFFERS_HEIGHT,
-                paddingHorizontal: PAGE.gutter,
-                flexDirection: "row",
-                alignItems: "flex-start",
-                gap: 8,
-              }}
-            >
-              <PagePill
-                label={t("mix.startWealth")}
-                surface={colors.wealth}
-                onPress={() => setAdding(true)}
-              />
-              {tracksProperty && properties.length === 0 ? (
+              <View
+                style={{
+                  height: OFFERS_HEIGHT,
+                  paddingHorizontal: PAGE.gutter,
+                  flexDirection: "row",
+                  alignItems: "flex-start",
+                  gap: 8,
+                }}
+              >
                 <PagePill
-                  label={t("property.add")}
+                  label={t("mix.startWealth")}
                   surface={colors.wealth}
-                  onPress={to("/property")}
+                  onPress={() => setAdding(true)}
                 />
-              ) : null}
-            </View>
+                {tracksProperty && properties.length === 0 ? (
+                  <PagePill
+                    label={t("property.add")}
+                    surface={colors.wealth}
+                    onPress={to("/property")}
+                  />
+                ) : null}
+              </View>
             ) : null}
             {past.length > 1 && graphHeight > 0 ? (
               <Animated.View entering={reduce ? undefined : FADE_IN}>

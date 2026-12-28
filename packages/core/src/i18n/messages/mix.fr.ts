@@ -62,6 +62,7 @@ export const mixFr: typeof mixEn = {
   investments: "Placements",
   property: "Immobilier",
   startWealth: "Ajouter un compte",
+  jointWealth: "Un bien que vous tenez à deux s'affichera ici",
   wealthOn: "{date}, estimé hors compte courant",
   wealthCurve: "Le patrimoine au fil des mois",
   partCurve: "{name} au fil des mois",

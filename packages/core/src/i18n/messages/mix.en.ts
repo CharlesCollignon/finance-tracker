@@ -69,6 +69,7 @@ export const mixEn = {
   investments: "Investments",
   property: "Property",
   startWealth: "Add an account",
+  jointWealth: "A home you own together will show here",
   /** Under the finger: a past month, worked back from today. */
   wealthOn: "{date}, an estimate, current account aside",
   wealthCurve: "Your wealth over the months",

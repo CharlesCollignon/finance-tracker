@@ -248,16 +248,20 @@ export default function AskScreen() {
     void reloadSide();
   }
 
-  // The latest message in view as it lands, and as the answer grows.
+  const empty = shown.length === 0 && !liveShown;
+
+  // The latest message in view as it lands, and as the answer grows. With
+  // none yet, what the screen is for is read from its top.
   useEffect(() => {
+    if (empty) {
+      return;
+    }
     const timer = setTimeout(
       () => scroll.current?.scrollToEnd({ animated: true }),
       60,
     );
     return () => clearTimeout(timer);
-  }, [messages, live?.steps.length, live?.text.length]);
-
-  const empty = shown.length === 0 && !liveShown;
+  }, [empty, messages, live?.steps.length, live?.text.length]);
 
   const conversations = side?.conversations ?? [];
   const offline = (!side && sideError) || (currentId && messagesError);

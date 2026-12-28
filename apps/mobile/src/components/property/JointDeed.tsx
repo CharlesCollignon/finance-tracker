@@ -22,6 +22,11 @@ export interface JointDeedView {
   partnerName: string;
 }
 
+/** A disc as large as the part it stands for, with room for its initial. */
+function discSize(part: number): number {
+  return Math.round(36 + part * 20);
+}
+
 /**
  * « Parts de l'acte », on a home the space owns (6c): who owns what of it,
  * two discs sized by their part, and each partner's net worth counting
@@ -58,6 +63,7 @@ export function JointDeed({
     { name: deed.selfName, part: deed.mine, mine: true },
     { name: deed.partnerName, part: 1 - deed.mine, mine: false },
   ];
+  const widest = Math.max(...people.map((person) => discSize(person.part)));
 
   return (
     <Section
@@ -73,34 +79,39 @@ export function JointDeed({
     >
       <View className="flex-row flex-wrap items-center gap-x-8 gap-y-3">
         {people.map((person, index) => {
-          const size = Math.round(36 + person.part * 20);
+          const size = discSize(person.part);
           return (
             <Animated.View
               key={`${index}-${person.name}`}
               entering={FADE_IN}
               className="flex-row items-center gap-3"
             >
+              {/* As wide for both: the names stay in one column. */}
               <View
                 importantForAccessibility="no"
-                style={{
-                  width: size,
-                  height: size,
-                  borderRadius: size / 2,
-                  alignItems: "center",
-                  justifyContent: "center",
-                  backgroundColor: person.mine
-                    ? colors.foreground
-                    : colors.muted,
-                }}
+                style={{ width: widest, alignItems: "center" }}
               >
-                <Text
-                  className="font-sans text-sm font-semibold"
+                <View
                   style={{
-                    color: person.mine ? colors.background : colors.foreground,
+                    width: size,
+                    height: size,
+                    borderRadius: size / 2,
+                    alignItems: "center",
+                    justifyContent: "center",
+                    backgroundColor: person.mine
+                      ? colors.foreground
+                      : colors.muted,
                   }}
                 >
-                  {(person.name.trim()[0] ?? "?").toUpperCase()}
-                </Text>
+                  <Text
+                    className="font-sans text-sm font-semibold"
+                    style={{
+                      color: person.mine ? colors.background : colors.foreground,
+                    }}
+                  >
+                    {(person.name.trim()[0] ?? "?").toUpperCase()}
+                  </Text>
+                </View>
               </View>
               <View>
                 <Text className="font-semibold">{percent(person.part)}</Text>

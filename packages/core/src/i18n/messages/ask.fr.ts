@@ -42,7 +42,7 @@ export const askFr: typeof askEn = {
   suggest2: "Comment se compare ce mois-ci au précédent\u00A0?",
   suggest3: "Quels abonnements pourrais-je supprimer\u00A0?",
   suggest4:
-    "Et si je remboursais 10 000\u00A0€ de mon prêt par anticipation\u00A0?",
+    "Et si je remboursais 10\u00A0000\u00A0€ de mon prêt par anticipation\u00A0?",
   openFromRead: "Poser une question",
   history: "Vos conversations",
   historyEmpty: "Aucune conversation pour l'instant.",
