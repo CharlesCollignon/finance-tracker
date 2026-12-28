@@ -124,7 +124,7 @@ function ReadLines({
       <AnimatePresence initial={false}>
         {open ? (
           <m.div id={listId} {...FADE_HEIGHT} className="overflow-hidden">
-            <ul className="flex max-h-80 flex-col divide-y divide-border overflow-y-auto rounded-control border border-border text-sm">
+            <ul className="flex max-h-80 flex-col overflow-y-auto rounded-control text-sm bg-muted/50">
               {shown.map((line) => {
                 const out = block.signUnknown
                   ? direction === "out"
@@ -244,7 +244,7 @@ export function StatementBlockCard({
   return (
     <m.section
       {...FADE}
-      className="flex flex-col gap-5 rounded-card border border-border bg-card p-6"
+      className="flex flex-col gap-5 rounded-card bg-card p-6"
     >
       <header className="flex items-start gap-3">
         <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-muted">
@@ -375,7 +375,7 @@ export function StatementBlockCard({
                       account: { ...choice.account, label: event.target.value },
                     })
                   }
-                  className="min-h-11 rounded-control border border-border bg-background px-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:max-w-sm"
+                  className="min-h-11 rounded-control bg-background px-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:max-w-sm"
                 />
               </label>
               <div className="flex flex-col gap-2">

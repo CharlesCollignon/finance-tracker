@@ -66,7 +66,7 @@ export function FindingRow({
       aria-expanded={open}
       aria-controls={panelId}
       className={cn(
-        "flex w-full items-baseline gap-3 border-b border-border py-2.5",
+        "flex w-full items-baseline gap-3 py-2.5",
         // A wash rather than a colour on the words. The row's name is already
         // set in the foreground, so tinting it gold was the only way the old
         // hover showed at all — and the List Rows rule in DESIGN.md wants the

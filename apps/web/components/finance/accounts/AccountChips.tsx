@@ -329,7 +329,7 @@ export function AccountChips({
                   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                   active
                     ? "border-foreground bg-foreground text-background"
-                    : "border-border text-muted-foreground hover:text-foreground",
+                    : "border-transparent text-muted-foreground hover:text-foreground bg-muted/60",
                   lifted === id &&
                     "relative z-10 scale-105 cursor-grabbing ring-2 ring-primary",
                 )}

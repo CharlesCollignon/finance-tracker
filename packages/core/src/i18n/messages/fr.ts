@@ -1150,7 +1150,6 @@ export const fr: Messages = {
 
   inbox: {
     fromYourBank: "De votre banque",
-    review: "À vérifier",
     needsCategory: "Attend une catégorie",
     nothingWaiting: "Rien en attente",
     fetching: "Récupération…",
@@ -2922,10 +2921,7 @@ export const fr: Messages = {
   },
 
   refresh: {
-    reloadEverything: "Tout recharger",
     askingBank: "Interrogation de votre banque…",
-    lastChecked: "Actualiser — dernière vérification {age}",
-    askBank: "Demander à votre banque s'il y a du nouveau",
     unreachable: "Impossible de joindre votre banque pour le moment.",
     coolingDown:
       "Votre banque vient d'être interrogée — réessayez dans {seconds}\u00A0s.",

@@ -1489,7 +1489,6 @@ export const en = {
    */
   inbox: {
     fromYourBank: "From your bank",
-    review: "Review",
     needsCategory: "Needs a category",
     nothingWaiting: "Nothing waiting",
     fetching: "Fetching…",
@@ -3754,10 +3753,7 @@ export const en = {
    * how old the figures are beside them.
    */
   refresh: {
-    reloadEverything: "Reload everything",
     askingBank: "Asking your bank…",
-    lastChecked: "Refresh — last checked {age}",
-    askBank: "Ask your bank for anything new",
     unreachable: "Could not reach your bank just now.",
     coolingDown: "Your bank was asked moments ago — try again in {seconds}s.",
     allowanceSpent:

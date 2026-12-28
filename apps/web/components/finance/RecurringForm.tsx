@@ -515,7 +515,7 @@ function RecurringFormBody({
                   "rounded-full border px-3 py-2 text-sm font-medium",
                   effectivePricingType === value
                     ? "border-foreground bg-secondary text-foreground"
-                    : "border-border hover:bg-accent",
+                    : "border-transparent hover:bg-accent bg-muted/60",
                 )}
               >
                 {value === "fixed"
@@ -562,11 +562,7 @@ function RecurringFormBody({
               onChange={(event) => setShareCount(event.target.value)}
             />
           </div>
-          <div
-            className={cn(
-              "rounded-control border border-border bg-muted/20 p-3 text-sm",
-            )}
-          >
+          <div className={cn("rounded-control bg-muted/20 p-3 text-sm")}>
             <p className="font-medium">{t("recurring.estimatedAmount")}</p>
             {estimateLoading && (
               <p className="mt-1 text-muted-foreground">
@@ -597,7 +593,7 @@ function RecurringFormBody({
           </div>
         </>
       ) : appsTransfer && template ? (
-        <div className="rounded-control border border-border bg-muted/20 p-3 text-sm">
+        <div className="rounded-control bg-muted/20 p-3 text-sm">
           {/* With no DCA in the month it covers, the figure it had stands. */}
           <input type="hidden" name="amount" value={template.amount} />
           <p className="privacy-sensitive text-base font-semibold tabular-nums">
@@ -681,7 +677,7 @@ function RecurringFormBody({
             </div>
           )}
           {supportsShares && !isCryptoCategory && (
-            <div className="flex flex-col gap-2 rounded-control border border-border bg-muted/20 p-3">
+            <div className="flex flex-col gap-2 rounded-control bg-muted/20 p-3">
               <FormLabel className={SHEET_LABEL}>
                 {t("recurring.trackedFund")}
               </FormLabel>
@@ -714,7 +710,7 @@ function RecurringFormBody({
                 name="instrumentName"
                 value={BITCOIN_INSTRUMENT.name}
               />
-              <div className="rounded-control border border-border bg-muted/20 p-3 text-sm">
+              <div className="rounded-control bg-muted/20 p-3 text-sm">
                 <p className="font-medium">{t("recurring.bitcoinTitle")}</p>
                 <p className="mt-1 text-xs text-muted-foreground">
                   {t("recurring.bitcoinNote")}
@@ -771,7 +767,7 @@ function RecurringFormBody({
                 "rounded-full border px-3 py-2 text-sm font-medium",
                 recurrence === value
                   ? "border-foreground bg-secondary text-foreground"
-                  : "border-border hover:bg-accent",
+                  : "border-transparent hover:bg-accent bg-muted/60",
               )}
             >
               {t(`recurring.${value}`)}
@@ -844,7 +840,7 @@ function RecurringFormBody({
                           "rounded-full border px-2 py-2 text-sm font-medium",
                           on
                             ? "border-foreground bg-secondary text-foreground"
-                            : "border-border text-muted-foreground hover:bg-accent",
+                            : "border-transparent text-muted-foreground hover:bg-accent bg-muted/60",
                         )}
                       >
                         {monthShort(month, locale)}
@@ -1030,7 +1026,7 @@ function RecurringFormBody({
       />
 
       {template && (
-        <div className="mt-2 border-t border-border pt-4">
+        <div className="mt-2 pt-4">
           <SheetDanger
             label={t("recurring.deleteItem")}
             explanation={t("recurring.deleteExplanation")}
@@ -1086,7 +1082,7 @@ function ChoiceGroup({
               "has-[:focus-visible]:ring-offset-2 has-[:focus-visible]:ring-offset-background",
               value === option.value
                 ? "border-foreground bg-secondary"
-                : "border-border hover:bg-muted",
+                : "border-transparent hover:bg-muted bg-muted/60",
             )}
           >
             <input

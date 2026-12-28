@@ -209,7 +209,7 @@ function RecurringItemRow({
               "transition-colors duration-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
               funded
                 ? "border-transparent bg-foreground/10 text-foreground"
-                : "border-dashed border-border text-muted-foreground hover:text-foreground",
+                : "border-dashed border-hairline-strong text-muted-foreground hover:text-foreground",
             )}
           >
             {/* Keyed by the answer, so each press lands with a pop. */}
@@ -292,7 +292,7 @@ function GroupList({
   }
 
   return (
-    <ul className="flex flex-col divide-y divide-border">
+    <ul className="flex flex-col">
       {items.map((template) => (
         <RecurringItemRow
           key={template.id}
@@ -338,7 +338,7 @@ function GroupCard({
   const formatEuro = useFormatCurrency();
 
   return (
-    <section className="flex min-w-0 flex-col gap-3 rounded-card p-card border border-border bg-card">
+    <section className="flex min-w-0 flex-col gap-3 rounded-card p-card bg-card">
       <div className="flex items-baseline justify-between gap-3">
         <h2 className="text-sm font-medium">{label}</h2>
         {monthly > 0 ? (
@@ -380,7 +380,7 @@ function BrokerTransferHeader({
   const t = useT();
   const formatEuro = useFormatCurrency();
   return (
-    <div className="flex items-center justify-between gap-3 rounded-control border border-border bg-muted/20 px-3 py-2">
+    <div className="flex items-center justify-between gap-3 rounded-control bg-muted/20 px-3 py-2">
       <div className="min-w-0">
         <p className="text-sm font-medium">{t("dcaTransfer.headerTitle")}</p>
         <p className="text-xs text-muted-foreground">
@@ -422,7 +422,7 @@ function ColumnAdd({
       aria-label={addLabel}
       title={addLabel}
       className={cn(
-        "group/add flex h-9 w-full items-center justify-center rounded-card border border-dashed border-border text-muted-foreground",
+        "group/add flex h-9 w-full items-center justify-center rounded-card text-muted-foreground bg-muted/60",
         "transition-[background-color,border-color,color,transform] duration-hover ease-out",
         "hover:border-solid hover:border-foreground/30 hover:bg-card hover:text-foreground active:scale-[0.99]",
         "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
@@ -473,7 +473,7 @@ function WhereItGoes({ rollup }: { rollup: RecurringRollup }) {
   };
 
   return (
-    <section className="flex flex-col gap-4 rounded-card border border-border bg-card px-5 py-6">
+    <section className="flex flex-col gap-4 rounded-card bg-card px-5 py-6">
       <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
         <div className="flex flex-col gap-2">
           <h2 className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
@@ -748,7 +748,7 @@ export function RecurringView({
                         "transition-colors duration-hover",
                         activeTab === type
                           ? "border-foreground bg-foreground text-background"
-                          : "border-border text-muted-foreground hover:text-foreground",
+                          : "border-transparent text-muted-foreground hover:text-foreground bg-muted/60",
                       )}
                     >
                       {label}

@@ -50,7 +50,7 @@ const RHYTHM_KEY = {
 } as const;
 
 const FIELD =
-  "min-h-11 w-full rounded-2xl border border-border bg-foreground/5 px-3.5 text-base text-foreground placeholder:text-muted-foreground focus:outline-none";
+  "min-h-11 w-full rounded-2xl bg-foreground/5 px-3.5 text-base text-foreground placeholder:text-muted-foreground focus:outline-none";
 
 /* ---------------------------------------------------------------------- */
 
@@ -212,10 +212,7 @@ export function NotePanel({
       ) : null}
       <ul className="mt-1">
         {suggestions.map((rule) => (
-          <li
-            key={rule.key}
-            className="border-t border-border first:border-t-0"
-          >
+          <li key={rule.key}>
             <button
               type="button"
               aria-label={t("formPickers.useSuggestion", {
@@ -655,7 +652,7 @@ function ToggleRow({
   children?: React.ReactNode;
 }) {
   return (
-    <div className="border-t border-border py-3">
+    <div className="py-3">
       <div className="flex items-start gap-3">
         <div className="min-w-0 flex-1">
           <p className="font-medium">{title}</p>

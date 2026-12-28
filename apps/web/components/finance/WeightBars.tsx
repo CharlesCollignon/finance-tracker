@@ -147,10 +147,7 @@ export function WeightBars({
           </button>
 
           {open ? (
-            <ul
-              id={restId}
-              className="flex flex-col gap-2 border-t border-border pt-2"
-            >
+            <ul id={restId} className="flex flex-col gap-2 pt-2">
               {rest.map((row) => (
                 <Row key={row.id} row={row} largest={largest} />
               ))}

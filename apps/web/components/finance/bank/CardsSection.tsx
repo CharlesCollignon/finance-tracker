@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/Button";
 import { OptionPicker } from "@/components/ui/Picker";
 import { useToast } from "@/components/layout/ToastProvider";
 import { answerCardAction } from "@/lib/actions/bank";
-import { GLASS_CARD } from "@/lib/glass";
+import { CARD_GROUND } from "@/lib/surface";
 import { cn } from "@/lib/utils";
 import { useT } from "@/lib/locale-context";
 
@@ -27,7 +27,7 @@ export function CardsSection({ cards }: { cards: CardRow[] }) {
     <section
       id="cards"
       className={cn(
-        GLASS_CARD,
+        CARD_GROUND,
         "mt-4 flex scroll-mt-24 flex-col gap-4 rounded-card p-card md:mt-5",
       )}
     >
@@ -35,7 +35,7 @@ export function CardsSection({ cards }: { cards: CardRow[] }) {
         <h2 className="text-base font-semibold">{t("cards.heading")}</h2>
         <p className="text-sm text-muted-foreground">{t("cards.body")}</p>
       </div>
-      <ul className="flex flex-col divide-y divide-border">
+      <ul className="flex flex-col">
         {cards.map((card) => (
           <CardItem key={card.key} card={card} />
         ))}

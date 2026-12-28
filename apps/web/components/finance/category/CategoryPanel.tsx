@@ -74,7 +74,7 @@ export function CategoryPanel({
   return (
     <section
       id={id}
-      className="fade-in mt-2 flex flex-col gap-4 rounded-card p-card border border-hairline-strong"
+      className="fade-in mt-2 flex flex-col gap-4 rounded-card p-card bg-muted/50"
     >
       <header className="flex items-start justify-between gap-3">
         <div className="flex flex-col gap-0.5">
@@ -137,7 +137,7 @@ export function CategoryPanel({
             {behind.map((entry) => (
               <li
                 key={entry.id}
-                className="flex items-baseline justify-between gap-3 border-b border-border py-1.5 text-sm last:border-0"
+                className="flex items-baseline justify-between gap-3 py-1.5 text-sm"
               >
                 <span className="min-w-0 truncate">
                   {entry.note ?? entry.occurredOn}

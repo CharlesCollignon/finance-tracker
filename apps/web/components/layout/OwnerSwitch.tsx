@@ -17,7 +17,7 @@ const loadMotionFeatures = () =>
 const THUMB_SPRING = { type: "spring", stiffness: 520, damping: 38 } as const;
 
 /** Whether this screen draws the switch: someone in a space, on a shared screen. */
-export function useOwnerSwitchShown(): boolean {
+function useOwnerSwitchShown(): boolean {
   const space = useSpace();
   const pathname = usePathname();
   return space !== null && isSharedPath(pathname);
@@ -83,8 +83,8 @@ export function OwnerSwitch({ className }: { className?: string }) {
           aria-label={t("space.switchLabel")}
           aria-busy={pending || undefined}
           className={cn(
-            "flex items-center rounded-full border bg-muted/50 p-0.5",
-            "text-xs font-medium",
+            "flex min-w-0 items-center rounded-full bg-secondary p-1",
+            "text-sm font-semibold",
             className,
           )}
         >
@@ -99,7 +99,7 @@ export function OwnerSwitch({ className }: { className?: string }) {
                 aria-label={option.aria}
                 onClick={() => choose(option.joint)}
                 className={cn(
-                  "relative isolate flex h-7 items-center gap-1.5 rounded-full px-3",
+                  "relative isolate flex h-9 min-w-0 items-center gap-1.5 rounded-full px-3.5",
                   "transition-colors duration-hover",
                   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                   selected
@@ -112,7 +112,7 @@ export function OwnerSwitch({ className }: { className?: string }) {
                     layoutId={`owner-thumb-${thumbId}`}
                     aria-hidden
                     transition={THUMB_SPRING}
-                    className="absolute inset-0 -z-10 rounded-full bg-background ring-1 ring-border"
+                    className="absolute inset-0 -z-10 rounded-full bg-background"
                   />
                 ) : null}
                 {option.label}
@@ -150,27 +150,5 @@ function Initials({ names, together }: { names: string[]; together: boolean }) {
         </m.span>
       ))}
     </span>
-  );
-}
-
-/**
- * The page title in the phone's header band, or the switch in its place on
- * a shared screen: the bar below already names the screen, and the band
- * has no room for both.
- */
-export function HeaderTitle({ children }: { children: ReactNode }) {
-  const shown = useOwnerSwitchShown();
-  return (
-    <>
-      <h1
-        className={cn(
-          "truncate font-head text-lg leading-none md:sr-only",
-          shown && "sr-only",
-        )}
-      >
-        {children}
-      </h1>
-      {shown ? <OwnerSwitch className="md:hidden" /> : null}
-    </>
   );
 }

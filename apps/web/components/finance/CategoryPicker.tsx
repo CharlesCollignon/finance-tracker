@@ -223,7 +223,7 @@ export function CategoryPicker({
                 "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                 group.type === activeType
                   ? "border-foreground bg-foreground text-background"
-                  : "border-border text-muted-foreground hover:text-foreground",
+                  : "border-transparent text-muted-foreground hover:text-foreground bg-muted/60",
               )}
             >
               {group.label}

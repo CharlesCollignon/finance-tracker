@@ -91,7 +91,7 @@ export function DcaStrip({
   }
 
   return (
-    <div className="rounded-control border border-border bg-muted/20">
+    <div className="rounded-control bg-muted/20">
       <button
         type="button"
         onClick={() => setOpen((current) => !current)}
@@ -196,7 +196,7 @@ export function DcaStrip({
       </button>
 
       {unfolded ? (
-        <div className="flex flex-col gap-2.5 border-t border-border px-3 py-3 text-xs">
+        <div className="flex flex-col gap-2.5 px-3 py-3 text-xs">
           <p className="privacy-sensitive text-muted-foreground">
             {describeDcaNeed(dca.need, t, locale)}
           </p>
@@ -209,7 +209,7 @@ export function DcaStrip({
           ) : null}
 
           {asking ? (
-            <div className="flex flex-col gap-2 rounded-control border border-border bg-background/40 p-2.5 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex flex-col gap-2 rounded-control bg-background/40 p-2.5 sm:flex-row sm:items-center sm:justify-between">
               <p className="text-sm">
                 {t("dcaTransfer.bankSaw", {
                   date: formatShortDate(proposal.actualOn, locale),

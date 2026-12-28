@@ -16,8 +16,7 @@ export const buttonVariants = cva(
         default:
           "border border-primary-rim bg-primary text-primary-foreground hover:bg-primary-hover",
         secondary: "bg-secondary text-secondary-foreground hover:bg-muted",
-        outline:
-          "bg-transparent border border-border text-foreground hover:bg-muted",
+        outline: "bg-secondary/60 text-foreground hover:bg-secondary",
         link: "bg-transparent text-foreground underline-offset-4 hover:underline",
         ghost: "bg-transparent text-foreground hover:bg-muted",
         pill: "group rounded-full border border-primary-rim bg-primary text-primary-foreground hover:bg-primary-hover",

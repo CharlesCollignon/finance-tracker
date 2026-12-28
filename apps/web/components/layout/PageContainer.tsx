@@ -6,6 +6,10 @@ interface PageContainerProps {
   className?: string;
 }
 
+/** The column every screen behind a page is set in, its head and its body. */
+export const PAGE_WIDTH =
+  "mx-auto w-full min-w-0 max-w-[84rem] px-4 md:px-6 lg:px-10";
+
 /**
  * Note for anyone adding a slot prop to a page.
  *
@@ -19,14 +23,7 @@ interface PageContainerProps {
  */
 export function PageContainer({ children, className }: PageContainerProps) {
   return (
-    <div
-      className={cn(
-        // Kept in step with SHELL_HEADER_INNER_CLASS — see the note there.
-        "mx-auto w-full min-w-0 max-w-lg md:max-w-3xl lg:max-w-5xl xl:max-w-6xl",
-        "px-4 py-4 md:px-6 md:py-6",
-        className,
-      )}
-    >
+    <div className={cn(PAGE_WIDTH, "pb-10 pt-3 md:pb-14 md:pt-5", className)}>
       {children}
     </div>
   );

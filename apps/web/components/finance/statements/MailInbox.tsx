@@ -75,7 +75,7 @@ export function MailWaiting({
         <EnvelopeSimpleOpen size={ICON.md} aria-hidden className="text-primary" />
         {t("statements.mailWaitingTitle")}
       </h2>
-      <ul className="flex flex-col divide-y divide-border">
+      <ul className="flex flex-col">
         <AnimatePresence initial={false}>
           {items.map((item) => {
             const bank = item.bank && isBankId(item.bank) ? BANK_NAMES[item.bank] : null;
@@ -255,7 +255,7 @@ export function MailInbox({
           <div className="flex flex-col gap-2">
             <p className="text-sm font-medium">{t("statements.mailAddress")}</p>
             <div className="flex flex-wrap items-center gap-2">
-              <code className="min-w-0 break-all rounded-control border border-border bg-background px-3 py-2 font-mono text-sm">
+              <code className="min-w-0 break-all rounded-control bg-background px-3 py-2 font-mono text-sm">
                 {view.address}
               </code>
               <Button

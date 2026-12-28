@@ -122,7 +122,7 @@ export function PlanAccounts({
   return (
     <section
       aria-labelledby="plan-accounts-title"
-      className="flex flex-col gap-4 border-t border-border pt-5"
+      className="flex flex-col gap-4 pt-5"
     >
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="flex max-w-prose flex-col gap-1">
@@ -156,7 +156,7 @@ export function PlanAccounts({
         <span>{t("futurePlan.fieldTax")}</span>
       </div>
 
-      <ul className="flex flex-col gap-3 md:gap-0 md:divide-y md:divide-border">
+      <ul className="flex flex-col gap-3 md:gap-0">
         {cash.map((account) => (
           <Row
             key={account.id}
@@ -319,7 +319,7 @@ export function PlanAccounts({
       <div
         className={cn(
           COLUMNS,
-          "flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-t border-border pt-3 text-sm font-medium",
+          "flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 pt-3 text-sm font-medium",
         )}
       >
         <span>{t("trajectory.totalLine")}</span>
@@ -363,7 +363,7 @@ function Row({
     <li
       className={cn(
         COLUMNS,
-        "flex flex-col gap-3 rounded-control border border-border p-3 md:rounded-none md:border-0 md:px-0 md:py-3",
+        "flex flex-col gap-3 rounded-control p-3 md:rounded-none md:px-0 md:py-3 bg-muted/60",
       )}
     >
       <div className="flex min-w-0 flex-col gap-0.5">
@@ -567,7 +567,7 @@ function SourcesFold() {
   const locale = useLocale();
   const [open, setOpen] = useState(false);
   return (
-    <div className="border-t border-border pt-2">
+    <div className="pt-2">
       <button
         type="button"
         aria-expanded={open}

@@ -46,7 +46,7 @@ export function RemoveAccount({
     <div
       role="group"
       aria-label={label ?? t("accounts.remove")}
-      className="flex flex-col gap-2 rounded-control border border-border p-3 sm:flex-row sm:items-center sm:justify-between"
+      className="flex flex-col gap-2 rounded-control p-3 sm:flex-row sm:items-center sm:justify-between bg-muted/50"
     >
       <p className="text-sm">{confirmText}</p>
       <div className="flex shrink-0 gap-2">

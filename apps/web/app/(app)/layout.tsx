@@ -38,7 +38,7 @@ const NO_QUICK_ENTRY = {
 
 export default async function AppLayout({ children }: { children: ReactNode }) {
   const user = await getAuthUser();
-  const { name, initial } = accountLabel(user ?? {});
+  const { name } = accountLabel(user ?? {});
 
   // The day the app was opened, for the audience figures (migration 058),
   // once the page is on its way: it is no reason to keep anyone waiting.
@@ -69,7 +69,7 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
         getQuickEntryContext(ownerId),
         // Only for the badge below, which is not worth the whole shell.
         getRecurringTemplates(ownerId).catch(() => null),
-        // Which surfaces the bars draw.
+        // Whether Immobilier is a screen to offer.
         getFlags(),
       ])
     : [false, NO_QUICK_ENTRY, null, null];
@@ -149,10 +149,8 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
           <OutboxBanner />
           <AppShell
             displayName={name}
-            initial={initial}
             banner={user && isDemoUser(user) ? <DemoBanner /> : null}
-            badges={{ bearing: arrivedCount, ledger: inboxCount }}
-            showProperty={flags ? isFlagOn(flags, "property.track") : false}
+            badges={{ arrived: arrivedCount, inbox: inboxCount }}
             nouveautes={nouveautes}
             space={
               owner?.space

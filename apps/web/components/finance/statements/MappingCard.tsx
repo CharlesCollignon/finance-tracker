@@ -47,7 +47,7 @@ export function MappingCard({
       <select
         value={value ?? 0}
         onChange={(event) => onChange(Number(event.target.value))}
-        className="min-h-11 rounded-control border border-border bg-background px-3 text-sm"
+        className="min-h-11 rounded-control bg-background px-3 text-sm"
       >
         {columns.map((column) => (
           <option key={column.value} value={column.value}>
@@ -61,16 +61,14 @@ export function MappingCard({
   return (
     <Card.Bezel className="w-full" innerClassName="flex flex-col gap-5 p-6">
       <p className="text-sm font-medium">{t("statements.columns")}</p>
-      <div className="overflow-x-auto rounded-control border border-border">
+      <div className="overflow-x-auto rounded-control bg-muted/50">
         <table className="w-full text-left text-xs">
           <tbody>
             {table.slice(0, 4).map((row, index) => (
               <tr
                 key={index}
                 className={
-                  index === 0 && mapping.header
-                    ? "bg-muted font-medium"
-                    : "border-t border-border"
+                  index === 0 && mapping.header ? "bg-muted font-medium" : ""
                 }
               >
                 {Array.from({ length: width }, (_, column) => (

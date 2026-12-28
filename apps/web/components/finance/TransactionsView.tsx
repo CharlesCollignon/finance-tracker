@@ -474,7 +474,7 @@ export function TransactionsView({
         ) : (
           // No card on a phone: the list runs the full width and starts
           // right under its toolbar instead of inside another frame.
-          <section className="flex flex-col gap-3 md:gap-4 md:rounded-card md:border md:border-border md:bg-card md:p-card">
+          <section className="flex flex-col gap-3 md:gap-4 md:rounded-card md:bg-card md:p-card">
             <div className="flex flex-col gap-2 md:gap-3">
               <div className="flex items-center gap-2">
                 <div className="relative min-w-0 flex-1">
@@ -491,7 +491,7 @@ export function TransactionsView({
                     placeholder={t("ledger.searchPlaceholder")}
                     aria-label={t("ledger.searchLabel")}
                     className={cn(
-                      "h-9 min-h-11 lg:min-h-0 w-full rounded-full border border-border bg-background",
+                      "h-9 min-h-11 lg:min-h-0 w-full rounded-full bg-background",
                       "pl-9 pr-3 text-sm text-foreground outline-none",
                       "focus:border-foreground",
                     )}
@@ -513,7 +513,7 @@ export function TransactionsView({
                     "transition-colors duration-hover",
                     optionsOpen || dropdownFilters > 0
                       ? "border-foreground text-foreground"
-                      : "border-border text-muted-foreground",
+                      : "border-transparent text-muted-foreground bg-muted/60",
                   )}
                 >
                   <SlidersHorizontal size={ICON.md} weight="light" />
@@ -563,7 +563,7 @@ export function TransactionsView({
                         "transition-colors duration-hover",
                         filter === option.value
                           ? "border-foreground bg-foreground text-background"
-                          : "border-border text-muted-foreground hover:text-foreground",
+                          : "border-transparent text-muted-foreground hover:text-foreground bg-muted/60",
                       )}
                     >
                       {option.label}
@@ -678,7 +678,7 @@ export function TransactionsView({
               ) : null}
             </div>
 
-            <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-1 border-t border-border pt-3 text-xs md:text-sm">
+            <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-1 pt-3 text-xs md:text-sm">
               {/* Which way the list runs. The arrow turns over with it and
                   the list is dealt again from the top, so the change is seen
                   as well as read. The hit area is the 44px a thumb needs; the
@@ -793,7 +793,7 @@ export function TransactionsView({
                       ) : null}
                     </div>
 
-                    <div className="ledger-rows divide-y divide-border">
+                    <div className="ledger-rows">
                       {day.rows.map((tx) => (
                         <button
                           key={tx.id}

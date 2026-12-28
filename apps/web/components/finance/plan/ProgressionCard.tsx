@@ -145,7 +145,7 @@ export function ProgressionCard({
           ) : null}
         </div>
 
-        <div className="flex flex-col gap-2 border-t border-border pt-3 md:border-l md:border-t-0 md:pl-6 md:pt-0">
+        <div className="flex flex-col gap-2 pt-3 md:pl-6 md:pt-0">
           <div className="flex items-baseline justify-between gap-2">
             <p className="text-sm font-medium">
               {t("trajectory.cushionLabel")}
@@ -187,7 +187,7 @@ export function ProgressionCard({
           )}
         </div>
 
-        <div className="flex flex-col items-start gap-2 border-t border-border pt-3 md:border-l md:border-t-0 md:pl-6 md:pt-0">
+        <div className="flex flex-col items-start gap-2 pt-3 md:pl-6 md:pt-0">
           <p className="flex items-center gap-2 text-sm">
             <Fire
               size={ICON.md}

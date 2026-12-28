@@ -15,7 +15,7 @@ import {
   BankHeading,
 } from "@/components/finance/bank/BankAccountsSection";
 import { fileBankAccounts } from "@/lib/actions/bank";
-import { GLASS_CARD } from "@/lib/glass";
+import { CARD_GROUND } from "@/lib/surface";
 import { cn } from "@/lib/utils";
 import { useT } from "@/lib/locale-context";
 
@@ -72,7 +72,7 @@ export function NewAccountsCard({ accounts }: { accounts: BankAccount[] }) {
   return (
     <section
       className={cn(
-        GLASS_CARD,
+        CARD_GROUND,
         "flex flex-col gap-4 rounded-card border-primary/40 p-card",
       )}
     >
@@ -96,7 +96,7 @@ export function NewAccountsCard({ accounts }: { accounts: BankAccount[] }) {
             {group.accounts.map((account) => (
               <li
                 key={account.provider_account_id}
-                className="flex flex-col gap-2.5 border-b border-border py-3 last:border-0"
+                className="flex flex-col gap-2.5 py-3"
               >
                 <AccountName account={account} />
                 <AccountRoleEditor

@@ -98,7 +98,7 @@ export function FundCostCard({ portfolio }: FundCostCardProps) {
             {t("fundCost.overYears", { years: HORIZON_YEARS })}
           </p>
 
-          <ul className="mt-4 flex flex-col divide-y divide-border border-t border-border">
+          <ul className="mt-4 flex flex-col">
             {priced.map((row) => (
               <li
                 key={row.positionId}
@@ -121,7 +121,7 @@ export function FundCostCard({ portfolio }: FundCostCardProps) {
           </ul>
 
           {saving !== null && summary.cheapest ? (
-            <p className="mt-4 border-t border-border pt-4 text-sm text-muted-foreground">
+            <p className="mt-4 pt-4 text-sm text-muted-foreground">
               {t("fundCost.cheapestPrefix")}{" "}
               <span className="text-foreground">{summary.cheapest.name}</span>{" "}
               {t("fundCost.cheapestAt", {
@@ -148,7 +148,7 @@ export function FundCostCard({ portfolio }: FundCostCardProps) {
         <p
           className={cn(
             "text-sm text-muted-foreground",
-            priced.length === 0 ? "mt-4" : "mt-4 border-t border-border pt-4",
+            priced.length === 0 ? "mt-4" : "mt-4 pt-4",
           )}
         >
           {t("fundCost.missingCharge", { count: summary.missingCount })}

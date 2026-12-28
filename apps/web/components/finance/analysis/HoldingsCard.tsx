@@ -84,7 +84,7 @@ export function HoldingsCard({
       {/* The columns' names, once the rows are wide enough to be columns. */}
       <div
         aria-hidden
-        className="mt-4 hidden grid-cols-[minmax(0,1fr)_7rem_9rem_5.5rem_5.5rem] items-center gap-4 border-b border-border pb-2 text-xs text-muted-foreground md:grid"
+        className="mt-4 hidden grid-cols-[minmax(0,1fr)_7rem_9rem_5.5rem_5.5rem] items-center gap-4 pb-2 text-xs text-muted-foreground md:grid"
       >
         <span>{t("wallets.positions")}</span>
         <span className="text-right">{t("wallets.value")}</span>
@@ -93,7 +93,7 @@ export function HoldingsCard({
         <span className="text-right">{t("wallets.holdingsPrice")}</span>
       </div>
 
-      <ul className="flex flex-col divide-y divide-border max-md:mt-4 max-md:border-t max-md:border-border">
+      <ul className="flex flex-col max-md:mt-4">
         {overview.rows.map((row) => {
           const share =
             row.weight === null
@@ -176,7 +176,7 @@ export function HoldingsCard({
         })}
       </ul>
 
-      <p className="mt-3 border-t border-border pt-3 text-xs leading-relaxed text-muted-foreground">
+      <p className="mt-3 pt-3 text-xs leading-relaxed text-muted-foreground">
         {t("wallets.holdingsNote")}
       </p>
     </Card.Bezel>

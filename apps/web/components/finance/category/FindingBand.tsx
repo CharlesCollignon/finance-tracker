@@ -127,7 +127,7 @@ export function FindingBand({
          * — not an empty row, not a border.
          */}
         {note !== null || rerankConfigured ? (
-          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border pt-2">
+          <div className="flex flex-wrap items-center justify-between gap-2 pt-2">
             <p className="text-xs text-muted-foreground">{note}</p>
 
             {rerankConfigured ? (

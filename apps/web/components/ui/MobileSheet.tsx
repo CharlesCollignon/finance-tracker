@@ -132,21 +132,21 @@ export function MobileSheet({
         aria-modal="true"
         aria-labelledby="mobile-sheet-title"
         className={cn(
-          "relative z-10 w-full overflow-y-auto border border-border",
+          "relative z-10 w-full overflow-y-auto",
           "bg-background",
           "max-h-[90dvh] max-w-lg",
           // Sheets that list rows to read need more than a phone's width once
           // there is a desktop to spend: a bank description is long, and the
           // whole job here is deciding what it is.
           wide ? "md:max-w-4xl" : "md:max-w-xl",
-          "rounded-t-card border-b-0",
-          "md:rounded-control md:border-b",
+          "rounded-t-shell",
+          "md:rounded-shell",
         )}
       >
         <header
           className={cn(
             "flex min-h-12 items-center justify-between",
-            "border-b border-border bg-card px-4 text-foreground",
+            "px-5 pt-3 text-foreground",
           )}
         >
           <h2 id="mobile-sheet-title" className="font-head text-base">

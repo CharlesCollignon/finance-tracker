@@ -254,7 +254,7 @@ export function ConnectBankSheet({
                 names who the data comes from, what Pluclair does with it, and
                 how it is withdrawn, and its version is stored with the
                 connection. */}
-            <label className="flex cursor-pointer gap-3 rounded-control border border-border p-3 text-xs leading-relaxed has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring">
+            <label className="flex cursor-pointer gap-3 rounded-control p-3 text-xs leading-relaxed has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring bg-muted/50">
               <input
                 type="checkbox"
                 checked={consented}
@@ -282,7 +282,7 @@ export function ConnectBankSheet({
                 "transition-colors duration-hover focus-within:ring-2 focus-within:ring-ring",
                 dragging
                   ? "border-primary bg-accent"
-                  : "border-border hover:border-primary/60",
+                  : "border-transparent bg-muted/60",
                 !consented && "cursor-not-allowed opacity-50",
                 pending && "cursor-progress opacity-70",
               )}
@@ -330,7 +330,7 @@ export function ConnectBankSheet({
               </p>
             ) : null}
 
-            <ul className="flex flex-col gap-2 rounded-control border border-border p-3 text-xs text-muted-foreground">
+            <ul className="flex flex-col gap-2 rounded-control p-3 text-xs text-muted-foreground bg-muted/50">
               <li>{t("bankConnect.factReadOnly")}</li>
               <li>{t("bankConnect.factKey")}</li>
               <li>{t("bankConnect.factConsent")}</li>

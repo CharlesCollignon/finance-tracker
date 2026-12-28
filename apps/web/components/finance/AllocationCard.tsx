@@ -159,7 +159,7 @@ export function AllocationCard({
             <div
               role="group"
               aria-label={t("position.allocationView")}
-              className="flex rounded-full border border-border p-0.5 text-xs"
+              className="flex rounded-full p-0.5 text-xs bg-muted/50"
             >
               {(["total", "monthly"] as const).map((option) => (
                 <button
@@ -229,13 +229,13 @@ export function AllocationCard({
             </ul>
 
             {targetsMeasured && !monthly.needsRebalance ? (
-              <p className="mt-4 border-t border-border pt-4 text-sm text-muted-foreground">
+              <p className="mt-4 pt-4 text-sm text-muted-foreground">
                 {t("position.monthlyOnTarget")}
               </p>
             ) : null}
 
             {targetsMeasured ? null : (
-              <p className="mt-4 border-t border-border pt-4 text-sm text-muted-foreground">
+              <p className="mt-4 pt-4 text-sm text-muted-foreground">
                 {t("position.noTargetHint")}
               </p>
             )}
@@ -260,7 +260,7 @@ export function AllocationCard({
           </ul>
 
           {targetsMeasured && allocation.needsRebalance && split.length > 0 ? (
-            <div className="mt-4 flex flex-col gap-2 border-t border-border pt-4 text-sm">
+            <div className="mt-4 flex flex-col gap-2 pt-4 text-sm">
               <p className="text-muted-foreground">
                 {t("position.nextContributionBefore")}{" "}
                 <span className="privacy-amount tabular-nums text-foreground">
@@ -284,13 +284,13 @@ export function AllocationCard({
           ) : null}
 
           {targetsMeasured && !allocation.needsRebalance ? (
-            <p className="mt-4 border-t border-border pt-4 text-sm text-muted-foreground">
+            <p className="mt-4 pt-4 text-sm text-muted-foreground">
               {t("position.allOnTarget")}
             </p>
           ) : null}
 
           {targetsMeasured ? null : (
-            <p className="mt-4 border-t border-border pt-4 text-sm text-muted-foreground">
+            <p className="mt-4 pt-4 text-sm text-muted-foreground">
               {t("position.noTargetHint")}
             </p>
           )}
@@ -461,7 +461,7 @@ function TargetEditor({
                     [row.accountId]: event.target.value,
                   }))
                 }
-                className="h-10 min-h-11 lg:min-h-0 w-20 rounded-control border border-border bg-background px-2 text-right tabular-nums"
+                className="h-10 min-h-11 lg:min-h-0 w-20 rounded-control bg-background px-2 text-right tabular-nums"
               />
               <span className="text-muted-foreground">%</span>
             </span>

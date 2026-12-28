@@ -293,7 +293,7 @@ function InvestmentPositionForm({
         )}
 
         {isRecurringLinked ? (
-          <div className="flex items-center gap-3 rounded-card p-row border border-border">
+          <div className="flex items-center gap-3 rounded-card p-row bg-muted/50">
             <InstrumentLogo
               symbol={item.instrumentSymbol}
               name={item.name}
@@ -350,7 +350,7 @@ function InvestmentPositionForm({
         </div>
 
         {isRecurringLinked && instrumentFromRecurring ? (
-          <div className="rounded-card p-row border border-border bg-muted/20 text-sm">
+          <div className="rounded-card p-row bg-muted/20 text-sm">
             <p className="font-medium">
               {isCrypto ? t("position.trackedAsset") : t("position.trackedEtf")}
             </p>
@@ -392,7 +392,7 @@ function InvestmentPositionForm({
           </Text>
         ) : isCrypto ? (
           <>
-            <div className="rounded-card p-row border border-border bg-muted/20 text-sm">
+            <div className="rounded-card p-row bg-muted/20 text-sm">
               <p className="font-medium">{t("position.bitcoin")}</p>
               <p className="mt-1 text-xs text-muted-foreground">
                 Market value uses BTC-EUR live price × your total BTC.
@@ -627,7 +627,7 @@ function InvestmentPositionForm({
         />
 
         {isEdit && (
-          <div className="mt-2 border-t border-border pt-4">
+          <div className="mt-2 pt-4">
             <SheetDanger
               label={t("position.removeFromPortfolio")}
               explanation={t("position.removeConfirmBody")}

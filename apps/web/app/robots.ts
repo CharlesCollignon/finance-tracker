@@ -7,6 +7,7 @@ import { getSiteUrl } from "@/lib/supabase/env";
  * than crawled for nothing; the API and the auth callbacks too.
  */
 const PRIVATE_PATHS = [
+  "/ahead",
   "/api/",
   "/auth/",
   "/ask",
@@ -24,6 +25,7 @@ const PRIVATE_PATHS = [
   "/recurring",
   "/reset",
   "/transactions",
+  "/wealth",
   "/welcome",
   "/year",
 ];

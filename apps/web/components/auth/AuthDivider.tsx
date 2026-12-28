@@ -7,11 +7,11 @@ export function AuthDivider() {
 
   return (
     <div className="relative flex items-center py-2">
-      <div className="flex-1 border-t border-border" />
+      <div className="flex-1" />
       <span className="px-3 text-xs font-medium text-muted-foreground">
         {t("auth.or")}
       </span>
-      <div className="flex-1 border-t border-border" />
+      <div className="flex-1" />
     </div>
   );
 }

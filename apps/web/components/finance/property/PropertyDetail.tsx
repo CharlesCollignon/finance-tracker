@@ -255,7 +255,7 @@ export function PropertyDetail({
             ) : null}
           </dl>
 
-          <div className="flex flex-col gap-2 border-t border-border pt-4">
+          <div className="flex flex-col gap-2 pt-4">
             <Button
               type="button"
               variant="outline"
@@ -338,7 +338,7 @@ export function PropertyDetail({
               {t("property.templatesNone")}
             </p>
           ) : (
-            <ul className="flex flex-col divide-y divide-border rounded-card border border-border bg-card">
+            <ul className="flex flex-col rounded-card bg-card">
               {attached.map((template) => (
                 <TemplateRow key={template.id} template={template} />
               ))}
@@ -531,7 +531,7 @@ function LoanCard({
         ) : null}
       </dl>
 
-      <div className="flex flex-col gap-3 rounded-control border border-border p-3">
+      <div className="flex flex-col gap-3 rounded-control p-3 bg-muted/50">
         <DebitLine
           loanId={loan.id}
           debit="payment"
@@ -778,7 +778,7 @@ function KnownOutstanding({
 
   return (
     <form
-      className="flex flex-col gap-3 rounded-control border border-border p-3"
+      className="flex flex-col gap-3 rounded-control p-3 bg-muted/50"
       onSubmit={(event) => {
         event.preventDefault();
         if (!valid) {
@@ -923,7 +923,7 @@ function ScheduleTable({ schedule }: { schedule: readonly LoanPayment[] }) {
               </th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-border">
+          <tbody>
             {[...years].map(([year, sum]) => (
               <tr key={year}>
                 <th scope="row" className="py-1.5 pr-2 text-left font-medium">

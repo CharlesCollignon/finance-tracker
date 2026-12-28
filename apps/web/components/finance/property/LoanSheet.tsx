@@ -97,7 +97,7 @@ function LoanForm({
       }}
     >
       <LoanFields draft={draft} error={error} offerPayment={!loan} />
-      <div className="border-t border-border pt-4">
+      <div className="pt-4">
         <SheetSave label={t("property.saveValue")} disabled={pending} />
       </div>
     </form>

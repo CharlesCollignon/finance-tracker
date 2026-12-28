@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import type { PropertyRead } from "@finance/data/properties";
 import { ConnectBankInvite } from "@/components/finance/bank/ConnectBankInvite";
-import { GLASS_CARD } from "@/lib/glass";
+import { CARD_GROUND } from "@/lib/surface";
 import { useT } from "@/lib/locale-context";
 import type { PlanBase, PlanWealth } from "@/lib/queries/plan";
 import { cn } from "@/lib/utils";
@@ -185,7 +185,7 @@ function CardPlaceholder({
     <div
       aria-hidden
       className={cn(
-        GLASS_CARD,
+        CARD_GROUND,
         "flex h-full flex-col gap-3 rounded-card p-card",
         className,
       )}

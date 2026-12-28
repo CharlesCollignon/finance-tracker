@@ -62,7 +62,7 @@ export function SegmentedControl<T extends string>({
       role="group"
       aria-label={label}
       className={cn(
-        "relative isolate grid rounded-full border border-border p-1",
+        "relative isolate grid rounded-full p-1 bg-muted/60",
         className,
       )}
       style={{ gridTemplateColumns: `repeat(${segments.length}, 1fr)` }}

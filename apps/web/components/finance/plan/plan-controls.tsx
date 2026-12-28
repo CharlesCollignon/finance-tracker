@@ -4,7 +4,7 @@ import { useId, useState, type ReactNode } from "react";
 import { parseTypedAmount } from "@finance/core/amount-input";
 import { formatMonthLabel } from "@finance/core/constants";
 import { INTL_LOCALES, type Locale } from "@finance/core/i18n/locale";
-import { GLASS_CARD } from "@/lib/glass";
+import { CARD_GROUND } from "@/lib/surface";
 import { useLocale } from "@/lib/locale-context";
 import { cn } from "@/lib/utils";
 
@@ -29,7 +29,7 @@ export function PlanCard({
   return (
     <section
       className={cn(
-        GLASS_CARD,
+        CARD_GROUND,
         "flex h-full min-w-0 flex-col gap-4 rounded-card p-card",
         className,
       )}
@@ -137,7 +137,7 @@ export function NumberField({
           onBlur={() => setDraft(null)}
           aria-describedby={hint ? `${id}-hint` : undefined}
           className={cn(
-            "min-h-11 w-full rounded-control border border-border bg-input px-3 py-2 text-sm tabular-nums text-foreground",
+            "min-h-11 w-full rounded-control bg-input px-3 py-2 text-sm tabular-nums text-foreground",
             "transition-colors duration-hover",
             "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
             suffix && "pr-8",

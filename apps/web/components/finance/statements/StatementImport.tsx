@@ -497,7 +497,7 @@ export function StatementImport({
                       "flex flex-col items-center justify-center gap-3 rounded-card border-2 border-dashed p-10 text-center transition-colors duration-hover",
                       dragging
                         ? "border-primary bg-primary/5"
-                        : "border-border",
+                        : "border-hairline-strong bg-muted/40",
                     )}
                   >
                     <m.span
@@ -774,7 +774,7 @@ function ImportHistory({
   return (
     <Card.Bezel className="w-full" innerClassName="flex flex-col gap-3 p-6">
       <h2 className="font-head text-base">{t("statements.history")}</h2>
-      <ul className="flex flex-col divide-y divide-border">
+      <ul className="flex flex-col">
         {past.map((item) => {
           const account = known.find(
             (one) => one.providerAccountId === item.providerAccountId,

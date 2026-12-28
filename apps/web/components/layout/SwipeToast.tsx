@@ -76,7 +76,7 @@ const EXIT_MS = DURATION.exit;
  * keeps its fill, because that is the one a reader must not scroll past.
  */
 const SURFACE: Record<ToastVariant, string> = {
-  default: "border-border bg-background text-foreground",
+  default: "border-transparent bg-background text-foreground",
   success: "border-success bg-secondary text-foreground",
   error: "border-destructive bg-destructive text-destructive-foreground",
 };

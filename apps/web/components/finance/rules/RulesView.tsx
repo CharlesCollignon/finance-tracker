@@ -122,7 +122,7 @@ export function RulesView({ rules, categories }: RulesViewProps) {
                     key={rule.id}
                     className={cn(
                       "flex min-h-16 flex-wrap items-center gap-3 px-2 py-3",
-                      index > 0 && "border-t border-border",
+                      index > 0 && "",
                     )}
                   >
                     <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-muted">
@@ -187,7 +187,7 @@ export function RulesView({ rules, categories }: RulesViewProps) {
                                 direction: rule.direction,
                               })
                             }
-                            className="flex size-11 items-center justify-center rounded-full border border-border transition-colors duration-hover hover:bg-muted"
+                            className="flex size-11 items-center justify-center rounded-full transition-colors duration-hover hover:bg-muted bg-muted/60"
                           >
                             <PencilSimple size={ICON.md} aria-hidden />
                           </button>
@@ -195,7 +195,7 @@ export function RulesView({ rules, categories }: RulesViewProps) {
                             type="button"
                             aria-label={t("rules.deleteNamed", { words: rule.words })}
                             onClick={() => setConfirmId(rule.id)}
-                            className="flex size-11 items-center justify-center rounded-full border border-border transition-colors duration-hover hover:bg-muted"
+                            className="flex size-11 items-center justify-center rounded-full transition-colors duration-hover hover:bg-muted bg-muted/60"
                           >
                             <Trash size={ICON.md} aria-hidden />
                           </button>

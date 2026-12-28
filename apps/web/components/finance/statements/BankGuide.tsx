@@ -89,7 +89,7 @@ export function BankGuide({
                       "flex min-h-10 items-center gap-2 rounded-full border px-3 text-sm transition-colors duration-hover",
                       chosen
                         ? "border-foreground/30 bg-foreground/10 text-foreground"
-                        : "border-border text-muted-foreground hover:text-foreground",
+                        : "border-transparent text-muted-foreground hover:text-foreground bg-muted/60",
                     )}
                   >
                     {id === "other" ? null : (

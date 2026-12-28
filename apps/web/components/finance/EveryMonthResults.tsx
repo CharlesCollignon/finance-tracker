@@ -74,7 +74,7 @@ export function EveryMonthResults({
   }
 
   return (
-    <section className="flex flex-col gap-2 border-t border-border pt-4">
+    <section className="flex flex-col gap-2 pt-4">
       <h3 className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
         {t("ledger.otherMonths", { count: others.length })}
         {found.more ? "+" : ""}

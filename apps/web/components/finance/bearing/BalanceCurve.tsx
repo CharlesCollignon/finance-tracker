@@ -4,7 +4,6 @@ import {
   useId,
   useMemo,
   useRef,
-  useState,
   type KeyboardEvent,
   type PointerEvent,
 } from "react";
@@ -13,6 +12,7 @@ import type {
   MonthBalancePoint,
 } from "@finance/core/month-balance";
 import { formatShortDate } from "@finance/core/constants";
+import { PANEL_GROUND } from "@/lib/surface";
 import { cn } from "@/lib/utils";
 import { useLocale, useT } from "@/lib/locale-context";
 
@@ -29,30 +29,32 @@ interface BalanceCurveProps {
   format: (value: number) => string;
   /** What the line is, for the chart's accessible name. */
   label: string;
+  /** The day being read, by its place in `points`; the page's figure and
+   * line say it. */
+  active: number | null;
+  onActive: (index: number | null) => void;
+  /** Sizes the block; the plot takes what its key leaves. */
   className?: string;
 }
 
-/** The plot's height in pixels; its width is whatever the card gives it. */
-const HEIGHT = 168;
-/** Room above and below the line, so the end dot and a low point are not cut. */
-const PAD_Y = 14;
-/** The x axis in the SVG's own units, stretched to the card's width. */
+/** Room above and below the line, as a share of the height, so the end dot
+ * and a low point are not cut. */
+const PAD = 0.07;
+/** Both axes in the SVG's own units, stretched to the box. */
 const SPAN = 1000;
 
 /**
  * The month's balance, one point a day: solid where it has happened, dashed
  * where it is only the charges' arithmetic.
  *
- * A single series, so no legend box beyond the solid/dashed key — the card
- * names it — and one colour, the accent, because this is the figure the
- * screen is opened for. Two dots at most: today and the month's end, the two
- * places a reader looks. Everything else is on the crosshair, which follows
- * the pointer or the arrow keys to the nearest day and reads that day's
- * balance out, to a screen reader as well.
+ * One line in the ground's own ink, and two dots at most: today and the
+ * month's end, the two places a reader looks. The rest is read by moving
+ * along it, with the pointer or the arrow keys: the page's figure becomes
+ * that day's, and what left the account that day is named beside the line.
  *
- * Drawn in relative units and stretched to the card, with the strokes kept
- * at their width by `non-scaling-stroke` and the dots placed in HTML, so the
- * line is in the server's HTML and there when the card appears rather than
+ * Drawn in relative units and stretched to its box, with the strokes kept at
+ * their width by `non-scaling-stroke` and the dots placed in HTML, so the
+ * line is in the server's HTML and there when the page appears rather than
  * after a measurement.
  */
 export function BalanceCurve({
@@ -61,13 +63,14 @@ export function BalanceCurve({
   today,
   format,
   label,
+  active,
+  onActive: setActive,
   className,
 }: BalanceCurveProps) {
   const t = useT();
   const locale = useLocale();
   const titleId = useId();
   const frameRef = useRef<HTMLDivElement>(null);
-  const [active, setActive] = useState<number | null>(null);
 
   const geometry = useMemo(() => {
     if (points.length === 0) {
@@ -82,10 +85,10 @@ export function BalanceCurve({
       min -= 1;
     }
     const last = Math.max(1, points.length - 1);
-    // x as a fraction of the width, y in pixels.
+    // Each as a fraction of the box.
     const x = (index: number) => index / last;
     const y = (value: number) =>
-      PAD_Y + ((max - value) / (max - min)) * (HEIGHT - PAD_Y * 2);
+      PAD + ((max - value) / (max - min)) * (1 - PAD * 2);
 
     const todayIndex = today
       ? points.findIndex((point) => point.date === today)
@@ -102,7 +105,7 @@ export function BalanceCurve({
         .slice(from, to + 1)
         .map(
           (point, offset) =>
-            `${offset === 0 ? "M" : "L"}${(x(from + offset) * SPAN).toFixed(1)},${y(point.value).toFixed(1)}`,
+            `${offset === 0 ? "M" : "L"}${(x(from + offset) * SPAN).toFixed(1)},${(y(point.value) * SPAN).toFixed(1)}`,
         )
         .join(" ");
 
@@ -114,8 +117,8 @@ export function BalanceCurve({
         lastRecorded < points.length - 1
           ? path(Math.max(0, lastRecorded), points.length - 1)
           : "",
-      area: `${path(0, points.length - 1)} L${SPAN},${y(min).toFixed(1)} L0,${y(min).toFixed(1)} Z`,
-      zeroY: min < 0 && max > 0 ? y(0) : null,
+      area: `${path(0, points.length - 1)} L${SPAN},${(y(min) * SPAN).toFixed(1)} L0,${(y(min) * SPAN).toFixed(1)} Z`,
+      zeroY: min < 0 && max > 0 ? y(0) * SPAN : null,
       todayIndex,
     };
   }, [points, today]);
@@ -155,7 +158,7 @@ export function BalanceCurve({
   const percent = (fraction: number) => `${(fraction * 100).toFixed(3)}%`;
 
   return (
-    <div className={cn("relative", className)}>
+    <div className={cn("relative flex flex-col", className)}>
       <div
         ref={frameRef}
         role="img"
@@ -168,10 +171,9 @@ export function BalanceCurve({
         onBlur={() => setActive(null)}
         onKeyDown={handleKey}
         className={cn(
-          "relative w-full touch-pan-y select-none rounded-control outline-none",
-          "focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card",
+          "relative min-h-0 w-full flex-1 touch-pan-y select-none rounded-control outline-none",
+          "focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
         )}
-        style={{ height: HEIGHT }}
       >
         <span id={titleId} className="sr-only">
           {label}
@@ -180,7 +182,7 @@ export function BalanceCurve({
         {geometry ? (
           <>
             <svg
-              viewBox={`0 0 ${SPAN} ${HEIGHT}`}
+              viewBox={`0 0 ${SPAN} ${SPAN}`}
               preserveAspectRatio="none"
               className="absolute inset-0 h-full w-full overflow-visible"
               aria-hidden
@@ -228,7 +230,7 @@ export function BalanceCurve({
                   d={geometry.solid}
                   fill="none"
                   stroke="var(--primary)"
-                  strokeWidth={2}
+                  strokeWidth={4.5}
                   strokeLinecap="round"
                   strokeLinejoin="round"
                   vectorEffect="non-scaling-stroke"
@@ -240,9 +242,9 @@ export function BalanceCurve({
                   d={geometry.dashed}
                   fill="none"
                   stroke="var(--primary)"
-                  strokeOpacity={0.7}
-                  strokeWidth={2}
-                  strokeDasharray="4 5"
+                  strokeOpacity={0.75}
+                  strokeWidth={4.5}
+                  strokeDasharray="1 10"
                   strokeLinecap="round"
                   vectorEffect="non-scaling-stroke"
                   className="fade-in"
@@ -258,11 +260,11 @@ export function BalanceCurve({
                 <Dot
                   key={point.date}
                   left={percent(geometry.x(index))}
-                  top={geometry.y(point.value)}
+                  top={percent(geometry.y(point.value))}
                   className={cn(
-                    "fade-in size-1.5",
+                    "fade-in size-2.5",
                     point.planned
-                      ? "border border-primary/80 bg-card"
+                      ? "border border-primary/80 bg-background"
                       : "bg-primary",
                   )}
                 />
@@ -275,17 +277,17 @@ export function BalanceCurve({
             {geometry.todayIndex >= 0 ? (
               <Dot
                 left={percent(geometry.x(geometry.todayIndex))}
-                top={geometry.y(points[geometry.todayIndex]!.value)}
-                className="balance-curve-today size-3 bg-primary"
+                top={percent(geometry.y(points[geometry.todayIndex]!.value))}
+                className="balance-curve-today size-5 bg-primary"
               />
             ) : null}
             {endPoint && lastIndex !== geometry.todayIndex ? (
               <Dot
                 left={percent(geometry.x(lastIndex))}
-                top={geometry.y(endPoint.value)}
+                top={percent(geometry.y(endPoint.value))}
                 className={cn(
-                  "fade-in size-2.5 border-2 border-primary",
-                  endPoint.planned ? "bg-card" : "bg-primary",
+                  "fade-in size-4 border-[3px] border-primary",
+                  endPoint.planned ? "bg-background" : "bg-primary",
                 )}
               />
             ) : null}
@@ -299,75 +301,64 @@ export function BalanceCurve({
                 />
                 <Dot
                   left={percent(geometry.x(active))}
-                  top={geometry.y(shown.value)}
-                  className="size-3 bg-foreground"
+                  top={percent(geometry.y(shown.value))}
+                  className="size-5 bg-foreground"
                 />
-                <div
-                  aria-hidden
-                  className={cn(
-                    "pointer-events-none absolute top-0 z-10 whitespace-nowrap",
-                    "rounded-control border border-foreground/10 bg-popover px-2.5 py-1.5 text-left",
-                    // Kept inside the card at either edge.
-                    geometry.x(active) < 0.15
-                      ? "translate-x-0"
-                      : geometry.x(active) > 0.85
-                        ? "-translate-x-full"
-                        : "-translate-x-1/2",
-                  )}
-                  style={{ left: percent(geometry.x(active)) }}
-                >
-                  <p className="privacy-amount text-sm font-semibold tabular-nums">
-                    {format(shown.value)}
-                  </p>
-                  <p className="text-xs text-muted-foreground">
-                    {formatShortDate(shown.date, locale)}
-                    {shown.planned ? ` · ${t("ledger.planned")}` : ""}
-                  </p>
-                  {shownOutflows ? (
-                    <ul className="privacy-sensitive mt-1.5 flex flex-col gap-0.5 border-t border-foreground/10 pt-1.5 text-[11px] leading-tight text-muted-foreground">
+                {shownOutflows ? (
+                  <div
+                    aria-hidden
+                    className={cn(
+                      "pointer-events-none absolute top-0 z-10 rounded-control px-4 py-3",
+                      PANEL_GROUND,
+                      // Kept inside the plot at either edge.
+                      geometry.x(active) < 0.2
+                        ? "translate-x-0"
+                        : geometry.x(active) > 0.8
+                          ? "-translate-x-full"
+                          : "-translate-x-1/2",
+                    )}
+                    style={{ left: percent(geometry.x(active)) }}
+                  >
+                    <ul className="privacy-sensitive flex flex-col gap-1 whitespace-nowrap text-sm">
                       {shownOutflows.items.map((item, index) => (
-                        <li key={index} className="flex justify-between gap-3">
-                          <span className="max-w-36 truncate">{item.name}</span>
-                          <span className="tabular-nums">
+                        <li key={index} className="flex justify-between gap-5">
+                          <span className="max-w-44 truncate">{item.name}</span>
+                          <span className="tabular-nums text-muted-foreground">
                             −{format(item.amount)}
                           </span>
                         </li>
                       ))}
                       {shownOutflows.more > 0 ? (
-                        <li>
+                        <li className="text-muted-foreground">
                           {t("bearingMonth.moreOutflows", {
                             count: shownOutflows.more,
                           })}
                         </li>
                       ) : null}
                     </ul>
-                  ) : null}
-                </div>
+                  </div>
+                ) : null}
               </>
             ) : null}
           </>
         ) : null}
       </div>
 
-      {/* The readings the crosshair gives, for anyone not seeing it. */}
+      {/* What left that day, for anyone not seeing it named by the line. */}
       <p className="sr-only" aria-live="polite">
-        {shown
-          ? `${formatShortDate(shown.date, locale)}: ${format(shown.value)}${
-              shownOutflows
-                ? `. ${shownOutflows.items
-                    .map((item) => `${item.name} ${format(item.amount)}`)
-                    .join(", ")}`
-                : ""
-            }`
+        {shownOutflows
+          ? shownOutflows.items
+              .map((item) => `${item.name} ${format(item.amount)}`)
+              .join(", ")
           : ""}
       </p>
 
-      <div className="mt-2 flex items-center justify-between gap-3 text-xs text-muted-foreground">
+      <div className="mt-3 flex shrink-0 items-center justify-between gap-3 text-sm text-muted-foreground">
         <span>{points[0] ? formatShortDate(points[0].date, locale) : ""}</span>
         <span className="flex items-center gap-3">
           {points.some((point) => !point.planned) ? (
             <span className="flex items-center gap-1.5">
-              <span aria-hidden className="h-0.5 w-4 rounded-full bg-primary" />
+              <span aria-hidden className="h-1 w-5 rounded-full bg-primary" />
               {t("bearingMonth.recorded")}
             </span>
           ) : null}
@@ -375,7 +366,7 @@ export function BalanceCurve({
             <span className="flex items-center gap-1.5">
               <span
                 aria-hidden
-                className="h-0 w-4 border-t-2 border-dashed border-primary/70"
+                className="h-0 w-5 border-t-[3px] border-dotted border-primary/75"
               />
               {t("ledger.planned")}
             </span>
@@ -394,14 +385,14 @@ function Dot({
   className,
 }: {
   left: string;
-  top: number;
+  top: string;
   className?: string;
 }) {
   return (
     <span
       aria-hidden
       className={cn(
-        "pointer-events-none absolute -translate-x-1/2 -translate-y-1/2 rounded-full ring-2 ring-card",
+        "pointer-events-none absolute -translate-x-1/2 -translate-y-1/2 rounded-full ring-2 ring-background",
         className,
       )}
       style={{ left, top }}

@@ -9,7 +9,6 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { Plus } from "@phosphor-icons/react";
 import type { MerchantRule } from "@finance/core/merchant-memory";
 import type { PaletteSource } from "@finance/core/palette";
 import type { Category, CategoryType } from "@finance/core/types/database";
@@ -18,9 +17,7 @@ import {
   type AddKind,
 } from "@/components/finance/QuickAddSheet";
 import { CommandPalette } from "@/components/layout/CommandPalette";
-import { APP_NAV_ITEMS, PROPERTY_NAV_ITEM } from "@/lib/navigation";
-import { cn } from "@/lib/utils";
-import { ICON } from "@/lib/icon-scale";
+import { PAGES } from "@/lib/navigation";
 import { useT } from "@/lib/locale-context";
 
 interface OpenOptions {
@@ -94,28 +91,16 @@ export function QuickAddProvider({
   // What the palette can name: every page in the reader's language, the
   // categories, the shops the ledger knows, the active charges.
   const paletteSource = useMemo<PaletteSource>(() => {
-    const pages: { href: string; label: string }[] = [];
-    for (const item of APP_NAV_ITEMS) {
-      pages.push({ href: item.href, label: t(item.labelKey) });
-      for (const child of item.children) {
-        if (child.href !== item.href) {
-          pages.push({
-            href: child.href,
-            label: `${t(item.labelKey)} · ${t(child.labelKey)}`,
-          });
-        }
-      }
-    }
-    if (showProperty) {
-      pages.push({
-        href: PROPERTY_NAV_ITEM.href,
-        label: t(PROPERTY_NAV_ITEM.labelKey),
-      });
-    }
+    const pages: { href: string; label: string }[] = PAGES.flatMap((page) => [
+      { href: page.href, label: t(page.labelKey) },
+      ...page.behind
+        .filter((screen) => showProperty || screen.href !== "/property")
+        .map((screen) => ({
+          href: screen.href,
+          label: `${t(page.labelKey)} · ${t(screen.labelKey)}`,
+        })),
+    ]);
     pages.push(
-      { href: "/categories", label: t("pages.categories") },
-      { href: "/rules", label: t("rules.title") },
-      { href: "/import", label: t("pages.import") },
       { href: "/profile", label: t("nav.profile") },
       { href: "/nouveautes", label: t("nav.nouveautes") },
     );
@@ -199,7 +184,6 @@ export function QuickAddProvider({
   return (
     <QuickAddContext.Provider value={value}>
       {children}
-      <QuickAddFab />
       <CommandPalette
         open={paletteOpen}
         onOpenChange={setPaletteOpen}
@@ -225,35 +209,4 @@ export function QuickAddProvider({
 /** Null outside the app shell (marketing, auth), so callers can no-op. */
 export function useQuickAdd(): QuickAddValue | null {
   return useContext(QuickAddContext);
-}
-
-/**
- * Thumb-reachable add button on small screens. The bottom nav is already full,
- * so this floats clear of it rather than competing for a slot.
- */
-function QuickAddFab() {
-  const t = useT();
-  const quickAdd = useQuickAdd();
-
-  if (!quickAdd || quickAdd.isOpen) {
-    return null;
-  }
-
-  return (
-    <button
-      type="button"
-      aria-label={t("add.open")}
-      onClick={() => quickAdd.open()}
-      className={cn(
-        "fixed right-4 z-40 md:hidden",
-        "bottom-[calc(var(--shell-bottom-nav-height)+var(--shell-bottom-nav-inset)+env(safe-area-inset-bottom,0px)+1rem)]",
-        "flex h-14 w-14 items-center justify-center rounded-full",
-        "bg-primary text-primary-foreground",
-        "transition-transform duration-hover active:scale-95",
-        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
-      )}
-    >
-      <Plus size={ICON.hero} weight="bold" />
-    </button>
-  );
 }

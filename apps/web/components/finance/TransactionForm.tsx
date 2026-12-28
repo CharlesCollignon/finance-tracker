@@ -263,7 +263,7 @@ function TransactionFormFields({
               className={SHEET_FIELD}
             />
             {arrivedOn ? (
-              <div className="mt-1 flex flex-col items-start gap-2 rounded-2xl border border-border px-3 py-2.5">
+              <div className="mt-1 flex flex-col items-start gap-2 rounded-2xl px-3 py-2.5 bg-muted/50">
                 <p className="text-xs text-muted-foreground">
                   {t(
                     bringsMoneyIn(category ?? { type: "expense" })
@@ -326,7 +326,7 @@ function TransactionFormFields({
         </form>
       </div>
 
-      <div className="mt-6 flex flex-col gap-3 border-t border-border pt-4">
+      <div className="mt-6 flex flex-col gap-3 pt-4">
         {/* The picture behind the row, and one payment in several parts
             (migration 079): each closes the sheet once the row has changed
             under it. */}

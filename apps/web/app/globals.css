@@ -71,13 +71,10 @@
 }
 
 /*
- * The palette. There is one.
- *
- * Pluclair used to ship a warm paper light theme alongside this, and the
- * light one was the default in the CSS while every entry point defaulted the
- * user to dark — two palettes to keep honest, and only one anybody saw. The
- * screen now leads with a figure over an animated veil, and a veil on paper
- * is a smudge, so the choice is made: this is a dark app.
+ * The app's palette, the phone's own (`apps/mobile/src/theme/tokens.ts`;
+ * `@finance/core` `design-parity.test.ts` holds the two together): a warm
+ * near-black, the orb's orange, and nothing with an edge. The public site
+ * keeps its cooler night, further down under `.marketing-shell`.
  *
  * Set on `:root` as well as `.dark` so nothing here depends on the class
  * being present. The class is still rendered on <html>, because a few dozen
@@ -85,6 +82,106 @@
  */
 :root,
 .dark {
+  --background: #171210;
+  --foreground: #fff7f0;
+  /* A shade off the ground: nothing has an edge, so a card shows by this
+     alone. */
+  --card: #241c18;
+  --card-foreground: #fff7f0;
+  --popover: #2b221d;
+  --popover-foreground: #fff7f0;
+  --primary: #fa9f55;
+  --primary-hover: #fbb67d;
+  --primary-foreground: #1c120b;
+  --primary-ink: #fa9f55;
+  --primary-rim: transparent;
+  --secondary: #3a302a;
+  --secondary-foreground: #fff7f0;
+  --muted: #3a302a;
+  --muted-foreground: #b5a9a1;
+  --accent: #3b2715;
+  --accent-foreground: #fff7f0;
+  --success: #34d399;
+  --success-foreground: #0a0a10;
+  --info: #22d3ee;
+  --info-foreground: #0a0a10;
+  --destructive: #f87171;
+  --destructive-foreground: #0a0a10;
+  /* Amber, and deliberately not the orange `--primary`: this marks a row
+     waiting on a decision, and at 8px it has to be told apart from both the
+     accent and the salmon `--destructive` on the amount in the same row. */
+  --warning: #fbbd23;
+  --warning-foreground: #0a0a10;
+  /* The No Edge Rule (DESIGN.md): grounds separate things, not lines. The
+     default border is there, so a card keeps its size, and is not drawn; the
+     site gives it a colour. A border the app does draw is a state, and names
+     its colour. */
+  --border: transparent;
+  --hairline-strong: rgba(255, 247, 240, 0.16);
+  --scrollbar-thumb: rgba(255, 247, 240, 0.22);
+  --input: #3a302a;
+  --ring: #fa9f55;
+  --chart-1: #d8a041;
+  --chart-2: #b05645;
+  --chart-3: #9fd08b;
+  --chart-4: #43acc7;
+  --chart-5: #968d88;
+  --shadow-bezel-inset: none;
+  color-scheme: dark;
+}
+
+:root,
+.dark {
+  /* next/font sets --font-instrument-sans, --font-figure and
+     --font-plex-mono on <html>, and each already ends in a metric-matched
+     "… Fallback" face that holds the same metrics as the real one until it
+     loads. Composing them here keeps that face in the chain — naming the
+     families by hand instead, which is what this did, silently dropped it and
+     let the hero figure jump on swap. The tails stay as a last resort for the
+     case where next/font served nothing at all. */
+  --font-sans:
+    var(--font-instrument-sans), "Helvetica Neue", Helvetica, Arial, sans-serif;
+  /* What figures are set in (`font-serif`, a name from when they were in
+     Fraunces, which the site still sets them in): the condensed cut the
+     phone uses, where an amount can be large and still fit. */
+  --font-serif: var(--font-figure), var(--font-sans);
+  --font-mono: var(--font-plex-mono), "SF Mono", "Courier New", monospace;
+  --font-head: var(--font-sans);
+  --font-logo: "Orbit", var(--font-sans);
+  /* The phone's corners: what is pressed, what holds something, and what
+     comes over the page (`RADIUS`). */
+  --radius: 1rem;
+  --card-radius: 24px;
+  --shell-radius: 34px;
+  --shadow-2xs: none;
+  --shadow-xs: none;
+  --shadow-sm: none;
+  --shadow: none;
+  --shadow-md: none;
+  --shadow-lg: none;
+  --shadow-xl: none;
+  --shadow-2xl: none;
+  --tracking-normal: -0.01em;
+  --spacing: 0.25rem;
+  /* The band at the top: the orb and its menu, and from `md` the three
+     pages, the search and the add. */
+  --shell-header-height: 3.75rem;
+  /* The phone's dock: the three pages and the add. */
+  --shell-dock-height: 5rem;
+}
+
+@media (min-width: 48rem) {
+  :root,
+  .dark {
+    --shell-header-height: 5.25rem;
+  }
+}
+
+/* The public site's own night, untouched by the app's palette: the cooler
+   near-black its pages, its mocks and its glass are drawn on. On its shell
+   and on the root while it is on screen, so an overscroll shows it too. */
+html:has(.marketing-shell),
+.marketing-shell {
   /* Surfaces stay the cool near-black they were; only the accent is warm.
      Orange since 2026-10-26 (28° of hue; an orange-gold at 35° before, a
      paler gold at 40° before that), moved with the orb so the brand reads as
@@ -138,60 +235,143 @@
   --chart-3: #9fd08b;
   --chart-4: #43acc7;
   --chart-5: #968d88;
-  --sidebar: #0d0d15;
-  --sidebar-foreground: #ececf1;
-  --sidebar-primary: #fa9842;
-  --sidebar-primary-foreground: #0a0a10;
-  --sidebar-accent: #1c1c2b;
-  --sidebar-accent-foreground: #ececf1;
-  --sidebar-border: rgba(236, 236, 241, 0.1);
-  --sidebar-ring: #fa9842;
   --shadow-bezel-inset: inset 0 1px 1px rgba(255, 246, 230, 0.08);
   color-scheme: dark;
-}
-
-:root,
-.dark {
-  /* next/font sets --font-instrument-sans, --font-fraunces and
-     --font-plex-mono on <html>, and each already ends in a metric-matched
-     "… Fallback" face that holds the same metrics as the real one until it
-     loads. Composing them here keeps that face in the chain — naming the
-     families by hand instead, which is what this did, silently dropped it and
-     let the hero figure jump on swap. The tails stay as a last resort for the
-     case where next/font served nothing at all. */
-  --font-sans:
-    var(--font-instrument-sans), "Helvetica Neue", Helvetica, Arial, sans-serif;
   --font-serif: var(--font-fraunces), ui-serif, Georgia, serif;
-  --font-mono: var(--font-plex-mono), "SF Mono", "Courier New", monospace;
-  --font-head: var(--font-sans);
-  --font-logo: "Orbit", var(--font-sans);
   --radius: 0.625rem;
-  /* A card's and a bezel's corners. */
   --card-radius: 20px;
   --shell-radius: 26px;
-  --shadow-2xs: none;
-  --shadow-xs: none;
-  --shadow-sm: none;
-  --shadow: none;
-  --shadow-md: none;
-  --shadow-lg: none;
-  --shadow-xl: none;
-  --shadow-2xl: none;
-  --tracking-normal: -0.01em;
-  --spacing: 0.25rem;
+  /* The bezel and the notch of the app the mocks still draw. */
   --shell-header-height: 3.25rem;
-  /* The desktop bezel's width, and how far the notch hangs below it. */
-  --shell-frame: 0.5rem;
-  /* The room kept for the scrollbar at the right edge, measured by the root
-     layout; nothing where the scrollbar floats over the page. */
-  --scrollbar-gutter: 0px;
-  /* The bezel on the left, the top and the bottom: its own width and that
-     room, which the right edge already has beside its own band — so the
-     window is framed evenly all round. */
-  --shell-edge: calc(var(--shell-frame) + var(--scrollbar-gutter));
   --shell-notch-height: 3.5rem;
-  --shell-bottom-nav-height: 3.5rem;
-  --shell-bottom-nav-inset: 0.75rem;
+}
+
+/* --- grounds ---------------------------------------------------------------
+
+   The three pages and the pile's three cards each stand on a ground of their
+   own (`PHONE_PALETTE`, `@finance/core/phone-palettes`; the parity test holds
+   these to it). A ground restates the tokens for whatever is drawn on it, so
+   a button, a chip or a month picker is written once and reads right on all
+   of them. `ground-sheet` is the way back to the app's own dark, for what
+   lies on a ground: the sheet, a menu, a tooltip. In a layer, so a utility on
+   the same element (a menu's own step of colour) wins over it. */
+@layer components {
+  .ground-month,
+  .ground-wealth,
+  .ground-ahead,
+  .ground-savings,
+  .ground-property {
+    --foreground: #1c120b;
+    --card: rgba(28, 18, 11, 0.08);
+    --card-foreground: #1c120b;
+    --popover: #171210;
+    --popover-foreground: #fff7f0;
+    --primary: #1c120b;
+    --primary-hover: #3a2a1f;
+    --primary-foreground: #fff7f0;
+    --primary-ink: #1c120b;
+    --secondary: rgba(28, 18, 11, 0.1);
+    --secondary-foreground: #1c120b;
+    --muted: rgba(28, 18, 11, 0.1);
+    --accent: rgba(28, 18, 11, 0.1);
+    --accent-foreground: #1c120b;
+    --success: #0b4327;
+    --destructive: #75130a;
+    --info: #0b3f52;
+    --warning: #563100;
+    --hairline-strong: rgba(28, 18, 11, 0.24);
+    --input: rgba(28, 18, 11, 0.1);
+    --ring: #1c120b;
+    background-color: var(--background);
+    color: var(--foreground);
+    color-scheme: light;
+  }
+
+  .ground-month {
+    --background: #fa9f55;
+    --muted-foreground: #4c2609;
+  }
+  .ground-wealth {
+    --background: #f4f3f2;
+    --muted-foreground: #5e5049;
+  }
+  .ground-ahead,
+  .ground-savings {
+    --background: #ffcfa6;
+    --muted-foreground: #6b4526;
+  }
+  .ground-property {
+    --background: #f6994a;
+    --muted-foreground: #4c2609;
+  }
+
+  .ground-investments {
+    --background: #b5480f;
+    --foreground: #fff7f0;
+    --card: rgba(28, 18, 11, 0.2);
+    --card-foreground: #fff7f0;
+    --popover: #171210;
+    --popover-foreground: #fff7f0;
+    --primary: #fff7f0;
+    --primary-hover: #ffeadb;
+    --primary-foreground: #1c120b;
+    --primary-ink: #fff7f0;
+    --secondary: rgba(28, 18, 11, 0.24);
+    --secondary-foreground: #fff7f0;
+    --muted: rgba(28, 18, 11, 0.24);
+    --muted-foreground: #ffeadb;
+    --accent: rgba(28, 18, 11, 0.24);
+    --accent-foreground: #fff7f0;
+    --success: #dcfce9;
+    --destructive: #ffe9e4;
+    --hairline-strong: rgba(255, 247, 240, 0.4);
+    --ring: #fff7f0;
+    background-color: var(--background);
+    color: var(--foreground);
+  }
+
+  .ground-sheet {
+    --background: #171210;
+    --foreground: #fff7f0;
+    --card: #241c18;
+    --card-foreground: #fff7f0;
+    --popover: #2b221d;
+    --popover-foreground: #fff7f0;
+    --primary: #fa9f55;
+    --primary-hover: #fbb67d;
+    --primary-foreground: #1c120b;
+    --primary-ink: #fa9f55;
+    --secondary: #3a302a;
+    --secondary-foreground: #fff7f0;
+    --muted: #3a302a;
+    --muted-foreground: #b5a9a1;
+    --accent: #3b2715;
+    --accent-foreground: #fff7f0;
+    --success: #34d399;
+    --info: #22d3ee;
+    --destructive: #f87171;
+    --warning: #fbbd23;
+    --hairline-strong: rgba(255, 247, 240, 0.16);
+    --input: #3a302a;
+    --ring: #fa9f55;
+    background-color: var(--background);
+    color: var(--foreground);
+    color-scheme: dark;
+  }
+}
+
+/* The page under the shell, so an overscroll shows the ground it is on. */
+html:has(.app-shell.ground-month) {
+  background-color: #fa9f55;
+  scrollbar-color: rgba(28, 18, 11, 0.35) transparent;
+}
+html:has(.app-shell.ground-wealth) {
+  background-color: #f4f3f2;
+  scrollbar-color: rgba(28, 18, 11, 0.35) transparent;
+}
+html:has(.app-shell.ground-ahead) {
+  background-color: #ffcfa6;
+  scrollbar-color: rgba(28, 18, 11, 0.35) transparent;
 }
 
 @theme inline {
@@ -230,14 +410,6 @@
   --color-chart-4: var(--chart-4);
   --color-chart-5: var(--chart-5);
   --color-frame: var(--frame);
-  --color-sidebar: var(--sidebar);
-  --color-sidebar-foreground: var(--sidebar-foreground);
-  --color-sidebar-primary: var(--sidebar-primary);
-  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
-  --color-sidebar-accent: var(--sidebar-accent);
-  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
-  --color-sidebar-border: var(--sidebar-border);
-  --color-sidebar-ring: var(--sidebar-ring);
 
   --font-sans: var(--font-sans);
   --font-mono: var(--font-mono);
@@ -360,26 +532,18 @@
     letter-spacing: var(--tracking-normal);
     font-family: var(--font-sans), system-ui, sans-serif;
     /* Its own stacking context, so its background is painted before the
-       backdrops behind the page (`-z-10`: the app's light, the marketing
-       site's ambience) rather than over them. It used to hand that
-       background to the canvas, under everything; with the root painting
-       the frame's colour for the scrollbar (below), it paints its own, and
-       a background is drawn after negative z-index layers in the context
-       they share — which put the page's flat colour over the light. */
+       site's ambience behind the page (`-z-10`) rather than over it. */
     isolation: isolate;
   }
 
-  /* The page's scrollbar belongs to the bezel. Its room is kept whether or
-     not the page scrolls, so a page tall enough to scroll is not a few
-     pixels narrower than one that is not, and opening a sheet — which stops
-     the page scrolling — moves nothing. The room is the frame's colour, as
-     is the track, so on a desktop the thumb reads as running in the frame
-     round the window rather than in a strip of its own; on a phone the
-     scrollbar floats over the page and keeps no room at all. */
+  /* Room for the scrollbar is kept whether or not the page scrolls, so a
+     page tall enough to scroll is not a few pixels narrower than one that is
+     not, and opening a sheet — which stops the page scrolling — moves
+     nothing. It takes the ground the page is on. */
   html {
     scrollbar-gutter: stable;
-    scrollbar-color: var(--scrollbar-thumb) var(--frame);
-    background-color: var(--frame);
+    scrollbar-color: var(--scrollbar-thumb) transparent;
+    background-color: var(--background);
   }
 
   /* Thin everywhere, and inside the page — a sheet, a long list — on
@@ -485,69 +649,6 @@
   }
 }
 
-/* The desktop shell's bezel: a band of `--frame` round the window, with the
-   page seen through a rounded opening in it. `TopNav`'s notch is cut from
-   the same colour and meets it at its wings, so the bezel and the notch read
-   as one piece the page sits behind.
-
-   An outline, not a box-shadow and not a wrapper. A wrapper would have to
-   own the scroll — the page would scroll inside it, and so would every
-   sticky element, every `scroll(root)` timeline and the browser's own scroll
-   restoration. A fixed element over the page leaves the document scrolling
-   as it always has and simply covers its edges; an outline, which has
-   followed `border-radius` in every engine for years, is the one way to
-   paint outside a rounded box with nothing cast. The 100vmax is only
-   "further than any window is wide". */
-.app-frame {
-  position: fixed;
-  /* Every side but the right, which the scrollbar's room already widens. */
-  inset: var(--shell-edge) var(--shell-frame) var(--shell-edge)
-    var(--shell-edge);
-  z-index: 40;
-  border-radius: 1rem;
-  outline: 100vmax solid var(--frame);
-  pointer-events: none;
-}
-
-/* Behind the desktop's wordmark and actions, once there is something to hide.
-
-   They sit on the page, not in a notch, so content scrolling up passes right
-   under them. At the top of the page there is nothing under them but the
-   light, and anything drawn there would only come between the light and the
-   notch, which is near-black and needs that light to be seen at all. So this
-   is off at rest, and `TopNav` sets `data-scrolled` once the page has moved.
-
-   A frost rather than a fade to the page's colour. The first version faded
-   to `--background`, and darkening the top of the pane did exactly what the
-   rest-state rule is there to prevent: it put a black band behind a black
-   notch. A blur keeps the bloom's colour and only takes the detail out of
-   what scrolls beneath, so text dissolves before it reaches the wordmark and
-   the notch still has violet around it. The light tint is what stops a
-   bright card edge surviving the blur as a streak; the mask lets the whole
-   thing out gradually instead of ending on a line. Its top corners are the
-   pane's, so it never paints over the bezel's curve. */
-.app-topbar-scrim {
-  position: fixed;
-  inset-inline: var(--shell-edge) var(--shell-frame);
-  top: var(--shell-edge);
-  z-index: 40;
-  height: calc(var(--shell-notch-height) + 1.5rem);
-  border-radius: 1rem 1rem 0 0;
-  background-color: color-mix(in srgb, var(--background) 35%, transparent);
-  -webkit-backdrop-filter: blur(16px) saturate(1.5);
-  backdrop-filter: blur(16px) saturate(1.5);
-  -webkit-mask-image: linear-gradient(to bottom, black 55%, transparent);
-  mask-image: linear-gradient(to bottom, black 55%, transparent);
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity var(--transition-duration-hover)
-    cubic-bezier(0.32, 0.72, 0, 1);
-}
-
-.app-topbar-scrim[data-scrolled] {
-  opacity: 1;
-}
-
 /* Privacy: blur monetary values when enabled */
 html[data-privacy="on"] .privacy-amount,
 html[data-privacy="on"] .privacy-sensitive {
@@ -555,6 +656,13 @@ html[data-privacy="on"] .privacy-sensitive {
   transition: filter var(--transition-duration-press) ease-out;
   user-select: none;
   pointer-events: none;
+}
+
+/* A page's figure is ten times the size of a row's, and has to be blurred in
+   proportion or it can still be read. */
+html[data-privacy="on"] .page-figure .privacy-amount {
+  display: inline-block;
+  filter: blur(0.2em);
 }
 
 /* Hero logo: a slow float, since the artwork itself no longer moves. */

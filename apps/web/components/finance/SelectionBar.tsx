@@ -89,15 +89,15 @@ export function SelectionBar({
       aria-label={t("selectionBar.region")}
       className={cn(
         "fixed inset-x-0 z-40 px-4",
-        "bottom-[calc(var(--shell-bottom-nav-height)+var(--shell-bottom-nav-inset)+env(safe-area-inset-bottom,0px)+0.75rem)]",
+        "bottom-[calc(var(--shell-dock-height)+env(safe-area-inset-bottom,0px)+0.75rem)]",
         // Half a rem above the bezel, and centred in the frame as the page is.
-        "md:bottom-[calc(var(--shell-edge)+0.5rem)] md:pl-[calc(var(--scrollbar-gutter)+1rem)]",
+        "md:bottom-6",
       )}
     >
       <div
         className={cn(
-          "mx-auto flex max-w-lg flex-col gap-3 rounded-control border border-hairline-strong",
-          "bg-background/95 p-3 backdrop-blur-xl md:max-w-2xl",
+          "mx-auto flex max-w-lg flex-col gap-3 rounded-card",
+          "bg-popover p-3 md:max-w-2xl",
         )}
       >
         {confirming ? (

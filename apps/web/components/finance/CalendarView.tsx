@@ -285,7 +285,7 @@ export function CalendarView({
             aria-label={t("calendarView.monthlyCalendar")}
             onMouseLeave={() => setHoverDate(null)}
           >
-            <div className="grid w-full grid-cols-7 border-b border-border/40">
+            <div className="grid w-full grid-cols-7">
               {weekdayLabels(locale).map((label) => (
                 <div
                   key={label}
@@ -302,10 +302,7 @@ export function CalendarView({
 
             <div className="flex w-full flex-col">
               {weeks.map((week, weekIndex) => (
-                <div
-                  key={weekIndex}
-                  className="grid w-full grid-cols-7 border-b border-border/40 last:border-b-0"
-                >
+                <div key={weekIndex} className="grid w-full grid-cols-7">
                   {week.map((day) => {
                     const dayTxs = byDate.get(day.date) ?? [];
                     const totals = computeDayTotals(dayTxs, debited);
@@ -331,7 +328,7 @@ export function CalendarView({
                         }
                         className={cn(
                           "flex min-h-[4.25rem] min-w-0 flex-col items-stretch",
-                          "border-r border-border/40 p-1.5 text-left",
+                          "p-1.5 text-left",
                           "transition-colors last:border-r-0",
                           "sm:min-h-[4.75rem] sm:p-2 md:min-h-[5.5rem]",
                           // A day spilling in from the neighbouring month is
@@ -553,10 +550,7 @@ export function CalendarView({
                 </Button>
               </EmptyState>
             ) : (
-              <Card.Bezel
-                className="w-full"
-                innerClassName="divide-y divide-border px-2 py-1"
-              >
+              <Card.Bezel className="w-full" innerClassName="px-2 py-1">
                 {selectedTransactions.map((tx) => {
                   const fulfilment = fulfilmentStates.get(tx.id);
                   return (

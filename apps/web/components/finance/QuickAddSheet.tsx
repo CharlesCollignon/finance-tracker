@@ -605,7 +605,7 @@ function AddSheet({
         <div
           id="add-panel"
           key={panel}
-          className="fade-in mt-3 h-[19rem] overflow-y-auto border-t border-border px-4 py-3.5 md:h-[20rem] md:px-5"
+          className="fade-in mt-3 h-[19rem] overflow-y-auto px-4 py-3.5 md:h-[20rem] md:px-5"
         >
           {panel === "category" ? (
             <CategoryGrid
@@ -655,7 +655,7 @@ function AddSheet({
         ) : null}
 
         {/* ---- save, or save and keep going ------------------------ */}
-        <div className="flex items-center gap-2 border-t border-border px-4 pb-4 pt-3 md:px-5 md:pb-5">
+        <div className="flex items-center gap-2 px-4 pb-4 pt-3 md:px-5 md:pb-5">
           <button
             type="button"
             aria-label={t("entry.saveAnother")}

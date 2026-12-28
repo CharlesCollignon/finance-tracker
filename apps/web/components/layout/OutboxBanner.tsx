@@ -45,13 +45,10 @@ export function OutboxBanner() {
     <div
       role="status"
       className={cn(
-        // Under the centre notch from `md`, which holds the top of the window
-        // there; above the bezel and notch, so nothing covers it.
+        // Over the band at the top, in the dark whatever page is under it.
         "fixed inset-x-0 top-2 z-50 mx-auto w-fit max-w-[calc(100%-2rem)]",
-        "md:top-[calc(var(--shell-edge)+var(--shell-notch-height)+0.5rem)]",
-        "flex items-center gap-3 rounded-full border px-4 py-2",
-        "bg-background/95 backdrop-blur-xl",
-        failing ? "border-destructive/50" : "border-border",
+        "ground-sheet flex items-center gap-3 rounded-full px-5 py-3",
+        failing && "text-destructive",
       )}
     >
       <CloudArrowUp size={ICON.md} className="shrink-0 text-muted-foreground" />

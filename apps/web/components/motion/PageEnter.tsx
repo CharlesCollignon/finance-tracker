@@ -18,7 +18,7 @@ export function PageEnter({ children }: { children: React.ReactNode }) {
   return (
     <div
       key={tabbedSurfaceOf(pathname) ?? pathname}
-      className="flex min-h-0 min-w-0 flex-1 flex-col overflow-x-hidden"
+      className="flex min-w-0 flex-1 flex-col overflow-x-clip"
     >
       {children}
     </div>

@@ -52,7 +52,7 @@ export function KindSwitch({
     >
       <span
         aria-hidden
-        className="absolute inset-y-[3px] left-[3px] rounded-[9px] border border-border bg-secondary transition-transform duration-enter ease-[cubic-bezier(0.32,0.72,0,1)]"
+        className="absolute inset-y-[3px] left-[3px] rounded-[9px] bg-secondary transition-transform duration-enter ease-[cubic-bezier(0.32,0.72,0,1)]"
         style={{
           width: "calc((100% - 6px) / 4)",
           transform: `translateX(${index * 100}%)`,
@@ -123,7 +123,7 @@ export function Chip({
         "transition-[color,background-color,border-color,transform] duration-press active:scale-[0.96]",
         selected
           ? "text-foreground"
-          : "border-border text-muted-foreground hover:bg-muted hover:text-foreground",
+          : "border-transparent text-muted-foreground hover:bg-muted hover:text-foreground bg-muted/60",
         className,
       )}
     >
@@ -162,7 +162,7 @@ export function Segmented<T extends string>({
             className={cn(
               "h-9 rounded-[9px] border text-[13px] font-medium transition-colors duration-hover",
               selected
-                ? "border-border bg-secondary text-foreground"
+                ? "border-transparent bg-secondary text-foreground"
                 : "border-transparent text-muted-foreground hover:text-foreground",
             )}
           >
@@ -294,8 +294,7 @@ export function Tile({
       className={cn(
         "flex min-w-0 flex-1 flex-col gap-1 rounded-2xl border px-2.5 pb-2.5 pt-2 text-left",
         "transition-[background-color,border-color,transform] duration-press active:scale-[0.97]",
-        !active &&
-          "border-border bg-foreground/[0.04] hover:border-hairline-strong",
+        !active && "border-transparent bg-foreground/[0.04]",
       )}
     >
       <span className="flex items-center gap-1.5 text-[11px] font-semibold tracking-[0.015em] text-muted-foreground">

@@ -88,7 +88,7 @@ export function RecurringProposals({ proposals }: RecurringProposalsProps) {
         {visible.map((proposal) => (
           <li
             key={proposal.key}
-            className="flex flex-col gap-1.5 rounded-control border border-border/60 p-2"
+            className="flex flex-col gap-1.5 rounded-control p-2 bg-muted/50"
           >
             <div className="flex items-baseline justify-between gap-2">
               <p
@@ -136,7 +136,7 @@ export function RecurringProposals({ proposals }: RecurringProposalsProps) {
                         "rounded-full border px-2.5 py-1 text-xs font-medium",
                         times[proposal.key] === count
                           ? "border-foreground bg-secondary text-foreground"
-                          : "border-border text-muted-foreground hover:bg-accent",
+                          : "border-transparent text-muted-foreground hover:bg-accent bg-muted/60",
                       )}
                     >
                       {t("recurringProposals.times", { count })}

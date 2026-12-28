@@ -290,7 +290,7 @@ export function SheetDanger({
           type="button"
           disabled={pending}
           onClick={() => setAsking(false)}
-          className="h-11 flex-1 rounded-xl border border-border text-sm font-medium transition-colors duration-hover hover:bg-secondary"
+          className="h-11 flex-1 rounded-xl text-sm font-medium transition-colors duration-hover hover:bg-secondary bg-muted/60"
         >
           {cancelLabel}
         </button>

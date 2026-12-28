@@ -35,7 +35,7 @@ import { BankImport } from "@/components/finance/bank/BankImport";
 import { NewAccountsCard } from "@/components/finance/bank/NewAccountsCard";
 import { ConnectBankSheet } from "@/components/finance/bank/ConnectBankSheet";
 import { confirmBankConsent, disconnectBank } from "@/lib/actions/bank-connect";
-import { GLASS_CARD, GLASS_HERO } from "@/lib/glass";
+import { CARD_GROUND } from "@/lib/surface";
 import { ICON } from "@/lib/icon-scale";
 import { cn } from "@/lib/utils";
 import { useLocale, useT } from "@/lib/locale-context";
@@ -209,8 +209,7 @@ function Invitation({
   return (
     <section
       className={cn(
-        GLASS_CARD,
-        GLASS_HERO,
+        CARD_GROUND,
         "flex flex-col gap-5 rounded-card p-card md:p-8",
       )}
     >
@@ -224,7 +223,7 @@ function Invitation({
         {unlocks.map((unlock) => (
           <li
             key={unlock.text}
-            className="flex items-start gap-3 rounded-control border border-border px-3 py-3 text-sm"
+            className="flex items-start gap-3 rounded-control px-3 py-3 text-sm bg-muted/50"
           >
             <span className="mt-0.5 text-primary">{unlock.icon}</span>
             {unlock.text}
@@ -272,7 +271,7 @@ function ConsentCard() {
   return (
     <section
       className={cn(
-        GLASS_CARD,
+        CARD_GROUND,
         "flex flex-col gap-3 rounded-card border-primary/40 p-card",
       )}
     >
@@ -282,7 +281,7 @@ function ConsentCard() {
       <p className="text-sm text-muted-foreground">
         {t("bankConnect.consentMissingBody")}
       </p>
-      <p className="rounded-control border border-border p-3 text-xs leading-relaxed">
+      <p className="rounded-control p-3 text-xs leading-relaxed bg-muted/50">
         {t("bankConnect.consentLabel")}
       </p>
       <div>
@@ -320,7 +319,7 @@ function ProblemCard({
   return (
     <section
       className={cn(
-        GLASS_CARD,
+        CARD_GROUND,
         "flex flex-col gap-3 rounded-card border-warning/40 p-card",
       )}
     >
@@ -380,7 +379,7 @@ function StatusCard({
 
   return (
     <section
-      className={cn(GLASS_CARD, "flex flex-col gap-3 rounded-card p-card")}
+      className={cn(CARD_GROUND, "flex flex-col gap-3 rounded-card p-card")}
     >
       <h2 className="flex items-center gap-2 text-base font-semibold">
         <span className="relative flex size-2.5">
@@ -527,7 +526,7 @@ function DisconnectSheet({
                 "has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring",
                 deleteImported === option.value
                   ? "border-foreground bg-secondary"
-                  : "border-border hover:bg-muted",
+                  : "border-transparent hover:bg-muted bg-muted/60",
               )}
             >
               <input

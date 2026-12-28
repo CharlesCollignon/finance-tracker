@@ -32,24 +32,13 @@ const instrumentSans = localFont({
   display: "swap",
 });
 
-const fraunces = localFont({
-  src: [
-    {
-      path: "./fonts/fraunces-latin.woff2",
-      weight: "400 600",
-      style: "normal",
-    },
-    {
-      path: "./fonts/fraunces-italic-latin.woff2",
-      weight: "400 600",
-      style: "italic",
-    },
-  ],
-  variable: "--font-fraunces",
+// The condensed cut the phone sets its figures in, subset to the characters
+// an amount and its label can hold.
+const figure = localFont({
+  src: "./fonts/instrument-sans-condensed-600-latin.woff2",
+  variable: "--font-figure",
+  weight: "600",
   display: "swap",
-  // A serif: its metric-matched fallback is built on Times New Roman, as
-  // next/font/google built it.
-  adjustFontFallback: "Times New Roman",
 });
 
 const plexMono = localFont({
@@ -90,7 +79,7 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
-  themeColor: "#0a0a10",
+  themeColor: "#171210",
   colorScheme: "dark",
 };
 
@@ -114,25 +103,6 @@ async function isMeasured(): Promise<boolean> {
   );
 }
 
-/**
- * How wide the room kept for the scrollbar is (`scrollbar-gutter` in
- * globals.css), as `--scrollbar-gutter`: the bezel takes it on the other
- * three sides so the window is framed evenly. CSS cannot read it, and it
- * depends on the browser and the zoom — about 10px for a thin bar, nothing
- * where the bar floats — so it is measured, and again whenever the window
- * or the zoom changes.
- *
- * Measured as the window less the root's own box, which the room is kept
- * out of whether or not a scrollbar is drawn in it. Not `clientWidth`,
- * which only leaves out a scrollbar actually drawn — none on a page too
- * short to scroll, nor on any page this early.
- *
- * At the top of the body rather than in the head: an inline script there
- * waits for the stylesheets before it, so the room it measures is kept,
- * and it still runs before anything is painted.
- */
-const scrollbarGutterScript = `(function(){var d=document.documentElement;function m(){d.style.setProperty("--scrollbar-gutter",Math.max(0,Math.round(window.innerWidth-d.getBoundingClientRect().width))+"px");}m();window.addEventListener("resize",m);})();`;
-
 export default async function RootLayout({
   children,
 }: Readonly<{
@@ -150,14 +120,13 @@ export default async function RootLayout({
   return (
     <html
       lang={locale}
-      className={`dark ${instrumentSans.variable} ${fraunces.variable} ${plexMono.variable} h-full`}
+      className={`dark ${instrumentSans.variable} ${figure.variable} ${plexMono.variable} h-full`}
       suppressHydrationWarning
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: privacyInitScript }} />
       </head>
       <body className="flex min-h-full flex-col bg-background text-foreground antialiased">
-        <script dangerouslySetInnerHTML={{ __html: scrollbarGutterScript }} />
         <LocaleProvider locale={locale}>
           <CurrencyProvider currency={currency}>
             <LocaleSuggestion />

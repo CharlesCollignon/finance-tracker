@@ -68,7 +68,7 @@ export function CalendarPulse({
     .join(" · ");
 
   return (
-    <section className="flex w-full min-w-0 flex-col gap-5 border-b border-border/40 pb-6">
+    <section className="flex w-full min-w-0 flex-col gap-5 pb-6">
       <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
         <div className="min-w-0">
           <h2 className="font-head text-lg first-letter:uppercase">{label}</h2>

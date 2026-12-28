@@ -16,7 +16,7 @@ import { useToast } from "@/components/layout/ToastProvider";
 import { Button } from "@/components/ui/Button";
 import { cn } from "@/lib/utils";
 import { ConnectAiInvite } from "@/components/finance/ConnectAiInvite";
-import { GLASS_CARD } from "@/lib/glass";
+import { CARD_GROUND } from "@/lib/surface";
 import { useFormatCurrency } from "@/lib/use-currency";
 import { ICON } from "@/lib/icon-scale";
 import { describeModel } from "@finance/core/model-name";
@@ -132,7 +132,7 @@ export function CategoryRead({
 
   return (
     <section
-      className={cn("flex flex-col gap-3 rounded-card p-card", GLASS_CARD)}
+      className={cn("flex flex-col gap-3 rounded-card p-card", CARD_GROUND)}
     >
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h4 className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-muted-foreground">

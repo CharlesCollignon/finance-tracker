@@ -440,7 +440,7 @@ export function WelcomeFlow({
                     "flex-1 rounded-control border px-4 py-3 text-sm font-semibold",
                     currency === code
                       ? "border-foreground bg-secondary text-foreground"
-                      : "border-border hover:bg-muted",
+                      : "border-transparent hover:bg-muted bg-muted/60",
                   )}
                 >
                   {CURRENCY_LABELS[code]}
@@ -739,7 +739,7 @@ function CategoryChips({
             "flex min-h-10 items-center gap-2 rounded-full border px-3 text-sm",
             selected === category.id
               ? "border-foreground bg-secondary font-medium text-foreground"
-              : "border-border hover:bg-muted",
+              : "border-transparent hover:bg-muted bg-muted/60",
           )}
         >
           <CategoryIcon icon={category.icon} className="h-4 w-4" />

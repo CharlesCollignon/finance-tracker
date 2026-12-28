@@ -91,7 +91,7 @@ function PeaOpenedField({
   const [pending, startTransition] = useTransition();
 
   return (
-    <div className="mt-4 flex flex-col gap-2 border-t border-border pt-4">
+    <div className="mt-4 flex flex-col gap-2 pt-4">
       <label htmlFor="pea-opened" className="text-sm font-medium">
         {t("position.openedOn")}
       </label>
@@ -101,7 +101,7 @@ function PeaOpenedField({
           type="date"
           value={value}
           onChange={(event) => setValue(event.target.value)}
-          className="h-10 min-h-11 lg:min-h-0 rounded-control border border-border bg-background px-3 text-base"
+          className="h-10 min-h-11 lg:min-h-0 rounded-control bg-background px-3 text-base"
         />
         <Button
           variant="outline"

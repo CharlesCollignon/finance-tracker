@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
+import { PHONE_PALETTE } from "./phone-palettes";
 
 /**
  * The phone states its palette twice — `global.css` (channels, for Tailwind's
@@ -53,6 +54,21 @@ function tokenColors(source: string): Map<string, string> {
   return colors;
 }
 
+/** What the web's `.ground-<name>` states, over every rule that names it. */
+function groundVars(name: string): Map<string, string> {
+  const vars = new Map<string, string>();
+  for (const [, selectors, body] of webCss.matchAll(
+    /((?:\s*\.ground-[a-z]+,?)+)\s*\{([^}]*)\}/g,
+  )) {
+    if (selectors!.split(",").some((one) => one.trim() === `.ground-${name}`)) {
+      for (const [key, value] of cssVars(body!)) {
+        vars.set(key, value);
+      }
+    }
+  }
+  return vars;
+}
+
 const web = cssVars(webCss);
 const phone = cssVars(phoneCss);
 const tokens = tokenColors(phoneTokens);
@@ -78,17 +94,38 @@ describe("design tokens, web against phone", () => {
   });
 
   it("uses the same radii and spacing", () => {
+    const radius =
+      /export const RADIUS = \{([\s\S]*?)\}/.exec(phoneTokens)?.[1] ?? "";
+    const phoneRadius = (role: string) =>
+      `${new RegExp(`\\b${role}: (\\d+),`).exec(radius)?.[1]}px`;
     expect(web.get("radius-card")).toBe("var(--card-radius)");
     expect(web.get("radius-shell")).toBe("var(--shell-radius)");
-    expect(web.get("card-radius")).toBe("20px");
-    expect(web.get("shell-radius")).toBe("26px");
+    expect(web.get("card-radius")).toBe(phoneRadius("card"));
+    expect(web.get("shell-radius")).toBe(phoneRadius("sheet"));
     expect(web.get("spacing-card")).toBe("20px");
     expect(web.get("spacing-row")).toBe("12px");
   });
 
+  it("lays the web's pages on the phone's grounds", () => {
+    for (const name of [
+      "month",
+      "wealth",
+      "ahead",
+      "sheet",
+      "savings",
+      "property",
+      "investments",
+    ] as const) {
+      const surface = PHONE_PALETTE[name];
+      const stated = groundVars(name);
+      expect(stated.get("background"), name).toBe(surface.ground);
+      expect(stated.get("foreground"), name).toBe(surface.ink);
+      expect(stated.get("muted-foreground"), name).toBe(surface.soft);
+    }
+  });
+
   it("states the phone's own radii the same way twice", () => {
-    // « Le mix » rounds more than the web does; what must agree is the class
-    // and the token, which neither file can import from the other.
+    // The class and the token, which neither file can import from the other.
     const radius =
       /export const RADIUS = \{([\s\S]*?)\}/.exec(phoneTokens)?.[1] ?? "";
     const classes = read("apps/mobile/tailwind.config.js");

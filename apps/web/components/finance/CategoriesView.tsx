@@ -156,7 +156,7 @@ export function CategoriesView({ categories }: CategoriesViewProps) {
             they decided, and where they go. */}
         <Link
           href="/rules"
-          className="flex items-center gap-3 rounded-control border border-border px-4 py-3 transition-colors duration-hover hover:bg-muted/40"
+          className="flex items-center gap-3 rounded-control px-4 py-3 transition-colors duration-hover hover:bg-muted/40 bg-muted/60"
         >
           <Funnel size={ICON.md} className="shrink-0" aria-hidden />
           <span className="min-w-0 flex-1">
@@ -179,7 +179,7 @@ export function CategoriesView({ categories }: CategoriesViewProps) {
                 {group.label}
               </h2>
               <Card.Bezel innerClassName="p-2">
-                <ul className="flex flex-col divide-y divide-border">
+                <ul className="flex flex-col">
                   {group.categories.map((category) => (
                     <li
                       key={category.id}
@@ -236,7 +236,7 @@ export function CategoriesView({ categories }: CategoriesViewProps) {
                             onClick={() => setEditCategory(category)}
                             className={cn(
                               "flex h-11 w-11 items-center justify-center",
-                              "rounded-full border border-border hover:bg-accent",
+                              "rounded-full hover:bg-accent bg-muted/60",
                             )}
                             aria-label={t("categories.editNamed", {
                               name: category.name,
@@ -250,7 +250,7 @@ export function CategoriesView({ categories }: CategoriesViewProps) {
                             disabled={pending}
                             className={cn(
                               "flex h-11 w-11 items-center justify-center",
-                              "rounded-full border border-border hover:bg-accent",
+                              "rounded-full hover:bg-accent bg-muted/60",
                             )}
                             aria-label={
                               category.archived
@@ -276,7 +276,7 @@ export function CategoriesView({ categories }: CategoriesViewProps) {
                             onClick={() => setConfirmDeleteId(category.id)}
                             className={cn(
                               "flex h-11 w-11 items-center justify-center",
-                              "rounded-full border border-border",
+                              "rounded-full bg-muted/60",
                               "hover:bg-destructive hover:text-destructive-foreground",
                             )}
                             aria-label={t("categories.deleteNamed", {
@@ -446,7 +446,7 @@ function CategoryFormSheet({
         </SheetField>
 
         {type !== "expense" && (
-          <div className="flex items-start gap-3 border-t border-border pt-3">
+          <div className="flex items-start gap-3 pt-3">
             <div className="min-w-0 flex-1">
               <p className="text-sm font-medium">
                 {t("categories.countsTowardBudget")}

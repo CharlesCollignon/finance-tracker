@@ -117,7 +117,7 @@ export function MonthCloseHistory({
 
       <Card.Content className="flex flex-col gap-4">
         {(history.length > 0 || unrecordedCap !== null) && (
-          <div className="flex flex-col gap-2 rounded-control border border-border p-3">
+          <div className="flex flex-col gap-2 rounded-control p-3 bg-muted/50">
             <p className="text-sm font-medium">
               {t("common.unrecordedAllowance")}
             </p>
@@ -180,7 +180,7 @@ export function MonthCloseHistory({
           </div>
         )}
 
-        <div className="flex flex-col gap-2 rounded-control border border-border p-3">
+        <div className="flex flex-col gap-2 rounded-control p-3 bg-muted/50">
           <p className="text-sm font-medium">
             {t("monthCloseHistory.readingDayHeading")}
           </p>
@@ -210,7 +210,7 @@ export function MonthCloseHistory({
               return (
                 <li
                   key={row.monthKey}
-                  className="flex items-baseline justify-between gap-3 border-b border-border py-2 last:border-0"
+                  className="flex items-baseline justify-between gap-3 py-2"
                 >
                   <div className="min-w-0">
                     <p className="truncate text-sm font-medium">{row.label}</p>

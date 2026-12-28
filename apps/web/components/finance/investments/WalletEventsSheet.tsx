@@ -214,7 +214,7 @@ export function WalletEventsSheet({
         <p className="text-sm text-muted-foreground">{t("events.intro")}</p>
 
         {/* The broker's file. */}
-        <section className="flex flex-col gap-2 rounded-card border border-border p-4">
+        <section className="flex flex-col gap-2 rounded-card p-4 bg-muted/50">
           <input
             ref={fileRef}
             type="file"
@@ -248,7 +248,7 @@ export function WalletEventsSheet({
             </p>
           ) : null}
           {reading ? (
-            <div className="flex flex-col gap-2 border-t border-border pt-3">
+            <div className="flex flex-col gap-2 pt-3">
               <p className="text-sm">
                 {t("events.importRead", { count: reading.events.length })}
                 {reading.skipped > 0
@@ -299,7 +299,7 @@ export function WalletEventsSheet({
         {/* One typed by hand. */}
         {draft ? (
           <form
-            className="flex flex-col gap-3 rounded-card border border-border p-4"
+            className="flex flex-col gap-3 rounded-card p-4 bg-muted/50"
             onSubmit={(event) => {
               event.preventDefault();
               save(draft);
@@ -448,7 +448,7 @@ export function WalletEventsSheet({
             </p>
           </div>
         ) : (
-          <ul className="flex flex-col divide-y divide-border">
+          <ul className="flex flex-col">
             {events.map((event) => (
               <li
                 key={event.id}

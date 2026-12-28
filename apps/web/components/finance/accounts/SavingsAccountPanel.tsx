@@ -170,7 +170,7 @@ export function SavingsAccountPanel({
         </p>
       ) : null}
 
-      <div className="flex flex-col gap-3 border-t border-border pt-4">
+      <div className="flex flex-col gap-3 pt-4">
         <div className="flex flex-wrap gap-2">
           {!fromBank ? (
             <BalanceEditor id={account.id} balance={balance.balance} />
