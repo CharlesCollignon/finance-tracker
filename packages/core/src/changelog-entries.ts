@@ -17,6 +17,108 @@ import type { ChangelogEntry, RoadmapItem } from "./changelog";
  */
 export const CHANGELOG: readonly ChangelogEntry[] = [
   {
+    id: "2026-12-28-phone-three-pages",
+    date: "2026-12-28",
+    kind: "new",
+    platforms: ["phone"],
+    fr: {
+      title: "Le téléphone tient en trois pages",
+      body: "L’application s’ouvre sur Mois, Patrimoine et Demain, qui se tournent du doigt. Mois donne le solde et la courbe, lue sous le doigt ; la feuille du bas se lève sur ce qui attend, ce qui vient et le Journal. Patrimoine réunit Épargne, Immobilier et Placements en trois cartes qui s’ouvrent. Demain montre où vont vos comptes, et ce qu’il reste chaque mois.",
+      detail:
+        "Une ligne glissée vers la gauche se modifie ou se supprime. Le « + » s’ouvre d’un appui, ou tiré vers le haut. L’orbe, en haut à droite, ouvre le menu : Demander, masquer les montants, actualiser, Profil, Nouveautés, Entraide. Chaque geste a son bouton, et rien n’a disparu : le calendrier, l’analyse ou le Plan en détail s’ouvrent depuis ces pages.",
+    },
+    en: {
+      title: "The phone fits in three pages",
+      body: "The app opens on Month, Wealth and Ahead, turned with your finger. Month gives the balance and its curve, read under your finger; the sheet at the bottom lifts to what is waiting, what is coming and the Ledger. Wealth brings Savings, Property and Investments together as three cards that open. Ahead shows where your accounts are going, and what is left each month.",
+      detail:
+        "A row swiped to the left can be edited or deleted. The “+” opens with a tap, or pulled up. The orb, top right, opens the menu: Ask, hide amounts, refresh, Profile, What’s new, Entraide. Every gesture has its button, and nothing is gone: the calendar, the analysis or the Plan in detail open from these pages.",
+    },
+  },
+  {
+    id: "2026-12-28-phone-quieter-look",
+    date: "2026-12-28",
+    kind: "better",
+    platforms: ["phone"],
+    fr: {
+      title: "Plus léger, partout",
+      body: "Tous les écrans du téléphone prennent la même allure : l’orange de l’orbe sur un fond sombre, de grands chiffres, de gros boutons, et plus de bordures. La connexion et le déverrouillage aussi.",
+    },
+    en: {
+      title: "Lighter, everywhere",
+      body: "Every screen on the phone takes the same look: the orb’s orange on a dark ground, large figures, big buttons, and no more borders. Signing in and unlocking too.",
+    },
+  },
+  {
+    id: "2026-12-28-phone-lock-grace",
+    date: "2026-12-28",
+    kind: "better",
+    platforms: ["phone"],
+    fr: {
+      title: "Moins de déverrouillages",
+      body: "Avec le déverrouillage par empreinte ou visage, Pluclair ne le redemande qu’après cinq minutes hors de l’application. Passer d’une application à l’autre ne vous arrête plus.",
+    },
+    en: {
+      title: "Fewer unlocks",
+      body: "With fingerprint or face unlock on, Pluclair asks again only after five minutes away from the app. Switching between apps no longer stops you.",
+    },
+  },
+  {
+    id: "2026-12-28-phone-holdings",
+    date: "2026-12-28",
+    kind: "new",
+    platforms: ["phone"],
+    fr: {
+      title: "Placements : vos gains en euros, et toutes vos lignes",
+      body: "Chaque ligne prend la largeur de l’écran et donne votre gain en euros et en pourcentage, avec l’évolution du cours au bout de sa courbe grise. Dans Analyse, « Toutes vos lignes » les réunit, tous comptes confondus, de la plus grosse à la plus petite.",
+    },
+    en: {
+      title: "Investments: your gains in euros, and all your holdings",
+      body: "Each holding takes the width of the screen and gives your gain in euros and in percent, with its price’s move at the end of its grey line. In Analysis, “All your holdings” brings them together across accounts, from the largest to the smallest.",
+    },
+  },
+  {
+    id: "2026-12-28-phone-property-price-history",
+    date: "2026-12-28",
+    kind: "new",
+    platforms: ["phone"],
+    fr: {
+      title: "Immobilier : l’évolution du prix de votre bien",
+      body: "La page d’un bien montre ce que les prix de son secteur ont fait de votre prix d’achat, trimestre après trimestre, d’après l’indice Notaires-INSEE. La courbe se lit sous le doigt. C’est l’évolution du secteur, pas ce que ce bien se serait vendu.",
+    },
+    en: {
+      title: "Property: your home’s price history",
+      body: "A property’s page shows what prices in its area have done to your purchase price, quarter by quarter, from the Notaires-INSEE index. The line reads under your finger. It is how the area moved, not what this home would have sold for.",
+    },
+  },
+  {
+    id: "2026-12-28-phone-update-in-app",
+    date: "2026-12-28",
+    kind: "better",
+    platforms: ["phone"],
+    fr: {
+      title: "Les mises à jour, depuis l’application",
+      body: "Quand une nouvelle version sort, une notification vous le dit, et « Mettre à jour » la télécharge et ouvre l’installation sans passer par le site. Android vous demande de confirmer, et la première fois d’autoriser Pluclair à installer. Vos données restent en place.",
+    },
+    en: {
+      title: "Updates, from inside the app",
+      body: "When a new version is out, a notification tells you, and “Update” downloads it and opens the installation without going through the site. Android asks you to confirm and, the first time, to allow Pluclair to install. Your data stays in place.",
+    },
+  },
+  {
+    id: "2026-12-28-phone-sheets-calendar",
+    date: "2026-12-28",
+    kind: "better",
+    platforms: ["phone"],
+    fr: {
+      title: "Le calendrier d’abord, et des fenêtres qui se ferment du doigt",
+      body: "Le Journal s’ouvre sur le calendrier du mois. Les fenêtres du bas se ferment en les tirant vers le bas. L’onglet « Par commerce » s’en va : cherchez le nom du commerce dans la liste.",
+    },
+    en: {
+      title: "The calendar first, and sheets that close with a drag",
+      body: "The Ledger opens on the month’s calendar. Bottom sheets close when you drag them down. The “By shop” tab goes: search the shop’s name in the list.",
+    },
+  },
+  {
     id: "2026-11-24-web-site-up-to-date",
     date: "2026-11-24",
     kind: "better",
