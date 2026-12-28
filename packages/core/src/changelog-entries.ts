@@ -17,6 +17,20 @@ import type { ChangelogEntry, RoadmapItem } from "./changelog";
  */
 export const CHANGELOG: readonly ChangelogEntry[] = [
   {
+    id: "2026-12-28-demo-on-click",
+    date: "2026-12-28",
+    kind: "fixed",
+    platforms: ["web"],
+    fr: {
+      title: "La démo attend votre clic",
+      body: "Sur le site, le bouton « Essayer la démo » ouvrait la session de démonstration dès qu’il s’affichait, sans qu’on y touche. Elle ne s’ouvre plus que si vous le demandez.",
+    },
+    en: {
+      title: "The demo waits for your click",
+      body: "On the site, the “Try the demo” button opened the demo session as soon as it was on screen, before anyone touched it. It now opens only when you ask.",
+    },
+  },
+  {
     id: "2026-12-28-site-new-look",
     date: "2026-12-28",
     kind: "better",
@@ -2680,7 +2694,7 @@ export const CHANGELOG: readonly ChangelogEntry[] = [
  */
 export const CHANGELOG_STATS = {
   /** `git rev-list --count HEAD` on the branch that wrote the newest entry. */
-  commits: 1429,
+  commits: 1431,
   /** The repository's first commit. */
   since: "2026-06-15",
   asOf: "2026-12-28",

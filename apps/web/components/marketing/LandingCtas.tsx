@@ -41,7 +41,8 @@ export function LandingCtas({
         </Link>
       ) : (
         <>
-          {/* Never prefetched: `/signup` ends the demo's session. */}
+          {/* Never prefetched: `/signup` ends the demo's session, and `/demo`
+              opens one. */}
           <Link
             href="/signup"
             prefetch={false}
@@ -50,7 +51,11 @@ export function LandingCtas({
             {cta.getStarted}
           </Link>
           {demo ? (
-            <Link href="/demo" className={cn(base, sizes.lg, quiet)}>
+            <Link
+              href="/demo"
+              prefetch={false}
+              className={cn(base, sizes.lg, quiet)}
+            >
               {cta.tryDemo}
             </Link>
           ) : (

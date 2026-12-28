@@ -84,8 +84,9 @@ Which page shows what, and which modules and tables each one uses, is in
 - **A stale `.next/types/validator.ts` fails `tsc`** after a route is moved
   or removed. `npx next typegen` (from `apps/web`) rewrites it without a
   build.
-- **Links to `/signup` and `/login` are never prefetched**, or the demo
-  signs its visitors out.
+- **Links to `/demo`, `/signup` and `/login` are never prefetched.** Loading
+  `/demo` signs the visitor in, and the two others sign the demo out, so a
+  prefetch does it without a click. `lib/session-links.test.ts` guards it.
 - **Crons** check `CRON_SECRET` (Vercel sends it as a bearer token) and run
   under the service role. A cron is declared in `vercel.json` and documented
   in `docs/operations.md`.
