@@ -7,21 +7,24 @@ import {
   useReducedMotion,
   useScroll,
 } from "motion/react";
+import {
+  monthGrid,
+  weekdaysFromMonday,
+} from "@/components/marketing/kit/dates";
+import { Figure } from "@/components/marketing/kit/Figure";
 import { landingSampleFor } from "@/components/marketing/landing-sample";
 import type { LocalisedLandingCopy } from "@/components/marketing/landing-copy";
 import { useLocale } from "@/lib/locale-context";
-import { useFormatCurrency } from "@/lib/use-currency";
 import { cn } from "@/lib/utils";
-import { Count } from "./parts";
 
 type Copy = LocalisedLandingCopy["demos"]["charges"];
 
 /**
- * The month's recurring entries, from the sample's templates (`name` is
- * the template's index): the salary on the 3rd, the rent on the 5th, the
+ * The month's recurring entries, from the sample's templates (`name` is the
+ * template's index): the salary on the 3rd, the rent on the 5th, the
  * internet on the 10th, the savings on the 12th, Netflix on the 15th, the
- * health insurance on the 25th and the PEA DCA every Friday. What they
- * leave is the sample's `rollup.left`, the figure Récurrents leads with.
+ * health insurance on the 25th and the PEA DCA every Friday. What they leave
+ * is the sample's `rollup.left`, the figure Récurrents leads with.
  */
 const ENTRIES = [
   { day: 3, amount: 3200, name: 0 },
@@ -36,102 +39,98 @@ const ENTRIES = [
   { day: 27, amount: -50, name: 2 },
 ];
 
+/** The colours the app gives where a month's income goes. */
+const FILL = {
+  income: "bg-primary text-primary-foreground",
+  expense: "bg-secondary",
+  savings: "bg-[#ffcfa6] text-[#1c120b]",
+  investment: "bg-[#b5480f] text-[#fff7f0]",
+} as const;
+
 /**
  * The month on a calendar, filling as the page scrolls past it: each
- * recurring entry dropping onto its day, the salary first, and what the
- * month leaves counting down as the charges land.
+ * recurring entry drops onto its day, the salary first, and what the month
+ * leaves counts down as they land.
  */
 export function ChargesDemo({ copy }: { copy: Copy }) {
   const ref = useRef<HTMLDivElement>(null);
   const locale = useLocale();
-  const euro = useFormatCurrency();
   const still = useReducedMotion() ?? false;
   const sample = landingSampleFor(locale);
-  const [landed, setLanded] = useState(still ? ENTRIES.length : 0);
+  const [reached, setReached] = useState(0);
+  const landed = still ? ENTRIES.length : reached;
   const { scrollYProgress } = useScroll({
     target: ref,
-    offset: ["start 0.8", "end 0.45"],
+    offset: ["start 0.75", "end 0.8"],
   });
   useMotionValueEvent(scrollYProgress, "change", (value) => {
-    if (still) return;
-    const next = Math.round(Math.min(1, Math.max(0, value)) * ENTRIES.length);
-    setLanded((current) => (current === next ? current : next));
+    const next = Math.round(value * ENTRIES.length);
+    setReached((now) => (now === next ? now : next));
   });
 
-  // March 2026 starts on a Sunday; Monday-first, as in France.
-  const offset = (new Date(sample.year, sample.month - 1, 1).getDay() + 6) % 7;
-  const days = new Date(sample.year, sample.month, 0).getDate();
-  const weekdays = Array.from({ length: 7 }, (_, index) =>
-    new Intl.DateTimeFormat(locale, { weekday: "narrow" }).format(
-      new Date(2026, 2, 2 + index),
-    ),
-  );
+  const { column, days } = monthGrid(sample.year, sample.month);
   const left = ENTRIES.slice(0, landed).reduce(
     (sum, entry) => sum + entry.amount,
     0,
   );
-  const nameOf = (index: number) => sample.templates[index]!.name;
 
   return (
-    <div
-      ref={ref}
-      className="grid gap-8 md:grid-cols-[minmax(0,7fr)_minmax(0,3fr)] md:items-end"
-    >
-      <div className="grid grid-cols-7 gap-1.5 text-xs">
-        {weekdays.map((day, index) => (
-          <span key={index} className="pb-1 text-center text-marketing-faint">
-            {day}
+    <div className="site-in mt-12 grid gap-10 wide:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] wide:items-end wide:gap-16">
+      <div>
+        <p className="site-big -ml-[0.02em] text-[clamp(4.75rem,11.6vw,11rem)]">
+          <Figure value={left} seconds={0.4} />
+        </p>
+        <p className="site-name mt-2">{copy.left}</p>
+      </div>
+      <div ref={ref} className="grid grid-cols-7 gap-1 wide:gap-2">
+        {weekdaysFromMonday(locale).map((name) => (
+          <span
+            key={name}
+            aria-hidden
+            className="pb-1 text-sm text-muted-foreground wide:text-base"
+          >
+            {name}
           </span>
-        ))}
-        {Array.from({ length: offset }, (_, index) => (
-          <span key={`empty-${index}`} />
         ))}
         {Array.from({ length: days }, (_, index) => {
           const day = index + 1;
-          const entryIndex = ENTRIES.findIndex((entry) => entry.day === day);
-          const entry = entryIndex >= 0 ? ENTRIES[entryIndex] : undefined;
-          const shown = entry !== undefined && entryIndex < landed;
+          const at = ENTRIES.findIndex((entry) => entry.day === day);
+          const entry = ENTRIES[at];
+          const template = entry && sample.templates[entry.name]!;
           return (
             <div
               key={day}
-              title={entry ? nameOf(entry.name) : undefined}
-              className={cn(
-                "relative flex h-14 flex-col justify-between overflow-hidden rounded-lg border p-1.5 transition-colors duration-300 md:h-16",
-                shown
-                  ? "border-white/20 bg-white/[0.05]"
-                  : "border-white/[0.06]",
-              )}
+              style={day === 1 ? { gridColumnStart: column } : undefined}
+              className="relative h-15 rounded-[14px] bg-card p-1.5 text-sm wide:h-21 wide:rounded-[22px] wide:p-3 wide:text-base"
             >
-              <span className="text-marketing-faint">{day}</span>
-              {entry ? (
-                <m.span
+              <span className="text-muted-foreground">{day}</span>
+              {entry && template ? (
+                <m.div
                   className={cn(
-                    "truncate rounded px-1 py-0.5 text-center font-mono text-[10px] leading-none md:text-xs",
-                    entry.amount > 0
-                      ? "bg-emerald-400/15 text-emerald-300"
-                      : "bg-primary/15 text-primary",
+                    "absolute inset-0 flex flex-col justify-between overflow-hidden rounded-[inherit] p-1.5 wide:p-3",
+                    FILL[template.type as keyof typeof FILL],
                   )}
                   initial={false}
                   animate={
-                    shown
+                    at < landed
                       ? { opacity: 1, y: 0, scale: 1 }
-                      : { opacity: 0, y: -18, scale: 0.6 }
+                      : { opacity: 0, y: -26, scale: 0.86 }
                   }
-                  transition={{ type: "spring", stiffness: 320, damping: 18 }}
+                  transition={{ type: "spring", stiffness: 340, damping: 24 }}
                 >
-                  {entry.amount > 0 ? "+" : ""}
-                  {Math.round(entry.amount)}
-                </m.span>
+                  <span className="truncate">
+                    {day}
+                    <span className="hidden bar:inline"> {template.name}</span>
+                  </span>
+                  <span className="site-amount text-[0.8125rem] font-semibold wide:text-xl">
+                    {entry.amount > 0 ? "+" : "−"}
+                    {Math.abs(entry.amount)}
+                  </span>
+                </m.div>
               ) : null}
             </div>
           );
         })}
-      </div>
-      <div>
-        <p className="text-sm text-marketing-muted">{copy.left}</p>
-        <p className="mt-1 font-serif text-[clamp(2.5rem,6vw,4rem)] font-semibold leading-none text-marketing-ink">
-          <Count value={left} format={(value) => euro(Math.round(value))} />
-        </p>
       </div>
     </div>
   );

@@ -11,7 +11,7 @@ import { allGuides } from "@/lib/guides";
 import { getLocale } from "@/lib/locale";
 import { createClient } from "@/lib/supabase/server";
 import { blogCopyFor } from "@/components/marketing/blog-copy";
-import { FadeUp, RiseLines } from "@/components/marketing/LandingReveal";
+import { FadeUp, RiseLines } from "@/components/marketing/kit/reveal";
 import { entraideRulesVisible } from "@/components/marketing/legal-status";
 import { marketingFocus } from "@/components/marketing/marketing-focus";
 import { nouveautesCopyFor } from "@/components/marketing/nouveautes-copy";

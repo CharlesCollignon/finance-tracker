@@ -10,7 +10,7 @@ import {
 } from "motion/react";
 import { Orb } from "@/components/brand/Orb";
 import type { AboutCopy } from "@/components/marketing/about-copy";
-import { FadeUp, RiseWords } from "@/components/marketing/LandingReveal";
+import { FadeUp, RiseWords } from "@/components/marketing/kit/reveal";
 import { cn } from "@/lib/utils";
 
 type Stop = AboutCopy["run"]["items"][number];

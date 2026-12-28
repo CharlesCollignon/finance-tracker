@@ -11,9 +11,9 @@ import {
   useTransform,
   type MotionValue,
 } from "motion/react";
-import { INVESTMENT_WALLET_COLORS } from "@finance/core/investments";
+import { EASE_STANDARD } from "@finance/core/motion";
+import type { Ground } from "@/components/marketing/kit/grounds";
 import { landingCopyFor } from "@/components/marketing/landing-copy";
-import { RiseWords } from "@/components/marketing/LandingReveal";
 import { marketingFocus } from "@/components/marketing/marketing-focus";
 import { useLocale } from "@/lib/locale-context";
 import { cn } from "@/lib/utils";
@@ -27,27 +27,32 @@ import {
   PerVisual,
   useEnvelopeFacts,
 } from "./demos/EnvelopeVisuals";
-import { Stage } from "./demos/parts";
+import { BandHead } from "./parts";
 
 const ORDER = ["pea", "av", "cto", "per", "crypto", "livret"] as const;
 type EnvelopeId = (typeof ORDER)[number];
 
-/** Each card's dot is the colour the app's charts give that wallet. */
-const DOT: Record<EnvelopeId, string> = {
-  ...INVESTMENT_WALLET_COLORS,
-  livret: "rgb(255 255 255 / 0.55)",
+/** Each card's own ground, no two neighbours alike. */
+const GROUND: Record<EnvelopeId, Ground> = {
+  pea: "investments",
+  av: "ahead",
+  cto: "month",
+  per: "wealth",
+  crypto: "property",
+  livret: "savings",
 };
 
-const EASE = [0.32, 0.72, 0, 1] as const;
-const LIFT = { type: "spring", stiffness: 300, damping: 22 } as const;
+const EASE = [...EASE_STANDARD] as [number, number, number, number];
+const LIFT = { type: "spring", stiffness: 300, damping: 24 } as const;
 
 /**
  * Placements' own extra: the envelopes a French saver keeps, as a hand of
  * cards. The hand is closed until it scrolls in, and fans open as it
- * arrives; a card lifts under the pointer and, chosen, rises out of the
- * hand while the panel beside it opens on that envelope — a small moving
- * picture of what it is about, what Pluclair keeps for it, and what tax
- * takes from it in 2026. On a phone the hand is a row of cards to swipe.
+ * arrives; a card lifts under the pointer and, drawn, stands up out of the
+ * hand while the one beside it comes up over the last, with a small moving
+ * picture of what that envelope is about, what Pluclair keeps for it, and
+ * what tax takes from it in 2026. Without the room for a hand, the cards are
+ * laid out flat.
  */
 export function EnvelopeDeck() {
   const { demos } = landingCopyFor(useLocale());
@@ -69,7 +74,7 @@ export function EnvelopeDeck() {
     if (!hand) return;
     const observer = new ResizeObserver(([entry]) => {
       const half = entry!.contentRect.width / 2;
-      turn.set(Math.min(8.5, Math.max(3, (half - 56) / 20.4)));
+      turn.set(Math.min(9, Math.max(3, (half - 90) / 24)));
     });
     observer.observe(hand);
     return () => observer.disconnect();
@@ -78,52 +83,35 @@ export function EnvelopeDeck() {
     useTransform(scrollYProgress, [0.15, 0.85], [0, 1]),
     { stiffness: 90, damping: 20 },
   );
-
-  const cards = ORDER.map((id) => ({
-    id,
-    name: copy.items[id].name,
-    full: copy.items[id].full,
-    badge: fill(copy.items[id].badge, facts[id].badge),
-    badgeLabel: copy.items[id].badgeLabel,
-  }));
   const item = copy.items[chosen];
 
   return (
-    <section className="mx-auto w-full max-w-6xl px-6 py-16 md:py-24">
-      <RiseWords
-        as="h2"
-        trigger="view"
-        text={copy.heading}
-        className="marketing-display text-display-section"
-      />
-      <m.p
-        className="mt-4 max-w-xl text-base text-marketing-muted"
-        initial={{ opacity: 0, y: 10 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true }}
-        transition={{ duration: 0.7, delay: 0.2 }}
-      >
-        {copy.hint}
-      </m.p>
-
+    <>
+      <div className="site-in">
+        <BandHead heading={copy.heading} hint={copy.hint} />
+      </div>
       <div
         ref={ref}
-        className="mt-10 grid items-center gap-8 md:mt-14 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-12"
+        className="site-in mt-12 grid items-center gap-3 wide:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] wide:gap-14"
       >
         <div
           role="group"
           aria-label={copy.heading}
           ref={handRef}
-          className="relative hidden h-[25rem] md:block"
+          className="relative hidden h-[34rem] wide:block"
         >
-          {cards.map((card, index) => (
+          {ORDER.map((id, index) => (
             <FanCard
-              key={card.id}
-              card={card}
+              key={id}
+              id={id}
+              name={copy.items[id].name}
+              full={copy.items[id].full}
+              badge={fill(copy.items[id].badge, facts[id].badge)}
+              badgeLabel={copy.items[id].badgeLabel}
               slot={index - (ORDER.length - 1) / 2}
               order={index}
-              chosen={card.id === chosen}
-              onChoose={() => setChosen(card.id)}
+              chosen={id === chosen}
+              onChoose={() => setChosen(id)}
               opened={opened}
               turn={turn}
               still={still}
@@ -134,54 +122,54 @@ export function EnvelopeDeck() {
         <div
           role="group"
           aria-label={copy.heading}
-          className="-mx-6 flex snap-x snap-mandatory gap-3 overflow-x-auto px-6 pb-2 md:hidden"
+          className="grid grid-cols-3 gap-2 wide:hidden"
         >
-          {cards.map((card) => (
-            <m.button
-              key={card.id}
+          {ORDER.map((id) => (
+            <button
+              key={id}
               type="button"
-              aria-pressed={card.id === chosen}
-              onClick={() => setChosen(card.id)}
-              whileTap={{ scale: 0.96 }}
+              aria-pressed={id === chosen}
+              onClick={() => setChosen(id)}
               className={cn(
-                "flex w-36 shrink-0 snap-start flex-col gap-3 rounded-3xl border p-4 text-left transition-colors duration-300 [background:linear-gradient(165deg,#1b1b28,#0d0d15_75%)]",
-                card.id === chosen
-                  ? "border-primary/60 shadow-[0_0_30px_-10px_rgb(250_152_66/0.7)]"
-                  : "border-white/10",
+                `ground-${GROUND[id]} relative flex h-24 items-end rounded-[22px] p-3.5 text-left transition-transform duration-press active:scale-[0.97]`,
                 marketingFocus,
               )}
             >
-              <CardHead card={card} />
-              <span className="font-head text-lg leading-tight text-marketing-ink">
-                {card.badge}
+              <span className="site-big text-[1.625rem] leading-[0.95]">
+                {copy.items[id].name}
               </span>
-            </m.button>
+              {/* Which one is drawn. */}
+              <span
+                aria-hidden
+                className={cn(
+                  "absolute right-3.5 top-3.5 size-3.5 rounded-full bg-current transition-opacity duration-hover",
+                  id !== chosen && "opacity-0",
+                )}
+              />
+            </button>
           ))}
         </div>
 
-        <Stage className="lg:min-h-[33rem]">
-          <AnimatePresence mode="wait" initial={false}>
+        <div className="grid overflow-hidden rounded-[34px]">
+          <AnimatePresence initial={false}>
             <m.div
               key={chosen}
-              initial={{ opacity: 0, y: 18, filter: "blur(6px)" }}
-              animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-              exit={{ opacity: 0, y: -12, filter: "blur(4px)" }}
-              transition={{ duration: 0.45, ease: EASE }}
+              className={cn(
+                `ground-${GROUND[chosen]} col-start-1 row-start-1 flex min-h-[36rem] flex-col justify-between gap-9 rounded-[34px] p-6.5 wide:min-h-[38rem] wide:p-10`,
+              )}
+              initial={{ y: "102%" }}
+              animate={{ y: "0%", zIndex: 1 }}
+              exit={{ scale: 0.96, opacity: 0.4, zIndex: 0 }}
+              transition={{ duration: 0.55, ease: EASE }}
             >
-              <div className="flex items-center gap-3">
-                <span
-                  className="size-2.5 rounded-full"
-                  style={{ backgroundColor: DOT[chosen] }}
-                />
-                <h3 className="font-head text-2xl text-marketing-ink">
-                  {item.name}
-                </h3>
+              <div>
+                <h3 className="site-big text-site-sub">{item.name}</h3>
+                <p className="mt-1 text-lg font-medium text-muted-foreground">
+                  {item.full}
+                </p>
               </div>
-              <p className="mt-1 text-sm text-marketing-faint">{item.full}</p>
-              <div className="mt-8">
-                <Visual id={chosen} />
-              </div>
-              <dl className="mt-8 grid gap-6 border-t border-white/10 pt-6 sm:grid-cols-2">
+              <Visual id={chosen} />
+              <dl className="grid gap-6 wide:grid-cols-2 wide:gap-10">
                 <Fact label={copy.inApp}>{item.inApp}</Fact>
                 <Fact label={copy.tax}>
                   {fill(item.tax, facts[chosen].tax)}
@@ -189,43 +177,25 @@ export function EnvelopeDeck() {
               </dl>
             </m.div>
           </AnimatePresence>
-        </Stage>
+        </div>
       </div>
-    </section>
-  );
-}
-
-interface Card {
-  id: EnvelopeId;
-  name: string;
-  full: string;
-  badge: string;
-  badgeLabel: string;
-}
-
-function CardHead({ card }: { card: Card }) {
-  return (
-    <span className="flex items-start justify-between gap-2">
-      <span className="font-head text-xl leading-tight text-marketing-ink">
-        {card.name}
-      </span>
-      <span
-        className="mt-2 size-2 shrink-0 rounded-full"
-        style={{ backgroundColor: DOT[card.id] }}
-      />
-    </span>
+    </>
   );
 }
 
 /**
- * One card of the hand. Its place in the fan — the turn about a point well
- * below it, and the step sideways — grows with `opened`, and in the hand
- * only its name shows, as a held card shows its corner. Chosen, it rises
- * out of its place upright and turns its figure up; `pick` carries it
- * between the two on a spring.
+ * One card of the hand. Its place in the fan (the turn about a point well
+ * below it, and the step sideways) grows with `opened`, and in the hand only
+ * its name shows, as a held card shows its corner. Drawn, it rises out of
+ * its place upright and turns its figure up; `pick` carries it between the
+ * two on a spring.
  */
 function FanCard({
-  card,
+  id,
+  name,
+  full,
+  badge,
+  badgeLabel,
   slot,
   order,
   chosen,
@@ -234,7 +204,11 @@ function FanCard({
   turn,
   still,
 }: {
-  card: Card;
+  id: EnvelopeId;
+  name: string;
+  full: string;
+  badge: string;
+  badgeLabel: string;
   slot: number;
   order: number;
   chosen: boolean;
@@ -254,12 +228,12 @@ function FanCard({
   // Its place in the open hand, and how far the hand is open.
   const place = () => slot * turn.get() * (still ? 1 : opened.get());
   const rotate = useTransform(() => place() * (1 - pick.get()));
-  const x = useTransform(() => place() * 2.4);
-  const y = useTransform(() => pick.get() * -52);
+  const x = useTransform(() => place() * 3.2);
+  const y = useTransform(() => pick.get() * -88);
   const scale = useTransform(() => 1 + pick.get() * 0.05);
   return (
     <m.div
-      className="absolute bottom-4 left-1/2 -ml-20 h-56 w-40"
+      className="absolute bottom-16 left-1/2 -ml-28 h-80 w-56"
       style={{
         rotate,
         x,
@@ -273,32 +247,32 @@ function FanCard({
         type="button"
         aria-pressed={chosen}
         onClick={onChoose}
-        whileHover={still || chosen ? undefined : { y: -16 }}
+        whileHover={still || chosen ? undefined : { y: -20 }}
         whileTap={{ scale: 0.97 }}
         transition={LIFT}
         className={cn(
-          "flex size-full flex-col justify-between rounded-[1.6rem] border p-5 text-left shadow-[0_30px_60px_-30px_rgba(0,0,0,0.95)] transition-[border-color,box-shadow] duration-300 [background:linear-gradient(165deg,#1d1d2b,#0d0d15_72%)]",
-          chosen
-            ? "border-primary/60 shadow-[0_0_50px_-14px_rgb(250_152_66/0.75)]"
-            : "border-white/10 hover:border-white/25",
+          `ground-${GROUND[id]} flex size-full cursor-pointer flex-col justify-between rounded-[28px] p-5 text-left`,
           marketingFocus,
         )}
       >
         <span>
-          <CardHead card={card} />
-          <span className="mt-1 block text-xs leading-snug text-marketing-faint">
-            {card.full}
+          <span className="site-big block text-[2.125rem] leading-[0.95]">
+            {name}
+          </span>
+          <span className="mt-2 block text-base leading-snug text-muted-foreground">
+            {full}
           </span>
         </span>
         <m.span
+          initial={false}
           animate={{ opacity: chosen ? 1 : 0, y: chosen ? 0 : 8 }}
-          transition={{ duration: 0.35, delay: chosen ? 0.15 : 0 }}
+          transition={{ duration: 0.3, delay: chosen ? 0.15 : 0 }}
         >
-          <span className="block font-head text-2xl leading-tight text-marketing-ink">
-            {card.badge}
+          <span className="site-big block text-[2.125rem] leading-none">
+            {badge}
           </span>
-          <span className="mt-1 block text-xs text-marketing-muted">
-            {card.badgeLabel}
+          <span className="mt-1.5 block text-base leading-snug text-muted-foreground">
+            {badgeLabel}
           </span>
         </m.span>
       </m.button>
@@ -328,10 +302,8 @@ function Visual({ id }: { id: EnvelopeId }) {
 function Fact({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div>
-      <dt className="text-xs font-medium uppercase tracking-[0.14em] text-marketing-faint">
-        {label}
-      </dt>
-      <dd className="mt-2 text-sm leading-relaxed text-marketing-muted">
+      <dt className="text-lg font-semibold">{label}</dt>
+      <dd className="mt-1.5 text-lg leading-snug text-muted-foreground">
         {children}
       </dd>
     </div>

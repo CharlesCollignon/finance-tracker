@@ -11,9 +11,9 @@ import { Bill } from "@/components/marketing/about/Bill";
 import { Hats } from "@/components/marketing/about/Hats";
 import { Run } from "@/components/marketing/about/Run";
 import { TryBeta } from "@/components/marketing/about/TryBeta";
-import { PromiseSection } from "@/components/marketing/landing/PromiseSection";
+import { LitPhrase } from "@/components/marketing/kit/LitPhrase";
 import { ElsewhereLink } from "@/components/marketing/ElsewhereLink";
-import { FadeUp, RiseWords } from "@/components/marketing/LandingReveal";
+import { FadeUp, RiseWords } from "@/components/marketing/kit/reveal";
 
 /**
  * The owner's photo, in `public/` at 4:5 (1200 × 1500, metadata stripped:
@@ -60,7 +60,7 @@ function AboutView({
     <article className="relative isolate overflow-x-clip">
       <AboutHero copy={copy.hero} portrait={portrait} />
 
-      <PromiseSection text={copy.why} />
+      <LitPhrase text={copy.why} />
 
       {/* ---------------------------------------------------------- letter */}
       {/* A letter's measure: one narrow column, the prose a size up from

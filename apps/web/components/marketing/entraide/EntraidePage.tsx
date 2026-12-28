@@ -16,7 +16,7 @@ import { createClient } from "@/lib/supabase/server";
 import { blogCopyFor } from "@/components/marketing/blog-copy";
 import { entraideCopyFor } from "@finance/core/entraide-copy";
 import { EntraideBoard } from "@/components/marketing/entraide/EntraideBoard";
-import { FadeUp, RiseLines } from "@/components/marketing/LandingReveal";
+import { FadeUp, RiseLines } from "@/components/marketing/kit/reveal";
 import { marketingFocus } from "@/components/marketing/marketing-focus";
 import { cn } from "@/lib/utils";
 

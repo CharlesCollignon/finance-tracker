@@ -6,6 +6,9 @@ import type { MotionValue } from "motion/react";
 import { Orb } from "@/components/brand/Orb";
 import { cn } from "@/lib/utils";
 
+/** `--breakpoint-wide`. */
+const WIDE_PX = 900;
+
 const vertex = /* glsl */ `
 attribute vec2 position;
 void main() { gl_Position = vec4(position, 0., 1.); }
@@ -26,6 +29,12 @@ uniform vec2 uResolution;
 uniform float uTime;
 uniform float uRise;
 uniform vec2 uPointer;
+// Where the orb comes to rest, from the middle, and how large it is, in the
+// box's shorter side.
+uniform vec2 uAt;
+uniform float uRadius;
+// How far under it the horizon passes, in radii.
+uniform float uDrop;
 
 float hash(vec3 p) {
   p = fract(p * 0.3183099 + 0.1);
@@ -64,21 +73,21 @@ void main() {
   vec2 p = (frag - 0.5 * uResolution) / side;
 
   // The orb climbs from behind the horizon to sit above it.
-  float radius = 0.2;
-  vec2 centre = vec2(0.0, mix(-0.58, 0.13, uRise));
+  float radius = uRadius;
+  float horizon = uAt.y - radius * uDrop;
+  vec2 centre = vec2(uAt.x, mix(horizon - radius * 1.3, uAt.y, uRise));
   vec2 q = (p - centre) / radius;
   float r = length(q);
 
   // The orb's orange (--orb-c2, lit) and the red it falls to in shadow.
   vec3 gold = vec3(0.968, 0.551, 0.232);
   vec3 ember = vec3(0.594, 0.189, 0.066);
-  vec3 colour = vec3(0.0);
+  vec3 colour = gold;
   float alpha = 0.0;
 
   // Halo: soft gold light round the orb, stronger as it clears the horizon.
   float halo = exp(-max(r - 1.0, 0.0) * 2.6) * (0.25 + 0.55 * uRise);
-  colour += gold * halo * 0.55;
-  alpha += halo * 0.55;
+  alpha += halo * 0.42;
 
   if (r < 1.0) {
     vec3 n = vec3(q, sqrt(1.0 - r * r));
@@ -109,12 +118,11 @@ void main() {
 
   // The horizon: a wide dark curve with a lit rim, hiding the orb's lower
   // half until it rises.
-  float horizon = -0.38;
-  float curve = horizon - 0.55 * pow(p.x / 1.6, 2.0);
+  float curve = horizon - 0.32 * pow((p.x - centre.x) / 1.6, 2.0);
   float below = smoothstep(curve + 0.002, curve - 0.002, p.y);
   float rim = exp(-abs(p.y - curve) * 90.0) * (0.35 + 0.65 * uRise);
-  float lit = exp(-abs(p.x - centre.x) * 1.6);
-  colour = mix(colour, vec3(0.012, 0.012, 0.02), below);
+  float lit = exp(-abs(p.x - centre.x) * 2.4);
+  colour = mix(colour, vec3(0.0902, 0.0706, 0.0627), below);
   alpha = mix(alpha, 1.0, below);
   colour += gold * rim * lit * 0.9;
   alpha = max(alpha, rim * lit * 0.9);
@@ -178,6 +186,9 @@ export function GoldOrb({
           uTime: { value: 0 },
           uRise: { value: 0 },
           uPointer: { value: new Vec2(0.35, 0.45) },
+          uAt: { value: new Vec2() },
+          uRadius: { value: 0.2 },
+          uDrop: { value: 1.6 },
         },
       });
     } catch {
@@ -203,6 +214,14 @@ export function GoldOrb({
       program.uniforms.uResolution.value.set(
         gl.drawingBufferWidth,
         gl.drawingBufferHeight,
+      );
+      // Beside the words where there is room for them, over them otherwise.
+      const wide = width >= WIDE_PX;
+      program.uniforms.uRadius.value = wide ? 0.29 : 0.3;
+      program.uniforms.uDrop.value = wide ? 1.86 : 1.5;
+      program.uniforms.uAt.value.set(
+        wide ? (0.27 * width) / Math.min(width, height) : 0,
+        wide ? 0.1 : height / (2 * width) - 0.44,
       );
     }
     const observer = new ResizeObserver(resize);
@@ -260,7 +279,7 @@ export function GoldOrb({
       <div
         ref={fallback}
         hidden
-        className="absolute inset-0 flex items-center justify-center"
+        className="absolute inset-0 flex justify-center pt-20 wide:items-center wide:justify-end wide:pr-[12vw] wide:pt-0"
       >
         <Orb size="min(22rem, 60vw)" />
       </div>

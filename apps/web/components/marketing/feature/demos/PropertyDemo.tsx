@@ -2,114 +2,119 @@
 
 import { useState } from "react";
 import { m } from "motion/react";
-import { landingSampleFor } from "@/components/marketing/landing-sample";
+import { Side, Slider } from "@/components/marketing/feature/parts";
+import { Drawn } from "@/components/marketing/kit/Drawn";
+import { Figure } from "@/components/marketing/kit/Figure";
+import {
+  heightOf,
+  line,
+  SPAN,
+  type Point,
+} from "@/components/marketing/kit/paths";
+import { landingSample } from "@/components/marketing/landing-sample";
 import type { LocalisedLandingCopy } from "@/components/marketing/landing-copy";
-import { useLocale } from "@/lib/locale-context";
-import { useFormatCurrency } from "@/lib/use-currency";
-import { Count, Range } from "./parts";
 
 type Copy = LocalisedLandingCopy["demos"]["property"];
 
+const { value, owed: OWED } = landingSample.property;
 const FIRST = 2026;
 const YEARS = 15;
 const RATE = 0.035;
 
-/** What is left on a loan after `k` of its `n` yearly payments. */
-function owedAfter(start: number, k: number) {
+/** What is left on the loan after `k` of its `YEARS` yearly payments. */
+function owedAfter(k: number) {
   const growth = (1 + RATE) ** YEARS;
-  return start * ((growth - (1 + RATE) ** k) / (growth - 1));
+  return OWED * ((growth - (1 + RATE) ** k) / (growth - 1));
 }
 
+const hundreds = (amount: number) => Math.round(amount / 100) * 100;
+const top = heightOf(0, value);
+const POINTS = Array.from({ length: YEARS + 1 }, (_, k): Point => [
+  (k / YEARS) * SPAN,
+  top(owedAfter(k)),
+]);
+
 /**
- * The years of the loan, on a slider: the curve of what is still owed
- * drawn as it comes into view, a dot riding it to the year chosen, and the
- * part of the home that is yours filling as the loan falls.
+ * The years of the loan, under the thumb: the home as one block, what is
+ * owed at its foot shrinking year after year and what is the reader's
+ * filling the rest, with the year chosen marked on it.
  */
 export function PropertyDemo({ copy }: { copy: Copy }) {
-  const euro = useFormatCurrency();
-  const { property } = landingSampleFor(useLocale());
   const [year, setYear] = useState(FIRST);
-  const owed = owedAfter(property.owed, year - FIRST);
-  const yours = property.value - owed;
-  const share = yours / property.value;
-
-  const width = 600;
-  const height = 200;
-  const points = Array.from({ length: YEARS + 1 }, (_, k) => {
-    const x = (k / YEARS) * width;
-    const y =
-      height - (owedAfter(property.owed, k) / property.owed) * (height - 16);
-    return [x, y] as const;
-  });
-  const path = points
-    .map(([x, y], k) => `${k === 0 ? "M" : "L"}${x},${y}`)
-    .join(" ");
-  const [dotX, dotY] = points[year - FIRST]!;
+  const at = year - FIRST;
+  const owed = hundreds(owedAfter(at));
 
   return (
-    <div className="grid gap-10 md:grid-cols-[minmax(0,6fr)_minmax(0,4fr)] md:items-center">
-      <div className="flex flex-col gap-6">
-        <svg
-          viewBox={`0 0 ${width} ${height}`}
-          className="h-auto w-full overflow-visible"
-        >
-          <m.path
-            d={path}
-            fill="none"
-            stroke="rgb(255 255 255 / 0.45)"
-            strokeWidth={2.5}
-            initial={{ pathLength: 0 }}
-            whileInView={{ pathLength: 1 }}
-            viewport={{ once: true }}
-            transition={{ duration: 1.6, ease: [0.32, 0.72, 0, 1] }}
-          />
-          <m.circle
-            r={8}
-            fill="var(--primary)"
+    <div className="site-in mt-12">
+      <div className="flex flex-wrap items-end justify-between gap-x-14 gap-y-6">
+        <div>
+          <p className="site-name" aria-live="polite">
+            {copy.yours},{" "}
+            {copy.year.replace("{year}", String(year)).toLowerCase()}
+          </p>
+          <p className="site-big -ml-[0.02em] text-site-figure text-primary">
+            <Figure value={value - owed} from={0} seconds={0.4} />
+          </p>
+        </div>
+        <div className="wide:pb-4">
+          <Side name={copy.owed}>
+            <Figure value={owed} seconds={0.4} />
+          </Side>
+        </div>
+      </div>
+
+      <div className="mt-6 px-5.5">
+        <div className="relative h-56 wide:h-80">
+          <Drawn className="h-full overflow-hidden rounded-[34px]">
+            <svg
+              aria-hidden
+              viewBox={`0 0 ${SPAN} ${SPAN}`}
+              preserveAspectRatio="none"
+              className="absolute inset-0 h-full w-full"
+            >
+              <rect width={SPAN} height={SPAN} fill="var(--primary)" />
+              <path
+                d={`${line(POINTS)} L${SPAN},${SPAN} L0,${SPAN} Z`}
+                fill="#6d594d"
+              />
+            </svg>
+          </Drawn>
+          <m.span
+            aria-hidden
+            className="absolute inset-y-0 w-1.5 -translate-x-1/2 bg-foreground"
             initial={false}
-            animate={{ cx: dotX, cy: dotY }}
-            transition={{ type: "spring", stiffness: 160, damping: 20 }}
-            style={{ filter: "drop-shadow(0 0 10px rgb(250 152 66 / 0.8))" }}
+            animate={{ left: `${(at / YEARS) * 100}%` }}
+            transition={{ type: "spring", stiffness: 420, damping: 36 }}
           />
-        </svg>
-        <Range
-          label={copy.year.replace("{year}", String(year))}
+          <m.span
+            aria-hidden
+            className="absolute size-7 -translate-x-1/2 -translate-y-1/2 rounded-full bg-foreground"
+            initial={false}
+            animate={{
+              left: `${(at / YEARS) * 100}%`,
+              top: `${top(owedAfter(at)) / 10}%`,
+            }}
+            transition={{ type: "spring", stiffness: 420, damping: 36 }}
+          />
+        </div>
+      </div>
+      <div className="mt-3">
+        <Slider
+          quiet
+          label={copy.heading}
           value={year}
           min={FIRST}
           max={FIRST + YEARS}
           onChange={setYear}
-          display={year}
+          said={String(year)}
         />
-      </div>
-      <div className="flex flex-col gap-5">
-        <div className="relative h-44 overflow-hidden rounded-[1.5rem] border border-white/10 bg-white/[0.04]">
-          <m.div
-            className="absolute inset-x-0 bottom-0 bg-[linear-gradient(to_top,rgb(250_152_66/0.85),rgb(250_152_66/0.35))]"
-            animate={{ height: `${share * 100}%` }}
-            transition={{ type: "spring", stiffness: 120, damping: 20 }}
-          />
-          <span className="absolute left-4 top-4 font-mono text-sm text-marketing-ink">
-            {Math.round(share * 100)} %
-          </span>
-        </div>
-        <div className="flex justify-between gap-4 text-sm">
-          <span>
-            <span className="block text-marketing-muted">{copy.yours}</span>
-            <Count
-              value={yours}
-              format={(value) => euro(Math.round(value / 100) * 100)}
-              className="font-mono text-primary"
-            />
-          </span>
-          <span className="text-right">
-            <span className="block text-marketing-muted">{copy.owed}</span>
-            <Count
-              value={owed}
-              format={(value) => euro(Math.round(value / 100) * 100)}
-              className="font-mono text-marketing-ink"
-            />
-          </span>
-        </div>
+        <p
+          aria-hidden
+          className="mt-1 flex justify-between px-1 text-lg font-medium text-muted-foreground"
+        >
+          <span>{FIRST}</span>
+          <span>{FIRST + YEARS}</span>
+        </p>
       </div>
     </div>
   );

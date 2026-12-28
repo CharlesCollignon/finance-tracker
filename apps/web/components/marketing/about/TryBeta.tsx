@@ -13,7 +13,7 @@ import {
   CTA_SOLID,
 } from "@/components/marketing/cta-classes";
 import { LandingBloom } from "@/components/marketing/LandingOrb";
-import { FadeUp, RiseWords } from "@/components/marketing/LandingReveal";
+import { FadeUp, RiseWords } from "@/components/marketing/kit/reveal";
 import { marketingFocus } from "@/components/marketing/marketing-focus";
 import { cn } from "@/lib/utils";
 

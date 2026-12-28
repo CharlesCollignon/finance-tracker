@@ -30,7 +30,7 @@ import {
   Questions,
   RiseLines,
   RiseWords,
-} from "@/components/marketing/LandingReveal";
+} from "@/components/marketing/kit/reveal";
 import { LiveStatus } from "@/components/marketing/LiveStatus";
 import { marketingFocus } from "@/components/marketing/marketing-focus";
 import {

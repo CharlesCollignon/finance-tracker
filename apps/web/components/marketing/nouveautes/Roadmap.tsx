@@ -6,7 +6,7 @@ import {
   type ReactionTally,
 } from "@finance/core/reactions";
 import type { Locale } from "@finance/core/i18n/locale";
-import { FadeUp, RiseWords } from "@/components/marketing/LandingReveal";
+import { FadeUp, RiseWords } from "@/components/marketing/kit/reveal";
 import {
   NOUVEAUTES_HREF,
   type NouveautesCopy,

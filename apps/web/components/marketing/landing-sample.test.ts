@@ -5,7 +5,8 @@ import {
   recordedOutflow,
   type RecordedCashFlows,
 } from "@finance/core/month-close";
-import { landingSample } from "./landing-sample";
+import { landingSample, sampleWealth } from "./landing-sample";
+import { landingSampleFr } from "./landing-sample.fr";
 
 /**
  * The sample month's close, checked against the arithmetic the product does.
@@ -87,5 +88,59 @@ describe("the sample month's close", () => {
     // February is a whole month, so the two cannot be the same outflow.
     expect(close.recordedOut).not.toBe(landingSample.spent);
     expect(close.monthLabel).not.toBe(landingSample.monthLabel);
+  });
+});
+
+describe("the sample's wealth", () => {
+  const past = sampleWealth();
+
+  it("adds up, every month of it", () => {
+    for (const point of past) {
+      expect(point.total).toBe(
+        (point.savings ?? 0) + (point.property ?? 0) + (point.investments ?? 0),
+      );
+    }
+  });
+
+  it("ends on the sample month, without a jump into it", () => {
+    const last = past.at(-1)!;
+    expect(last.total + landingSample.bearing.onHand).toBe(73390);
+    expect(Math.abs(last.total - past.at(-2)!.total)).toBeLessThan(2500);
+  });
+});
+
+describe("the sample's Journal", () => {
+  const { ledger, spendByCategory, bearingMonth, today } = landingSample;
+  const setAside = ["Savings", "Investments"];
+  const spending = ledger.filter(
+    (row) => row.amount < 0 && !setAside.includes(row.meta),
+  );
+  const cents = (rows: { amount: number }[]) =>
+    Math.round(rows.reduce((sum, row) => sum + row.amount * 100, 0));
+
+  it("comes to the month's spending", () => {
+    expect(cents(spending)).toBe(-landingSample.expenses * 100);
+  });
+
+  it("comes to each of its categories", () => {
+    for (const { label, amount } of spendByCategory.slice(0, 4)) {
+      const rows = spending.filter((row) => row.meta === label);
+      expect(Math.round(-cents(rows) / 100), label).toBe(amount);
+    }
+  });
+
+  it("is what moves the current account", () => {
+    const { curve } = bearingMonth;
+    const start = 2410 - cents(ledger) / 100;
+    for (const [day, balance] of curve.filter(([at]) => at <= today)) {
+      const since = ledger.filter((row) => row.day <= day);
+      expect(Math.round(start + cents(since) / 100), `day ${day}`).toBe(
+        balance,
+      );
+    }
+  });
+
+  it("has its words in French", () => {
+    expect(landingSampleFr.ledger).toHaveLength(ledger.length);
   });
 });

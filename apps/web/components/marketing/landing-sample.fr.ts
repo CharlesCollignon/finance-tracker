@@ -29,6 +29,27 @@ export const landingSampleFr = {
     { name: "Électricité", meta: "Charges", dayLabel: "Aujourd'hui" },
   ],
 
+  /** In the order `landingSample.ledger` holds them. */
+  ledger: [
+    { name: "Électricité", meta: "Charges" },
+    { name: "Librairie", meta: "Loisirs" },
+    { name: "Billet de train", meta: "Transports" },
+    { name: "Marché", meta: "Courses" },
+    { name: "Netflix", meta: "Abonnements" },
+    { name: "Le Bistrot", meta: "Restaurants" },
+    { name: "DCA PEA", meta: "Investissements" },
+    { name: "Fonds d’urgence", meta: "Épargne" },
+    { name: "Monoprix", meta: "Courses" },
+    { name: "Free", meta: "Internet" },
+    { name: "Carrefour", meta: "Courses" },
+    { name: "Pharmacie", meta: "Santé" },
+    { name: "DCA PEA", meta: "Investissements" },
+    { name: "Propriétaire", meta: "Logement" },
+    { name: "Acme SAS", meta: "Salaire" },
+    { name: "Fleuriste", meta: "Cadeaux" },
+    { name: "Pizzeria", meta: "Restaurants" },
+  ],
+
   /**
    * In the order `landingSample.templates` holds them.
    *
@@ -58,12 +79,12 @@ export const landingSampleFr = {
     headline:
       "Mars tient, et la part qui ne tient pas est celle que vous n'avez pas enregistrée.",
     observations: [
-      "Vous êtes à +1 247 € sur le mois à douze jours de la fin, devant là où février en était le même jour.",
-      "Les dépenses non enregistrées de février se montent à 218 € — dans votre marge de 260 €, mais c'est la plus grosse ligne pour laquelle vous n'avez aucune écriture.",
-      "Le logement, à 850 €, est inchangé pour le quatrième mois et représente maintenant 59 % de ce que vous dépensez.",
+      "Vous êtes à +1 247 € sur le mois à douze jours de la fin, devant là où février en était le même jour.",
+      "Les dépenses non enregistrées de février se montent à 218 € — dans votre marge de 260 €, mais c'est la plus grosse ligne pour laquelle vous n'avez aucune écriture.",
+      "Le logement, à 850 €, est inchangé pour le quatrième mois et représente maintenant 59 % de ce que vous dépensez.",
     ],
     suggestions: [
-      "Les courses en sont à 218 € à douze jours de la fin. Noter les petits achats cette semaine montrerait si la ligne non enregistrée, c'est aussi les courses.",
+      "Les courses en sont à 218 € à douze jours de la fin. Noter les petits achats cette semaine montrerait si la ligne non enregistrée, c'est aussi les courses.",
     ],
     standing: "Écrit aujourd'hui. Rien n'a bougé depuis.",
   },
@@ -76,14 +97,14 @@ export const landingSampleFr = {
   questions: {
     exchanges: [
       {
-        question: "Combien ai-je dépensé en courses ce mois-ci ?",
+        question: "J’ai dépensé combien en courses ce mois-⁠ci ?",
         answer:
-          "**{spent}** de courses depuis le début de mars, {gap} de moins que les {before} dépensés au même jour de février.\n\n- Votre deuxième poste de dépenses, après le logement à {housing}.\n- À ce rythme, mars finirait autour de {pace}.",
+          "**{spent}** depuis le début de mars. C’est {gap} de moins qu’en février au même jour, où vous en étiez à {before}.\n\n- C’est ce qui vous coûte le plus après le logement ({housing}).\n- À ce rythme, mars finirait autour de {pace}.",
       },
       {
-        question: "Quel est mon plus gros abonnement ?",
+        question: "C’est quoi, mon plus gros abonnement ?",
         answer:
-          "Netflix, à **{netflix}** par mois — votre seul abonnement, soit {netflixYear} par an.",
+          "Netflix, à **{netflix}** par mois. C’est aussi le seul, et sur un an, ça fait {netflixYear}.",
       },
     ],
   },

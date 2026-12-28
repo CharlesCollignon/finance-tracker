@@ -14,7 +14,7 @@ import { EASE_STANDARD } from "@finance/core/motion";
 import { Orb } from "@/components/brand/Orb";
 import type { AboutCopy } from "@/components/marketing/about-copy";
 import { LandingBloom } from "@/components/marketing/LandingOrb";
-import { FadeUp, RiseLines } from "@/components/marketing/LandingReveal";
+import { FadeUp, RiseLines } from "@/components/marketing/kit/reveal";
 import { LiveStatus } from "@/components/marketing/LiveStatus";
 
 const EASE = [...EASE_STANDARD] as [number, number, number, number];

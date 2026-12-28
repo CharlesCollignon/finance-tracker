@@ -14,17 +14,17 @@ import { marketingFocus } from "@/components/marketing/marketing-focus";
 import { cn } from "@/lib/utils";
 
 /**
- * How the marketing site moves: one motif, said several ways.
+ * How the site's words and blocks arrive: one motif, said several ways.
  *
- * Things rise out of a horizon. The hero's headline rises line by line out
- * of a mask while the orb beside it fades in, the headings rise word by word as they come into view, the app's
- * screens tilt up from their bottom edge and settle as the page is scrolled,
- * and the promise sentence lights word by word as it is read. One curve
- * (`EASE_STANDARD`) for all of it, transforms and opacity only — but for the
- * questions' answers, which open to their height.
+ * Things rise out of an edge. A title rises line by line out of a mask, a
+ * heading word by word as it comes into view, a block with a short lift, and
+ * the bands themselves come up over one another (`Band.tsx`). One curve
+ * (`EASE_STANDARD`) for all of it, transforms and opacity only, but for the
+ * questions' answers, which open to their height. The app fades and nothing
+ * more (`docs/decisions/0012-arrivals-fade.md`); this is the site's alone.
  *
  * Under prefers-reduced-motion, `MotionConfig` drops every transform from
- * the triggered animations — what is left arrives as it is — and the
+ * the triggered animations (what is left arrives as it is) and the
  * scroll-linked ones map every scroll position to where they come to rest.
  * Mapped, not removed: the server renders their first values into the
  * style, hydration does not correct a style attribute, and only Motion,
@@ -63,18 +63,19 @@ function play(trigger: Trigger) {
 }
 
 const piece = {
-  hidden: { y: "112%" },
+  hidden: { y: "118%" },
   shown: { y: "0%", transition: { duration: RISE_S, ease: EASE } },
 };
 
 const TAGS = { h1: m.h1, h2: m.h2, h3: m.h3, p: m.p } as const;
 
 /**
- * A mask a piece of type rises out of. The padding keeps descenders — the g
- * of « argent », the ç of « ça » — inside it, and the negative margin gives
- * the line its height back.
+ * A mask a piece of type rises out of. The padding keeps inside it what goes
+ * past a line this tight (the g of « argent », the accent of « Épargne ») and
+ * the negative margins give the line its height back.
  */
-const MASK = "overflow-hidden pb-[0.14em] -mb-[0.14em]";
+export const MASK =
+  "overflow-hidden py-[0.16em] -my-[0.16em] pr-[0.03em] -mr-[0.03em]";
 
 /** Lines of a heading, each rising out of its own mask, one after another. */
 export function RiseLines({
@@ -93,7 +94,8 @@ export function RiseLines({
   const Tag = TAGS[as];
   return (
     <Tag
-      className={className}
+      // A column: two masks' negative margins would collapse into one.
+      className={cn("flex flex-col", className)}
       aria-label={lines.join(" ")}
       {...play(trigger)}
       variants={{
@@ -114,7 +116,7 @@ export function RiseLines({
   );
 }
 
-/** A heading whose words rise out of the horizon one after another. */
+/** A heading whose words rise one after another. */
 export function RiseWords({
   text,
   as = "h2",
@@ -188,20 +190,29 @@ export function FadeUp({
 
 /**
  * The questions, one open at a time, each answer opening and closing in
- * place rather than snapping.
+ * place rather than snapping. The first is open: it shows what a press does.
  */
 export function Questions({
   items,
+  opens = 0,
 }: {
-  items: { question: string; answer: string }[];
+  items: readonly { question: string; answer: string }[];
+  /** The one open at first; null for none. */
+  opens?: number | null;
 }) {
-  const [open, setOpen] = useState<number | null>(null);
+  const [open, setOpen] = useState<number | null>(opens);
   return (
-    <div className="divide-y divide-white/10 border-y border-white/10">
+    <div className="flex flex-col gap-1.5">
       {items.map((item, index) => {
         const isOpen = open === index;
         return (
-          <div key={item.question}>
+          <div
+            key={item.question}
+            className={cn(
+              "rounded-[26px] transition-colors duration-hover",
+              isOpen ? "bg-secondary" : "bg-card",
+            )}
+          >
             <h3>
               <button
                 type="button"
@@ -210,18 +221,19 @@ export function Questions({
                 aria-controls={`answer-${index}`}
                 onClick={() => setOpen(isOpen ? null : index)}
                 className={cn(
-                  "flex w-full items-center justify-between gap-6 rounded-control py-5 text-left font-head text-lg text-marketing-ink",
+                  "flex min-h-16 w-full items-center justify-between gap-5 rounded-[26px] px-5 py-3 text-left text-lg font-semibold leading-snug wide:px-7 wide:text-[1.375rem]",
                   marketingFocus,
                 )}
               >
                 {item.question}
                 <m.span
                   aria-hidden
-                  className="shrink-0 text-marketing-muted"
+                  className="shrink-0"
+                  initial={false}
                   animate={{ rotate: isOpen ? 45 : 0 }}
                   transition={{ duration: DURATION.hover / 1000, ease: EASE }}
                 >
-                  <Plus size={16} />
+                  <Plus size={22} weight="bold" />
                 </m.span>
               </button>
             </h3>
@@ -237,7 +249,7 @@ export function Questions({
                   exit={{ height: 0, opacity: 0 }}
                   transition={{ duration: DURATION.panel / 1000, ease: EASE }}
                 >
-                  <p className="max-w-xl pb-6 text-base leading-relaxed text-marketing-muted">
+                  <p className="max-w-[44rem] px-5 pb-6 text-lg leading-normal wide:px-7">
                     {item.answer}
                   </p>
                 </m.div>

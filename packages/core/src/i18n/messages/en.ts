@@ -1931,8 +1931,6 @@ export const en = {
     monthRecords: "records",
     close: "Close",
     closeSheet: "Close sheet",
-    openMenu: "Open menu",
-    closeMenu: "Close menu",
     accountMenu: "Account menu",
     closeAccountMenu: "Close account menu",
     view: "View",
@@ -1954,9 +1952,6 @@ export const en = {
     typeDeleteToConfirm: "Type DELETE to confirm.",
     /* The last of the shared labels, mostly for screen readers. */
     product: "Product",
-    account: "Account",
-    marketing: "Marketing",
-    nearbyPages: "Nearby pages",
     needsYou: "Needs you",
     arrivedCharges: "Charges that look like they arrived",
     clearInstrument: "Clear selected instrument",

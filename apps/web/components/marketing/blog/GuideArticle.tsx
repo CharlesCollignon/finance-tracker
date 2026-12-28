@@ -21,7 +21,7 @@ import { loadGuide } from "@/lib/guides";
 import { getSiteUrl } from "@/lib/supabase/env";
 import { blogCopyFor } from "@/components/marketing/blog-copy";
 import { ElsewhereLink } from "@/components/marketing/ElsewhereLink";
-import { FadeUp, RiseLines } from "@/components/marketing/LandingReveal";
+import { FadeUp, RiseLines } from "@/components/marketing/kit/reveal";
 import { marketingFocus } from "@/components/marketing/marketing-focus";
 import { GuideCard } from "@/components/marketing/blog/GuideCard";
 import { GuideCover } from "@/components/marketing/blog/GuideCover";

@@ -1,117 +1,90 @@
 "use client";
 
 import { useState } from "react";
-import { AnimatePresence, m } from "motion/react";
-import { landingSampleFor } from "@/components/marketing/landing-sample";
+import { m } from "motion/react";
+import { Slider } from "@/components/marketing/feature/parts";
+import { Figure } from "@/components/marketing/kit/Figure";
+import { useWholeCurrency } from "@/components/marketing/kit/use-whole";
+import { landingSample } from "@/components/marketing/landing-sample";
 import type { LocalisedLandingCopy } from "@/components/marketing/landing-copy";
-import { useLocale } from "@/lib/locale-context";
-import { useFormatCurrency } from "@/lib/use-currency";
-import { Count, Range } from "./parts";
 
 type Copy = LocalisedLandingCopy["demos"]["month-close"];
 
+const { close } = landingSample;
+const EXPECTED = close.openingBalance + close.recordedIn - close.recordedOut;
+/** The far end of the slider, and of both bars. */
+const LOW = EXPECTED - 600;
+const SPRING = { type: "spring", stiffness: 260, damping: 32 } as const;
+
 /**
- * The close, played: what the rows say the account should hold, and what
- * the bank shows, dragged. The gap between the two bars lights gold — the
- * money that left without a row — and says how much.
+ * The close, played: what the rows say the account should hold, over what
+ * the bank shows, dragged. What is missing between the two is lit, and is
+ * the figure.
  */
 export function MonthCloseDemo({ copy }: { copy: Copy }) {
-  const euro = useFormatCurrency();
-  const { close } = landingSampleFor(useLocale());
-  const expected = close.openingBalance + close.recordedIn - close.recordedOut;
-  const [bank, setBank] = useState(close.closingBalance);
-  const gap = Math.max(0, expected - bank);
-  const low = expected - 600;
-  const bankShare = (bank - low) / (expected - low);
+  const euro = useWholeCurrency();
+  const [bank, setBank] = useState<number>(close.closingBalance);
+  const gap = EXPECTED - bank;
+  const share = (bank - LOW) / (EXPECTED - LOW);
 
   return (
-    <div className="flex flex-col gap-10">
-      <Range
-        label={copy.bank}
-        value={bank}
-        min={low}
-        max={expected}
-        step={2}
-        onChange={setBank}
-        display={euro(bank)}
-      />
-      <div className="flex flex-col gap-4">
-        <Bar label={copy.expected} value={euro(expected)} share={1} />
+    <div className="site-in mt-12">
+      <p className="site-name" aria-live="polite">
+        {gap > 0 ? copy.gap : copy.none}
+      </p>
+      <p className="site-big -ml-[0.02em] text-site-figure text-primary">
+        <Figure value={gap} from={0} seconds={0.4} />
+      </p>
+      <div className="mt-6 grid gap-5">
         <div>
-          <div className="mb-2 flex items-baseline justify-between text-sm">
-            <span className="text-marketing-muted">{copy.bank}</span>
-            <span className="font-mono text-marketing-ink">{euro(bank)}</span>
-          </div>
-          <div className="relative flex h-10 overflow-hidden rounded-xl bg-white/[0.05]">
+          <Row name={copy.expected} said={euro(EXPECTED)} />
+          <m.div
+            aria-hidden
+            className="mt-2 h-14 origin-left rounded-[22px] bg-secondary wide:h-20 wide:rounded-[28px]"
+            initial={{ scaleX: 0 }}
+            whileInView={{ scaleX: 1 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.9, ease: [0.32, 0.72, 0, 1] }}
+          />
+        </div>
+        <div>
+          <Row name={copy.bank} said={euro(bank)} />
+          <div
+            aria-hidden
+            className="mt-2 flex h-14 overflow-hidden rounded-[22px] bg-primary wide:h-20 wide:rounded-[28px]"
+          >
             <m.div
-              className="h-full rounded-l-xl bg-white/25"
-              animate={{ width: `${bankShare * 100}%` }}
-              transition={{ type: "spring", stiffness: 160, damping: 24 }}
+              className="border-r-4 border-background bg-foreground"
+              initial={{ width: "100%" }}
+              whileInView={{ width: `${share * 100}%` }}
+              viewport={{ once: true }}
+              animate={{ width: `${share * 100}%` }}
+              transition={SPRING}
             />
-            <m.div
-              className="h-full bg-[repeating-linear-gradient(135deg,rgb(250_152_66/0.85)_0_6px,rgb(250_152_66/0.45)_6px_12px)] shadow-[0_0_30px_rgb(250_152_66/0.5)]"
-              animate={{ width: `${(1 - bankShare) * 100}%` }}
-              transition={{ type: "spring", stiffness: 160, damping: 24 }}
+          </div>
+          <div className="mt-3">
+            <Slider
+              quiet
+              label={copy.bank}
+              value={bank}
+              min={LOW}
+              max={EXPECTED}
+              step={2}
+              onChange={setBank}
+              said={euro(bank)}
             />
           </div>
         </div>
-      </div>
-      <div aria-live="polite" className="min-h-20">
-        <AnimatePresence mode="wait" initial={false}>
-          {gap > 0 ? (
-            <m.div
-              key="gap"
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -10 }}
-            >
-              <p className="text-sm text-marketing-muted">{copy.gap}</p>
-              <p className="mt-1 font-serif text-[clamp(2.5rem,7vw,4.5rem)] font-semibold leading-none text-primary">
-                <Count
-                  value={gap}
-                  format={(value) => euro(Math.round(value))}
-                />
-              </p>
-            </m.div>
-          ) : (
-            <m.p
-              key="none"
-              className="text-lg text-marketing-ink"
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -10 }}
-            >
-              {copy.none}
-            </m.p>
-          )}
-        </AnimatePresence>
       </div>
     </div>
   );
 }
 
-function Bar({
-  label,
-  value,
-  share,
-}: {
-  label: string;
-  value: string;
-  share: number;
-}) {
+function Row({ name, said }: { name: string; said: string }) {
   return (
-    <div>
-      <div className="mb-2 flex items-baseline justify-between text-sm">
-        <span className="text-marketing-muted">{label}</span>
-        <span className="font-mono text-marketing-ink">{value}</span>
-      </div>
-      <m.div
-        className="h-10 origin-left rounded-xl bg-white/25"
-        initial={{ scaleX: 0 }}
-        whileInView={{ scaleX: share }}
-        viewport={{ once: true }}
-        transition={{ duration: 1, ease: [0.32, 0.72, 0, 1] }}
-      />
-    </div>
+    <p className="flex items-baseline justify-between gap-4 text-lg font-medium wide:text-xl">
+      {name}
+      <span className="site-amount font-semibold">{said}</span>
+    </p>
   );
 }

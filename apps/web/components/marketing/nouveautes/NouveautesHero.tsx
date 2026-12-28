@@ -1,4 +1,4 @@
-import { FadeUp, RiseLines } from "@/components/marketing/LandingReveal";
+import { FadeUp, RiseLines } from "@/components/marketing/kit/reveal";
 import { LiveStatus } from "@/components/marketing/LiveStatus";
 import type { NouveautesCopy } from "@/components/marketing/nouveautes-copy";
 import { HeroFigures } from "@/components/marketing/nouveautes/HeroFigures";

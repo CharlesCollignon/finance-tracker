@@ -16,7 +16,7 @@ import { getLocale } from "@/lib/locale";
 import { createClient } from "@/lib/supabase/server";
 import { SOURCE_URL } from "@/components/marketing/about-copy";
 import { ElsewhereLink } from "@/components/marketing/ElsewhereLink";
-import { FadeUp, RiseWords } from "@/components/marketing/LandingReveal";
+import { FadeUp, RiseWords } from "@/components/marketing/kit/reveal";
 import {
   countLabel,
   NOUVEAUTES_RSS_HREF,

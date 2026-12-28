@@ -11,6 +11,10 @@
 @source "../../../packages/core/src/**/*.{ts,tsx}";
 
 @custom-variant dark (&:is(.dark *));
+/* A part of the site held on screen while the page scrolls through it: only
+   where the window has the room for all of it, and never under reduced
+   motion (`marketing/kit/use-pinned.ts` asks the same). */
+@custom-variant pinned (@media (min-width: 56.25rem) and (min-height: 40rem) and (prefers-reduced-motion: no-preference));
 
 /* The hero orb's rotation.
    A custom property is a string unless it is registered, and a string cannot
@@ -74,7 +78,7 @@
  * The app's palette, the phone's own (`apps/mobile/src/theme/tokens.ts`;
  * `@finance/core` `design-parity.test.ts` holds the two together): a warm
  * near-black, the orb's orange, and nothing with an edge. The public site
- * keeps its cooler night, further down under `.marketing-shell`.
+ * stands on the same grounds.
  *
  * Set on `:root` as well as `.dark` so nothing here depends on the class
  * being present. The class is still rendered on <html>, because a few dozen
@@ -147,9 +151,9 @@
      case where next/font served nothing at all. */
   --font-sans:
     var(--font-instrument-sans), "Helvetica Neue", Helvetica, Arial, sans-serif;
-  /* What figures are set in (`font-serif`, a name from when they were in
-     Fraunces, which the site still sets them in): the condensed cut the
-     phone uses, where an amount can be large and still fit. */
+  /* What figures are set in, and the site's large phrases (`font-serif`, a
+     name from when they were in a serif): the condensed cut the phone uses,
+     where an amount can be large and still fit. */
   --font-serif: var(--font-figure), var(--font-sans);
   --font-mono: var(--font-plex-mono), "SF Mono", "Courier New", monospace;
   --font-head: var(--font-sans);
@@ -181,79 +185,6 @@
   .dark {
     --shell-header-height: 5.25rem;
   }
-}
-
-/* The public site's own night, untouched by the app's palette: the cooler
-   near-black its pages, its mocks and its glass are drawn on. On its shell
-   and on the root while it is on screen, so an overscroll shows it too. */
-html:has(.marketing-shell),
-.marketing-shell {
-  /* Surfaces stay the cool near-black they were; only the accent is warm.
-     Orange since 2026-10-26 (28° of hue; an orange-gold at 35° before, a
-     paler gold at 40° before that), moved with the orb so the brand reads as
-     one colour. At 9:1 on this ground it can be text as well as fill and
-     needs no rim. The orb's own family (`--orb-c1/2/3`) sits a step deeper
-     still, as a lit body does. */
-  --background: #0a0a10;
-  --foreground: #ececf1;
-  /* The desktop shell's bezel and the notch cut from it: the one surface
-     darker than the page, so the page reads as a lit pane set into it. Near
-     black rather than black, which would be the only pure value here. */
-  --frame: #040406;
-  --card: #131320;
-  --card-foreground: #ececf1;
-  --popover: #131320;
-  --popover-foreground: #ececf1;
-  --primary: #fa9842;
-  --primary-hover: #fbb26a;
-  --primary-foreground: #0a0a10;
-  --primary-ink: #fa9842;
-  /* No visible rim needed at 10:1; matching the fill keeps it out of the way. */
-  --primary-rim: #fa9842;
-  --secondary: #1c1c2b;
-  --secondary-foreground: #ececf1;
-  --muted: #1c1c2b;
-  --muted-foreground: #9b9bad;
-  --accent: #281e15;
-  --accent-foreground: #ececf1;
-  --success: #34d399;
-  --success-foreground: #0a0a10;
-  --info: #22d3ee;
-  --info-foreground: #0a0a10;
-  --destructive: #f87171;
-  --destructive-foreground: #0a0a10;
-  /* Amber, and deliberately not the orange `--primary`: this marks a row
-     waiting on a decision, and it has to be told apart at 8px from both the
-     accent and the salmon `--destructive` sitting on the amount in the same
-     row. It was orange (#fb923c) while the accent was gold; when the accent
-     became orange (2026-10-26) the two traded places. */
-  --warning: #fbbd23;
-  --warning-foreground: #0a0a10;
-  --border: rgba(236, 236, 241, 0.1);
-  --hairline-strong: rgba(236, 236, 241, 0.16);
-  /* A scrollbar's thumb: a hairline a step brighter, enough to be found on
-     the frame without being the brightest thing at the window's edge. */
-  --scrollbar-thumb: rgba(236, 236, 241, 0.22);
-  --input: #131320;
-  --ring: #fa9842;
-  --chart-1: #d8a041;
-  --chart-2: #b05645;
-  --chart-3: #9fd08b;
-  --chart-4: #43acc7;
-  --chart-5: #968d88;
-  --flow-expense: var(--destructive);
-  --flow-savings: var(--primary);
-  --flow-investment: var(--info);
-  --flow-left: var(--chart-5);
-  --shadow-bezel-inset: inset 0 1px 1px rgba(255, 246, 230, 0.08);
-  color-scheme: dark;
-  --font-serif: var(--font-fraunces), ui-serif, Georgia, serif;
-  --radius: 0.625rem;
-  --card-radius: 20px;
-  --shell-radius: 26px;
-  /* The bezel and the notch of the app the mocks still draw. */
-  --shell-header-height: 3.25rem;
-  --shell-notch-height: 3.5rem;
 }
 
 /* --- grounds ---------------------------------------------------------------
@@ -382,15 +313,18 @@ html:has(.marketing-shell),
 }
 
 /* The page under the shell, so an overscroll shows the ground it is on. */
-html:has(.app-shell.ground-month) {
+html:has(.app-shell.ground-month),
+html:has(.site-top.ground-month) {
   background-color: #fa9f55;
   scrollbar-color: rgba(28, 18, 11, 0.35) transparent;
 }
-html:has(.app-shell.ground-wealth) {
+html:has(.app-shell.ground-wealth),
+html:has(.site-top.ground-wealth) {
   background-color: #f4f3f2;
   scrollbar-color: rgba(28, 18, 11, 0.35) transparent;
 }
-html:has(.app-shell.ground-ahead) {
+html:has(.app-shell.ground-ahead),
+html:has(.site-top.ground-ahead) {
   background-color: #ffcfa6;
   scrollbar-color: rgba(28, 18, 11, 0.35) transparent;
 }
@@ -512,6 +446,22 @@ html:has(.app-shell.ground-ahead):has([aria-modal="true"]) {
 
      These stay `clamp()` on purpose. A headline that does not scale with the
      viewport is the wrong fix; five arbitrary ranges was the problem. */
+  /* The site's sizes, all in the condensed cut. A band says one thing and
+     says it as large as its column lets it: the giant figure that runs the
+     width of the window, a page's title, a band's own figure, a phrase, and
+     the heading of a part of a band. */
+  --text-site-giant: clamp(6rem, 30vw, 31.25rem);
+  --text-site-title: clamp(3.625rem, 18.6vw, 9rem);
+  --text-site-title-wide: clamp(6rem, min(12.6vw, 19vh), 12.5rem);
+  --text-site-figure: clamp(4.75rem, 13.6vw, 13.25rem);
+  --text-site-head: clamp(3.25rem, 7.5vw, 7.375rem);
+  --text-site-sub: clamp(2.75rem, 5vw, 4.75rem);
+
+  /* Where the site's two columns start, and where its header has room for
+     every link. */
+  --breakpoint-wide: 56.25rem;
+  --breakpoint-bar: 78.75rem;
+
   --text-display-hero: clamp(2.4rem, 8vw, 5rem);
   --text-display-section: clamp(2rem, 6vw, 3.5rem);
   --text-display-sub: clamp(1.75rem, 4vw, 2.75rem);
@@ -725,6 +675,122 @@ html[data-privacy="on"] .privacy-share {
 @media (prefers-reduced-motion: reduce) {
   .landing-logo {
     animation: none;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   The public site
+   ---------------------------------------------------------------------------
+   The app's grounds, at a poster's scale: a page is a run of coloured bands,
+   each laid over the one before by its rounded top, each saying one thing in
+   one figure or one phrase. Nothing here has a line, a shadow or a glow.
+   What the bands are made of is `components/marketing/kit/`.
+   --------------------------------------------------------------------------- */
+@layer components {
+  /* The column every band sets its words in. */
+  .site-in {
+    width: 100%;
+    max-width: 95rem;
+    margin-inline: auto;
+    padding-inline: 1.25rem;
+  }
+
+  /* The voice: the condensed cut, tight, as large as the place allows. */
+  .site-big {
+    font-family: var(--font-serif);
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    line-height: 0.94;
+    text-wrap: balance;
+  }
+
+  /* What a band is about, above its figure. */
+  .site-name {
+    font-size: 1.1875rem;
+    font-weight: 600;
+    line-height: 1.3;
+  }
+
+  /* The sentences beside it. */
+  .site-lead {
+    font-size: 1.25rem;
+    font-weight: 500;
+    line-height: 1.4;
+    letter-spacing: -0.005em;
+    text-wrap: pretty;
+  }
+
+  /* An amount never breaks, and blurs when « Masquer » is on. */
+  .site-amount {
+    white-space: nowrap;
+    transition: filter var(--transition-duration-hover) ease-out;
+  }
+  [data-veiled] .site-amount {
+    filter: blur(0.16em);
+  }
+
+  .site-range {
+    appearance: none;
+    display: block;
+    width: 100%;
+    height: 3rem;
+    background: transparent;
+    cursor: grab;
+  }
+  .site-range:active {
+    cursor: grabbing;
+  }
+  .site-range::-webkit-slider-runnable-track {
+    height: 1rem;
+    border-radius: 0.5rem;
+    background: var(--secondary);
+  }
+  .site-range::-moz-range-track {
+    height: 1rem;
+    border-radius: 0.5rem;
+    background: var(--secondary);
+  }
+  .site-range::-webkit-slider-thumb {
+    appearance: none;
+    width: 2.75rem;
+    height: 2.75rem;
+    margin-top: -0.875rem;
+    border-radius: 9999px;
+    background: var(--primary);
+  }
+  .site-range::-moz-range-thumb {
+    width: 2.75rem;
+    height: 2.75rem;
+    border: 0;
+    border-radius: 9999px;
+    background: var(--primary);
+  }
+
+  @media (min-width: 56.25rem) {
+    .site-in {
+      padding-inline: 2.5rem;
+    }
+    .site-name {
+      font-size: 1.375rem;
+    }
+    .site-lead {
+      font-size: 1.5rem;
+      line-height: 1.38;
+    }
+  }
+}
+
+/* The header's height, which the first band reaches up under; and an in-page
+   anchor would land under it. */
+.marketing-shell {
+  --site-top: 4.75rem;
+}
+.marketing-shell [id] {
+  scroll-margin-top: 6rem;
+}
+@media (min-width: 56.25rem) {
+  .marketing-shell {
+    --site-top: 5.75rem;
   }
 }
 
@@ -1707,7 +1773,7 @@ html:has(.marketing-shell) {
   );
 }
 
-/* An in-page anchor lands under the fixed nav pill without this. */
-.marketing-shell [id] {
+/* old */
+.marketing-shell-old [id] {
   scroll-margin-top: 6.5rem;
 }

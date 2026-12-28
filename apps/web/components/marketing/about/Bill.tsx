@@ -4,7 +4,7 @@ import { useRef } from "react";
 import { m, useInView, useReducedMotion } from "motion/react";
 import { EASE_STANDARD } from "@finance/core/motion";
 import type { AboutCopy } from "@/components/marketing/about-copy";
-import { FadeUp, RiseWords } from "@/components/marketing/LandingReveal";
+import { FadeUp, RiseWords } from "@/components/marketing/kit/reveal";
 
 const EASE = [...EASE_STANDARD] as [number, number, number, number];
 

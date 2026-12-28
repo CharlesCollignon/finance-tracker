@@ -1,9 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import { m, useReducedMotion } from "motion/react";
+import { m } from "motion/react";
 import { CurrencyBtc } from "@phosphor-icons/react";
 import { formatEuro, formatFullDate } from "@finance/core/constants";
+import { EASE_STANDARD } from "@finance/core/motion";
 import { FRENCH_TAX_2026 } from "@finance/core/future-plan";
 import { INTL_LOCALES } from "@finance/core/i18n/locale";
 import { buildPeaStatus, peaMaturityHint } from "@finance/core/pea";
@@ -11,8 +12,9 @@ import { FRENCH_SAVINGS_2026 } from "@finance/core/savings-accounts";
 import type { LocalisedLandingCopy } from "@/components/marketing/landing-copy";
 import { landingSampleFor } from "@/components/marketing/landing-sample";
 import { useLocale } from "@/lib/locale-context";
+import { Figure } from "@/components/marketing/kit/Figure";
+import { marketingFocus } from "@/components/marketing/marketing-focus";
 import { cn } from "@/lib/utils";
-import { Count } from "./parts";
 
 /**
  * What each envelope's card opens on: one small moving picture of the thing
@@ -28,7 +30,10 @@ import { Count } from "./parts";
 
 type Items = LocalisedLandingCopy["demos"]["wallets"]["envelopes"]["items"];
 
-const EASE = [0.32, 0.72, 0, 1] as const;
+const EASE = [...EASE_STANDARD] as [number, number, number, number];
+
+/** A figure in the middle of a card. */
+const FIGURE = "site-big text-[clamp(3rem,5.4vw,5rem)] leading-none";
 
 /** The day the sample month is seen from: the 19th of March 2026. */
 const TODAY = "2026-03-19";
@@ -51,7 +56,7 @@ function usePercentOf() {
 
 /* --------------------------------------------------------------------- PEA */
 
-/** The ceiling, filling to what was paid in, and the five-year ring. */
+/** The ceiling, filling to what was paid in, and the five years going by. */
 export function PeaVisual({ copy }: { copy: Items["pea"] }) {
   const locale = useLocale();
   const sample = landingSampleFor(locale);
@@ -61,77 +66,72 @@ export function PeaVisual({ copy }: { copy: Items["pea"] }) {
   const elapsed =
     (Date.parse(TODAY) - Date.parse(status.openedOn!)) /
     (Date.parse(status.maturesOn!) - Date.parse(status.openedOn!));
-  const radius = 42;
 
   return (
-    <div className="grid items-center gap-8 sm:grid-cols-[minmax(0,1fr)_auto]">
+    <div className="grid gap-7">
       <div>
-        <p className="flex flex-wrap items-baseline gap-x-2 text-sm text-marketing-muted">
+        <p className="flex flex-wrap items-baseline gap-x-3 text-lg font-medium">
           {copy.paidIn}
-          <Count
-            from={0}
-            value={paidIn}
-            format={euro}
-            className="font-serif text-3xl text-marketing-ink"
-          />
+          <Figure value={paidIn} from={0} className={FIGURE} />
           {fill(copy.of, { ceiling: euro(status.ceiling) })}
         </p>
-        <div className="relative mt-4 h-3 overflow-hidden rounded-full bg-white/[0.07]">
-          <m.span
-            className="absolute inset-y-0 left-0 rounded-full bg-primary shadow-[0_0_16px_rgb(250_152_66/0.7)]"
-            initial={{ width: "0%" }}
-            animate={{ width: `${Math.max(status.ratio * 100, 2)}%` }}
-            transition={{ duration: 1.2, ease: EASE, delay: 0.2 }}
-          />
-          {/* A tick a tenth of the way along each, so the scale reads. */}
-          {Array.from({ length: 9 }, (_, index) => (
-            <span
-              key={index}
-              className="absolute inset-y-0 w-px bg-white/10"
-              style={{ left: `${(index + 1) * 10}%` }}
-            />
-          ))}
-        </div>
-        <p className="mt-3 text-sm text-marketing-faint">
+        <Fill share={Math.max(status.ratio, 0.03)} className="mt-4" />
+        <p className="mt-2.5 text-lg text-muted-foreground">
           {fill(copy.left, { amount: euro(status.headroom) })}
         </p>
       </div>
-      <div className="flex items-center gap-4">
-        <svg viewBox="0 0 100 100" className="size-28 -rotate-90" aria-hidden>
-          <circle
-            cx="50"
-            cy="50"
-            r={radius}
-            fill="none"
-            stroke="rgb(255 255 255 / 0.08)"
-            strokeWidth="7"
-          />
-          <m.circle
-            cx="50"
-            cy="50"
-            r={radius}
-            fill="none"
-            stroke="var(--primary)"
-            strokeWidth="7"
-            strokeLinecap="round"
-            initial={{ pathLength: 0 }}
-            animate={{ pathLength: elapsed }}
-            transition={{ duration: 1.4, ease: EASE, delay: 0.3 }}
-          />
-        </svg>
-        <div className="max-w-[12rem] text-sm">
-          <p className="font-head text-lg text-marketing-ink">{copy.clock}</p>
-          <p className="mt-1 text-marketing-muted">
+      <div>
+        <p className="flex flex-wrap items-baseline justify-between gap-x-4 text-lg font-semibold">
+          {copy.clock}
+          <span className="font-medium text-muted-foreground">
             {fill(copy.opened, {
               date: formatFullDate(status.openedOn!, locale),
             })}
-          </p>
-          <p className="mt-1 text-marketing-faint">
-            {peaMaturityHint(status, locale)}
-          </p>
+          </span>
+        </p>
+        <div className="mt-2.5 flex gap-1.5">
+          {Array.from({ length: 5 }, (_, index) => (
+            <Fill
+              key={index}
+              share={Math.min(1, Math.max(0, elapsed * 5 - index))}
+              delay={0.3 + index * 0.18}
+              className="h-7 flex-1 rounded-[10px]"
+            />
+          ))}
         </div>
+        <p className="mt-2.5 text-lg text-muted-foreground">
+          {peaMaturityHint(status, locale)}
+        </p>
       </div>
     </div>
+  );
+}
+
+/** A slab that fills to its share as the card comes up. */
+function Fill({
+  share,
+  delay = 0.3,
+  className,
+}: {
+  share: number;
+  delay?: number;
+  className?: string;
+}) {
+  return (
+    <span
+      aria-hidden
+      className={cn(
+        "block h-14 overflow-hidden rounded-[20px] bg-secondary",
+        className,
+      )}
+    >
+      <m.span
+        className="block h-full bg-primary"
+        initial={{ width: "0%" }}
+        animate={{ width: `${share * 100}%` }}
+        transition={{ duration: 0.9, ease: EASE, delay }}
+      />
+    </span>
   );
 }
 
@@ -142,52 +142,32 @@ const AV_YEAR = 7;
 
 export function AvVisual({ copy }: { copy: Items["av"] }) {
   const locale = useLocale();
-  const euro = (value: number) => formatEuro(Math.round(value), locale);
   const { single, couple } = FRENCH_TAX_2026.lifeInsuranceAllowance;
   return (
-    <div className="flex flex-col gap-7">
+    <div className="grid gap-7">
       <div>
         <div className="flex gap-1.5">
-          {Array.from({ length: 8 }, (_, index) => {
-            const lit = index < AV_YEAR;
-            const last = index === 7;
-            return (
-              <m.span
-                key={index}
-                className={cn(
-                  "h-10 flex-1 rounded-lg border",
-                  last
-                    ? "border-primary/70 border-dashed"
-                    : "border-transparent",
-                )}
-                initial={{ backgroundColor: "rgba(255,255,255,0.06)" }}
-                animate={{
-                  backgroundColor: lit
-                    ? "rgba(250,152,66,0.85)"
-                    : "rgba(255,255,255,0.06)",
-                }}
-                transition={{ delay: 0.15 + index * 0.09, duration: 0.4 }}
-              />
-            );
-          })}
+          {Array.from({ length: 8 }, (_, index) => (
+            <Fill
+              key={index}
+              share={index < AV_YEAR ? 1 : 0}
+              delay={0.25 + index * 0.08}
+              className="flex-1 rounded-2xl"
+            />
+          ))}
         </div>
-        <p className="mt-3 text-sm text-marketing-muted">
+        <p className="mt-2.5 text-lg font-semibold">
           {fill(copy.progress, { count: String(AV_YEAR) })}
         </p>
       </div>
-      <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-        <Count
-          from={0}
-          value={single}
-          format={euro}
-          className="font-serif text-4xl text-marketing-ink"
-        />
-        <span className="max-w-xs text-sm text-marketing-muted">
+      <div>
+        <Figure value={single} from={0} className={FIGURE} />
+        <p className="mt-2 text-lg font-medium leading-snug">
           {copy.allowance}
-        </span>
-        <span className="w-full text-sm text-marketing-faint">
-          {fill(copy.couple, { amount: euro(couple) })}
-        </span>
+          <span className="block text-muted-foreground">
+            {fill(copy.couple, { amount: formatEuro(couple, locale) })}
+          </span>
+        </p>
       </div>
     </div>
   );
@@ -207,58 +187,30 @@ const QUOTES = [
 
 export function CtoVisual({ copy }: { copy: Items["cto"] }) {
   const locale = useLocale();
-  const euro = (value: number) =>
+  const said = (value: number, currency: string) =>
     new Intl.NumberFormat(INTL_LOCALES[locale], {
       style: "currency",
-      currency: "EUR",
-      minimumFractionDigits: 2,
+      currency,
     }).format(value);
   return (
-    <ul className="flex flex-col gap-3">
+    <ul className="grid gap-2">
       {QUOTES.map((quote, index) => (
         <m.li
           key={quote.currency}
-          className="group grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1 rounded-2xl border border-white/10 bg-white/[0.03] px-4 py-3 sm:grid-cols-[minmax(0,1fr)_auto_3.5rem_auto]"
-          initial={{ opacity: 0, x: -16 }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={{ delay: 0.1 + index * 0.12, duration: 0.6, ease: EASE }}
+          className="flex min-h-24 items-center justify-between gap-4 rounded-[26px] bg-card px-5.5 wide:px-7"
+          initial={{ opacity: 0, y: 30 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.25 + index * 0.1, duration: 0.5, ease: EASE }}
         >
-          <span className="truncate text-sm text-marketing-muted">
+          <span className="text-lg font-semibold leading-snug">
             {copy.quotes[index]}
+            <span className="site-amount block font-medium text-muted-foreground">
+              {said(quote.price, quote.currency)}
+            </span>
           </span>
-          <span className="font-mono text-sm text-marketing-faint">
-            {new Intl.NumberFormat(INTL_LOCALES[locale], {
-              style: "currency",
-              currency: quote.currency,
-            }).format(quote.price)}
+          <span className="site-big site-amount text-[clamp(2rem,3.4vw,3.25rem)] leading-none">
+            {said(quote.eur, "EUR")}
           </span>
-          <svg
-            viewBox="0 0 56 12"
-            className="hidden h-3 w-14 sm:block"
-            aria-hidden
-          >
-            <m.path
-              d="M2 6 H48 M42 1 L50 6 L42 11"
-              fill="none"
-              stroke="var(--primary)"
-              strokeWidth="1.5"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              initial={{ pathLength: 0 }}
-              animate={{ pathLength: 1 }}
-              transition={{
-                delay: 0.4 + index * 0.12,
-                duration: 0.7,
-                ease: EASE,
-              }}
-            />
-          </svg>
-          <Count
-            from={0}
-            value={quote.eur}
-            format={euro}
-            className="col-start-2 text-right font-mono text-base text-marketing-ink sm:col-start-auto"
-          />
         </m.li>
       ))}
     </ul>
@@ -271,50 +223,40 @@ export function CtoVisual({ copy }: { copy: Items["cto"] }) {
 const PER_MONTHLY = 200;
 
 export function PerVisual({ copy }: { copy: Items["per"] }) {
-  const locale = useLocale();
-  const euro = (value: number) => formatEuro(Math.round(value), locale);
-  const year = 2025;
   return (
-    <div className="grid items-center gap-6 sm:grid-cols-[minmax(0,1fr)_auto]">
+    <div className="grid gap-6">
       <div>
-        <p className="text-sm text-marketing-muted">
-          {fill(copy.paid, { year: String(year) })}
+        <p className="text-lg font-semibold">
+          {fill(copy.paid, { year: "2025" })}
         </p>
         <div className="mt-3 grid grid-cols-6 gap-1.5">
           {Array.from({ length: 12 }, (_, index) => (
             <m.span
               key={index}
-              className="flex h-9 items-center justify-center rounded-lg border border-white/10 bg-white/[0.04] font-mono text-[11px] text-marketing-muted"
-              initial={{ opacity: 0, y: -14, scale: 0.8 }}
+              className="flex h-13 items-center justify-center rounded-2xl bg-secondary text-base font-semibold wide:text-lg"
+              initial={{ opacity: 0, y: -18, scale: 0.8 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
               transition={{
-                delay: 0.1 + index * 0.06,
+                delay: 0.25 + index * 0.05,
                 type: "spring",
                 stiffness: 380,
-                damping: 22,
+                damping: 24,
               }}
             >
-              {euro(PER_MONTHLY)}
+              {PER_MONTHLY}
             </m.span>
           ))}
         </div>
       </div>
-      <m.div
-        className="rounded-2xl border-2 border-primary/60 bg-primary/[0.06] px-6 py-5 text-center shadow-[0_0_40px_-12px_rgb(250_152_66/0.6)]"
-        initial={{ scale: 0.9, opacity: 0 }}
-        animate={{ scale: 1, opacity: 1 }}
-        transition={{ delay: 0.8, type: "spring", stiffness: 260, damping: 18 }}
-      >
-        <p className="font-mono text-xs tracking-widest text-primary">
-          {copy.total}
-        </p>
-        <Count
-          from={0}
+      <p className="flex flex-wrap items-baseline gap-x-3 text-lg font-medium">
+        <Figure
           value={PER_MONTHLY * 12}
-          format={euro}
-          className="mt-1 block font-serif text-3xl text-marketing-ink"
+          from={0}
+          seconds={1.1}
+          className={FIGURE}
         />
-      </m.div>
+        {copy.total}
+      </p>
     </div>
   );
 }
@@ -325,7 +267,6 @@ export function PerVisual({ copy }: { copy: Items["per"] }) {
 export function CryptoVisual({ copy }: { copy: Items["crypto"] }) {
   const locale = useLocale();
   const sample = landingSampleFor(locale);
-  const still = useReducedMotion() ?? false;
   const [flipped, setFlipped] = useState(false);
   const value = sample.wallets.find((wallet) => wallet.id === "crypto")!.value;
   const btc = new Intl.NumberFormat(INTL_LOCALES[locale], {
@@ -333,51 +274,49 @@ export function CryptoVisual({ copy }: { copy: Items["crypto"] }) {
   }).format(sample.btc);
 
   const face =
-    "absolute inset-0 flex flex-col items-center justify-center rounded-full [backface-visibility:hidden]";
+    "absolute inset-0 flex flex-col items-center justify-center gap-1.5 rounded-full [backface-visibility:hidden]";
   return (
-    <div className="flex flex-wrap items-center gap-8">
+    <div className="flex flex-wrap items-center gap-7">
       <button
         type="button"
         onClick={() => setFlipped((side) => !side)}
         aria-label={copy.flip}
         aria-pressed={flipped}
-        className="rounded-full [perspective:800px] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary"
+        className={cn(
+          "cursor-pointer rounded-full [perspective:900px]",
+          marketingFocus,
+        )}
       >
         <m.span
-          className="relative block size-36 [transform-style:preserve-3d]"
+          className="relative block size-52 [transform-style:preserve-3d] wide:size-60"
+          initial={{ rotateY: -120 }}
           animate={{ rotateY: flipped ? 180 : 0 }}
-          whileHover={still ? undefined : { scale: 1.05 }}
-          transition={{ type: "spring", stiffness: 120, damping: 14 }}
+          transition={{ type: "spring", stiffness: 90, damping: 14 }}
         >
-          <span
-            className={cn(
-              face,
-              "border-2 border-primary/70 [background:radial-gradient(circle_at_35%_30%,#fccf9c,#fa9842_45%,#98491b)] text-[#3a1b08] shadow-[0_20px_40px_-16px_rgb(250_152_66/0.6)]",
-            )}
-          >
-            <CurrencyBtc size={56} weight="bold" />
-            <span className="mt-2 font-mono text-xs">{btc} BTC</span>
+          <span className={cn(face, "bg-primary text-primary-foreground")}>
+            <CurrencyBtc size={72} weight="bold" />
+            <span className="text-lg font-semibold">{btc} BTC</span>
           </span>
           <span
             className={cn(
               face,
-              "border-2 border-white/20 [background:radial-gradient(circle_at_35%_30%,#3a3a4a,#1a1a26_60%,#0d0d14)] text-marketing-ink [transform:rotateY(180deg)]",
+              "bg-[#fff7f0] text-[#1c120b] [transform:rotateY(180deg)]",
             )}
           >
-            <span className="font-serif text-3xl">
+            <span className="site-big site-amount text-[3.5rem] leading-none">
               {formatEuro(value, locale)}
             </span>
           </span>
         </m.span>
       </button>
-      <div className="text-sm">
-        <p className="text-marketing-muted">{copy.flip}</p>
-        <p className="mt-1 font-mono text-marketing-faint">
+      <p className="text-lg font-semibold">
+        {copy.flip}
+        <span className="block font-medium text-muted-foreground">
           {fill(copy.price, {
             price: formatEuro(Math.round(value / sample.btc), locale),
           })}
-        </p>
-      </div>
+        </span>
+      </p>
     </div>
   );
 }
@@ -389,43 +328,23 @@ const LIVRET_BALANCE = 8400;
 
 export function LivretVisual({ copy }: { copy: Items["livret"] }) {
   const locale = useLocale();
-  const percent = usePercentOf();
   const euro = (value: number) => formatEuro(Math.round(value), locale);
   const { ceiling, rate } = FRENCH_SAVINGS_2026.livret_a;
-  const share = LIVRET_BALANCE / ceiling!;
   return (
-    <div className="flex flex-col gap-5">
-      <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <p className="flex items-baseline gap-2 text-sm text-marketing-muted">
-          {copy.balance}
-          <Count
-            from={0}
-            value={LIVRET_BALANCE}
-            format={euro}
-            className="font-serif text-3xl text-marketing-ink"
-          />
-        </p>
-        <span className="font-mono text-sm text-marketing-faint">
-          {euro(ceiling!)}
-        </span>
-      </div>
-      <div className="relative h-14 overflow-hidden rounded-2xl border border-white/10 bg-white/[0.03]">
-        <m.div
-          className="absolute inset-y-0 left-0 [background:linear-gradient(90deg,rgb(250_152_66/0.25),rgb(250_152_66/0.6))]"
-          initial={{ width: "0%" }}
-          animate={{ width: `${share * 100}%` }}
-          transition={{ duration: 1.4, ease: EASE, delay: 0.2 }}
-        >
-          <span className="absolute inset-y-0 right-0 w-0.5 bg-primary shadow-[0_0_12px_rgb(250_152_66/0.9)]" />
-        </m.div>
-        <span className="absolute inset-y-0 right-0 flex items-center px-4 font-mono text-sm text-primary">
-          {percent(rate)}
-        </span>
-      </div>
-      <p className="text-sm text-marketing-muted">
+    <div>
+      <p className="flex flex-wrap items-baseline gap-x-3 text-lg font-medium">
+        {copy.balance}
+        <Figure value={LIVRET_BALANCE} from={0} className={FIGURE} />
+      </p>
+      <Fill
+        share={LIVRET_BALANCE / ceiling!}
+        className="mt-4 h-20 rounded-[26px]"
+      />
+      <p className="mt-2.5 flex flex-wrap justify-between gap-x-4 text-lg font-medium">
         {fill(copy.interest, {
           amount: euro(Math.round(LIVRET_BALANCE * rate)),
         })}
+        <span className="text-muted-foreground">{euro(ceiling!)}</span>
       </p>
     </div>
   );

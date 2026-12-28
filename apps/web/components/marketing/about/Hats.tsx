@@ -3,7 +3,7 @@
 import { useRef } from "react";
 import { m, useReducedMotion, useScroll, useTransform } from "motion/react";
 import type { AboutCopy } from "@/components/marketing/about-copy";
-import { FadeUp, RiseWords } from "@/components/marketing/LandingReveal";
+import { FadeUp, RiseWords } from "@/components/marketing/kit/reveal";
 
 /**
  * The three trades, one at a time: the heading holds still on the left while

@@ -8,6 +8,7 @@ import type { Locale } from "@finance/core/i18n/locale";
 // worse path.
 import { landingSampleFr } from "./landing-sample.fr";
 import type { CategoryType } from "@finance/core/types/database";
+import type { WealthPoint } from "@finance/core/wealth-history";
 
 /**
  * How often a recurring template fires, as something the code can branch on.
@@ -91,6 +92,31 @@ export const landingSample = {
       amount: -64.8,
       type: "expense" as CategoryType,
     },
+  ],
+  /**
+   * The whole of March up to today, latest first, as the Journal lists it:
+   * the page's calendar, its list and its categories are these rows. They
+   * come to `expenses` and to `spendByCategory`, with what is set aside
+   * beside them, and `bearingMonth.curve` is what they do to the account.
+   */
+  ledger: [
+    { day: 19, name: "Electricity", meta: "Utilities", amount: -64.8 },
+    { day: 18, name: "Bookshop", meta: "Leisure", amount: -28 },
+    { day: 17, name: "Train ticket", meta: "Transport", amount: -86 },
+    { day: 15, name: "Market", meta: "Groceries", amount: -42 },
+    { day: 15, name: "Netflix", meta: "Subscriptions", amount: -15 },
+    { day: 14, name: "Le Bistrot", meta: "Eating out", amount: -96 },
+    { day: 13, name: "PEA DCA", meta: "Investments", amount: -50 },
+    { day: 12, name: "Emergency fund", meta: "Savings", amount: -150 },
+    { day: 10, name: "Monoprix", meta: "Groceries", amount: -112 },
+    { day: 10, name: "Free", meta: "Internet", amount: -30 },
+    { day: 8, name: "Carrefour", meta: "Groceries", amount: -64.2 },
+    { day: 7, name: "Pharmacy", meta: "Health", amount: -14.3 },
+    { day: 6, name: "PEA DCA", meta: "Investments", amount: -50 },
+    { day: 5, name: "Landlord", meta: "Housing", amount: -850 },
+    { day: 3, name: "Acme Corp", meta: "Salary", amount: 3200 },
+    { day: 2, name: "Florist", meta: "Presents", amount: -12.7 },
+    { day: 1, name: "Pizzeria", meta: "Eating out", amount: -38 },
   ],
   today: 19,
   /** How many rows March holds so far: `transactions` are the latest few. */
@@ -261,7 +287,7 @@ export const landingSample = {
    * Le point's balance card and the two cards under it, on the 19th.
    *
    * `curve` is the current account day by day, a `[day, balance]` pair
-   * where it moves: 1,180 € on the 1st, the salary on the 3rd, then down to
+   * where it moves: 875 € on the 1st, the salary on the 3rd, then down to
    * `bearing.onHand` today, and planned from tomorrow to `bearing.free` on
    * the 31st — `leaving` (the 620 € of `bearing.committed`) going out and
    * `arriving` (`bearing.arriving`) coming in. `upcoming` is the first four
@@ -273,17 +299,20 @@ export const landingSample = {
    */
   bearingMonth: {
     curve: [
-      [1, 1180],
-      [2, 1180],
-      [3, 4380],
-      [5, 3530],
-      [7, 3466],
-      [8, 3402],
-      [10, 3290],
-      [12, 3140],
-      [13, 3090],
-      [15, 2975],
-      [17, 2730],
+      [1, 875],
+      [2, 862],
+      [3, 4062],
+      [5, 3212],
+      [6, 3162],
+      [7, 3148],
+      [8, 3084],
+      [10, 2942],
+      [12, 2792],
+      [13, 2742],
+      [14, 2646],
+      [15, 2589],
+      [17, 2503],
+      [18, 2475],
       [19, 2410],
       [20, 2360],
       [22, 2210],
@@ -455,13 +484,13 @@ export const landingSample = {
         question: "How much did I spend on groceries this month?",
         steps: ["month", "categories"] as AskChatTool[],
         answer:
-          "**{spent}** on groceries so far in March, {gap} less than the {before} spent by the same day in February.\n\n- Your second-largest spending, after housing at {housing}.\n- At this pace, March would end around {pace}.",
+          "**{spent}** since the start of March. That’s {gap} less than in February on the same day, when you were at {before}.\n\n- It’s what costs you most after housing ({housing}).\n- At this pace, March would end around {pace}.",
       },
       {
         question: "What is my biggest subscription?",
         steps: ["recurring"] as AskChatTool[],
         answer:
-          "Netflix, at **{netflix}** a month — your only subscription, so {netflixYear} a year.",
+          "Netflix, at **{netflix}** a month. It’s also the only one, and over a year that makes {netflixYear}.",
       },
     ],
     figures: {
@@ -595,6 +624,71 @@ export const landingSample = {
   ],
 };
 
+/* ------------------------------------------------------------------ wealth */
+
+/**
+ * The sample person's wealth at the end of each month since January 2020,
+ * what Patrimoine draws: savings put by until a studio is bought in June
+ * 2021 with most of them, the loan going down and the flat going up since,
+ * and the PEA opened a year later (`pea.openedOn`). The last point is the
+ * sample month's own: the Livret A of the Plan's sample, the property less
+ * what is owed, and `portfolio`. Made up, but by a rule, so it reads as a
+ * life rather than as noise.
+ */
+export function sampleWealth(): WealthPoint[] {
+  const months = 75;
+  const bought = 17;
+  const opened = 29;
+  // What the studio gained over the loan's own payments, year after year.
+  const gains = [0, 4100, 8800, 12200, 11500, 13100, 15600];
+  return Array.from({ length: months }, (_, index) => {
+    if (index === months - 1) {
+      const savings = SAMPLE_LIVRET;
+      const property =
+        landingSample.property.value - landingSample.property.owed;
+      const investments = landingSample.portfolio;
+      return {
+        on: "2026-03-19",
+        savings,
+        property,
+        investments,
+        total: savings + property + investments,
+      };
+    }
+    const year = 2020 + Math.floor(index / 12);
+    const day = new Date(Date.UTC(year, (index % 12) + 1, 0)).getUTCDate();
+    const swing = Math.sin(index * 0.9) * 0.03 + Math.sin(index * 0.37) * 0.05;
+    const since = index - bought;
+    const savings = Math.round(
+      since < 0 ? 9800 + index * 940 : 1300 + since * 27.6,
+    );
+    const property =
+      since < 0
+        ? null
+        : Math.round(
+            22000 +
+              since * 309 +
+              gains[Math.floor(since / 9)]! +
+              (since % 9) * 60,
+          );
+    const investments =
+      index < opened
+        ? null
+        : Math.round((900 + (index - opened) * 257.5) * (1 + swing));
+    return {
+      on: `${year}-${String((index % 12) + 1).padStart(2, "0")}-${day}`,
+      savings,
+      property,
+      investments,
+      total: savings + (property ?? 0) + (investments ?? 0),
+    };
+  });
+}
+
+/** What the sample's Livret A holds, and the most one may (its ceiling). */
+export const SAMPLE_LIVRET = 2900;
+export const SAMPLE_LIVRET_ROOM = 22950 - SAMPLE_LIVRET;
+
 /* --------------------------------------------------------------- languages */
 
 /**
@@ -622,6 +716,10 @@ export function landingSampleFor(locale: Locale) {
     templates: landingSample.templates.map((row, index) => ({
       ...row,
       ...fr.recurring[index],
+    })),
+    ledger: landingSample.ledger.map((row, index) => ({
+      ...row,
+      ...fr.ledger[index],
     })),
     close: { ...landingSample.close, ...fr.close },
     read: {

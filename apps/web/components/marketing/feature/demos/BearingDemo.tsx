@@ -1,98 +1,137 @@
 "use client";
 
 import { useState } from "react";
-import { formatDayMonth } from "@finance/core/constants";
-import { landingSampleFor } from "@/components/marketing/landing-sample";
+import { m } from "motion/react";
+import { Side, Slider } from "@/components/marketing/feature/parts";
+import { dayInFull } from "@/components/marketing/kit/dates";
+import { Drawn } from "@/components/marketing/kit/Drawn";
+import { Figure } from "@/components/marketing/kit/Figure";
+import {
+  heightOf,
+  line,
+  SPAN,
+  type Point,
+} from "@/components/marketing/kit/paths";
+import { useWholeCurrency } from "@/components/marketing/kit/use-whole";
+import { landingSample } from "@/components/marketing/landing-sample";
 import type { LocalisedLandingCopy } from "@/components/marketing/landing-copy";
-import { useLocale, useT } from "@/lib/locale-context";
-import { useFormatCurrency } from "@/lib/use-currency";
-import { Count, Range } from "./parts";
+import { useLocale } from "@/lib/locale-context";
 
 type Copy = LocalisedLandingCopy["demos"]["bearing"];
 
-/** The sample month's today, the 19th: what is still to come starts after it. */
-const TODAY = 19;
+const { year, month, today, bearingMonth } = landingSample;
+const { curve } = bearingMonth;
+const LAST = curve[curve.length - 1]![0];
 
 /** The balance on `day`: the curve's last point on or before it. */
-function balanceOn(curve: readonly [number, number][], day: number): number {
-  let value = curve[0]![1];
-  for (const [at, balance] of curve) {
-    if (at <= day) {
-      value = balance;
-    }
-  }
-  return value;
+function balanceOn(day: number): number {
+  return curve.filter(([at]) => at <= day).at(-1)![1];
 }
 
 /** What the curve still takes out after `day`: each step down, summed. */
-function leavingAfter(curve: readonly [number, number][], day: number): number {
-  let leaving = 0;
-  for (let index = 1; index < curve.length; index++) {
-    const [at, balance] = curve[index]!;
-    const step = balance - curve[index - 1]![1];
-    if (at > day && step < 0) {
-      leaving -= step;
-    }
-  }
-  return leaving;
+function leavingAfter(day: number): number {
+  return curve.reduce((sum, [at, balance], index) => {
+    const step = index === 0 ? 0 : balance - curve[index - 1]![1];
+    return at > day && step < 0 ? sum - step : sum;
+  }, 0);
 }
 
+const top = heightOf(0, 4400);
+const place = (day: number) => ((day - 1) / (LAST - 1)) * SPAN;
+const point = (day: number): Point => [place(day), top(balanceOn(day))];
+const days = (from: number, to: number) =>
+  Array.from({ length: to - from + 1 }, (_, index) => point(from + index));
+
 /**
- * Le point's balance card, played: the days of the sample month on a slider
- * from today to its end, the balance on that day and what is still to go out
- * after it — under the balance, as the card puts it — answering as it moves,
- * down to nothing on the 31st. The figures are the sample's curve
- * (`landing-sample.ts`, `bearingMonth`), the same the landing's mock draws.
+ * « Le point », played: the sample month under the thumb. The balance on the
+ * day it is on, what is still to go out after it, and a dot that rides the
+ * curve right above the thumb, down to what the month ends on.
  */
 export function BearingDemo({ copy }: { copy: Copy }) {
-  const t = useT();
   const locale = useLocale();
-  const euro = useFormatCurrency();
-  const { bearingMonth, year, month } = landingSampleFor(locale);
-  const { curve } = bearingMonth;
-  const lastDay = curve[curve.length - 1]![0];
-  const [day, setDay] = useState(TODAY);
-
-  const date = (at: number) =>
-    formatDayMonth(
-      `${year}-${String(month).padStart(2, "0")}-${String(at).padStart(2, "0")}`,
-      locale,
-    );
-  const leaving = leavingAfter(curve, day);
+  const euro = useWholeCurrency();
+  const [day, setDay] = useState(today);
+  const date = dayInFull(
+    `${year}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`,
+    locale,
+  );
+  const balance = balanceOn(day);
 
   return (
-    <div className="grid gap-10 md:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] md:items-center">
-      <Range
+    <div className="site-in mt-12">
+      <div className="flex flex-wrap items-end justify-between gap-x-14 gap-y-6">
+        <div>
+          <p className="site-name">{copy.day.replace("{date}", date)}</p>
+          <p
+            className="site-big -ml-[0.02em] text-site-figure"
+            aria-live="polite"
+          >
+            <Figure value={balance} seconds={0.35} />
+          </p>
+        </div>
+        <div className="flex flex-wrap gap-x-14 gap-y-5 wide:pb-4">
+          <Side name={copy.leaving}>
+            <Figure value={leavingAfter(day)} seconds={0.35} />
+          </Side>
+          <Side name={copy.end}>
+            <span className="site-amount">{euro(balanceOn(LAST))}</span>
+          </Side>
+        </div>
+      </div>
+
+      {/* Inset by half a thumb, so the dot is over it on every day. */}
+      <div className="relative mt-6 h-48 px-5.5 wide:h-64">
+        <div className="relative h-full">
+          <Drawn className="h-full">
+            <svg
+              aria-hidden
+              viewBox={`0 0 ${SPAN} ${SPAN}`}
+              preserveAspectRatio="none"
+              className="absolute inset-0 h-full w-full overflow-visible"
+              fill="none"
+              strokeWidth={5}
+              strokeLinejoin="round"
+              strokeLinecap="round"
+            >
+              <path
+                d={`${line(days(1, LAST))} L${SPAN},${SPAN} L0,${SPAN} Z`}
+                fill="var(--primary)"
+                opacity={0.12}
+              />
+              <path
+                d={line(days(1, today))}
+                stroke="var(--primary)"
+                vectorEffect="non-scaling-stroke"
+              />
+              <path
+                d={line(days(today, LAST))}
+                stroke="var(--primary)"
+                strokeDasharray="1 11"
+                vectorEffect="non-scaling-stroke"
+              />
+            </svg>
+          </Drawn>
+          <m.span
+            aria-hidden
+            className="absolute size-7 -translate-x-1/2 -translate-y-1/2 rounded-full bg-foreground"
+            initial={false}
+            animate={{
+              left: `${place(day) / 10}%`,
+              top: `${top(balance) / 10}%`,
+            }}
+            transition={{ type: "spring", stiffness: 420, damping: 36 }}
+          />
+        </div>
+      </div>
+      <Slider
+        quiet
         label={copy.dayLabel}
         value={day}
-        min={TODAY}
-        max={lastDay}
+        min={1}
+        max={LAST}
         onChange={setDay}
-        display={date(day)}
+        said={date}
       />
-
-      <div aria-live="polite">
-        <p className="text-lg text-marketing-muted">
-          {copy.day.replace("{date}", date(day))}
-        </p>
-        <p className="mt-1 font-serif text-[clamp(3rem,8vw,5.5rem)] font-semibold leading-none tracking-[-0.035em]">
-          <Count
-            value={balanceOn(curve, day)}
-            format={(value) => euro(Math.round(value))}
-            className="text-marketing-ink"
-          />
-        </p>
-        <p className="mt-4 inline-flex items-center gap-1.5 rounded-full border border-white/10 px-3 py-1.5 text-sm text-marketing-muted">
-          <span aria-hidden className="size-1.5 rounded-full bg-destructive" />
-          {t("bearingMonth.toGoOut", { amount: euro(leaving) })}
-        </p>
-        <p className="mt-4 text-sm text-marketing-muted">
-          {t("bearingMonth.expectedEnd")}{" "}
-          <span className="font-mono text-marketing-ink">
-            {euro(balanceOn(curve, lastDay))}
-          </span>
-        </p>
-      </div>
     </div>
   );
 }
