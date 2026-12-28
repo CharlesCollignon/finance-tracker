@@ -57,8 +57,7 @@ disagree.
   (`useDeletedToast`). Undo also lifts the skip a charge's delete wrote. The
   nightly `/api/cron/sweep` deletes for good what is still marked after 30
   days. Without migration `036` a delete is final and no Undo is offered.
-- **Feedback.** Every committed write answers: a toast, and on the phone a
-  haptic — success for a save, warning for a delete. Rows a web delete
+- **Feedback.** Every committed write answers with a toast. Rows a web delete
   removes leave at once (`useOptimistic`) and come back if it fails.
 
 ## How every surface stays current
@@ -299,8 +298,8 @@ drawn when it cannot be read.
 Both apps gather the month the same way, `@finance/data/bearing-month`
 (`readBearingMonth`): the web's `gatherBearingMonth` and the phone's
 `gatherHomeMonth` hand it their client and their own pricing of the wallets.
-Its cards are a file each on both apps (`BalanceCard`, `SpentCard`…, made of
-`card-parts.tsx`).
+Its parts are a file each on both apps (`SpentCard`, `WhereItWentCard`…); the
+phone's balance and what is still to come are in `MonthFigures`.
 
 « À faire » (`TodoStrip`, both apps) is the one list of what waits:
 `buildAttention` (the month's: a swallowed row, the close, « C'est

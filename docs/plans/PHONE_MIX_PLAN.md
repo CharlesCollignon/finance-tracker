@@ -96,6 +96,20 @@ with the next APK.
    that carries the sheet up with the finger.
 5. **A pass on a device** — text sizes, small phones, TalkBack, speed.
 
+**Between 2 and 3, a second look** (`phone-mix-polish`, built 2026-12-28). On
+the first draft APK the owner found the redesign laid over the app rather than
+gone through: a sheet off centre, chips that turned the page, the menu's rows
+gone, amounts cut. Every screen, sheet and control was taken again from the
+three pages' own parts, drawn at 360 to 412 wide with large text and long
+amounts:
+
+- presses go through `Press` (a `style` function is lost on a phone, which is
+  what had broken the menu), and the ways in are tiles;
+- « Patrimoine » has its curve, month by month, as far back as is known;
+- hidden amounts are blurred again; nothing vibrates;
+- every screen is a coloured head and a sheet, every entry an `EntrySheet`;
+- no value is cut, no choice scrolls sideways, the keyboard hides nothing.
+
 ## Checking
 
 The phone does not run on the development machine. Each phase is typechecked,

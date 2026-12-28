@@ -45,9 +45,9 @@ the month close, setup steps and moments.
   `RecapSlot`…), `MonthCloseSheet`, `ArrivedCharges`, `PurchasesToConfirm`.
 - **Phone:** the page « Mois » (`pages/MonthPage`, what waits in
   `pages/MonthAsks`) and, behind it, « Le mois en détail » (`(tabs)/month`).
-  `components/bearing/` (`BalanceCard`, `SpentCard`, `UpcomingCard`, `WhereItWentCard`, `TodoStrip`, `TrustCard`,
-  `WeeklyRecapCard`, `MomentumCard`…), `MonthRead`, `ArrivedCharges`,
-  `PurchasesToConfirm`.
+  `components/bearing/` (`MonthFigures`, `SpentCard`, `WhereItWentCard`,
+  `TodoStrip`, `TrustCard`, `WeeklyRecapCard`, `MomentumCard`…), `MonthRead`,
+  `ArrivedCharges`, `PurchasesToConfirm`.
 - **Core:** `month-balance`, `still-to-come`, `left-to-spend`, `month-pulse`,
   `month-close`, `month-trust`, `attention`, `setup-steps`, `weekly-recap`,
   `month-facts`, `month-read`, `purchases-to-confirm`, `pay-period`,
@@ -70,8 +70,9 @@ list with the bank's review inbox (« À vérifier »), and categories over time
 - **Web:** `/calendar` (`CalendarView`, `CalendarPulse`), `/transactions`
   (`TransactionsView`, `BankInbox`, `SwallowedRecovery`, `ImportInvite`,
   `SelectionBar`), `/history` (`category/CategoryHistoryView`).
-- **Phone:** the sheet of « Mois » (`pages/MonthPage`), `(tabs)/calendar`, `(tabs)/transactions` (`BankInboxSheet`),
-  `(tabs)/history` (`components/category/`).
+- **Phone:** the sheet of « Mois » (`pages/MonthPage`), `(tabs)/calendar`
+  (`components/calendar/`), `(tabs)/transactions` (`components/journal/`,
+  `BankInboxSheet`), `(tabs)/history` (`components/category/`).
 - **Core:** `ledger-view` (`buildLedgerView`, one Journal for both apps),
   `calendar`, `ledger-search`, `ledger-csv`, `bank-inbox-groups`,
   `bank-decided-groups`, `fulfilment-state`, `recurring-fulfilment`,
@@ -117,16 +118,18 @@ Savings accounts and investment accounts (PEA, CTO, crypto, assurance-vie,
 PER) as tiles, with positions that follow confirmed purchases, broker
 operations, returns, fund costs and what the funds are made of.
 
-- **Web:** the cards of « Patrimoine », `/wealth` (`pages/WealthPage`,
+- **Web:** « Patrimoine », `/wealth`: its curve month by month
+  (`pages/WealthCurve`) and its cards (`pages/WealthPage`,
   `lib/queries/wealth`); `/investments` (`/investments?account=pea` opens an
   account; `InvestmentsView`, `investments/`, `accounts/`,
   `InvestmentPositionSheet`, `PeaCard`), `/investments/analysis`
   (`analysis/AnalysisView`, `analysis/HoldingsCard` « Toutes vos lignes »,
   `FundCostCard`, `AllocationCard`), `/investments/look-through`
   (`LookThroughView`, `look-through/`).
-- **Phone:** the cards of « Patrimoine » (`pages/WealthPage`),
-  `(tabs)/investments` (`InvestmentPositionCard`,
-  `accounts/AccountChipRow`, `WalletEventsSheet`), `(tabs)/analysis`
+- **Phone:** « Patrimoine »: its curve (`pages/Curve`,
+  `pages/useWealthHistory`) and its cards (`pages/WealthPage`,
+  `pages/PartCurve`), `(tabs)/investments` (`accounts/PlacementsScreen`,
+  `accounts/AccountTiles`, `InvestmentPositionCard`, `WalletEventsSheet`), `(tabs)/analysis`
   (`HoldingsCard`), `(tabs)/look-through`.
 - **Core:** `investments`, `investment-positions`, `holdings-overview`,
   `investment-returns`,
@@ -156,7 +159,7 @@ Behind the `property.track` flag (on by default).
   `/property` (`property/PropertyList`), `/property/[id]`
   (`property/PropertyDetail`, `PriceHistoryCard`, `JointDeed`).
 - **Phone:** a card of « Patrimoine » (`pages/WealthPage`), `(tabs)/property/index`, `(tabs)/property/[id]`
-  (`components/property/`, with its `PriceHistoryCard`).
+  (`components/property/`: `PriceHistorySection`, `PropertyLoans`…).
 - **Core:** `property`, `property-form`, `property-progress`,
   `property-history` (« Évolution du prix »), `property-future`,
   `property-moments`, `loan-schedule`, `rental`, `rent-reference`,
@@ -176,8 +179,8 @@ since 1970, « Vos comptes » (editable growth per account), « Progression »
 
 - **Web:** « Demain » at rest, `/ahead` (`pages/AheadPage`); `/plan`
   (`plan/PlanView` and its cards).
-- **Phone:** « Demain » at rest (`pages/AheadPage`), `(tabs)/planning` (`components/plan/`: `TrajectoryCard`,
-  `PlanAccounts`, `ProgressionCard`, `use-plan-replay`).
+- **Phone:** « Demain » at rest (`pages/AheadPage`), `(tabs)/planning` (`components/plan/`: `PlanView`,
+  `PlanAccounts`, `PlanProgress`, `use-plan-replay`).
 - **Core:** `history/` (`replay`, `mix`, `plan-accounts`, `plan-figures`,
   `plan-settings`), `projection`, `future-plan`, `year-ahead`.
 - **Data:** `plan-wealth`, `positions`, `savings-accounts`, `properties`.
@@ -268,7 +271,7 @@ split, feedback, account deletion.
 - **Web:** `/profile` (`components/profile/`: `ProfileView`,
   `PasskeysPanel`, `AiAccountSection`).
 - **Phone:** `(tabs)/profile` (`components/profile/`:
-  `SecurityCards.tsx` (passkeys), `SpaceSection`, `AiAccountSection`).
+  `PasskeysSheet`, `SpaceSection`, `AiAccountSection`).
 - **Core:** `notification-kinds`, `flags`,
   `ai-brands`, `ai-models`.
 - **Data:** `preferences`, `ai-connection`, `account`, `spaces`,
