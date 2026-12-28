@@ -509,7 +509,8 @@ export const en = {
     xls: "This old Excel format cannot be read yet. Choose CSV, or the newer Excel (.xlsx).",
     pdfReading: "Reading the PDF…",
     pdfUnread: "Pluclair did not recognise the transactions in this PDF.",
-    scanned: "This is a picture: Pluclair cannot take the text out of it on its own.",
+    scanned:
+      "This is a picture: Pluclair cannot take the text out of it on its own.",
     locked:
       "This PDF is locked with a password. Open it and save a copy without one (Print, then « Save as PDF »), or take your bank's CSV export instead.",
     tooBigToSend:
@@ -808,7 +809,10 @@ export const en = {
     inTimes: "paid in {count} instalments",
     inSeveralTimes: "paid in instalments",
     howManyTimes: "In how many instalments?",
-    paidSoFar: { one: "{count} instalment already paid", other: "{count} instalments already paid" },
+    paidSoFar: {
+      one: "{count} instalment already paid",
+      other: "{count} instalments already paid",
+    },
     times: "{count}×",
     severalTimesName: "Paid in instalments",
     seenTimes: { one: "seen {count} time", other: "seen {count} times" },
@@ -869,7 +873,8 @@ export const en = {
     receiptReadResult: "{merchant} · {date} · {amount}",
     receiptReadNothing: "Nothing readable on it",
     receiptReadFailed: "The receipt could not be read",
-    receiptNoAccount: "Reading a receipt needs your AI account, connected in your profile",
+    receiptNoAccount:
+      "Reading a receipt needs your AI account, connected in your profile",
     receiptApply: "Apply to this row",
     receiptApplied: "Row updated from the receipt",
     duplicated: "Duplicated to today",
@@ -1979,8 +1984,10 @@ export const en = {
     downloading: "Downloading…",
     downloadingPercent: "Downloading… {percent} %",
     install: "Install",
-    installHint: "Android asks you to confirm the update — the first time, also to allow Pluclair to install apps.",
-    failed: "The download did not finish. You can get it from the site instead.",
+    installHint:
+      "Android asks you to confirm the update — the first time, also to allow Pluclair to install apps.",
+    failed:
+      "The download did not finish. You can get it from the site instead.",
     fromSite: "Download from the site",
   },
 
@@ -3770,7 +3777,8 @@ export const en = {
     signUpClosed: "Sign-ups are closed for now.",
     signUpFailed:
       "Signing up did not go through on our side. Try again in a few minutes, or continue with Google.",
-    resendTooSoon: "One was just sent. Wait a minute before asking for another.",
+    resendTooSoon:
+      "One was just sent. Wait a minute before asking for another.",
     resendFailed: "It could not be sent again. Try again in a moment.",
     alreadyThere: "That is already saved.",
     stillInUse: "It is still used elsewhere, so nothing was deleted.",

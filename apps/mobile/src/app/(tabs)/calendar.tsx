@@ -139,7 +139,7 @@ export default function CalendarScreen() {
       parts
         .filter(([, amount]) => amount > 0)
         .map(([key, amount]) => t(key, { amount: money(amount) }))
-        .join(" · ") || t("calendarView.pulseNothing"),
+        .join(", ") || t("calendarView.pulseNothing"),
     );
   }
 

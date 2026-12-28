@@ -126,7 +126,8 @@ export function SegmentedControl<T extends string>({
               numberOfLines={1}
               adjustsFontSizeToFit
               minimumFontScale={0.8}
-              maxFontSizeMultiplier={1.15}
+              // Four side by side leave no room for larger words.
+              maxFontSizeMultiplier={segments.length > 3 ? 1 : 1.15}
               className={cn(
                 "font-semibold",
                 // Four words or more, and the longest still whole.

@@ -74,8 +74,7 @@ export const spaceEn = {
     "What each of you put into the joint account, against your part of what it spent.",
   balancePut: "{name} put in {amount}",
   balancePart: "their part: {amount}",
-  balanceSettle:
-    "{name} would put in {amount} more to be level with the split",
+  balanceSettle: "{name} would put in {amount} more to be level with the split",
   balanceEven: "Level with the split",
   balanceNothing: "Nothing put in and nothing spent yet",
   balanceSpent: "Spent together: {amount}",

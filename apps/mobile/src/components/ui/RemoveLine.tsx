@@ -1,8 +1,4 @@
-import { Ionicons } from "@expo/vector-icons";
-
-import { Press } from "@/components/ui/Press";
-import { Text } from "@/components/ui/Text";
-import { COLORS, ICON } from "@/theme/tokens";
+import { ActionLine } from "@/components/ui/ActionLine";
 
 /**
  * Taking away what is on the screen, at the end of it and in words: quiet,
@@ -18,19 +14,12 @@ export function RemoveLine({
   onPress: () => void;
 }) {
   return (
-    <Press
-      feel="row"
-      accessibilityRole="button"
+    <ActionLine
+      icon="trash-outline"
+      label={label}
+      danger
       disabled={disabled}
       onPress={onPress}
-      className="min-h-11 flex-row items-center gap-2 self-start"
-    >
-      <Ionicons
-        name="trash-outline"
-        size={ICON.md}
-        color={COLORS.destructive}
-      />
-      <Text className="shrink font-medium text-destructive">{label}</Text>
-    </Press>
+    />
   );
 }

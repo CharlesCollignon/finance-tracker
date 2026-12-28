@@ -289,7 +289,7 @@ export function WealthPage({ width, height, top, active, onCover }: PageProps) {
         const ceiling = FRENCH_SAVINGS_2026[kind.kind].ceiling;
         const name = t(ENVELOPE_SHORT_KEYS[kind.kind]);
         const details = [
-          `${t("accounts.ratePerYear", { rate: formatRate(rate, locale) })} · ${t(
+          `${t("accounts.ratePerYear", { rate: formatRate(rate, locale) })}, ${t(
             "accounts.interestPerYear",
             { amount: shown(yearlyInterest(balance.balance, kind)) },
           )}`,
@@ -411,7 +411,7 @@ export function WealthPage({ width, height, top, active, onCover }: PageProps) {
                   under={
                     gain === null
                       ? null
-                      : `${formatSigned(item.gainLoss, whole)} · ${formatSignedPercent(gain, locale)}`
+                      : `${formatSigned(item.gainLoss, whole)} (${formatSignedPercent(gain, locale)})`
                   }
                 />
               </SwipeRow>

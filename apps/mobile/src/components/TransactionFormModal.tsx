@@ -1,4 +1,3 @@
-import { Ionicons } from "@expo/vector-icons";
 import { useState } from "react";
 import { View } from "react-native";
 
@@ -20,10 +19,10 @@ import {
   FigureInput,
   SaveButton,
 } from "@/components/sheet/EntrySheet";
+import { ActionLine } from "@/components/ui/ActionLine";
 import { Button } from "@/components/ui/Button";
 import { DateField } from "@/components/ui/DateField";
 import { Input } from "@/components/ui/Input";
-import { Press } from "@/components/ui/Press";
 import { Text } from "@/components/ui/Text";
 import { toTypedAmount } from "@/lib/typed-amount";
 import {
@@ -36,13 +35,10 @@ import { useDeletedToast } from "@/hooks/useDeletedToast";
 import { useFormatCurrency } from "@/providers/CurrencyProvider";
 import { useLocale, useT } from "@/providers/LocaleProvider";
 import { useToast } from "@/providers/ToastProvider";
-import { ICON } from "@/theme/tokens";
-import { useThemeColors } from "@/theme/useThemeColors";
 import { resolveMessage } from "@finance/core/i18n/t";
 import { bringsMoneyIn, isMovedRow } from "@finance/core/cash-date";
 import {
   formatShortDate,
-  relativeDayLabel,
   todayIsoLocal,
 } from "@finance/core/constants";
 import { monthLong } from "@finance/core/i18n/calendar-names";
@@ -75,7 +71,6 @@ export function TransactionFormModal({
 }: TransactionFormModalProps) {
   const locale = useLocale();
   const t = useT();
-  const colors = useThemeColors();
   const formatEuro = useFormatCurrency();
   const { toast } = useToast();
   const toastDeleted = useDeletedToast();
@@ -176,13 +171,6 @@ export function TransactionFormModal({
     onClose();
   }
 
-  const caption = [
-    category?.name,
-    note.trim(),
-    relativeDayLabel(occurredOn, formatShortDate, locale),
-  ]
-    .filter(Boolean)
-    .join(" · ");
 
   return (
     <EntrySheet
@@ -215,10 +203,9 @@ export function TransactionFormModal({
         ink={ink}
         sign={amountSign(kind)}
         label={t("transaction.amount")}
-        caption={caption}
       />
 
-      <View className="mt-5 gap-4">
+      <View className="mt-6 gap-6">
         {/* The web's picker, a sheet over this one; the recent ones head it. */}
         <Field label={t("transaction.category")}>
           <CategoryPicker
@@ -233,8 +220,8 @@ export function TransactionFormModal({
         <Field label={t("transaction.date")}>
           <DateField value={occurredOn} onChange={setOccurredOn} />
           {arrivedOn ? (
-            <View className="mt-1 gap-2 rounded-control bg-well px-3 py-2.5">
-              <Text variant="muted" className="text-xs">
+            <View className="gap-3 rounded-card bg-well p-card">
+              <Text variant="muted">
                 {t(
                   bringsMoneyIn(transaction.categories)
                     ? "transaction.countsForReceived"
@@ -250,8 +237,6 @@ export function TransactionFormModal({
                   date: formatShortDate(arrivedOn, locale),
                 })}
                 variant="secondary"
-                size="sm"
-                className="self-start"
                 disabled={pending}
                 onPress={() => void handleMoveBack()}
               />
@@ -268,13 +253,13 @@ export function TransactionFormModal({
         </Field>
 
         {error ? (
-          <Text className="text-sm text-destructive">
+          <Text accessibilityRole="alert" className="text-destructive">
             {resolveMessage(t, error)}
           </Text>
         ) : null}
       </View>
 
-      <View className="mt-6 gap-3 pt-4">
+      <View className="mt-8">
         {/* The picture behind the row, and one payment in several parts
             (migration 079): each closes the sheet once the row has changed
             under it. */}
@@ -284,16 +269,12 @@ export function TransactionFormModal({
           categories={categories}
           onDone={onClose}
         />
-        <Press
-          feel="row"
-          accessibilityRole="button"
+        <ActionLine
+          icon="repeat"
+          label={t("ledger.repeatConfirm")}
           disabled={pending}
           onPress={() => void handleRepeat()}
-          className="min-h-11 flex-row items-center gap-3 self-start"
-        >
-          <Ionicons name="repeat" size={ICON.md} color={colors.foreground} />
-          <Text className="font-medium">{t("ledger.repeatConfirm")}</Text>
-        </Press>
+        />
         <DangerAction
           label={t("transaction.deleteTransaction")}
           explanation={

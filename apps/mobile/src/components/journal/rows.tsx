@@ -74,7 +74,7 @@ export function EntryRow({
         accounts?.names[accounts.of[tx.id] ?? ""] ?? null,
       ]
         .filter(Boolean)
-        .join(" · ")}
+        .join(", ")}
       gain={tx.categories.type === "income"}
       amount={`${amountSign(tx.categories.type)}${format(Number(tx.amount))}`}
       mark={
@@ -162,8 +162,9 @@ export function PlannedRow({
             : word,
           plannedOccurrenceNote(occurrence, t, locale),
         ]
-          .filter(Boolean)
-          .join(" · ")}
+          // Its note is often what names it: said once.
+          .filter((part) => part && part !== name)
+          .join(", ")}
         amount={`${amountSign(occurrence.categoryType)}${format(occurrence.amount)}`}
       />
     </PressRow>

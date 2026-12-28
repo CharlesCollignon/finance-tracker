@@ -1416,7 +1416,7 @@ export const fr: Messages = {
       "Depuis votre courtier — les fractions de parts sont acceptées (virgule ou point, ex. 1,1465).",
     manualValuePlaceholder: "Valeur totale de ce compte chez votre courtier",
     marketValuePlaceholder: "Laisser vide pour utiliser le marché",
-    brokerValue: "Le total de votre courtier (optionnel)",
+    brokerValue: "Le total de votre courtier (facultatif)",
     brokerValueHint:
       "Laissez vide — ou tapez 0 — et la valeur est calculée en direct depuis vos parts et le cours du marché. Ne le remplissez que si votre courtier affiche un total différent, puis épinglez-le ci-dessous pour qu'il soit retenu.",
     pinValue: "Utiliser ce chiffre plutôt que le cours du marché",
@@ -1432,7 +1432,7 @@ export const fr: Messages = {
     valuedManual: "Valeur\u00A0: votre chiffre — aucun cours disponible",
     valuedCost:
       "Valeur\u00A0: ce que vous avez versé — ajoutez les parts pour suivre le cours",
-    ongoingChargeLabel: "Frais courants du fonds (optionnel)",
+    ongoingChargeLabel: "Frais courants du fonds (facultatif)",
     ongoingChargeHint:
       "Les frais annuels du fonds lui-même, en pourcentage — 0,20 pour 0,20\u00A0%. Ils figurent sur le DIC (document d'informations clés) et n'apparaissent jamais sur un relevé, car ils sont prélevés sur la valeur du fonds. Ce ne sont pas les frais de votre courtier, que Pluclair ne suit pas.",
     perYear: "% par an",

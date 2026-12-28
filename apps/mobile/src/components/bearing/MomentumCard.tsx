@@ -3,7 +3,11 @@ import { useState } from "react";
 import { View } from "react-native";
 
 import { CLOSE_WAIT_REASON_KEYS } from "@finance/core/bank-balance";
-import { formatShortDate, lastDayIsoOfMonth } from "@finance/core/constants";
+import {
+  capitalised,
+  formatShortDate,
+  lastDayIsoOfMonth,
+} from "@finance/core/constants";
 import { closeInvitation, type CloseableMonth } from "@finance/core/month-close";
 
 import { MonthsCard } from "@/components/bearing/MonthsCard";
@@ -231,10 +235,10 @@ function CloseDue({
       {/* Why the bank has not closed it: named, so the fix — renewing one
           bank's consent, as a rule — is obvious. */}
       {wait.length > 0 ? (
-        <View className="gap-1">
+        <View className="gap-3">
           <Text variant="muted">
             {t("monthClose.waitBody", {
-              month: next.label,
+              month: capitalised(next.label),
               date: formatShortDate(
                 lastDayIsoOfMonth(next.year, next.month),
                 locale,
@@ -242,10 +246,14 @@ function CloseDue({
             })}
           </Text>
           {wait.map((account) => (
-            <Text key={account.name} variant="muted">
-              <Text className="text-sm">{account.name}</Text>
-              {`, ${t(CLOSE_WAIT_REASON_KEYS[account.reason])}`}
-            </Text>
+            <View key={account.name}>
+              <Text className="font-medium">
+                {account.name.replace(" · ", ", ")}
+              </Text>
+              <Text variant="muted">
+                {capitalised(t(CLOSE_WAIT_REASON_KEYS[account.reason]))}
+              </Text>
+            </View>
           ))}
         </View>
       ) : null}

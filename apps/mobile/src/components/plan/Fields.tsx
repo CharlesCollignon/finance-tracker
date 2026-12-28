@@ -5,26 +5,12 @@ import { parseTypedAmount } from "@finance/core/amount-input";
 import { INTL_LOCALES } from "@finance/core/i18n/locale";
 
 import { Text } from "@/components/ui/Text";
-import { useCurrency } from "@/providers/CurrencyProvider";
+import { useCurrencySymbol } from "@/providers/CurrencyProvider";
 import { useLocale } from "@/providers/LocaleProvider";
 import { FIELD_TEXT, TABULAR } from "@/theme/tokens";
 import { useThemeColors } from "@/theme/useThemeColors";
 
 import { percentDigits } from "./format";
-
-/** The display currency's symbol, for the end of an amount field. */
-function useCurrencySymbol(): string {
-  const { currency } = useCurrency();
-  const locale = useLocale();
-  return (
-    new Intl.NumberFormat(INTL_LOCALES[locale], {
-      style: "currency",
-      currency,
-    })
-      .formatToParts(0)
-      .find((part) => part.type === "currency")?.value ?? ""
-  );
-}
 
 /**
  * A number typed in either language's shape — "7,5" or "7.5", "12 500" —

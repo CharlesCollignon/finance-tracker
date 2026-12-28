@@ -54,14 +54,12 @@ import {
   markRemindersAsked,
   shouldOfferReminders,
 } from "@/lib/notifications";
-import { useCurrency, useFormatCurrency } from "@/providers/CurrencyProvider";
+import { useCurrencySymbol, useFormatCurrency } from "@/providers/CurrencyProvider";
 import { useLocale, useT } from "@/providers/LocaleProvider";
 import { useToast } from "@/providers/ToastProvider";
 import { ICON } from "@/theme/tokens";
 import { useThemeColors } from "@/theme/useThemeColors";
 import { SheetPanel } from "@/components/ui/SheetDrag";
-
-const CURRENCY_SYMBOL: Record<string, string> = { EUR: "€", USD: "$" };
 
 /** How long the button says « Enregistrée » before the sheet goes. */
 const SAVED_BEAT_MS = 420;
@@ -179,9 +177,8 @@ function AddPanel({
   const locale = useLocale();
   const colors = useThemeColors();
   const formatEuro = useFormatCurrency();
-  const { currency } = useCurrency();
   const { toast } = useToast();
-  const symbol = CURRENCY_SYMBOL[currency] ?? "€";
+  const symbol = useCurrencySymbol();
   const today = todayIsoLocal();
 
   const [kind, setKind] = useState<CategoryType>(() =>
@@ -256,8 +253,12 @@ function AddPanel({
     );
   }, [when, today]);
 
+  // The rhythm over its day, in the tile's two lines; which months it falls
+  // on is said by the panel.
   const whenLabel = when.recurring
     ? formatRecurrenceSchedule(schedule, locale)
+        .replace(/ \([^)]*\)$/, "")
+        .replace(" · ", "\n")
     : relativeDayLabel(when.occurredOn, formatDayMonth, locale);
   const signedAmount = `${amountSign(kind)}${formatEuro(amountInputToNumber(amount))}`;
 
@@ -596,12 +597,12 @@ function Tile({
       style={{
         backgroundColor: withAlpha(colors.foreground, active ? 0.2 : 0.07),
       }}
-      className="min-h-[76px] flex-1 gap-1 rounded-control px-3 py-3"
+      className="min-h-[76px] flex-1 gap-1 rounded-control px-2.5 py-3"
     >
       <View className="flex-row items-center gap-1.5">
         <Text
           numberOfLines={1}
-          maxFontSizeMultiplier={1.15}
+          maxFontSizeMultiplier={1}
           className="shrink text-[13px] text-muted-foreground"
         >
           {label}
@@ -616,9 +617,9 @@ function Tile({
         numberOfLines={2}
         adjustsFontSizeToFit
         minimumFontScale={0.8}
-        maxFontSizeMultiplier={1.05}
+        maxFontSizeMultiplier={1}
         className={cn(
-          "text-sm",
+          "text-[14px]",
           empty ? "text-muted-foreground" : "font-medium text-foreground",
         )}
       >
@@ -666,12 +667,17 @@ function SaveButton({
       style={{
         backgroundColor: disabled ? colors.secondary : colors.primary,
       }}
-      className="h-14 flex-1 items-center justify-center rounded-full px-4 active:opacity-80"
+      className="h-14 flex-1 items-center justify-center rounded-full px-3 active:opacity-80"
     >
       <Animated.View
         key={state}
         entering={FADE_IN}
-        style={{ flexDirection: "row", alignItems: "center", gap: 8 }}
+        style={{
+          flexDirection: "row",
+          alignItems: "center",
+          gap: 8,
+          maxWidth: "100%",
+        }}
       >
         {justSaved ? (
           <Ionicons
@@ -684,6 +690,7 @@ function SaveButton({
           numberOfLines={1}
           adjustsFontSizeToFit
           minimumFontScale={0.7}
+          maxFontSizeMultiplier={1.1}
           className="shrink font-semibold"
           style={{
             color: disabled ? colors.mutedForeground : colors.primaryForeground,

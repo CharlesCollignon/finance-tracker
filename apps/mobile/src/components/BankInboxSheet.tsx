@@ -271,7 +271,7 @@ export function BankInboxSheet({
           : null,
       ]
         .filter((part): part is string => part !== null)
-        .join(" · ") || t("inbox.done")
+        .join(", ") || t("inbox.done")
     );
   }
 

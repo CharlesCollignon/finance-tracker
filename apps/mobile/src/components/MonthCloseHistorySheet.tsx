@@ -131,7 +131,9 @@ export function MonthCloseHistorySheet({
                 under={
                   row.keptRate === null
                     ? null
-                    : t("monthCloseHistory.keptPercent", { rate: row.keptRate })
+                    : t("monthCloseHistory.keptPercent", {
+                        rate: Math.round(row.keptRate),
+                      })
                 }
               />
             ))}

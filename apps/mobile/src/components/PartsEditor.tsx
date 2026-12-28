@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Pressable, View } from "react-native";
+import { View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 
 import { parseTypedAmount } from "@finance/core/amount-input";
@@ -9,8 +9,10 @@ import { SPLIT_PARTS_MAX } from "@finance/core/validations/splits";
 
 import { CategoryPicker } from "@/components/pickers/CategoryPicker";
 import { PrivateAmount } from "@/components/PrivateAmount";
+import { ActionLine } from "@/components/ui/ActionLine";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
+import { Press } from "@/components/ui/Press";
 import { Text } from "@/components/ui/Text";
 import { cn } from "@/lib/cn";
 import { splitTransaction, unsplitTransaction } from "@/lib/mutations";
@@ -109,107 +111,119 @@ export function PartsEditor({
 
   if (transaction.split_group) {
     return (
-      <View className="gap-2">
-        <Text variant="muted" className="text-sm">
-          {t("transaction.splitMark")}
-        </Text>
-        <Button
-          label={t("transaction.unsplit")}
-          variant="secondary"
-          disabled={pending}
-          onPress={() => void unsplit()}
-        />
-      </View>
+      <ActionLine
+        icon="git-merge-outline"
+        label={t("transaction.unsplit")}
+        disabled={pending}
+        onPress={() => void unsplit()}
+      />
     );
   }
 
   if (!open) {
     return (
-      <Button
+      <ActionLine
+        icon="git-branch-outline"
         label={t("transaction.split")}
-        variant="secondary"
+        expanded={false}
         onPress={() => setOpen(true)}
       />
     );
   }
 
   return (
-    <View className="gap-3 rounded-control bg-well p-3">
-      <Text className="text-sm font-medium">{t("transaction.splitTitle")}</Text>
-      <Text variant="muted" className="text-xs">
-        {t("transaction.splitHint")}
-      </Text>
-      {parts.map((part, index) => (
-        <View key={index} className="flex-row items-center gap-2">
-          <Input
-            value={part.amount}
-            onChangeText={(amount) => setPart(index, { amount })}
-            keyboardType="decimal-pad"
-            placeholder={toTypedAmount(0, locale)}
-            accessibilityLabel={t("transaction.splitPart", { index: index + 1 })}
-            className="w-28"
-          />
-          <CategoryPicker
-            label={t("transaction.splitPart", { index: index + 1 })}
-            categories={categories}
-            value={part.categoryId}
-            onChange={(categoryId) => setPart(index, { categoryId })}
-            className="min-w-0 flex-1"
-          />
-          {parts.length > 2 ? (
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={t("transaction.splitRemovePart")}
-              hitSlop={8}
-              onPress={() =>
-                setParts((current) => current.filter((_, at) => at !== index))
-              }
-              className="h-9 w-9 items-center justify-center rounded-full"
-            >
-              <Ionicons name="close" size={ICON.sm} color={colors.mutedForeground} />
-            </Pressable>
-          ) : null}
-        </View>
-      ))}
-      <View className="flex-row items-center justify-between gap-3">
-        <PrivateAmount
-          className={cn(
-            "text-xs",
-            remainder < -0.005 ? "text-destructive" : "text-muted-foreground",
-          )}
-        >
-          {remainder < -0.005
-            ? t("transaction.splitOver", { amount: format(-remainder) })
-            : t("transaction.splitRemainder", { amount: format(remainder) })}
-        </PrivateAmount>
-        {parts.length < SPLIT_PARTS_MAX ? (
-          <Button
-            label={t("transaction.splitAddPart")}
-            variant="ghost"
-            size="sm"
-            icon="add"
-            onPress={() =>
-              setParts((current) => [
-                ...current,
-                {
-                  amount: remainder > 0 ? toTypedAmount(remainder, locale) : "",
-                  categoryId: transaction.category_id,
-                },
-              ])
-            }
-          />
-        ) : null}
+    <View className="my-2 gap-5 rounded-card bg-well p-card">
+      <View className="gap-0.5">
+        <Text className="font-semibold">{t("transaction.splitTitle")}</Text>
+        <Text variant="muted">{t("transaction.splitHint")}</Text>
       </View>
-      <View className="flex-row gap-2">
+      {parts.map((part, index) => {
+        const name = t("transaction.splitPart", { index: index + 1 });
+        return (
+          <View key={index} className="gap-2">
+            <View className="flex-row items-center justify-between">
+              <Text variant="label">{name}</Text>
+              {parts.length > 2 ? (
+                <Press
+                  accessibilityRole="button"
+                  accessibilityLabel={t("transaction.splitRemovePart")}
+                  hitSlop={12}
+                  onPress={() =>
+                    setParts((current) =>
+                      current.filter((_, at) => at !== index),
+                    )
+                  }
+                >
+                  <Ionicons
+                    name="close"
+                    size={ICON.lg}
+                    color={colors.mutedForeground}
+                  />
+                </Press>
+              ) : null}
+            </View>
+            {/* Side by side where a category's name has room, one under the
+                other where it has not. */}
+            <View className="flex-row flex-wrap gap-2">
+              <View className="min-w-0 grow" style={{ flexBasis: 100 }}>
+                <Input
+                  value={part.amount}
+                  onChangeText={(amount) => setPart(index, { amount })}
+                  keyboardType="decimal-pad"
+                  placeholder={toTypedAmount(0, locale)}
+                  accessibilityLabel={name}
+                />
+              </View>
+              <View className="min-w-0 grow" style={{ flexBasis: 190 }}>
+                <CategoryPicker
+                  label={name}
+                  categories={categories}
+                  value={part.categoryId}
+                  onChange={(categoryId) => setPart(index, { categoryId })}
+                />
+              </View>
+            </View>
+          </View>
+        );
+      })}
+      {parts.length < SPLIT_PARTS_MAX ? (
+        <ActionLine
+          icon="add"
+          label={t("transaction.splitAddPart")}
+          onPress={() =>
+            setParts((current) => [
+              ...current,
+              {
+                amount: remainder > 0 ? toTypedAmount(remainder, locale) : "",
+                categoryId: transaction.category_id,
+              },
+            ])
+          }
+        />
+      ) : null}
+      <PrivateAmount
+        className={cn(
+          "text-base",
+          remainder < -0.005 ? "text-destructive" : "text-muted-foreground",
+        )}
+      >
+        {remainder < -0.005
+          ? t("transaction.splitOver", { amount: format(-remainder) })
+          : t("transaction.splitRemainder", { amount: format(remainder) })}
+      </PrivateAmount>
+      <View className="flex-row flex-wrap gap-2">
         <Button
-          label={pending ? t("transaction.splitSaving") : t("transaction.splitSave")}
-          className="flex-1"
+          label={
+            pending ? t("transaction.splitSaving") : t("transaction.splitSave")
+          }
+          className="grow"
           disabled={pending || !complete}
           onPress={() => void save()}
         />
         <Button
           label={t("transaction.cancel")}
           variant="secondary"
+          className="grow"
           disabled={pending}
           onPress={() => setOpen(false)}
         />

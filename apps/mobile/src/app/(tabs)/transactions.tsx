@@ -349,7 +349,7 @@ export default function TransactionsScreen() {
                       : null,
                   ]
                     .filter(Boolean)
-                    .join(" · ")}
+                    .join(", ")}
                 </Text>
               </View>
               <Button

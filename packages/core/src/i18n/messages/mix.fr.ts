@@ -119,7 +119,6 @@ export const mixFr: typeof mixEn = {
   loanLength: "Durée",
   lastPayment: "Dernière échéance",
   creditCost: "Coût du crédit",
-  thePurchase: "Ce qu'il est devenu",
   toYou: "À vous",
   interest: "Intérêts",
   insurance: "Assurance",
@@ -148,6 +147,7 @@ export const mixFr: typeof mixEn = {
   haveAccount: "J'ai déjà un compte",
   changeAddress: "Modifier l'adresse",
   othersToDo: { one: "{count} autre à voir", other: "{count} autres à voir" },
+  whichBankAccount: "Quel compte à la banque\u00A0?",
 
   inYears: {
     one: "Dans {count} an, en euros d'aujourd'hui, entre {low} et {high}",

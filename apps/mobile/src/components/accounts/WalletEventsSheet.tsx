@@ -1,13 +1,12 @@
 import { useState } from "react";
-import { Pressable, View } from "react-native";
+import { View } from "react-native";
 import * as DocumentPicker from "expo-document-picker";
 import { File } from "expo-file-system";
-import { Ionicons } from "@expo/vector-icons";
 
 import { parseTypedAmount } from "@finance/core/amount-input";
 import { formatSigned } from "@finance/core/amount-sign";
 import { formatShortDate, todayIsoLocal } from "@finance/core/constants";
-import { ENVELOPE_SHORT_KEYS } from "@finance/core/future-plan";
+import { INTL_LOCALES, type Locale } from "@finance/core/i18n/locale";
 import { resolveMessage, type Key } from "@finance/core/i18n/t";
 import {
   EVENT_KINDS,
@@ -19,14 +18,21 @@ import {
 import type { InvestmentWalletId } from "@finance/core/investments";
 import { tableRows } from "@finance/core/statement";
 
-import { NumberField } from "@/components/plan/Fields";
+import { KIND_INK } from "@/components/add/kind-ink";
 import { ChoiceChips } from "@/components/pickers/ChoiceChips";
 import { PrivateAmount } from "@/components/PrivateAmount";
 import { Button } from "@/components/ui/Button";
-import { ConfirmSheet } from "@/components/ui/ConfirmSheet";
 import { DateField } from "@/components/ui/DateField";
 import { Input } from "@/components/ui/Input";
-import { EntrySheet } from "@/components/sheet/EntrySheet";
+import {
+  DangerAction,
+  EntrySheet,
+  Field,
+  FigureInput,
+  FigureValue,
+  SaveButton,
+} from "@/components/sheet/EntrySheet";
+import { Press } from "@/components/ui/Press";
 import { Text } from "@/components/ui/Text";
 import { cn } from "@/lib/cn";
 import {
@@ -37,8 +43,6 @@ import {
 import { useFormatCurrency } from "@/providers/CurrencyProvider";
 import { useLocale, useT } from "@/providers/LocaleProvider";
 import { useToast } from "@/providers/ToastProvider";
-import { ICON } from "@/theme/tokens";
-import { useThemeColors } from "@/theme/useThemeColors";
 
 /** The same ceiling as a statement: a broker's year is a few hundred lines. */
 const MAX_FILE_BYTES = 10 * 1024 * 1024;
@@ -70,7 +74,8 @@ interface Draft {
   instrumentName: string;
   isin: string;
   quantity: string;
-  amount: number;
+  /** As typed, in the reader's own shape. */
+  amount: string;
   note: string;
 }
 
@@ -81,10 +86,17 @@ function emptyDraft(): Draft {
     instrumentName: "",
     isin: "",
     quantity: "",
-    amount: 0,
+    amount: "",
     note: "",
   };
 }
+
+/** What the sheet is showing; the list is where the others come back to. */
+type Showing =
+  | { on: "list" }
+  | { on: "new"; draft: Draft }
+  | { on: "file"; reading: BrokerReading }
+  | { on: "one"; event: InvestmentEvent };
 
 /**
  * « Opérations »: what happened inside one wallet (migration 080) — the
@@ -108,24 +120,22 @@ export function WalletEventsSheet({
   onChanged: () => void;
 }) {
   const t = useT();
-  const locale = useLocale();
-  const colors = useThemeColors();
-  const formatEuro = useFormatCurrency();
   const { toast } = useToast();
-  const [draft, setDraft] = useState<Draft | null>(null);
+  const [showing, setShowing] = useState<Showing>({ on: "list" });
   const [pending, setPending] = useState(false);
-  const [confirming, setConfirming] = useState<InvestmentEvent | null>(null);
-  const [reading, setReading] = useState<BrokerReading | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
 
   if (!wallet) {
     return null;
   }
 
-  function close() {
-    setDraft(null);
-    setReading(null);
+  function backToList() {
+    setShowing({ on: "list" });
     setProblem(null);
+  }
+
+  function close() {
+    backToList();
     onClose();
   }
 
@@ -144,7 +154,7 @@ export function WalletEventsSheet({
       instrumentName: current.instrumentName,
       isin: current.isin,
       quantity: quantity ?? undefined,
-      amount: current.amount,
+      amount: parseTypedAmount(current.amount) ?? 0,
       note: current.note,
     });
     setPending(false);
@@ -153,21 +163,20 @@ export function WalletEventsSheet({
       return;
     }
     toast(t("events.added"));
-    setDraft(null);
+    backToList();
     onChanged();
   }
 
-  async function remove() {
-    if (!confirming) {
-      return;
-    }
-    const result = await deleteInvestmentEvent(confirming.id);
-    setConfirming(null);
+  async function remove(event: InvestmentEvent) {
+    setPending(true);
+    const result = await deleteInvestmentEvent(event.id);
+    setPending(false);
     if (!result.success) {
       toast(resolveMessage(t, result.error), "error");
       return;
     }
     toast(t("events.deleted"));
+    backToList();
     onChanged();
   }
 
@@ -176,7 +185,6 @@ export function WalletEventsSheet({
       return;
     }
     setProblem(null);
-    setReading(null);
     const picked = await DocumentPicker.getDocumentAsync({
       // Brokers give their exports every type and none: the file's
       // content decides what it is.
@@ -208,7 +216,7 @@ export function WalletEventsSheet({
         setProblem(t("events.importNoColumns"));
         return;
       }
-      setReading(read);
+      setShowing({ on: "file", reading: read });
     } finally {
       setPending(false);
     }
@@ -224,273 +232,318 @@ export function WalletEventsSheet({
     }
     const known =
       result.known > 0
-        ? ` · ${t("events.importedKnown", { count: result.known })}`
+        ? `, ${t("events.importedKnown", { count: result.known })}`
         : "";
     toast(
       result.added === 0
         ? t("events.importNone") + known
         : t("events.imported", { count: result.added }) + known,
     );
-    setReading(null);
+    backToList();
     onChanged();
   }
 
-  const kindOptions = EVENT_KINDS.map((kind) => ({
-    value: kind,
-    label: t(KIND_KEYS[kind]),
-  }));
+  const title = {
+    list: t("events.open"),
+    new: t("events.new"),
+    file: t("events.importFile"),
+    one: showing.on === "one" ? t(KIND_KEYS[showing.event.kind]) : "",
+  }[showing.on];
 
   return (
     <EntrySheet
       onClose={close}
-      title={`${t("events.open")} · ${t(ENVELOPE_SHORT_KEYS[wallet])}`}
+      title={title}
       closeLabel={t("events.close")}
+      onBack={showing.on === "list" ? undefined : backToList}
+      backLabel={t("events.open")}
+      scrollKey={showing.on}
+      footer={
+        showing.on === "new" ? (
+          <SaveButton
+            label={pending ? t("events.adding") : t("events.add")}
+            disabled={pending || !parseTypedAmount(showing.draft.amount)}
+            onPress={() => void save(showing.draft)}
+          />
+        ) : showing.on === "file" ? (
+          <SaveButton
+            label={pending ? t("events.adding") : t("events.importConfirm")}
+            disabled={pending || showing.reading.events.length === 0}
+            onPress={() => void confirmImport(showing.reading)}
+          />
+        ) : undefined
+      }
     >
-      <View className="gap-5 pb-4 pt-2">
-            <Text variant="muted" className="text-sm">
-              {t("events.intro")}
-            </Text>
-
-            {/* The broker's file. */}
-            <View className="gap-2 rounded-card bg-well p-4">
-              <View className="flex-row">
-                <Button
-                  label={pending && !reading ? t("events.importing") : t("events.importFile")}
-                  variant="secondary"
-                  size="sm"
-                  icon="document-text-outline"
-                  disabled={pending}
-                  onPress={() => void pickFile()}
-                />
-              </View>
-              <Text variant="muted" className="text-xs">
-                {t("events.importHint")}
-              </Text>
-              {problem ? (
-                <Text className="text-sm text-destructive">{problem}</Text>
-              ) : null}
-              {reading ? (
-                <View className="gap-2 pt-3">
-                  <Text className="text-sm">
-                    {t("events.importRead", { count: reading.events.length })}
-                    {reading.skipped > 0
-                      ? ` · ${t("events.importSkipped", { count: reading.skipped })}`
-                      : ""}
-                  </Text>
-                  <View className="gap-0.5">
-                    {reading.events.slice(0, 30).map((event) => (
-                      <View
-                        key={event.fingerprint}
-                        className="flex-row items-baseline justify-between gap-3"
-                      >
-                        <Text variant="muted" className="flex-1 text-xs" numberOfLines={1}>
-                          {formatShortDate(event.occurredOn, locale)} ·{" "}
-                          {t(KIND_KEYS[event.kind])}
-                          {event.instrumentName ? ` · ${event.instrumentName}` : ""}
-                        </Text>
-                        <PrivateAmount className="text-xs text-muted-foreground">
-                          {formatSigned(signedAmount(event), formatEuro)}
-                        </PrivateAmount>
-                      </View>
-                    ))}
-                  </View>
-                  <Text variant="muted" className="text-xs">
-                    {t("events.importSynthetic")}
-                  </Text>
-                  <View className="flex-row flex-wrap gap-2">
-                    <Button
-                      label={pending ? t("events.adding") : t("events.importConfirm")}
-                      size="sm"
-                      disabled={pending || reading.events.length === 0}
-                      onPress={() => void confirmImport(reading)}
-                    />
-                    <Button
-                      label={t("events.close")}
-                      variant="ghost"
-                      size="sm"
-                      disabled={pending}
-                      onPress={() => setReading(null)}
-                    />
-                  </View>
-                </View>
-              ) : null}
+      {showing.on === "new" ? (
+        <NewEvent
+          draft={showing.draft}
+          onChange={(change) =>
+            setShowing({ on: "new", draft: { ...showing.draft, ...change } })
+          }
+        />
+      ) : showing.on === "file" ? (
+        <FileRead reading={showing.reading} />
+      ) : showing.on === "one" ? (
+        <OneEvent
+          event={showing.event}
+          pending={pending}
+          onRemove={() => void remove(showing.event)}
+        />
+      ) : (
+        <View className="gap-7">
+          <Text variant="muted">
+            {events.length === 0 ? t("events.emptyBody") : t("events.intro")}
+          </Text>
+          <View className="gap-3">
+            <View className="flex-row flex-wrap gap-2">
+              <Button
+                label={t("events.new")}
+                className="grow"
+                onPress={() => setShowing({ on: "new", draft: emptyDraft() })}
+              />
+              <Button
+                label={pending ? t("events.importing") : t("events.importFile")}
+                variant="secondary"
+                className="grow"
+                disabled={pending}
+                onPress={() => void pickFile()}
+              />
             </View>
-
-            {/* One typed by hand. */}
-            {draft ? (
-              <View className="gap-3 rounded-card bg-well p-4">
-                <Text className="text-sm font-medium">{t("events.new")}</Text>
-                <View className="gap-1">
-                  <Text className="text-xs font-semibold text-muted-foreground">{t("events.kind")}</Text>
-                  <ChoiceChips
-                    options={kindOptions}
-                    value={draft.kind}
-                    onChange={(kind) => setDraft({ ...draft, kind })}
-                    label={t("events.kind")}
-                  />
-                </View>
-                <View className="gap-1">
-                  <Text className="text-xs font-semibold text-muted-foreground">{t("events.date")}</Text>
-                  <DateField
-                    value={draft.occurredOn}
-                    onChange={(occurredOn) => setDraft({ ...draft, occurredOn })}
-                    accessibilityLabel={t("events.date")}
-                  />
-                </View>
-                <View className="gap-1">
-                  <View className="flex-row">
-                    <NumberField
-                      label={t("events.amount")}
-                      kind="money"
-                      value={draft.amount}
-                      onChange={(amount) => setDraft({ ...draft, amount })}
-                    />
-                  </View>
-                  <Text variant="muted" className="text-xs">
-                    {t(AMOUNT_HINT_KEYS[draft.kind])}
-                  </Text>
-                </View>
-                <View className="gap-1">
-                  <Text className="text-xs font-semibold text-muted-foreground">{t("events.instrument")}</Text>
-                  <Input
-                    value={draft.instrumentName}
-                    onChangeText={(instrumentName) =>
-                      setDraft({ ...draft, instrumentName })
-                    }
-                    placeholder={t("events.instrumentPlaceholder")}
-                    accessibilityLabel={t("events.instrument")}
-                    maxLength={200}
-                  />
-                </View>
-                <View className="gap-1">
-                  <Text className="text-xs font-semibold text-muted-foreground">{t("events.isin")}</Text>
-                  <Input
-                    value={draft.isin}
-                    onChangeText={(isin) => setDraft({ ...draft, isin })}
-                    accessibilityLabel={t("events.isin")}
-                    autoCapitalize="characters"
-                    maxLength={12}
-                  />
-                  <Text variant="muted" className="text-xs">
-                    {t("events.isinHint")}
-                  </Text>
-                </View>
-                {draft.kind === "buy" || draft.kind === "sell" ? (
-                  <View className="gap-1">
-                    <Text className="text-xs font-semibold text-muted-foreground">{t("events.quantity")}</Text>
-                    <Input
-                      value={draft.quantity}
-                      onChangeText={(quantity) => setDraft({ ...draft, quantity })}
-                      accessibilityLabel={t("events.quantity")}
-                      keyboardType="decimal-pad"
-                    />
-                  </View>
-                ) : null}
-                <View className="gap-1">
-                  <Text className="text-xs font-semibold text-muted-foreground">{t("events.note")}</Text>
-                  <Input
-                    value={draft.note}
-                    onChangeText={(note) => setDraft({ ...draft, note })}
-                    accessibilityLabel={t("events.note")}
-                    maxLength={500}
-                  />
-                </View>
-                <View className="flex-row flex-wrap gap-2">
-                  <Button
-                    label={pending ? t("events.adding") : t("events.add")}
-                    size="sm"
-                    disabled={pending}
-                    onPress={() => void save(draft)}
-                  />
-                  <Button
-                    label={t("events.close")}
-                    variant="ghost"
-                    size="sm"
-                    disabled={pending}
-                    onPress={() => setDraft(null)}
-                  />
-                </View>
-              </View>
+            {problem ? (
+              <Text accessibilityRole="alert" className="text-destructive">
+                {problem}
+              </Text>
             ) : (
-              <View className="flex-row">
-                <Button
-                  label={t("events.new")}
-                  variant="secondary"
-                  size="sm"
-                  onPress={() => setDraft(emptyDraft())}
+              <Text variant="muted">{t("events.importHint")}</Text>
+            )}
+          </View>
+          {events.length > 0 ? (
+            <View>
+              {events.map((event) => (
+                <EventLine
+                  key={event.id}
+                  event={event}
+                  onPress={() => setShowing({ on: "one", event })}
                 />
-              </View>
-            )}
-
-            {/* The list. */}
-            {events.length === 0 ? (
-              <View className="gap-1">
-                <Text className="text-sm font-medium">{t("events.empty")}</Text>
-                <Text variant="muted" className="text-sm">
-                  {t("events.emptyBody")}
-                </Text>
-              </View>
-            ) : (
-              <View>
-                {events.map((event, index) => (
-                  <View
-                    key={event.id}
-                    className="flex-row items-center justify-between gap-3 py-2"
-                  >
-                    <View className="flex-1 gap-0.5">
-                      <Text className="text-sm" numberOfLines={1}>
-                        {t(KIND_KEYS[event.kind])}
-                        {event.instrumentName ? ` · ${event.instrumentName}` : ""}
-                      </Text>
-                      <Text variant="muted" className="text-xs">
-                        {formatShortDate(event.occurredOn, locale)}{" "}
-                        {event.occurredOn.slice(0, 4)}
-                        {event.quantity ? ` · ${event.quantity}` : ""}
-                        {event.source === "file" ? ` · ${t("events.fromFile")}` : ""}
-                      </Text>
-                    </View>
-                    <PrivateAmount
-                      className={cn(
-                        "text-sm",
-                        signedAmount(event) > 0 ? "text-success" : "text-foreground",
-                      )}
-                    >
-                      {formatSigned(signedAmount(event), formatEuro)}
-                    </PrivateAmount>
-                    <Pressable
-                      accessibilityRole="button"
-                      accessibilityLabel={t("events.deleteNamed", {
-                        date: formatShortDate(event.occurredOn, locale),
-                      })}
-                      onPress={() => setConfirming(event)}
-                      className="h-11 w-11 items-center justify-center rounded-full"
-                    >
-                      <Ionicons
-                        name="trash-outline"
-                        size={ICON.md}
-                        color={colors.mutedForeground}
-                      />
-                    </Pressable>
-                  </View>
-                ))}
-              </View>
-            )}
-      </View>
-
-      <ConfirmSheet
-        open={confirming !== null}
-        title={t("events.delete")}
-        message={
-          confirming
-            ? t("events.deleteNamed", {
-                date: formatShortDate(confirming.occurredOn, locale),
-              })
-            : ""
-        }
-        confirmLabel={t("events.delete")}
-        onConfirm={() => void remove()}
-        onCancel={() => setConfirming(null)}
-      />
+              ))}
+            </View>
+          ) : null}
+        </View>
+      )}
     </EntrySheet>
+  );
+}
+
+/** « 14 juil. 2026 »: an operation can be years old. */
+function eventDate(isoDate: string, locale: Locale): string {
+  return `${formatShortDate(isoDate, locale)} ${isoDate.slice(0, 4)}`;
+}
+
+/** One operation of the list: what it was, on which line, when, how much. */
+function EventLine({
+  event,
+  onPress,
+}: {
+  event: Omit<InvestmentEvent, "id" | "source">;
+  onPress?: () => void;
+}) {
+  const t = useT();
+  const locale = useLocale();
+  const formatEuro = useFormatCurrency();
+  const signed = signedAmount(event);
+  return (
+    <Press
+      feel="row"
+      accessibilityRole={onPress ? "button" : undefined}
+      disabled={!onPress}
+      onPress={onPress}
+      className="min-h-14 justify-center py-2"
+    >
+      <View className="flex-row flex-wrap items-baseline gap-x-3">
+        <Text className="shrink grow font-medium">
+          {event.instrumentName || t(KIND_KEYS[event.kind])}
+        </Text>
+        <PrivateAmount
+          numberOfLines={1}
+          className={cn(
+            "text-base font-semibold",
+            signed > 0 ? "text-success" : "text-foreground",
+          )}
+        >
+          {formatSigned(signed, formatEuro)}
+        </PrivateAmount>
+      </View>
+      <Text variant="muted">
+        {event.instrumentName
+          ? `${t(KIND_KEYS[event.kind])}, ${eventDate(event.occurredOn, locale)}`
+          : eventDate(event.occurredOn, locale)}
+      </Text>
+    </Press>
+  );
+}
+
+/** One typed by hand. */
+function NewEvent({
+  draft,
+  onChange,
+}: {
+  draft: Draft;
+  onChange: (change: Partial<Draft>) => void;
+}) {
+  const t = useT();
+  const signed = signedAmount({ kind: draft.kind, amount: 1 });
+  return (
+    <View className="gap-6">
+      <FigureInput
+        value={draft.amount}
+        onChange={(amount) => onChange({ amount })}
+        ink={signed > 0 ? KIND_INK.income : KIND_INK.expense}
+        sign={signed > 0 ? "+" : "−"}
+        label={t("events.amount")}
+        caption={t(AMOUNT_HINT_KEYS[draft.kind])}
+      />
+      <Field label={t("events.kind")}>
+        <ChoiceChips
+          options={EVENT_KINDS.map((kind) => ({
+            value: kind,
+            label: t(KIND_KEYS[kind]),
+          }))}
+          value={draft.kind}
+          onChange={(kind) => onChange({ kind })}
+          label={t("events.kind")}
+        />
+      </Field>
+      <Field label={t("events.date")}>
+        <DateField
+          value={draft.occurredOn}
+          onChange={(occurredOn) => onChange({ occurredOn })}
+          accessibilityLabel={t("events.date")}
+        />
+      </Field>
+      <Field label={t("events.instrument")}>
+        <Input
+          value={draft.instrumentName}
+          onChangeText={(instrumentName) => onChange({ instrumentName })}
+          placeholder={t("events.instrumentPlaceholder")}
+          accessibilityLabel={t("events.instrument")}
+          maxLength={200}
+        />
+      </Field>
+      {draft.kind === "buy" || draft.kind === "sell" ? (
+        <Field label={t("events.quantity")}>
+          <Input
+            value={draft.quantity}
+            onChangeText={(quantity) => onChange({ quantity })}
+            accessibilityLabel={t("events.quantity")}
+            keyboardType="decimal-pad"
+          />
+        </Field>
+      ) : null}
+      <Field label={t("events.isin")} hint={t("events.isinHint")}>
+        <Input
+          value={draft.isin}
+          onChangeText={(isin) => onChange({ isin })}
+          accessibilityLabel={t("events.isin")}
+          autoCapitalize="characters"
+          maxLength={12}
+        />
+      </Field>
+      <Field label={t("events.note")}>
+        <Input
+          value={draft.note}
+          onChangeText={(note) => onChange({ note })}
+          accessibilityLabel={t("events.note")}
+          maxLength={500}
+        />
+      </Field>
+    </View>
+  );
+}
+
+/** The broker's file as it was read, before anything is stored. */
+function FileRead({ reading }: { reading: BrokerReading }) {
+  const t = useT();
+  return (
+    <View className="gap-6">
+      <View className="gap-1">
+        <Text variant="title">
+          {t("events.importRead", { count: reading.events.length })}
+        </Text>
+        {reading.skipped > 0 ? (
+          <Text variant="muted">
+            {t("events.importSkipped", { count: reading.skipped })}
+          </Text>
+        ) : null}
+        <Text variant="muted">{t("events.importSynthetic")}</Text>
+      </View>
+      <View>
+        {reading.events.map((event) => (
+          <EventLine key={event.fingerprint} event={event} />
+        ))}
+      </View>
+    </View>
+  );
+}
+
+/** One operation, opened: everything it holds, and taking it away. */
+function OneEvent({
+  event,
+  pending,
+  onRemove,
+}: {
+  event: InvestmentEvent;
+  pending: boolean;
+  onRemove: () => void;
+}) {
+  const t = useT();
+  const locale = useLocale();
+  const formatEuro = useFormatCurrency();
+  const signed = signedAmount(event);
+  const facts = [
+    { name: t("events.instrument"), value: event.instrumentName },
+    {
+      name: t("events.quantity"),
+      value: event.quantity
+        ? new Intl.NumberFormat(INTL_LOCALES[locale], {
+            maximumFractionDigits: 8,
+          }).format(event.quantity)
+        : null,
+    },
+    { name: t("events.isin"), value: event.isin },
+    { name: t("events.note"), value: event.note },
+  ].filter((fact) => fact.value);
+  return (
+    <View className="gap-8">
+      <FigureValue
+        value={formatSigned(signed, formatEuro)}
+        ink={signed > 0 ? KIND_INK.income : KIND_INK.expense}
+        caption={[
+          eventDate(event.occurredOn, locale),
+          event.source === "file" ? t("events.fromFile") : null,
+        ]
+          .filter(Boolean)
+          .join(", ")}
+      />
+      {facts.length > 0 ? (
+        <View className="gap-4">
+          {facts.map((fact) => (
+            <View key={fact.name} className="gap-0.5">
+              <Text variant="label">{fact.name}</Text>
+              <Text>{fact.value}</Text>
+            </View>
+          ))}
+        </View>
+      ) : null}
+      <DangerAction
+        label={t("events.delete")}
+        explanation={`${t("events.deleteNamed", {
+          date: formatShortDate(event.occurredOn, locale),
+        })}\u00A0?`}
+        confirmLabel={t("events.delete")}
+        cancelLabel={t("common.cancel")}
+        pending={pending}
+        onConfirm={onRemove}
+      />
+    </View>
   );
 }

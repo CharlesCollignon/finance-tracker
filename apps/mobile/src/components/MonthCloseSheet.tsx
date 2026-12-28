@@ -1,10 +1,14 @@
 import { useEffect, useRef, useState } from "react";
-import { View } from "react-native";
+import { useWindowDimensions, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import Animated, { useReducedMotion, ZoomIn } from "react-native-reanimated";
 
 import { parseTypedAmount } from "@finance/core/amount-input";
-import { formatPercentLabel, formatShortDate } from "@finance/core/constants";
+import {
+  capitalised,
+  formatPercentLabel,
+  formatShortDate,
+} from "@finance/core/constants";
 import { DURATION } from "@finance/core/motion";
 import {
   runwayDaysAdded,
@@ -21,6 +25,7 @@ import {
   SaveButton,
 } from "@/components/sheet/EntrySheet";
 import { Text } from "@/components/ui/Text";
+import { cn } from "@/lib/cn";
 import {
   deleteMonthClose,
   previewMonthCloseFor,
@@ -32,7 +37,8 @@ import { useFormatCurrency } from "@/providers/CurrencyProvider";
 import { useToast } from "@/providers/ToastProvider";
 import { useLocale, useT } from "@/providers/LocaleProvider";
 import { useOwner } from "@/providers/OwnerProvider";
-import { ICON, TYPE } from "@/theme/tokens";
+import { figureSize, figureStyle, PAGE } from "@/theme/pages";
+import { ICON } from "@/theme/tokens";
 import { useThemeColors } from "@/theme/useThemeColors";
 
 interface MonthCloseSheetProps {
@@ -53,21 +59,26 @@ interface MonthCloseSheetProps {
 
 type Stage = "entering" | "checked" | "closed";
 
+/** One line of the month's account: a name, and its figure across from it. */
 function Figure({
   label,
   value,
-  toneClass,
+  over = false,
 }: {
   label: string;
   value: string;
-  toneClass?: string;
+  over?: boolean;
 }) {
   return (
-    <View className="flex-row items-baseline justify-between gap-4 py-1.5">
-      <Text variant="muted" className="text-sm">
-        {label}
-      </Text>
-      <PrivateAmount className={toneClass ?? "text-sm font-semibold"}>
+    <View className="flex-row flex-wrap items-baseline gap-x-4">
+      <Text className="shrink grow">{label}</Text>
+      <PrivateAmount
+        numberOfLines={1}
+        className={cn(
+          "text-base font-semibold",
+          over ? "text-destructive" : "text-foreground",
+        )}
+      >
         {value}
       </PrivateAmount>
     </View>
@@ -103,6 +114,7 @@ export function MonthCloseSheet({
   // What the close did to the run, once recorded; null when it is not news.
   const [run, setRun] = useState<RunMoment | null>(null);
   const colors = useThemeColors();
+  const { width } = useWindowDimensions();
   const reduceMotion = useReducedMotion();
   const [pending, setPending] = useState(false);
   const [fromStatement, setFromStatement] = useState(false);
@@ -206,6 +218,12 @@ export function MonthCloseSheet({
   }
 
   const days = result ? runwayDaysAdded(result.kept, monthlyCommitted) : null;
+  const rateLine =
+    result && result.keptRate !== null
+      ? t("monthClose.keptRate", {
+          rate: formatPercentLabel(result.keptRate, locale),
+        })
+      : t("monthClose.keptRateUnknown");
   const overCap =
     unrecordedCap !== null &&
     result?.unrecorded !== null &&
@@ -217,9 +235,9 @@ export function MonthCloseSheet({
       visible={open}
       onClose={dismiss}
       title={
-        stage === "closed"
-          ? monthLabel
-          : t("monthClose.closeMonth", { month: monthLabel })
+        stage === "entering"
+          ? t("monthClose.closeMonth", { month: monthLabel })
+          : capitalised(monthLabel)
       }
       closeLabel={t("monthClose.close")}
       footer={
@@ -264,210 +282,189 @@ export function MonthCloseSheet({
         )
       }
     >
-            {stage === "entering" ? (
-              <View className="gap-3">
-                <FigureInput
-                  value={balance}
-                  onChange={(value) => {
-                    typed.current = true;
-                    setBalance(value);
-                    setFromStatement(false);
-                  }}
-                  ink={colors.foreground}
-                  label={t("monthClose.balanceOn", {
-                    date: formatShortDate(observeOn, locale),
-                  })}
-                />
-                <Text variant="muted" className="text-center text-sm">
-                  {t("monthClose.balancePrompt", {
-                    date: formatShortDate(observeOn, locale),
-                  })}
-                </Text>
-                {fromStatement ? (
-                  <Text variant="muted" className="text-center text-xs">
-                    {t("planScreen.filledFromStatement", {
-                      date: formatShortDate(observeOn, locale),
-                    })}
-                  </Text>
-                ) : null}
-                {balanceIsUnreadable ? (
-                  <Text
-                    accessibilityLiveRegion="polite"
-                    className="text-center text-sm text-destructive"
-                  >
-                    {t("monthClose.balanceUnreadable", {
-                      example: t("monthClose.balancePlaceholder"),
-                    })}
-                  </Text>
-                ) : null}
-                <Text variant="muted" className="mt-2 text-sm">
-                  {isBaseline
-                    ? t("monthClose.baselineNote")
-                    : t("monthClose.sameDayNote")}
-                </Text>
-              </View>
-            ) : null}
+      {stage === "entering" ? (
+        <View className="gap-5">
+          <FigureInput
+            value={balance}
+            onChange={(value) => {
+              typed.current = true;
+              setBalance(value);
+              setFromStatement(false);
+            }}
+            ink={colors.foreground}
+            label={t("monthClose.balanceOn", {
+              date: formatShortDate(observeOn, locale),
+            })}
+            caption={t("monthClose.balancePrompt", {
+              date: formatShortDate(observeOn, locale),
+            })}
+          />
+          {balanceIsUnreadable ? (
+            <Text
+              accessibilityLiveRegion="polite"
+              className="text-center text-destructive"
+            >
+              {t("monthClose.balanceUnreadable", {
+                example: t("monthClose.balancePlaceholder"),
+              })}
+            </Text>
+          ) : null}
+          <Text variant="muted">
+            {fromStatement
+              ? t("planScreen.filledFromStatement", {
+                  date: formatShortDate(observeOn, locale),
+                })
+              : isBaseline
+                ? t("monthClose.baselineNote")
+                : t("monthClose.sameDayNote")}
+          </Text>
+        </View>
+      ) : null}
 
-            {stage !== "entering" && result ? (
-              <View className="gap-4">
-                {stage === "closed" &&
-                result.kept !== null &&
-                result.kept > 0 ? (
-                  // The moment: what the month kept, counting up in the gold
-                  // a moment is allowed, and the run if the close extended it.
-                  <View className="items-start gap-1">
-                    <Text variant="muted" className="text-sm">
-                      {t("monthClose.keptIn", { month: monthLabel })}
-                    </Text>
-                    <AnimatedAmount
-                      value={result.kept}
-                      startFrom={0}
-                      format={formatEuro}
-                      className="text-primary"
-                      style={TYPE.figure}
-                    />
-                    <Text variant="muted" className="text-sm">
-                      {result.keptRate !== null
-                        ? t("monthClose.keptRate", {
-                            rate: formatPercentLabel(result.keptRate, locale),
-                          })
-                        : t("monthClose.keptRateUnknown")}
-                    </Text>
-                    {run ? (
-                      <Animated.View
-                        // After the count has landed.
-                        entering={
-                          reduceMotion
-                            ? undefined
-                            : ZoomIn.duration(DURATION.enter).delay(
-                                DURATION.count,
-                              )
-                        }
-                        className="mt-2 flex-row items-center gap-1.5 rounded-full bg-primary/15 px-3 py-1.5"
-                      >
-                        <Ionicons
-                          name="flame"
-                          size={ICON.sm}
-                          color={colors.primary}
-                        />
-                        <Text className="text-sm font-medium text-primary">
-                          {t(
-                            run.record
-                              ? "monthClose.runRecord"
-                              : "monthClose.runExtended",
-                            { count: run.streak },
-                          )}
-                        </Text>
-                      </Animated.View>
-                    ) : null}
-                    {days !== null ? (
-                      <Text variant="muted" className="mt-1 text-sm">
-                        {t("monthClose.runwayBought", { count: days })}
-                      </Text>
-                    ) : null}
-                  </View>
-                ) : (
-                <View>
-                  <Text className="font-semibold" style={{ fontSize: 17 }}>
-                    {result.status === "baseline"
-                      ? t("monthClose.startingPointSet")
-                      : result.status === "over-recorded"
-                        ? t("monthClose.somethingMissing")
-                        : result.kept !== null && result.kept > 0
-                          ? t("monthClose.youKept", {
-                              amount: formatEuro(result.kept),
-                            })
-                          : t("monthClose.costMoreThanItBrought", {
-                              month: monthLabel,
-                            })}
-                  </Text>
-                  <Text variant="muted" className="mt-1 text-sm">
-                    {result.status === "baseline"
-                      ? t("monthClose.baselineSet", {
-                          amount: formatEuro(result.closingBalance),
-                          date: formatShortDate(observeOn, locale),
-                        })
-                      : result.status === "over-recorded"
-                        ? t("monthClose.unexplainedCredit", {
-                            amount: formatEuro(result.unexplainedCredit ?? 0),
-                          })
-                        : result.keptRate !== null
-                          ? t("monthClose.keptRate", {
-                              rate: formatPercentLabel(result.keptRate, locale),
-                            })
-                          : t("monthClose.keptRateUnknown")}
-                  </Text>
-                  {days !== null ? (
-                    <Text variant="muted" className="mt-1 text-sm">
-                      {t("monthClose.runwayBought", { count: days })}
-                    </Text>
-                  ) : null}
-                </View>
-                )}
-
-                <View className="rounded-control bg-foreground/[0.03] px-3.5 py-2.5">
-                  <Figure
-                    label={t("monthClose.cameIn")}
-                    value={formatEuro(result.flows.income)}
+      {stage !== "entering" && result ? (
+        <View className="gap-7">
+          {stage === "closed" && result.kept !== null && result.kept > 0 ? (
+            // The moment: what the month kept, counting up in the colour a
+            // moment is allowed, and the run if the close extended it.
+            <View className="items-center gap-1 pt-3">
+              <Text variant="muted">
+                {t("monthClose.keptIn", { month: monthLabel })}
+              </Text>
+              <AnimatedAmount
+                value={result.kept}
+                startFrom={0}
+                format={formatEuro}
+                numberOfLines={1}
+                maxFontSizeMultiplier={1}
+                style={[
+                  figureStyle(
+                    figureSize(
+                      formatEuro(result.kept),
+                      width - PAGE.gutter * 2,
+                      68,
+                    ),
+                  ),
+                  { color: colors.primary },
+                ]}
+              />
+              <Text variant="muted" className="text-center">
+                {rateLine}
+              </Text>
+              {run ? (
+                <Animated.View
+                  // After the count has landed.
+                  entering={
+                    reduceMotion
+                      ? undefined
+                      : ZoomIn.duration(DURATION.enter).delay(DURATION.count)
+                  }
+                  className="mt-3 max-w-full flex-row items-center gap-2 rounded-full bg-primary/15 px-4 py-2.5"
+                >
+                  <Ionicons
+                    name="flame"
+                    size={ICON.md}
+                    color={colors.primary}
                   />
-                  <Figure
-                    label={t("monthClose.recordedSpending")}
-                    value={formatEuro(result.flows.expenses)}
-                  />
-                  <Figure
-                    label={t("monthClose.setAside")}
-                    value={formatEuro(
-                      result.flows.savings + result.flows.transfers,
+                  <Text className="shrink text-sm font-medium text-primary">
+                    {t(
+                      run.record
+                        ? "monthClose.runRecord"
+                        : "monthClose.runExtended",
+                      { count: run.streak },
                     )}
-                  />
-                  {result.unrecorded !== null ? (
-                    <Figure
-                      label={t("monthClose.neverRecorded")}
-                      value={formatEuro(result.unrecorded)}
-                      /* Destructive when the reader's own allowance has been
-                         passed, and the ordinary foreground otherwise — not
-                         green. The Semantic Amount Rule says colour names what
-                         kind of money a figure is, never whether it is good,
-                         and PRODUCT.md refuses to hand out a score. Being over
-                         a line the reader drew names something to go and find;
-                         being under it is just the ordinary case, and painting
-                         it with approval is a grade awarded on somebody's
-                         month. The web's sheet resolves this the same way, and
-                         `bearing/BearingCards.tsx` on both clients is where the
-                         reasoning was worked out. */
-                      toneClass={
-                        overCap
-                          ? "text-sm font-semibold text-destructive"
-                          : "text-sm font-semibold text-foreground"
-                      }
-                    />
-                  ) : null}
-                </View>
-
-                {result.unrecorded !== null ? (
-                  <Text variant="muted" className="text-sm">
-                    {unrecordedCap !== null
-                      ? overCap
-                        ? t("monthClose.overAllowance", {
-                            over: formatEuro(result.unrecorded - unrecordedCap),
-                            cap: formatEuro(unrecordedCap),
-                          })
-                        : t("monthClose.insideAllowance", {
-                            cap: formatEuro(unrecordedCap),
-                            spare: formatEuro(
-                              unrecordedCap - result.unrecorded,
-                            ),
-                          })
-                      : baseline !== null
-                        ? t("monthClose.normalMonth", {
-                            amount: formatEuro(baseline),
-                          })
-                        : t("monthClose.unrecordedBlurb")}
                   </Text>
-                ) : null}
+                </Animated.View>
+              ) : null}
+              {days !== null ? (
+                <Text variant="muted" className="mt-3 text-center">
+                  {t("monthClose.runwayBought", { count: days })}
+                </Text>
+              ) : null}
+            </View>
+          ) : (
+            <View className="gap-1">
+              <PrivateAmount className="text-xl font-semibold">
+                {result.status === "baseline"
+                  ? t("monthClose.startingPointSet")
+                  : result.status === "over-recorded"
+                    ? t("monthClose.somethingMissing")
+                    : result.kept !== null && result.kept > 0
+                      ? t("monthClose.youKept", {
+                          amount: formatEuro(result.kept),
+                        })
+                      : t("monthClose.costMoreThanItBrought", {
+                          month: monthLabel,
+                        })}
+              </PrivateAmount>
+              <PrivateAmount className="text-sm text-muted-foreground">
+                {result.status === "baseline"
+                  ? t("monthClose.baselineSet", {
+                      amount: formatEuro(result.closingBalance),
+                      date: formatShortDate(observeOn, locale),
+                    })
+                  : result.status === "over-recorded"
+                    ? t("monthClose.unexplainedCredit", {
+                        amount: formatEuro(result.unexplainedCredit ?? 0),
+                      })
+                    : rateLine}
+              </PrivateAmount>
+              {days !== null ? (
+                <Text variant="muted">
+                  {t("monthClose.runwayBought", { count: days })}
+                </Text>
+              ) : null}
+            </View>
+          )}
 
-              </View>
+          <View className="gap-3">
+            <Figure
+              label={t("monthClose.cameIn")}
+              value={formatEuro(result.flows.income)}
+            />
+            <Figure
+              label={t("monthClose.recordedSpending")}
+              value={formatEuro(result.flows.expenses)}
+            />
+            <Figure
+              label={t("monthClose.setAside")}
+              value={formatEuro(result.flows.savings + result.flows.transfers)}
+            />
+            {result.unrecorded !== null ? (
+              /* Destructive when the reader's own allowance has been passed,
+                 and the ordinary ink otherwise — not green. Colour names what
+                 kind of money a figure is, never whether it is good, and
+                 PRODUCT.md refuses to hand out a score. Being over a line the
+                 reader drew names something to go and find; being under it is
+                 just the ordinary case. */
+              <Figure
+                label={t("monthClose.neverRecorded")}
+                value={formatEuro(result.unrecorded)}
+                over={overCap}
+              />
             ) : null}
+          </View>
+
+          {result.unrecorded !== null ? (
+            <PrivateAmount className="text-sm text-muted-foreground">
+              {unrecordedCap !== null
+                ? overCap
+                  ? t("monthClose.overAllowance", {
+                      over: formatEuro(result.unrecorded - unrecordedCap),
+                      cap: formatEuro(unrecordedCap),
+                    })
+                  : t("monthClose.insideAllowance", {
+                      cap: formatEuro(unrecordedCap),
+                      spare: formatEuro(unrecordedCap - result.unrecorded),
+                    })
+                : baseline !== null
+                  ? t("monthClose.normalMonth", {
+                      amount: formatEuro(baseline),
+                    })
+                  : t("monthClose.unrecordedBlurb")}
+            </PrivateAmount>
+          ) : null}
+        </View>
+      ) : null}
     </EntrySheet>
   );
 }

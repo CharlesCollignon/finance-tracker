@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Pressable, View } from "react-native";
+import { View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 
 import {
@@ -20,12 +20,14 @@ import type {
 } from "@finance/core/types/database";
 
 import { NumberField } from "@/components/plan/Fields";
-import { SegmentedControl } from "@/components/ui/SegmentedControl";
-import { EntrySheet, SaveButton } from "@/components/sheet/EntrySheet";
+import { ChoiceRow } from "@/components/ui/ChoiceRow";
+import { Press } from "@/components/ui/Press";
+import { EntrySheet, Field, SaveButton } from "@/components/sheet/EntrySheet";
 import { Text } from "@/components/ui/Text";
 import { addSavingsAccount, showWallet } from "@/lib/savings-accounts";
 import { useFormatCurrency } from "@/providers/CurrencyProvider";
 import { useT } from "@/providers/LocaleProvider";
+import { usePrivacy } from "@/providers/PrivacyProvider";
 import { useToast } from "@/providers/ToastProvider";
 import { ICON } from "@/theme/tokens";
 import { useThemeColors } from "@/theme/useThemeColors";
@@ -161,107 +163,105 @@ export function AddAccountSheet({
         ) : undefined
       }
     >
-            {kind ? (
-              <View className="gap-4 pb-2">
-                <Text variant="muted" className="text-sm">
-                  {t(ENVELOPE_NAME_KEYS[kind])}
-                </Text>
+      {kind ? (
+        <View className="gap-6">
+          <Text variant="muted">{t(ENVELOPE_NAME_KEYS[kind])}</Text>
 
-                {bankAccounts.length > 0 ? (
-                  <SegmentedControl
-                    label={t("accounts.addBalance")}
-                    segments={[
-                      { value: "typed", label: t("accounts.addTypeIt") },
-                      { value: "bank", label: t("accounts.addFromBank") },
-                    ]}
-                    value={source}
-                    onChange={setSource}
-                  />
-                ) : null}
+          {bankAccounts.length > 0 ? (
+            <View
+              accessibilityRole="radiogroup"
+              accessibilityLabel={t("accounts.addBalance")}
+              className="gap-2"
+            >
+              <ChoiceRow
+                label={t("accounts.addTypeIt")}
+                selected={source === "typed"}
+                onPress={() => setSource("typed")}
+              />
+              <ChoiceRow
+                label={t("accounts.addFromBank")}
+                selected={source === "bank"}
+                onPress={() => setSource("bank")}
+              />
+            </View>
+          ) : null}
 
-                {source === "bank" && bankAccounts.length > 0 ? (
-                  <BankChoice
-                    accounts={bankAccounts}
-                    value={bankId}
-                    onChange={setBankId}
-                  />
-                ) : (
-                  <View className="gap-1">
-                    <Text className="text-xs font-semibold text-muted-foreground">
-                      {t("accounts.addBalance")}
-                    </Text>
-                    <View className="flex-row">
-                      <NumberField
-                        label={t("futurePlan.fieldInitial")}
-                        kind="money"
-                        value={balance}
-                        onChange={setBalance}
-                      />
-                    </View>
-                  </View>
-                )}
+          {source === "bank" && bankAccounts.length > 0 ? (
+            <Field label={t("mix.whichBankAccount")}>
+              <BankChoice
+                accounts={bankAccounts}
+                value={bankId}
+                onChange={setBankId}
+              />
+            </Field>
+          ) : (
+            <View className="flex-row">
+              <NumberField
+                label={t("accounts.addBalance")}
+                kind="money"
+                value={balance}
+                onChange={setBalance}
+              />
+            </View>
+          )}
 
-                {OWN_RATE.includes(kind) ? (
-                  <View className="gap-1">
-                    <View className="flex-row">
-                      <NumberField
-                        label={t("accounts.addRate")}
-                        kind="percent"
-                        value={rate}
-                        max={0.2}
-                        onChange={setRate}
-                      />
-                    </View>
-                    <Text variant="muted" className="text-xs">
-                      {t(SAVINGS_KIND_RATE_KEYS[kind])}
-                    </Text>
-                  </View>
-                ) : null}
-
-                {error ? (
-                  <Text className="text-sm text-destructive">
-                    {resolveMessage(t, error)}
-                  </Text>
-                ) : null}
-
+          {OWN_RATE.includes(kind) ? (
+            <View className="gap-2">
+              <View className="flex-row">
+                <NumberField
+                  label={t("accounts.addRate")}
+                  kind="percent"
+                  value={rate}
+                  max={0.2}
+                  onChange={setRate}
+                />
               </View>
-            ) : (
-              <View className="gap-5 pb-2">
-                {savings.length === 0 && wallets.length === 0 ? (
-                  <Text variant="muted" className="text-sm">
-                    {t("accounts.allAdded")}
-                  </Text>
-                ) : null}
+              <Text variant="muted">{t(SAVINGS_KIND_RATE_KEYS[kind])}</Text>
+            </View>
+          ) : null}
 
-                {savings.length > 0 ? (
-                  <KindGroup
-                    title={t("accounts.savingsGroup")}
-                    kinds={savings}
-                    disabled={pending}
-                    onPick={(id) => pickSavings(id as SavingsAccountKind)}
-                  />
-                ) : null}
+          {error ? (
+            <Text accessibilityRole="alert" className="text-destructive">
+              {resolveMessage(t, error)}
+            </Text>
+          ) : null}
+        </View>
+      ) : (
+        <View className="gap-8">
+          {savings.length === 0 && wallets.length === 0 ? (
+            <Text variant="muted">{t("accounts.allAdded")}</Text>
+          ) : null}
 
-                {wallets.length > 0 ? (
-                  <KindGroup
-                    title={t("accounts.investGroup")}
-                    kinds={wallets}
-                    disabled={pending}
-                    onPick={(id) => void addWallet(id as WalletId)}
-                  />
-                ) : null}
+          {savings.length > 0 ? (
+            <KindGroup
+              title={t("accounts.savingsGroup")}
+              kinds={savings}
+              disabled={pending}
+              onPick={(id) => pickSavings(id as SavingsAccountKind)}
+            />
+          ) : null}
 
-                {error ? (
-                  <Text className="text-sm text-destructive">
-                    {resolveMessage(t, error)}
-                  </Text>
-                ) : null}
-              </View>
-            )}
+          {wallets.length > 0 ? (
+            <KindGroup
+              title={t("accounts.investGroup")}
+              kinds={wallets}
+              disabled={pending}
+              onPick={(id) => void addWallet(id as WalletId)}
+            />
+          ) : null}
+
+          {error ? (
+            <Text accessibilityRole="alert" className="text-destructive">
+              {resolveMessage(t, error)}
+            </Text>
+          ) : null}
+        </View>
+      )}
     </EntrySheet>
   );
 }
 
+/** The accounts of one sort that are not there yet, each one press to add. */
 function KindGroup({
   title,
   kinds,
@@ -276,37 +276,33 @@ function KindGroup({
   const t = useT();
   const colors = useThemeColors();
   return (
-    <View className="gap-2">
-      <Text variant="muted" accessibilityRole="header" className="text-xs">
+    <View className="gap-3">
+      <Text variant="label" accessibilityRole="header">
         {title}
       </Text>
-      <View className="overflow-hidden rounded-card bg-well">
-        {kinds.map((id, index) => {
+      <View className="gap-2">
+        {kinds.map((id) => {
           const name = t(ENVELOPE_SHORT_KEYS[id]);
           const full = t(ENVELOPE_NAME_KEYS[id]);
           return (
-            <Pressable
+            <Press
               key={id}
               accessibilityRole="button"
               accessibilityLabel={full === name ? name : `${name}, ${full}`}
               disabled={disabled}
               onPress={() => onPick(id)}
-              className="min-h-14 flex-row items-center justify-between gap-3 px-4 py-2.5"
+              className="min-h-16 flex-row items-center gap-3 rounded-card bg-well py-3 pl-[18px] pr-4"
             >
-              <View className="min-w-0 flex-1">
-                <Text className="font-medium">{name}</Text>
-                {full !== name ? (
-                  <Text variant="muted" numberOfLines={1} className="text-xs">
-                    {full}
-                  </Text>
-                ) : null}
+              <View className="min-w-0 flex-1 gap-0.5">
+                <Text className="font-semibold">{name}</Text>
+                {full !== name ? <Text variant="muted">{full}</Text> : null}
               </View>
               <Ionicons
                 name="add"
-                size={ICON.md}
+                size={ICON.lg}
                 color={colors.mutedForeground}
               />
-            </Pressable>
+            </Press>
           );
         })}
       </View>
@@ -326,39 +322,26 @@ export function BankChoice({
 }) {
   const t = useT();
   const formatEuro = useFormatCurrency();
-  const colors = useThemeColors();
+  const { hidden } = usePrivacy();
   return (
     <View
       accessibilityRole="radiogroup"
       accessibilityLabel={t("accounts.addFromBank")}
-      className="overflow-hidden rounded-card bg-well"
+      className="gap-2"
     >
-      {accounts.map((account, index) => {
-        const selected = account.provider_account_id === value;
-        return (
-          <Pressable
-            key={account.provider_account_id}
-            accessibilityRole="radio"
-            accessibilityState={{ selected }}
-            onPress={() => onChange(account.provider_account_id)}
-            className="min-h-12 flex-row items-center justify-between gap-3 px-4 py-2.5"
-          >
-            <Text className="min-w-0 flex-1" numberOfLines={1}>
-              {account.reported_balance === null
-                ? account.label
-                : t("placementsPhone.bankAccountOption", {
-                    name: account.label,
-                    amount: formatEuro(Number(account.reported_balance)),
-                  })}
-            </Text>
-            <Ionicons
-              name={selected ? "radio-button-on" : "radio-button-off"}
-              size={ICON.md}
-              color={selected ? colors.foreground : colors.mutedForeground}
-            />
-          </Pressable>
-        );
-      })}
+      {accounts.map((account) => (
+        <ChoiceRow
+          key={account.provider_account_id}
+          label={account.label}
+          hint={
+            account.reported_balance === null || hidden
+              ? undefined
+              : formatEuro(Number(account.reported_balance))
+          }
+          selected={account.provider_account_id === value}
+          onPress={() => onChange(account.provider_account_id)}
+        />
+      ))}
     </View>
   );
 }

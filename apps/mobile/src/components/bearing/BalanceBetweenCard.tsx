@@ -50,8 +50,9 @@ export function BalanceBetweenCard({ balance }: { balance: SpaceBalance }) {
         ))}
       </View>
       <PrivateAmount className="text-sm text-muted-foreground">
-        {`${t("space.balanceSpent", { amount: format(balance.spent) })} · ${t("space.balanceHint")}`}
+        {t("space.balanceSpent", { amount: format(balance.spent) })}
       </PrivateAmount>
+      <Text variant="muted">{t("space.balanceHint")}</Text>
     </Section>
   );
 }

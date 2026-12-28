@@ -131,7 +131,6 @@ export const mixEn = {
   loanLength: "Length",
   lastPayment: "Last payment",
   creditCost: "Cost of the loan",
-  thePurchase: "What it has become",
   toYou: "Yours",
   interest: "Interest",
   insurance: "Insurance",
@@ -160,6 +159,7 @@ export const mixEn = {
   haveAccount: "I already have an account",
   changeAddress: "Change the address",
   othersToDo: { one: "{count} more to see", other: "{count} more to see" },
+  whichBankAccount: "Which account at the bank?",
 
   inYears: {
     one: "In {count} year, in today's euros, between {low} and {high}",

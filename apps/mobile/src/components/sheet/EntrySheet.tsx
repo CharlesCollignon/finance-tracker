@@ -20,6 +20,7 @@ import { Text } from "@/components/ui/Text";
 import { cn } from "@/lib/cn";
 import { figureSize, figureStyle, PAGE } from "@/theme/pages";
 import { ICON } from "@/theme/tokens";
+import { useCurrencySymbol } from "@/providers/CurrencyProvider";
 import { useThemeColors } from "@/theme/useThemeColors";
 
 import { withAlpha } from "../add/kind-ink";
@@ -222,7 +223,7 @@ export function FigureInput({
   onChange,
   ink,
   sign = "",
-  symbol = "€",
+  symbol,
   label,
   caption,
 }: {
@@ -231,6 +232,7 @@ export function FigureInput({
   onChange: (value: string) => void;
   ink: string;
   sign?: string;
+  /** Its unit, when it is not money: a percentage. */
   symbol?: string;
   label: string;
   /** The line under the figure: what this amount is, said back. */
@@ -240,9 +242,11 @@ export function FigureInput({
   const input = useRef<TextInput>(null);
   const empty = value.trim() === "";
   const color = empty ? withAlpha(ink, 0.45) : ink;
+  const currencySymbol = useCurrencySymbol();
+  const unit = symbol ?? currencySymbol;
   const { width } = useWindowDimensions();
   const size = figureSize(
-    `${sign}${empty ? "0" : value}${symbol}`,
+    `${sign}${empty ? "0" : value}${unit}`,
     width - PAGE.gutter * 2,
     68,
   );
@@ -263,7 +267,7 @@ export function FigureInput({
             <RNText style={{ fontSize: size * 0.56 }}>{sign}</RNText>
           ) : null}
           {empty ? "0" : value}
-          <RNText style={{ fontSize: size * 0.5 }}>{` ${symbol}`}</RNText>
+          <RNText style={{ fontSize: size * 0.5 }}>{` ${unit}`}</RNText>
         </RNText>
         <View
           style={{

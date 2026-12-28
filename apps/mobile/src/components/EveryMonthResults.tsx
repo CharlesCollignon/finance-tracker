@@ -102,7 +102,7 @@ export function EveryMonthResults({
             <PageRow
               surface={PHONE_PALETTE.sheet}
               name={name}
-              detail={`${formatShortDate(tx.occurred_on, locale)} · ${tx.categories.name}`}
+              detail={`${formatShortDate(tx.occurred_on, locale)}, ${tx.categories.name}`}
               gain={tx.categories.type === "income"}
               amount={`${amountSign(tx.categories.type)}${format(Number(tx.amount))}`}
             />
