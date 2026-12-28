@@ -251,7 +251,7 @@ export default function PropertyDetailScreen() {
               value={position.netValue}
               format={format}
               // The page's one figure, in the figures' face.
-              style={{ ...TYPE.hero, fontSize: 48, lineHeight: 54 }}
+              style={{ ...TYPE.hero, fontSize: 48 }}
               numberOfLines={1}
               adjustsFontSizeToFit
             />
