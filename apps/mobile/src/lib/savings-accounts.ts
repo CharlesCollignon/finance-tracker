@@ -170,9 +170,9 @@ export async function removeWallet(wallet: WalletId): Promise<ActionResult> {
 }
 
 /**
- * A holding typed in by hand: a name, what it cost and what it is worth. The
- * web's custom position, so an account added on the phone is never empty
- * for want of a recurring entry.
+ * A holding typed in by hand: a name, what it cost and what it is worth, or
+ * the listing and the share count that say it. The web's custom position, so
+ * an account added on the phone is never empty for want of a recurring entry.
  */
 export async function createInvestmentPosition(input: {
   wallet: WalletId;
@@ -180,6 +180,9 @@ export async function createInvestmentPosition(input: {
   initialBalance: number;
   /** Null when the user leaves it for the market to say. */
   currentValue: number | null;
+  security: { symbol: string | null; name: string | null; isin: string };
+  /** As typed, comma or dot; empty for none. */
+  shareCount: string;
 }): Promise<ActionResult> {
   const userId = await requireUserId();
   if (!userId) {
@@ -191,6 +194,10 @@ export async function createInvestmentPosition(input: {
     name: input.name,
     initialBalance: input.initialBalance,
     currentValue: input.currentValue ?? "",
+    instrumentSymbol: input.security.symbol ?? "",
+    instrumentName: input.security.name?.slice(0, 200) ?? "",
+    isin: input.security.isin,
+    shareCount: input.shareCount.trim(),
   });
   if (!parsed.success) {
     return { error: parsed.error.issues[0]?.message ?? "errors.invalidInput" };
@@ -205,9 +212,14 @@ export async function createInvestmentPosition(input: {
     category_id: null,
     initial_balance: parsed.data.initialBalance,
     current_value: parsed.data.currentValue,
-    share_count: null,
-    instrument_symbol: crypto ? BITCOIN_INSTRUMENT.symbol : null,
-    instrument_name: crypto ? BITCOIN_INSTRUMENT.name : null,
+    share_count: parsed.data.shareCount,
+    instrument_symbol: crypto
+      ? BITCOIN_INSTRUMENT.symbol
+      : parsed.data.instrumentSymbol,
+    instrument_name: crypto
+      ? BITCOIN_INSTRUMENT.name
+      : parsed.data.instrumentName,
+    isin: parsed.data.isin,
     updated_at: new Date().toISOString(),
   });
   if (error) {

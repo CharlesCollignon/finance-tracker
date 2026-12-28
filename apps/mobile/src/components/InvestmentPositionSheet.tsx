@@ -7,6 +7,7 @@ import { parseTypedAmount } from "@finance/core/amount-input";
 
 import { formatSigned } from "@finance/core/amount-sign";
 
+import { SecurityFields, type Security } from "@/components/accounts/SecurityFields";
 import { KIND_INK } from "@/components/add/kind-ink";
 import {
   DangerAction,
@@ -63,8 +64,8 @@ function parseShareCount(value: string): number | null {
  * Edits a wallet position's figures, mirroring the web position sheet. In
  * the entry sheets' language since November 2026: what the line is worth
  * today as the figure at the top, in the investment colour, with what was
- * put in and the gain under it; the four figures a person can correct
- * below; removing it at the bottom, in words.
+ * put in and the gain under it; what the line is and the four figures a
+ * person can correct below; removing it at the bottom, in words.
  */
 export function InvestmentPositionSheet({
   item,
@@ -93,10 +94,18 @@ export function InvestmentPositionSheet({
     item.instrumentSymbol ?? null,
     item.instrumentName ?? null,
   );
+  const [security, setSecurity] = useState<Security>({
+    symbol: item.instrumentSymbol,
+    name: item.instrumentName,
+    isin: item.isin ?? "",
+  });
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
 
   const isCrypto = isCryptoWallet(item.walletId);
+  // Bought by a recurring entry, which says what it buys.
+  const fromRecurring =
+    item.recurringTemplateId !== null && item.instrumentSymbol !== null;
 
   async function handleSave() {
     setPending(true);
@@ -108,6 +117,14 @@ export function InvestmentPositionSheet({
       currentValue: parseTypedAmount(currentValue),
       shareCount: parseShareCount(shareCount),
       ongoingCharge: parseChargeInput(ongoingCharge),
+      ...(isCrypto
+        ? {}
+        : {
+            isin: security.isin || null,
+            ...(security.symbol === item.instrumentSymbol
+              ? {}
+              : { instrument: security }),
+          }),
     });
     setPending(false);
     if (result.error) {
@@ -164,6 +181,14 @@ export function InvestmentPositionSheet({
       </FigureValue>
 
       <View className="mt-8 gap-6">
+        {isCrypto ? null : (
+          <SecurityFields
+            security={security}
+            onChange={setSecurity}
+            fromRecurring={fromRecurring}
+          />
+        )}
+
         <Field label={t("position.costBasis")} hint={t("position.costBasisHint")}>
           <Input
             value={initialBalance}

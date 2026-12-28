@@ -9,6 +9,7 @@ import {
 } from "@finance/core/validations/profile";
 import { type AccountId } from "@finance/core/allocation";
 import { todayIsoLocal } from "@finance/core/constants";
+import { ISIN_REGEX } from "@finance/core/market/isin";
 import {
   type MonthCloseResult,
   type RunMoment,
@@ -131,6 +132,10 @@ export async function saveInvestmentPosition(input: {
   shareCount: number | null;
   /** Annual ongoing charge as a fraction: 0.002 = 0.20%. */
   ongoingCharge?: number | null;
+  /** Another listing to price it from; left out while it stays the same. */
+  instrument?: { symbol: string | null; name: string | null };
+  /** Undefined leaves it as it is; null clears it. */
+  isin?: string | null;
 }): Promise<ActionResult> {
   const userId = await requireUserId();
   if (!userId) {
@@ -139,6 +144,13 @@ export async function saveInvestmentPosition(input: {
 
   if (!Number.isFinite(input.initialBalance) || input.initialBalance < 0) {
     return { error: "actions.invalidStartingBalance" };
+  }
+  if (input.isin && !ISIN_REGEX.test(input.isin)) {
+    return { error: "errors.notAnIsin" };
+  }
+  // The web's rule: a price says nothing without a count to multiply.
+  if (input.instrument?.symbol && !input.shareCount && !input.currentValue) {
+    return { error: "errors.sharesForLivePrice" };
   }
 
   const { error } = await supabase
@@ -151,6 +163,13 @@ export async function saveInvestmentPosition(input: {
       ...(input.ongoingCharge === undefined
         ? {}
         : { ongoing_charge: input.ongoingCharge }),
+      ...(input.instrument
+        ? {
+            instrument_symbol: input.instrument.symbol,
+            instrument_name: input.instrument.name,
+          }
+        : {}),
+      ...(input.isin === undefined ? {} : { isin: input.isin }),
       updated_at: new Date().toISOString(),
     })
     .eq("id", input.positionId)
