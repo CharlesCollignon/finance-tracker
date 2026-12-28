@@ -154,9 +154,13 @@ twins of the phone's; what they are made of is in `parts.tsx`.
   length and its column. Pressing it hides or shows every amount.
 - **Mois:** the balance and its line on the orange, the ledger on a dark
   sheet beside it (under it on a phone), the month in detail below.
-- **Patrimoine:** the total on the pale ground and a pile of cards, Épargne,
-  Placements, Immobilier. One opens in place; the others keep their name and
-  figure.
+- **Patrimoine:** the total on the pale ground, what is owned month by month
+  under it (`WealthCurve`), and a pile of cards, Épargne, Immobilier,
+  Placements. The curve goes from one edge of the page to the other and runs
+  down behind the cards: savings, property and investments stacked under one
+  line, each in its card's colour. The pointer, a finger or the arrow keys
+  read a month in the figure and in the three cards. A card opens in place,
+  with its own line at its head; the others keep their name and figure.
 - **Demain:** where the plan leads, « Reste chaque mois », what is due next.
 
 ## Colors
@@ -182,7 +186,7 @@ twins of the phone's; what they are made of is in `parts.tsx`.
 ### Named Rules
 
 **The Amount Rule.** Money coming in is green, and every other amount is the
-text's colour (`amountClass`, `@finance/core/category-styles.ts`). A gain or a loss on a
+text's colour (`amountClass`, `@finance/core/category-styles`). A gain or a loss on a
 holding is the one figure coloured by its sign. The sign in front does the
 rest.
 

@@ -4,14 +4,18 @@ import { isFlagOn } from "@finance/core/flags";
 import { propertyPosition } from "@finance/core/property";
 import { netWorth } from "@finance/core/property-future";
 import type { PropertyKind } from "@finance/core/types/database";
+import type { WealthPoint } from "@finance/core/wealth-history";
 import { readCurrentMonthBalance } from "@finance/data/month-balance";
 import {
   getJointPropertiesFor,
   getProperties,
   type PropertyRead,
 } from "@finance/data/properties";
+import { getSavingsAccounts } from "@finance/data/savings-accounts";
+import { readWealthHistory } from "@finance/data/wealth-history";
 import { getFlags } from "@/lib/flags";
 import { getLocale } from "@/lib/locale";
+import { getCachedHistoricalQuotes } from "@/lib/queries/market-quotes";
 import {
   getPlacementsBase,
   type PlacementsBase,
@@ -50,10 +54,15 @@ export interface Wealth {
   net: number;
 }
 
+/**
+ * `history` is what it was all worth month by month, not waited for: it
+ * reads every close of every holding, and no figure needs it. One that
+ * cannot be read is an empty one, which draws nothing.
+ */
 export async function readWealth(
   ownerId: string,
   joint: boolean,
-): Promise<Wealth> {
+): Promise<{ wealth: Wealth; history: Promise<WealthPoint[]> }> {
   const [db, locale, flags] = await Promise.all([
     createClient(),
     getLocale(),
@@ -92,13 +101,27 @@ export async function readWealth(
     (homes ?? []).map(({ position }) => position),
   );
 
+  const history = (async () =>
+    readWealthHistory(db, ownerId, {
+      today,
+      portfolio: placements?.portfolio ?? null,
+      savings: placements
+        ? (await getSavingsAccounts(db, ownerId)).accounts
+        : [],
+      homes: [...(own ?? []), ...shared],
+      readCloses: getCachedHistoricalQuotes,
+    }))().catch((): WealthPoint[] => []);
+
   return {
-    account,
-    placements,
-    savingsTotal,
-    homes,
-    owed: worth.owed,
-    net: worth.net,
+    wealth: {
+      account,
+      placements,
+      savingsTotal,
+      homes,
+      owed: worth.owed,
+      net: worth.net,
+    },
+    history,
   };
 }
 

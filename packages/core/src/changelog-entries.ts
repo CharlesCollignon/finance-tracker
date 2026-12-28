@@ -17,6 +17,38 @@ import type { ChangelogEntry, RoadmapItem } from "./changelog";
  */
 export const CHANGELOG: readonly ChangelogEntry[] = [
   {
+    id: "2026-12-28-web-wealth-curve",
+    date: "2026-12-28",
+    kind: "new",
+    platforms: ["web"],
+    fr: {
+      title: "Votre patrimoine, mois par mois",
+      body: "Sur le web, la page Patrimoine dessine maintenant ce que valaient votre épargne, vos biens et vos placements à la fin de chaque mois, aussi loin que vos opérations, vos achats et vos prêts permettent de remonter. Passez le pointeur ou le doigt dessus : le grand chiffre et les trois cartes donnent les montants de ce mois-là. Une carte ouverte a sa propre courbe.",
+      detail:
+        "C’est une estimation, refaite à partir de ce que vous possédez aujourd’hui : les parts que vous aviez chaque mois à leur cours d’alors, le prix d’achat d’un bien suivi par l’indice des prix de son secteur, moins ce qui restait dû. Le compte courant n’y est pas, parce que Pluclair ne garde pas ses soldes passés.",
+    },
+    en: {
+      title: "Your wealth, month by month",
+      body: "On the web, the Wealth page now draws what your savings, property and investments were worth at the end of each month, as far back as your entries, purchases and loans allow. Move the pointer or a finger along it: the large figure and the three cards give that month’s amounts. An open card has a curve of its own.",
+      detail:
+        "It is an estimate, worked back from what you own today: the shares you held each month at their price then, a home’s purchase price carried by its area’s price index, less what was still owed. The current account is not in it, because Pluclair does not keep its past balances.",
+    },
+  },
+  {
+    id: "2026-12-28-web-small-words",
+    date: "2026-12-28",
+    kind: "fixed",
+    platforms: ["web"],
+    fr: {
+      title: "Des dates et des pourcentages mieux écrits",
+      body: "Dans « À faire », les dates s’écrivent en entier. « Vos mois » arrondit la part gardée au lieu d’écrire 53.3 %, la monnaie s’appelle « Dollar américain ($) » en français, et un prix ou un pourcentage n’est plus coupé en deux au bout d’une ligne.",
+    },
+    en: {
+      title: "Dates and percentages, better written",
+      body: "Dates in “To do” are written in full, “Your months” rounds the share kept, the currency is named in your language, and in French a price or a percentage is no longer cut in two at the end of a line.",
+    },
+  },
+  {
     id: "2026-12-28-web-three-pages",
     date: "2026-12-28",
     kind: "new",
@@ -2510,7 +2542,7 @@ export const CHANGELOG: readonly ChangelogEntry[] = [
  */
 export const CHANGELOG_STATS = {
   /** `git rev-list --count HEAD` on the branch that wrote the newest entry. */
-  commits: 1399,
+  commits: 1419,
   /** The repository's first commit. */
   since: "2026-06-15",
   asOf: "2026-12-28",

@@ -20,7 +20,7 @@ export default async function WealthRoute() {
     redirect("/login");
   }
   const owner = await getOwner();
-  const wealth = await readWealth(
+  const { wealth, history } = await readWealth(
     owner?.ownerId ?? user.id,
     owner?.joint ?? false,
   );
@@ -28,6 +28,7 @@ export default async function WealthRoute() {
   return (
     <WealthPage
       wealth={wealth}
+      history={history}
       // Handed down unawaited: a year of prices is a line beside each
       // holding, and no figure waits for it.
       prices={

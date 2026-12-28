@@ -6,6 +6,8 @@ import { useRouter } from "next/navigation";
 import { CaretDown } from "@phosphor-icons/react";
 import { formatSigned } from "@finance/core/amount-sign";
 import {
+  capitalised,
+  formatMonthLabel,
   formatPercentLabel,
   formatSignedPercentOf,
 } from "@finance/core/constants";
@@ -28,6 +30,7 @@ import {
   SAVINGS_KINDS,
   yearlyInterest,
 } from "@finance/core/savings-accounts";
+import type { WealthPart, WealthPoint } from "@finance/core/wealth-history";
 import { accountShortName } from "@/components/finance/accounts/account-format";
 import { AddAccountSheet } from "@/components/finance/accounts/AddAccountSheet";
 import { Sparkline } from "@/components/finance/charts";
@@ -35,6 +38,7 @@ import { InstrumentLogo } from "@/components/finance/InstrumentLogo";
 import { InvestmentPositionSheet } from "@/components/finance/InvestmentPositionSheet";
 import { AddPropertySheet } from "@/components/finance/property/AddPropertySheet";
 import { PrivateAmount } from "@/components/layout/PrivateAmount";
+import { WealthCurveBone } from "@/components/pages/PageSkeleton";
 import {
   Fact,
   PAGE_CHIP,
@@ -43,30 +47,36 @@ import {
   PageLinks,
   useWhole,
 } from "@/components/pages/parts";
+import { PartCurve, WealthCurve } from "@/components/pages/WealthCurve";
 import { ICON } from "@/lib/icon-scale";
 import { useLocale, useT } from "@/lib/locale-context";
 import type { PlacementsBase } from "@/lib/queries/placements";
 import type { Wealth, WealthHome } from "@/lib/queries/wealth";
 import { useFormatCurrency } from "@/lib/use-currency";
+import { useSettled } from "@/lib/use-settled";
 import { cn } from "@/lib/utils";
 
-type CardId = "savings" | "property" | "investments";
 type Prices = Promise<Record<string, InstrumentPriceSeries>>;
 
 const FOCUS =
   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
 
 /**
- * « Patrimoine »: everything owned less what is owed, over three cards that
- * overlap, savings, property and investments. Side by side they each say
+ * « Patrimoine »: everything owned less what is owed, month by month as far
+ * back as anything dated goes, over three cards that overlap, savings,
+ * property and investments. Reading along the line puts a month in the
+ * page's figure and in each card's. Side by side they each say
  * what they hold; pressing one widens it, and its holdings become a table.
  * On a phone they are the app's pile: a strip each, opening under the press.
  */
 export function WealthPage({
   wealth,
+  history,
   prices,
 }: {
   wealth: Wealth;
+  /** What it was all worth, month by month, landing after the figures. */
+  history: Promise<WealthPoint[]>;
   /** A year of prices by symbol, landing after the figures. */
   prices: Prices | null;
 }) {
@@ -75,7 +85,7 @@ export function WealthPage({
   const router = useRouter();
   const whole = useWhole();
   const { placements, homes } = wealth;
-  const [open, setOpen] = useState<CardId | null>(null);
+  const [open, setOpen] = useState<WealthPart | null>(null);
   const [adding, setAdding] = useState(false);
   const [addingHome, setAddingHome] = useState(false);
 
@@ -109,8 +119,35 @@ export function WealthPage({
   const canAdd =
     placements !== null && missingSavings.length + missingWallets.length > 0;
 
-  const toggle = (id: CardId) => () =>
+  const toggle = (id: WealthPart) => () =>
     setOpen((current) => (current === id ? null : id));
+
+  const { done, value } = useSettled(history);
+  const past = value ?? [];
+  const [read, setRead] = useState<number | null>(null);
+  const then = read === null ? null : (past[read] ?? null);
+  const monthOf = ({ on }: WealthPoint) =>
+    formatMonthLabel(Number(on.slice(0, 4)), Number(on.slice(5, 7)), locale);
+  const month = then
+    ? read === past.length - 1
+      ? t("mix.today")
+      : capitalised(monthOf(then))
+    : null;
+  /** A card's figure: today's, or the one of the month being read. */
+  const said = (part: WealthPart, now: number) => (then ? then[part] : now);
+  const partCurve = (part: WealthPart) => {
+    const first = past.find((point) => point[part] !== null);
+    return first ? (
+      <PartCurve
+        part={part}
+        past={past}
+        active={read}
+        onActive={setRead}
+        label={t("mix.partCurve", { name: t(`mix.${part}`) })}
+        reading={month ?? t("mix.since", { month: monthOf(first) })}
+      />
+    ) : null;
+  };
 
   const cards: ReactNode[] = [];
   if (placements && savings.length > 0) {
@@ -119,7 +156,8 @@ export function WealthPage({
         key="savings"
         ground="ground-savings"
         name={t("mix.savings")}
-        amount={wealth.savingsTotal}
+        amount={said("savings", wealth.savingsTotal)}
+        curve={partCurve("savings")}
         open={open === "savings"}
         narrow={open !== null && open !== "savings"}
         onToggle={toggle("savings")}
@@ -138,7 +176,8 @@ export function WealthPage({
         key="property"
         ground="ground-property"
         name={t("mix.property")}
-        amount={homesNet}
+        amount={said("property", homesNet)}
+        curve={partCurve("property")}
         open={open === "property"}
         narrow={open !== null && open !== "property"}
         onToggle={toggle("property")}
@@ -165,7 +204,8 @@ export function WealthPage({
         key="investments"
         ground="ground-investments"
         name={t("mix.investments")}
-        amount={placements.portfolio.totalMarketValue}
+        amount={said("investments", placements.portfolio.totalMarketValue)}
+        curve={partCurve("investments")}
         open={open === "investments"}
         narrow={open !== null && open !== "investments"}
         onToggle={toggle("investments")}
@@ -215,10 +255,18 @@ export function WealthPage({
             ) : null}
           </div>
         </div>
-        <PageFigure value={wealth.net} negative={wealth.net < 0} />
+        <PageFigure
+          value={wealth.net}
+          reading={then?.total ?? null}
+          negative={(then?.total ?? wealth.net) < 0}
+        />
         <div className="mt-2">
           <PageLine>
-            {wealth.account === null ? (
+            {month ? (
+              t("mix.wealthOn", { date: month })
+            ) : placements === null && cards.length === 0 ? (
+              t("mix.jointWealth")
+            ) : wealth.account === null ? (
               t("mix.withoutAccount")
             ) : (
               <PrivateAmount>
@@ -256,10 +304,24 @@ export function WealthPage({
         </div>
       </section>
 
+      {cards.length === 0 ? null : !done ? (
+        <WealthCurveBone />
+      ) : past.length > 1 ? (
+        <WealthCurve
+          past={past}
+          active={read}
+          onActive={setRead}
+          label={t("mix.wealthCurve")}
+          reading={month ?? t("mix.today")}
+          // On under the first cards' corners, which open onto it.
+          className="-mb-[var(--shell-radius)] h-54 md:h-72"
+        />
+      ) : null}
+
       {cards.length > 0 ? (
         // Each over the one before it by the radius of its corner. The row
         // ends with the page, whatever the cards hold.
-        <div className="flex min-w-0 flex-1 flex-col max-lg:[&>*+*]:-mt-[2.125rem] lg:flex-row lg:pl-4 lg:[&>*+*]:-ml-[2.125rem]">
+        <div className="flex min-w-0 flex-1 flex-col max-lg:[&>*+*]:-mt-[2.125rem] lg:flex-row lg:[&>*+*]:-ml-[2.125rem]">
           {cards}
         </div>
       ) : null}
@@ -284,6 +346,12 @@ export function WealthPage({
 }
 
 /**
+ * The first card starts where the page's figure does, and each keeps clear
+ * of the corner the next one lays over it.
+ */
+const CARD_INSET = "lg:group-first/card:pl-10 lg:group-not-last/card:pr-14";
+
+/**
  * One of the three: its name and its figure, a press away from the room it
  * needs to say the rest. `--shell-radius` of it lies under the next card, so
  * its content keeps clear of that edge.
@@ -292,6 +360,7 @@ function WealthCard({
   ground,
   name,
   amount,
+  curve,
   open,
   narrow,
   onToggle,
@@ -299,7 +368,10 @@ function WealthCard({
 }: {
   ground: string;
   name: string;
-  amount: number;
+  /** Null for a month before anything in it was known. */
+  amount: number | null;
+  /** What it has been worth, once there is the room to draw it. */
+  curve: ReactNode;
   open: boolean;
   /** Another card has the room. */
   narrow: boolean;
@@ -324,8 +396,7 @@ function WealthCard({
         aria-expanded={open}
         className={cn(
           "flex w-full cursor-pointer items-center justify-between gap-3 rounded-t-shell px-5 pb-3 pt-6 text-left md:px-7 lg:pb-4 lg:pt-7",
-          // Clear of the corner the next card lays over this one.
-          "lg:group-not-last/card:pr-14",
+          CARD_INSET,
           FOCUS,
         )}
       >
@@ -337,7 +408,7 @@ function WealthCard({
               "text-[2.125rem] lg:mt-2 lg:text-[clamp(2.25rem,13cqw,4.5rem)]",
             )}
           >
-            {whole(amount)}
+            {amount === null ? "—" : whole(amount)}
           </PrivateAmount>
         </span>
         <CaretDown
@@ -352,12 +423,14 @@ function WealthCard({
       </button>
       <div
         className={cn(
-          "min-w-0 px-5 md:px-7 lg:group-not-last/card:pr-14",
+          "min-w-0 px-5 md:px-7",
+          CARD_INSET,
           open ? "fade-in max-lg:pb-6" : "max-lg:hidden",
           // Beside an open card there is room for the name and the figure.
           narrow && "lg:hidden",
         )}
       >
+        {open ? curve : null}
         {children}
       </div>
     </section>
@@ -633,7 +706,7 @@ function PositionRow({
             className="size-10 shrink-0"
           />
           <span className="min-w-0">
-            <span className="block truncate font-semibold">{item.name}</span>
+            <span className="line-clamp-2 font-semibold">{item.name}</span>
             <span className="block truncate text-sm text-muted-foreground">
               {t("wallets.invested")}{" "}
               <PrivateAmount>{whole(item.totalInvested)}</PrivateAmount>

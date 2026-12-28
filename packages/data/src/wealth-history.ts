@@ -21,6 +21,8 @@ import { getInvestmentPositions } from "./positions";
 import type { PropertyRead } from "./properties";
 import type { SavingsAccountRead } from "./savings-accounts";
 
+type ReadCloses = typeof fetchMonthlyClosesBySymbolInEur;
+
 /**
  * What the wealth's history is rebuilt from, for both apps: the page's own
  * figures, given, and what it does not read — every savings movement, every
@@ -35,18 +37,21 @@ export async function readWealthHistory(
     portfolio,
     savings,
     homes,
+    readCloses = fetchMonthlyClosesBySymbolInEur,
   }: {
     today: string;
     /** Null where the wallets are not this owner's to count. */
     portfolio: InvestmentPortfolioSummary | null;
     savings: readonly SavingsAccountRead[];
     homes: readonly PropertyRead[];
+    /** Where the monthly closes come from: the web's go through its cache. */
+    readCloses?: ReadCloses;
   },
 ): Promise<WealthPoint[]> {
   const items = (portfolio?.columns ?? []).flatMap((column) => column.items);
   const [accounts, holdings] = await Promise.all([
     readPastSavings(db, userId, savings),
-    readPastHoldings(db, userId, items),
+    readPastHoldings(db, userId, items, readCloses),
   ]);
   return wealthHistory({
     today,
@@ -98,6 +103,7 @@ async function readPastHoldings(
   db: Db,
   userId: string,
   items: readonly InvestmentPositionItem[],
+  readCloses: ReadCloses,
 ): Promise<PastHolding[]> {
   if (items.length === 0) {
     return [];
@@ -106,9 +112,7 @@ async function readPastHoldings(
     getInvestmentTransactions(db, userId),
     readInvestmentEvents(db, userId),
     getInvestmentPositions(db, userId),
-    fetchMonthlyClosesBySymbolInEur(
-      items.flatMap((item) => item.instrumentSymbol ?? []),
-    ),
+    readCloses(items.flatMap((item) => item.instrumentSymbol ?? [])),
   ]);
   return pastHoldings({
     items,
