@@ -84,11 +84,16 @@ export function WealthCurve({
     const y = (value: number) =>
       (PAD + (1 - (value - lowest) / (highest - lowest)) * (1 - PAD)) * SPAN;
 
-    // Highest first, each from its first known month and down past zero,
-    // the next one laid over it: what shows of each is its own height.
+    // Highest first, each down past zero, the next one laid over it: what
+    // shows of each is its own height.
     const fills = parts
       .map((part, index) => {
-        const from = past.findIndex((point) => point[part] !== null);
+        // From nothing, the month before its first known one, as the line
+        // rises there: a corner under it stayed empty.
+        const from = Math.max(
+          0,
+          past.findIndex((point) => point[part] !== null) - 1,
+        );
         const edge = past.slice(from).map((point, offset) => ({
           x: x(from + offset),
           y: y(stackAt(point, index + 1)),
