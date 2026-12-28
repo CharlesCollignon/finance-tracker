@@ -10,8 +10,8 @@ export const contentType = OG_CONTENT_TYPE;
 
 export default function Image() {
   return ogCard({
-    kicker: "Pluclair",
+    ground: "ahead",
     title: copy.meta.title,
-    subtitle: copy.hero.intro,
+    subtitle: copy.intro,
   });
 }

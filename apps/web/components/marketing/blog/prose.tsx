@@ -4,10 +4,9 @@ import { marketingFocus } from "@/components/marketing/marketing-focus";
 import { cn } from "@/lib/utils";
 
 /**
- * A guide's own Markdown, drawn on the marketing room's ground: a reading
- * measure, prose in the ink grey (the brightest of the three, because it is
- * read for minutes rather than glanced at), headings that carry their own
- * anchor for the margin's contents.
+ * A guide's own Markdown, drawn on the pale ground: a reading measure, headings
+ * in the condensed cut that carry their own anchor for the contents beside
+ * the text.
  */
 
 /** The words inside an element, for a heading's anchor. */
@@ -38,8 +37,8 @@ export function H2({ children }: { children?: ReactNode }) {
   return (
     <h2
       id={anchorOf(textOf(children))}
-      data-guide-section
-      className="mb-5 mt-16 scroll-mt-32 font-head text-2xl leading-tight tracking-[-0.02em] text-marketing-ink first:mt-0 md:text-[1.75rem]"
+      data-section
+      className="site-big mb-4 mt-16 scroll-mt-32 text-[2.75rem] leading-none wide:mt-18 wide:text-[3.5rem]"
     >
       {children}
     </h2>
@@ -48,7 +47,7 @@ export function H2({ children }: { children?: ReactNode }) {
 
 export function H3({ children }: { children?: ReactNode }) {
   return (
-    <h3 className="mb-3 mt-10 font-head text-lg text-marketing-ink md:text-xl">
+    <h3 className="mb-3 mt-10 text-xl font-semibold leading-tight wide:text-2xl">
       {children}
     </h3>
   );
@@ -56,7 +55,7 @@ export function H3({ children }: { children?: ReactNode }) {
 
 export function P({ children }: { children?: ReactNode }) {
   return (
-    <p className="my-5 text-[1.0625rem] leading-[1.8] text-marketing-ink">
+    <p className="my-5 text-lg leading-[1.6] wide:text-xl wide:leading-[1.6]">
       {children}
     </p>
   );
@@ -70,7 +69,7 @@ export function A({
   children?: ReactNode;
 }) {
   const className = cn(
-    "rounded-control text-marketing-ink underline decoration-white/30 underline-offset-4 transition-colors duration-hover hover:decoration-white/80",
+    "rounded-lg font-semibold underline underline-offset-4 hover:decoration-2",
     marketingFocus,
   );
   return href.startsWith("/") ? (
@@ -91,13 +90,13 @@ export function A({
 
 export function Ul({ children }: { children?: ReactNode }) {
   return (
-    <ul className="my-5 flex flex-col gap-2.5 text-[1.0625rem] leading-[1.75] text-marketing-ink">
+    <ul className="my-6 flex flex-col gap-3 text-lg leading-[1.55] wide:text-xl wide:leading-[1.55]">
       {Children.map(children, (child) =>
         isValidElement(child) ? (
           <li className="flex gap-3">
             <span
               aria-hidden
-              className="mt-[0.7em] size-1.5 shrink-0 rounded-full bg-white/50"
+              className="mt-[0.55em] size-2.5 shrink-0 rounded-full bg-[#fa9f55]"
             />
             <span className="min-w-0">
               {(child.props as { children?: ReactNode }).children}
@@ -111,18 +110,12 @@ export function Ul({ children }: { children?: ReactNode }) {
 
 export function Ol({ children }: { children?: ReactNode }) {
   return (
-    <ol className="my-5 flex list-decimal flex-col gap-2.5 pl-6 text-[1.0625rem] leading-[1.75] text-marketing-ink marker:text-marketing-muted">
+    <ol className="my-6 flex list-decimal flex-col gap-3 pl-6 text-lg leading-[1.55] wide:text-xl wide:leading-[1.55]">
       {children}
     </ol>
   );
 }
 
 export function Strong({ children }: { children?: ReactNode }) {
-  return (
-    <strong className="font-semibold text-marketing-ink">{children}</strong>
-  );
-}
-
-export function Hr() {
-  return <hr className="marketing-rule my-12 border-0" />;
+  return <strong className="font-semibold">{children}</strong>;
 }

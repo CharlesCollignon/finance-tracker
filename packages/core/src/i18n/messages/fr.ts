@@ -1533,7 +1533,6 @@ export const fr: Messages = {
     remindersOff: "Rappels désactivés",
     remindersNeedPermission: "Les rappels demandent l'autorisation de notifier",
     typeDeleteToConfirm: "Tapez DELETE pour confirmer.",
-    product: "Le produit",
     needsYou: "À votre attention",
     arrivedCharges: "Opérations récurrentes qui semblent arrivées",
     clearInstrument: "Retirer l'instrument sélectionné",

@@ -4,6 +4,9 @@ import { matchGuides } from "./guide-search";
 
 const meta = (title: string, description: string): GuideMeta => ({
   title,
+  heading: title,
+  figure: "31",
+  ground: "month",
   description,
   rubrique: "mois",
   published: "2026-10-13",

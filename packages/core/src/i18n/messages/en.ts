@@ -1936,7 +1936,6 @@ export const en = {
     remindersNeedPermission: "Reminders need notification permission",
     typeDeleteToConfirm: "Type DELETE to confirm.",
     /* The last of the shared labels, mostly for screen readers. */
-    product: "Product",
     needsYou: "Needs you",
     arrivedCharges: "Charges that look like they arrived",
     clearInstrument: "Clear selected instrument",

@@ -7,34 +7,23 @@ export const blogCopyFr: BlogCopy = {
     description:
       "Des guides pratiques pour comprendre votre argent en France : le jour de lecture, le bilan du mois, le PEA, le CTO, l’assurance-vie et le PER.",
   },
-  hero: {
-    titleLines: ["Le blog"],
-    intro:
-      "Des guides pratiques pour comprendre votre argent, sans conseil — et bientôt, un espace pour s’entraider.",
-  },
-  featured: "À la une",
+  intro:
+    "Ce qui se passe sur vos comptes, expliqué comme on l’expliquerait à un ami. Personne ici ne vous dira quoi acheter.",
   rubriques: { mois: "Votre mois", placements: "Vos placements" },
-  minutes: "{minutes} min de lecture",
-  updated: "Mis à jour le {date}",
+  minutes: "{minutes} min",
+  updated: "mis à jour le {date}.",
   frenchOnly: "Ce guide n’existe qu’en français.",
   toc: "Dans ce guide",
-  allGuides: "Tous les guides",
   next: "Guide suivant",
   disclaimer:
-    "Ce guide explique comment les choses fonctionnent ; il ne dit pas quoi faire.",
-  photo: { by: "Photo :", on: "sur" },
+    "Ce guide raconte comment les choses marchent. Ce que vous en faites vous appartient.",
   question: {
     heading: "Une question ?",
-    body: "Si quelque chose n’est pas clair, ou pas juste, écrivez-nous : c’est comme ça que les guides s’améliorent.",
-    write: "Nous écrire",
-    ask: "Posez-la dans Entraide",
-    askDetail: "Les personnes qui utilisent Pluclair y répondent.",
-  },
-  entraide: {
-    title: "Entraide",
-    body: "Posez vos questions aux autres personnes qui utilisent Pluclair, et répondez aux leurs.",
-    soon: "Bientôt",
-    open: "Ouvert",
+    body: "Quelqu’un est sans doute passé par là avant vous. Dans Entraide, les personnes qui utilisent Pluclair se répondent entre elles.",
     enter: "Entrer dans Entraide",
+    unclear:
+      "Quelque chose n’est pas clair, ou pas juste ? Dites-le-nous : c’est comme ça que les guides s’améliorent.",
+    ask: "La poser dans Entraide",
+    write: "Nous écrire",
   },
 };

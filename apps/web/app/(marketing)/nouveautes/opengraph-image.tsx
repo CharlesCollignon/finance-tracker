@@ -12,6 +12,7 @@ export const contentType = OG_CONTENT_TYPE;
 export default function Image() {
   const latest = CHANGELOG[0]!;
   return ogCard({
+    ground: "wealth",
     kicker: copy.meta.title,
     title: latest.fr.title,
     subtitle: latest.fr.body,

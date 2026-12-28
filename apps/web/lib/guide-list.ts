@@ -1,16 +1,16 @@
 /**
  * « Le blog »'s guides: MDX files in `content/guides/`, each exporting its
- * `metadata` (`GuideMeta`), listed here in the order the blog shows them —
- * the first is the one « À la une ». French only, as decided with the owner
+ * `metadata` (`GuideMeta`), listed here in the order the blog shows them.
+ * French only, as decided with the owner
  * (2026-10-12): an English reader is told so above the text.
  *
  * Every guide explains and never advises (PRODUCT.md, commitment 3), and
  * every legal figure in one is sourced and dated (`<Sources>`).
  */
 export const GUIDE_SLUGS = [
-  "pea-cto-assurance-vie-per",
   "bilan-du-mois",
   "jour-de-lecture",
+  "pea-cto-assurance-vie-per",
 ] as const;
 
 export type GuideSlug = (typeof GUIDE_SLUGS)[number];
@@ -18,8 +18,15 @@ export type GuideSlug = (typeof GUIDE_SLUGS)[number];
 export type GuideRubrique = "mois" | "placements";
 
 export interface GuideMeta {
+  /** The whole of it, for a tab, a search engine and a shared link. */
   title: string;
-  /** The lede under the title, and what search results show. */
+  /** What it says, on the site: the end of the title, short enough to be set large. */
+  heading: string;
+  /** The figure it is about, as large as its band in the blog. */
+  figure: string;
+  /** The ground that band stands on. */
+  ground: "month" | "wealth" | "investments";
+  /** The lede before the text, and what search results show. */
   description: string;
   rubrique: GuideRubrique;
   /** ISO dates. */
