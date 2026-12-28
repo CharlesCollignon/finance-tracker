@@ -28,6 +28,7 @@ export function CategoryGrid({
   onOpen: (categoryId: string) => void;
 }) {
   const t = useT();
+  const from = firstDrawn(cards);
   return (
     <>
       {GROUPS.map(({ type, labelKey }) => {
@@ -39,6 +40,7 @@ export function CategoryGrid({
                 <CategoryTile
                   key={card.history.categoryId}
                   card={card}
+                  from={from}
                   onOpen={onOpen}
                 />
               ))}
@@ -53,6 +55,22 @@ export function CategoryGrid({
   );
 }
 
+/** Months a tile always draws, however short the history. */
+const LEAST_MONTHS = 6;
+
+/**
+ * The first month any category has something in. The ones before it are left
+ * out of every tile alike, so a young account's bars fill their tile rather
+ * than crowd its right-hand side.
+ */
+function firstDrawn(cards: CategoryCard[]): number {
+  return cards.reduce((first, { drawn }) => {
+    const begins = drawn.findIndex((point) => !point.empty);
+    const latest = Math.max(0, drawn.length - LEAST_MONTHS);
+    return Math.min(first, begins < 0 ? latest : begins, latest);
+  }, Infinity);
+}
+
 /** Half the row, less the gap: two fill it and a third goes under. */
 const HALF = { flexGrow: 1, flexBasis: "45%" } as const;
 
@@ -63,14 +81,18 @@ const HALF = { flexGrow: 1, flexBasis: "45%" } as const;
  */
 function CategoryTile({
   card,
+  from,
   onOpen,
 }: {
   card: CategoryCard;
+  /** The first month to draw. */
+  from: number;
   onOpen: (categoryId: string) => void;
 }) {
   const t = useT();
   const formatMoney = useFormatCurrency();
-  const { history, normal, drawn } = card;
+  const { history, normal } = card;
+  const drawn = card.drawn.slice(from);
   const peak = drawn.reduce((max, point) => Math.max(max, point.total), 0) || 1;
 
   return (
@@ -82,7 +104,12 @@ function CategoryTile({
       style={HALF}
     >
       <View className="gap-0.5">
-        <Text numberOfLines={2} className="font-medium">
+        <Text
+          numberOfLines={2}
+          // Half a screen wide: any larger and a long word breaks in two.
+          maxFontSizeMultiplier={1.15}
+          className="font-medium"
+        >
           {history.name}
         </Text>
         <PrivateAmount

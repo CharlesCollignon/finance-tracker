@@ -431,7 +431,7 @@ function LeftEachMonth({
       <View className="flex-row items-center justify-between" style={{ gap: 12 }}>
         <Text
           numberOfLines={2}
-          className="shrink font-semibold"
+          className="min-w-0 flex-1 font-semibold"
           style={{ fontSize: 19, color: colors.sheet.ink }}
         >
           {t("charges.leftEachMonth")}
@@ -439,7 +439,7 @@ function LeftEachMonth({
         <PrivateAmount
           numberOfLines={1}
           maxFontSizeMultiplier={1.2}
-          style={[figureStyle(38), { color: colors.sheet.ink }]}
+          style={[figureStyle(38), { color: colors.sheet.ink, flexShrink: 0 }]}
         >
           {whole(rollup.left)}
         </PrivateAmount>
