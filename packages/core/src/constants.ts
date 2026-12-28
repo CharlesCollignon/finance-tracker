@@ -485,6 +485,11 @@ export function formatMonthLabel(
   return `${monthLong(month, locale)} ${year}`;
 }
 
+/** French writes a month small; at the head of a line its first letter is not. */
+export function capitalised(text: string): string {
+  return text.charAt(0).toUpperCase() + text.slice(1);
+}
+
 export type BudgetViewMode = "current" | "month_end";
 
 export function parseBudgetViewMode(value?: string | null): BudgetViewMode {

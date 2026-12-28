@@ -9,12 +9,33 @@ import { usePagerGesture } from "@/components/pages/PagerContext";
 import { usePrivacy } from "@/providers/PrivacyProvider";
 import { PAGE } from "@/theme/pages";
 
+/** What the first `count` layers add up to at one point. */
+function stackAt(
+  layers: readonly CurveLayer[],
+  count: number,
+  index: number,
+): number {
+  let sum = 0;
+  for (let layer = 0; layer < count; layer += 1) {
+    // One worth less than nothing (a home owing more than its price) has no
+    // height to fill: the line itself comes down under the others.
+    sum += Math.max(0, layers[layer]!.values[index] ?? 0);
+  }
+  return sum;
+}
+
 /** Room above and below, so a dot at the top or the foot stays round. */
 const PAD_Y = 12;
 /** The line starts under the page's words and ends where they may. */
 const PAD_X = PAGE.gutter;
 const STROKE = 4;
 const DOT = 7;
+
+export interface CurveLayer {
+  color: string;
+  /** One for each of the line's; null where it is not known. */
+  values: readonly (number | null)[];
+}
 
 /**
  * The line a page is read along: solid as far as it has happened, dashed
@@ -34,6 +55,8 @@ export function Curve({
   width,
   height,
   ink,
+  layers,
+  under = 0,
   active,
   onActive,
   label,
@@ -50,6 +73,13 @@ export function Curve({
   width: number;
   height: number;
   ink: string;
+  /**
+   * What the line adds up, filled under it from the bottom up, each in its
+   * colour. The drawing then runs to the page's edges, and starts at zero.
+   */
+  layers?: readonly CurveLayer[];
+  /** How far the drawing goes on under its zero, behind what covers it. */
+  under?: number;
   /** The point under the finger. */
   active: number | null;
   onActive: (index: number | null) => void;
@@ -61,19 +91,29 @@ export function Curve({
   const pager = usePagerGesture();
   const { hidden } = usePrivacy();
   const last = Math.max(1, values.length - 1);
+  const left = layers ? 0 : PAD_X;
+  const run = width - left - PAD_X;
 
   const drawn = useMemo(() => {
     const all = [...values, ...(low ?? []), ...(high ?? [])];
     let min = Math.min(...all);
     let max = Math.max(...all);
+    if (layers) {
+      min = Math.min(0, min);
+      values.forEach((_, index) => {
+        max = Math.max(max, stackAt(layers, layers.length, index));
+      });
+    }
     // A flat line still needs a height to be drawn in.
     if (max - min < 1) {
       min -= 1;
       max += 1;
     }
-    const x = (index: number) => PAD_X + (index / last) * (width - PAD_X * 2);
+    const x = (index: number) => left + (index / last) * run;
+    // What is filled stands on the bottom of the drawing.
+    const foot = layers ? under : PAD_Y;
     const y = (value: number) =>
-      PAD_Y + ((max - value) / (max - min)) * (height - PAD_Y * 2);
+      PAD_Y + ((max - value) / (max - min)) * (height - PAD_Y - foot);
     const path = (points: readonly number[], from: number, to: number) =>
       points
         .slice(from, to + 1)
@@ -83,9 +123,31 @@ export function Curve({
         )
         .join(" ");
     const end = values.length - 1;
+    /** A layer: along its top, on to the page's edge, and back under it. */
+    const layerPath = (count: number) => {
+      const edge = (upTo: number) =>
+        values.map((_, index) => {
+          const sum = stackAt(layers!, upTo, index);
+          // Whichever is lowest goes on to the foot of the drawing.
+          return { x: x(index), y: sum > 0 ? y(sum) : height };
+        });
+      const above = edge(count + 1);
+      const below = edge(count);
+      const points = [
+        ...above,
+        { x: width, y: above.at(-1)!.y },
+        { x: width, y: below.at(-1)!.y },
+        ...below.reverse(),
+      ];
+      return `M${points.map((point) => `${point.x.toFixed(1)},${point.y.toFixed(1)}`).join(" L")} Z`;
+    };
     return {
       x,
       y,
+      layers: (layers ?? []).map((layer, index) => ({
+        color: layer.color,
+        d: layerPath(index),
+      })),
       zero: min < 0 && max > 0 ? y(0) : null,
       solid: known > 0 ? path(values, 0, known) : "",
       dashed: known < end ? path(values, Math.max(0, known), end) : "",
@@ -101,7 +163,7 @@ export function Curve({
               .join(" ")} Z`
           : "",
     };
-  }, [values, low, high, known, width, height, last]);
+  }, [values, low, high, layers, under, known, width, height, left, run, last]);
 
   const reached = useSharedValue(-1);
   const scrub = useMemo(() => {
@@ -113,7 +175,7 @@ export function Curve({
       .activeOffsetX([-5, 5])
       .failOffsetY([-14, 14])
       .onUpdate((event) => {
-        const share = (event.x - PAD_X) / Math.max(1, width - PAD_X * 2);
+        const share = (event.x - left) / Math.max(1, run);
         const index = Math.round(Math.min(1, Math.max(0, share)) * last);
         if (index !== reached.get()) {
           reached.set(index);
@@ -127,7 +189,7 @@ export function Curve({
         }
       });
     return pager ? gesture.blocksExternalGesture(pager) : gesture;
-  }, [last, onActive, pager, reached, width]);
+  }, [last, left, onActive, pager, reached, run]);
 
   if (values.length < 2 || width === 0) {
     return null;
@@ -154,6 +216,9 @@ export function Curve({
         style={{ width, height }}
       >
         <Svg width={width} height={height}>
+          {drawn.layers.map((layer) => (
+            <Path key={layer.color} d={layer.d} fill={layer.color} />
+          ))}
           {drawn.band ? (
             <Path d={drawn.band} fill={ink} fillOpacity={0.14} />
           ) : null}

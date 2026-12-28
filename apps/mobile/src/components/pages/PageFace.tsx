@@ -127,9 +127,14 @@ export function PageFace({
                 format={format}
                 style={style}
                 numberOfLines={1}
+                maxFontSizeMultiplier={1}
               />
             ) : (
-              <PrivateAmount style={style} numberOfLines={1}>
+              <PrivateAmount
+                style={style}
+                numberOfLines={1}
+                maxFontSizeMultiplier={1}
+              >
                 {format(reading)}
               </PrivateAmount>
             )}

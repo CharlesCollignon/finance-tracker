@@ -302,7 +302,7 @@ export function ShareBar({
   surface,
   share,
   name,
-  detail,
+  details,
   amount,
   label,
   onPress,
@@ -311,7 +311,8 @@ export function ShareBar({
   /** Between 0 and 1; null draws no fill. */
   share: number | null;
   name: string;
-  detail: string;
+  /** Each on a line of its own. */
+  details: readonly string[];
   amount: string;
   label: string;
   onPress?: () => void;
@@ -365,9 +366,14 @@ export function ShareBar({
             {amount}
           </PrivateAmount>
         </View>
-        <Text style={{ fontSize: 14, lineHeight: 19, color: surface.ink }}>
-          {detail}
-        </Text>
+        {details.map((detail) => (
+          <Text
+            key={detail}
+            style={{ fontSize: 14, lineHeight: 19, color: surface.ink }}
+          >
+            {detail}
+          </Text>
+        ))}
       </View>
     </Press>
   );

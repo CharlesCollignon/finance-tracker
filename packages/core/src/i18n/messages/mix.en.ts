@@ -51,6 +51,11 @@ export const mixEn = {
   investments: "Investments",
   property: "Property",
   startWealth: "Add an account",
+  /** Under the finger: a past month, worked back from today. */
+  wealthOn: "{date}, an estimate, current account aside",
+  wealthCurve: "Your wealth over the months",
+  partCurve: "{name} over the months",
+  since: "Since {month}",
   accounts: "Accounts",
   yours: "{share} is yours",
   /** A home owned through the shared space. */

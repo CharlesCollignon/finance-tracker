@@ -13,7 +13,7 @@ import {
   type ChangeKind,
   type ChangelogEntry,
 } from "@finance/core/changelog";
-import { formatDayMonth } from "@finance/core/constants";
+import { capitalised, formatDayMonth } from "@finance/core/constants";
 import { monthLong } from "@finance/core/i18n/calendar-names";
 import {
   CHANGELOG_REACTIONS,
@@ -320,8 +320,4 @@ function reactionLabels(
     finally: t("nouveautes.reactFinally"),
     want: t("nouveautes.reactWant"),
   };
-}
-
-function capitalised(text: string): string {
-  return text.charAt(0).toUpperCase() + text.slice(1);
 }

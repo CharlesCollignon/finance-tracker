@@ -8,6 +8,7 @@ import { amountSign } from "@finance/core/amount-sign";
 import type { PlannedOccurrence } from "@finance/core/apply-recurring";
 import { bringsMoneyIn, isMovedRow } from "@finance/core/cash-date";
 import {
+  capitalised,
   formatMonthLabel,
   formatDayMonth,
   formatShortDate,
@@ -553,9 +554,4 @@ export function MonthPage({ width, height, top, active }: PageProps) {
       />
     </View>
   );
-}
-
-/** French writes months small; at the head of a page the first letter is not. */
-function capitalised(text: string): string {
-  return text.charAt(0).toUpperCase() + text.slice(1);
 }

@@ -133,8 +133,9 @@ operations, returns, fund costs and what the funds are made of.
   `investment-events`, `investment-upcoming`, `investment-streak`,
   `savings-accounts`, `allocation`, `fund-costs`, `pea`, `xirr`,
   `look-through`, `look-through-facts`, `wallet-read`, `instrument-reading`,
-  `instrument-price-series`, `etf-shortlist`, `account-order`, `market/`.
-- **Data:** `positions`, `savings-accounts`, `wallet-plans`,
+  `instrument-price-series`, `etf-shortlist`, `account-order`, `market/`,
+  `wealth-history` (« Patrimoine »'s curve).
+- **Data:** `positions`, `savings-accounts`, `wallet-plans`, `wealth-history`,
   `investment-events`, `instrument-readings`, `quote-source`, `preferences`
   (account order).
 - **Server:** `/api/wallet-read`, `/api/instrument-reading` (phone, on the

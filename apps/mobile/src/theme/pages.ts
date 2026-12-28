@@ -36,14 +36,19 @@ const FIGURE_MIN = 40;
  * Widths of the face's glyphs, as shares of the size they are set in, read
  * from the font: its tabular digits and signs are all half the size.
  */
-const GLYPH: Record<string, number> = { ",": 0.232, ".": 0.232, "%": 0.621 };
+const GLYPH: Record<string, number> = {
+  ",": 0.232,
+  ".": 0.232,
+  "%": 0.621,
+  "—": 0.651,
+};
 const SPACE = 0.143;
 const DIGIT = 0.5;
 /** Pulled together a little: a figure this large reads better tight. */
 const TRACKING = -0.02;
 
 /** How wide a figure runs at a size of 1. */
-function figureWidth(text: string): number {
+export function figureWidth(text: string): number {
   let width = 0;
   for (const char of text) {
     width += (GLYPH[char] ?? (/\s/.test(char) ? SPACE : DIGIT)) + TRACKING;
@@ -72,6 +77,22 @@ export function figureStyle(size: number): TextStyle {
     letterSpacing: size * TRACKING,
     fontVariant: ["tabular-nums"],
   };
+}
+
+/**
+ * Where the pile of cards starts on a page of this height, and how tall what
+ * is drawn between the page's words and the pile can be: none at all under
+ * 90, where a line would only be a scratch.
+ */
+export function pilePlaces(
+  height: number,
+  top: number,
+  cards: number,
+): { pileTop: number; graph: number } {
+  const from = top + PAGE.graphTop;
+  const pileTop = Math.max(from, height - cards * PAGE.strip);
+  const room = pileTop - from;
+  return { pileTop, graph: room < 90 ? 0 : room };
 }
 
 /** How long what the finger let go of takes to settle. */

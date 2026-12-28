@@ -256,7 +256,7 @@ function monthKeyFromUnix(seconds: number): string {
   return `${year}-${month}`;
 }
 
-/** Monthly closes for an instrument (last ~2 years). */
+/** Monthly closes for an instrument, as far back as it has been quoted. */
 export async function fetchMonthlyCloses(
   symbol: string,
 ): Promise<{ currency: string; points: MonthlyClosePoint[] }> {
@@ -266,7 +266,7 @@ export async function fetchMonthlyCloses(
   const encoded = encodeURIComponent(symbol.trim());
   const params = new URLSearchParams({
     interval: "1mo",
-    range: "2y",
+    range: "max",
   });
 
   const data = await fetchJson<YahooChartResponse>(

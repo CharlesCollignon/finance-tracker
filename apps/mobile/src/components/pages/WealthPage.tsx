@@ -1,9 +1,17 @@
 import { useRouter, type Href } from "expo-router";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { View } from "react-native";
-import { useSharedValue } from "react-native-reanimated";
+import Animated, {
+  useReducedMotion,
+  useSharedValue,
+} from "react-native-reanimated";
 import { formatSigned } from "@finance/core/amount-sign";
-import { formatPercentLabel, todayIsoLocal } from "@finance/core/constants";
+import {
+  capitalised,
+  formatMonthLabel,
+  formatPercentLabel,
+  todayIsoLocal,
+} from "@finance/core/constants";
 import { ENVELOPE_SHORT_KEYS } from "@finance/core/future-plan";
 import { formatSignedPercent } from "@finance/core/instrument-price-series";
 import {
@@ -18,11 +26,14 @@ import {
   FRENCH_SAVINGS_2026,
   yearlyInterest,
 } from "@finance/core/savings-accounts";
+import { WEALTH_PARTS, type WealthPart } from "@finance/core/wealth-history";
 
 import { AddAccountSheet } from "@/components/accounts/AddAccountSheet";
 import { InvestmentPositionSheet } from "@/components/InvestmentPositionSheet";
 import { OwnerSwitch } from "@/components/OwnerSwitch";
+import { FADE_IN } from "@/components/motion/fade";
 import { usePlanMoney } from "@/components/plan/format";
+import { Curve } from "@/components/pages/Curve";
 import { PageFace, PageTitle } from "@/components/pages/PageFace";
 import type { PageProps } from "@/components/pages/Pager";
 import {
@@ -33,12 +44,15 @@ import {
   PageRow,
   ShareBar,
 } from "@/components/pages/parts";
+import { PartCurve } from "@/components/pages/PartCurve";
 import { PileCard } from "@/components/pages/PileCard";
 import { SwipeRow } from "@/components/pages/SwipeRow";
+import { useWealthHistory } from "@/components/pages/useWealthHistory";
 import { ScreenError } from "@/components/ScreenError";
 import { ConfirmSheet } from "@/components/ui/ConfirmSheet";
 import { useFlag } from "@/hooks/useFlag";
 import { useRefreshable } from "@/hooks/useRefreshable";
+import { MASK } from "@/lib/blur-text";
 import { removeInvestmentPosition } from "@/lib/mutations";
 import { getPlacementsData, keptAccounts } from "@/lib/placements-data";
 import { getJointPropertiesFor, getProperties } from "@/lib/properties";
@@ -51,9 +65,12 @@ import { usePages } from "@/providers/PagesProvider";
 import { usePrivacy } from "@/providers/PrivacyProvider";
 import { useToast } from "@/providers/ToastProvider";
 import { PHONE_PALETTE } from "@finance/core/phone-palettes";
-import { PAGE } from "@/theme/pages";
+import { PAGE, pilePlaces } from "@/theme/pages";
 
-type CardId = "savings" | "property" | "investments";
+type CardId = WealthPart;
+
+/** The row that offers what is not there yet, and the room under it. */
+const OFFERS_HEIGHT = 56;
 
 /**
  * « Patrimoine »: everything owned less what is owed, over a pile of three
@@ -72,6 +89,7 @@ export function WealthPage({ width, height, top, active, onCover }: PageProps) {
   const { hidden } = usePrivacy();
   const { toast } = useToast();
   const colors = PHONE_PALETTE;
+  const reduce = useReducedMotion();
   const { user } = useAuth();
   const { ownerId, joint } = useOwner();
   const { onAccount } = usePages();
@@ -92,7 +110,11 @@ export function WealthPage({ width, height, top, active, onCover }: PageProps) {
         // The homes owned through the shared space, as this person's part.
         joint ? [] : getJointPropertiesFor(ownerId).catch(() => []),
       ]);
-      return { own: own.properties, shared };
+      return {
+        own: own.properties,
+        shared,
+        all: [...own.properties, ...shared],
+      };
     },
     [ownerId, joint, tracksProperty],
     { reads: ["properties", "templates"] },
@@ -134,6 +156,38 @@ export function WealthPage({ width, height, top, active, onCover }: PageProps) {
     (joint || data !== null || placements.error !== null) &&
     (!tracksProperty || homes.data !== null || homes.error !== null);
 
+  /* ----------------------------------------------------------- the past */
+
+  const past = useWealthHistory({
+    ownerId: ready && ownerId ? ownerId : null,
+    portfolio: data?.portfolio ?? null,
+    savings: data?.savings.accounts ?? null,
+    homes: homes.data?.all ?? null,
+  });
+  const [read, setRead] = useState<number | null>(null);
+  const then = read === null ? null : (past[read] ?? null);
+  const totals = useMemo(() => past.map((point) => point.total), [past]);
+  const layers = useMemo(
+    () =>
+      // From the bottom up, the way the cards lie under it.
+      [...WEALTH_PARTS].reverse().flatMap((part) =>
+        past.some((point) => point[part] !== null)
+          ? [
+              {
+                color: colors[part].ground,
+                values: past.map((point) => point[part]),
+              },
+            ]
+          : [],
+      ),
+    [past, colors],
+  );
+  /** A card's figure: today's, or the one of the month under the finger. */
+  const said = (part: WealthPart, now: number) => {
+    const amount = then ? then[part] : now;
+    return amount === null ? "—" : whole(amount);
+  };
+
   /* ----------------------------------------------------------- the pile */
 
   const savingsUp = useSharedValue(0);
@@ -149,7 +203,7 @@ export function WealthPage({ width, height, top, active, onCover }: PageProps) {
           {
             id: "savings" as const,
             progress: savingsUp,
-            amount: whole(kept?.savingsTotal ?? 0),
+            amount: said("savings", kept?.savingsTotal ?? 0),
           },
         ]
       : []),
@@ -158,7 +212,7 @@ export function WealthPage({ width, height, top, active, onCover }: PageProps) {
           {
             id: "property" as const,
             progress: propertyUp,
-            amount: whole(homesNet),
+            amount: said("property", homesNet),
           },
         ]
       : []),
@@ -167,21 +221,18 @@ export function WealthPage({ width, height, top, active, onCover }: PageProps) {
           {
             id: "investments" as const,
             progress: investmentsUp,
-            amount: whole(invested),
+            amount: said("investments", invested),
           },
         ]
       : []),
   ];
-  const first = Math.max(
-    top + PAGE.graphTop,
-    Math.min(
-      top + PAGE.graphTop + 24,
-      height - cards.length * PAGE.strip,
-    ),
+  // Under two cards or fewer, a way to add the rest stands over them.
+  const offers = ready && !joint && cards.length < 3;
+  const { pileTop, graph } = pilePlaces(height, top, cards.length);
+  const graphHeight = Math.max(
+    0,
+    graph - (offers && graph > 0 ? OFFERS_HEIGHT : 0),
   );
-  // Under two cards or fewer, a way to add the rest stands in the room left.
-  const pileTop =
-    cards.length === 3 ? first : Math.max(first, height - 440);
 
   const [open, setOpen] = useState<CardId | null>(null);
   const raised = useCallback((id: CardId, up: boolean) => {
@@ -237,11 +288,11 @@ export function WealthPage({ width, height, top, active, onCover }: PageProps) {
       {savings.map(({ account: kind, balance, rate }) => {
         const ceiling = FRENCH_SAVINGS_2026[kind.kind].ceiling;
         const name = t(ENVELOPE_SHORT_KEYS[kind.kind]);
-        const detail = [
-          t("accounts.ratePerYear", { rate: formatRate(rate, locale) }),
-          t("accounts.interestPerYear", {
-            amount: shown(yearlyInterest(balance.balance, kind)),
-          }),
+        const details = [
+          `${t("accounts.ratePerYear", { rate: formatRate(rate, locale) })} · ${t(
+            "accounts.interestPerYear",
+            { amount: shown(yearlyInterest(balance.balance, kind)) },
+          )}`,
           ceiling
             ? balance.balance >= ceiling
               ? t("accounts.ceilingReached")
@@ -250,9 +301,7 @@ export function WealthPage({ width, height, top, active, onCover }: PageProps) {
                   ceiling: whole(ceiling),
                 })
             : null,
-        ]
-          .filter(Boolean)
-          .join(" · ");
+        ].filter((line) => line !== null);
         return (
           <ShareBar
             key={kind.id}
@@ -260,8 +309,8 @@ export function WealthPage({ width, height, top, active, onCover }: PageProps) {
             share={ceiling ? Math.min(1, balance.balance / ceiling) : null}
             name={name}
             amount={format(balance.balance)}
-            detail={detail}
-            label={`${name}. ${detail}`}
+            details={details}
+            label={`${name}. ${details.join(". ")}`}
             onPress={to(`/investments?account=${kind.kind}`)}
           />
         );
@@ -290,7 +339,7 @@ export function WealthPage({ width, height, top, active, onCover }: PageProps) {
     <>
       {properties.map(({ property, own, position }) => {
         const { share } = ownership(position);
-        const detail = [
+        const details = [
           t("property.worthLine", {
             value: shown(position.value),
             owed: shown(position.owed),
@@ -302,9 +351,7 @@ export function WealthPage({ width, height, top, active, onCover }: PageProps) {
                   share: formatPercentLabel(share * 100, locale),
                 })
             : t("mix.yourPart"),
-        ]
-          .filter(Boolean)
-          .join(" · ");
+        ].filter((line) => line !== null);
         return (
           <ShareBar
             key={property.id}
@@ -312,8 +359,8 @@ export function WealthPage({ width, height, top, active, onCover }: PageProps) {
             share={hidden ? null : share}
             name={property.name}
             amount={whole(position.netValue)}
-            detail={detail}
-            label={`${property.name}. ${detail}`}
+            details={details}
+            label={`${property.name}. ${details.join(". ")}`}
             // A home of the space opens from « Commun », where it is kept.
             onPress={
               own ? to(`/property/${property.id}?from=pages`) : undefined
@@ -402,6 +449,29 @@ export function WealthPage({ width, height, top, active, onCover }: PageProps) {
     investments: investmentsBody,
   };
 
+  const line = !ready
+    ? ""
+    : then
+      ? t("mix.wealthOn", {
+          date:
+            read === past.length - 1
+              ? t("mix.today")
+              : capitalised(
+                  formatMonthLabel(
+                    Number(then.on.slice(0, 4)),
+                    Number(then.on.slice(5, 7)),
+                    locale,
+                  ),
+                ),
+        })
+      : account?.amount == null
+        ? t("mix.withoutAccount")
+        : t("mix.withAccount", { amount: shown(account.amount) });
+  const spoken = [
+    `${shown(then?.total ?? past.at(-1)?.total ?? 0)}. ${line}`,
+    ...cards.map((card) => `${t(`mix.${card.id}`)} ${hidden ? MASK : card.amount}`),
+  ].join(", ");
+
   const failed = placements.error && !data && !joint ? placements.error : null;
 
   return (
@@ -418,28 +488,30 @@ export function WealthPage({ width, height, top, active, onCover }: PageProps) {
           </>
         }
         value={ready ? worth.net : null}
+        reading={then?.total ?? null}
         format={whole}
-        line={
-          !ready
-            ? ""
-            : account?.amount == null
-              ? t("mix.withoutAccount")
-              : t("mix.withAccount", { amount: shown(account.amount) })
-        }
+        line={line}
       >
         {failed ? (
           <View style={{ paddingHorizontal: PAGE.gutter }}>
             <ScreenError message={failed} onRetry={placements.onRefresh} />
           </View>
-        ) : ready && !joint && cards.length < 3 ? (
-          cards.length === 0 ? (
-            <PageAction
-              label={t("mix.startWealth")}
-              onPress={() => setAdding(true)}
-            />
-          ) : (
+        ) : cards.length === 0 && offers ? (
+          <PageAction
+            label={t("mix.startWealth")}
+            onPress={() => setAdding(true)}
+          />
+        ) : ready ? (
+          <>
+            {offers ? (
             <View
-              style={{ paddingHorizontal: PAGE.gutter, flexDirection: "row", gap: 8 }}
+              style={{
+                height: OFFERS_HEIGHT,
+                paddingHorizontal: PAGE.gutter,
+                flexDirection: "row",
+                alignItems: "flex-start",
+                gap: 8,
+              }}
             >
               <PagePill
                 label={t("mix.startWealth")}
@@ -454,7 +526,27 @@ export function WealthPage({ width, height, top, active, onCover }: PageProps) {
                 />
               ) : null}
             </View>
-          )
+            ) : null}
+            {past.length > 1 && graphHeight > 0 ? (
+              <Animated.View entering={reduce ? undefined : FADE_IN}>
+                <Curve
+                  values={totals}
+                  layers={layers}
+                  known={past.length - 1}
+                  width={width}
+                  // On past the pile's top edge, so its first card's round
+                  // corners open onto the drawing.
+                  height={graphHeight + PAGE.radius}
+                  under={PAGE.radius}
+                  ink={colors.wealth.ink}
+                  active={read}
+                  onActive={setRead}
+                  label={t("mix.wealthCurve")}
+                  reading={spoken}
+                />
+              </Animated.View>
+            ) : null}
+          </>
         ) : null}
       </PageFace>
 
@@ -474,6 +566,16 @@ export function WealthPage({ width, height, top, active, onCover }: PageProps) {
           covered={open !== null && open !== card.id}
           onRaised={listen[card.id]}
         >
+          <PartCurve
+            part={card.id}
+            past={past}
+            read={read}
+            onRead={setRead}
+            surface={colors[card.id]}
+            width={width}
+            name={t("mix.partCurve", { name: t(`mix.${card.id}`) })}
+            reading={card.amount}
+          />
           {bodies[card.id]}
         </PileCard>
       ))}
