@@ -10,7 +10,7 @@ export const entraideCopyFr: EntraideCopy = {
   hero: {
     title: "Entraide",
     intro:
-      "Posez vos questions sur l'argent au quotidien, et répondez à celles des autres. Chaque réponse est l'avis de son auteur, jamais un conseil de Pluclair.",
+      "Une question d'argent, un doute sur votre mois ? Demandez ici, et répondez aux autres quand vous savez. Chaque réponse est l'avis de la personne qui l'écrit, jamais un conseil de Pluclair.",
     rules: "Les règles d'Entraide",
   },
   filters: {
@@ -62,6 +62,7 @@ export const entraideCopyFr: EntraideCopy = {
   },
   list: {
     back: "Retour",
+    heading: "Ce qu'on se demande",
     empty: "Pas encore de question. Posez la première.",
     emptyFiltered: "Rien ici pour l'instant.",
     more: "Voir plus",
@@ -77,7 +78,7 @@ export const entraideCopyFr: EntraideCopy = {
     answers: { one: "1 réponse", many: "{count} réponses" },
     noAnswers: "Pas encore de réponse. La vôtre peut être la première.",
     views:
-      "Chaque réponse est l'avis de son auteur, pas un conseil de Pluclair. Les réponses marquées « Pluclair » viennent de Pluclair lui-même.",
+      "Chaque réponse est l'avis de la personne qui l'écrit, pas un conseil de Pluclair. Les réponses marquées « Pluclair » viennent de Pluclair lui-même.",
     replyLabel: "Votre réponse",
     replyPlaceholder: "Ce que vous savez, et d'où vous le savez.",
     reply: "Répondre",

@@ -5,9 +5,8 @@ import type { AboutCopy } from "./about-copy";
  *
  * Écrite à la première personne, par le propriétaire, avec les règles du
  * fichier anglais : seulement ce qui est vrai et vérifiable (les dates sont
- * celles du dépôt), et « gratuit » dit exactement, le prix des deux options
- * à côté du mot. Espaces insécables avant « : », « ? », « ! » et « € »,
- * comme sur le reste du site.
+ * celles du dépôt), et « gratuit » dit exactement, le prix de l’option à
+ * côté du mot.
  */
 export const aboutCopyFr: AboutCopy = {
   meta: {
@@ -17,91 +16,99 @@ export const aboutCopyFr: AboutCopy = {
   },
 
   hero: {
-    status: "Bêta ouverte · Android et web",
+    status: "Bêta ouverte, sur Android et sur le web",
     titleLines: ["Bonjour,", "je suis Charles."],
     intro:
-      "Engineering manager — produit et design — dans une start-up de macroéconomie à Paris. Et, à côté, je construis Pluclair.",
-    name: "Charles Collignon",
+      "Je suis engineering manager, quelque part entre le produit et le design, dans une start-up de macroéconomie à Paris. Et à côté, je construis Pluclair.",
     portraitAlt:
       "Charles Collignon sourit, une canette à la main, devant une supérette",
-    place: "Paris, 2026",
   },
 
-  why: "Je n’ai pas construit Pluclair pour gagner de l’argent. Je l’ai construit pour savoir où va le mien.",
+  why: "Je n’ai pas fait Pluclair pour gagner de l’argent. Je l’ai fait pour savoir où passe le mien.",
 
   letter: {
     heading: "Pourquoi Pluclair",
     paragraphs: [
-      "Je voulais voir au même endroit ce qui rentre, ce qui sort, ce que je mets de côté et ce que je place — et vérifier chaque mois que les chiffres collent avec ma banque. Alors je l’ai construit.",
-      "Je m’en sers tous les jours, pour mes propres comptes. C’est la meilleure façon que je connaisse de savoir si quelque chose marche.",
-      "Pluclair n’a rien à vous vendre : pas de pub, pas de produit glissé sous vos yeux, et vos données ne sont revendues à personne. S’il vous aide à y voir plus clair, il a fait son travail.",
+      "Je voulais voir au même endroit ce qui rentre, ce qui sort, ce que je mets de côté et ce que je place. Et pouvoir vérifier, chaque mois, que tout ça colle avec ma banque. Alors je l’ai construit.",
+      "Je m’en sers tous les jours, avec mes propres comptes. C’est encore la meilleure façon que je connaisse de savoir ce qui marche, et ce qui agace.",
+      "Pluclair n’a rien à vous vendre. Pas de pub, pas de produit glissé sous vos yeux, et vos données ne sont revendues à personne. S’il vous aide à y voir plus clair, il a fait son travail.",
     ],
     signature: "Charles",
   },
 
   hats: {
-    heading: "Trois métiers dans une seule app",
+    heading: "Trois métiers, une app",
     intro:
-      "Le jour, je fais travailler ensemble des ingénieurs, du produit et du design. Sur Pluclair, je tiens les trois.",
+      "La journée, je fais travailler ensemble des ingénieurs, du produit et du design. Sur Pluclair, les trois, c’est moi.",
     items: [
       {
         title: "Ingénierie",
-        body: "Un site, une app mobile et une seule base de code partagée entre les deux, pour que les chiffres soient les mêmes partout.",
+        body: "Un site, une app mobile, et un seul endroit où se font les calculs. Le chiffre que vous lisez sur le téléphone est le même sur l’ordinateur.",
       },
       {
         title: "Produit",
-        body: "Surtout, décider ce qui n’y entre pas : pas de score, pas de pub, rien à acheter. Ce qui reste doit mériter sa place chaque semaine.",
+        body: "Surtout, décider de ce qui n’y entre pas. Pas de score, pas de pub, rien à acheter. Et ce qui reste doit servir, sinon je l’enlève.",
       },
       {
         title: "Design",
-        body: "Un fond sombre et une seule couleur vive : celle du chiffre qui compte. Tout le reste se tait.",
+        body: "Une couleur par page, un seul grand chiffre, et rien qui clignote pour attirer votre œil.",
       },
     ],
   },
 
   run: {
-    heading: "Quatre mois, de la première ligne à la bêta",
-    note: "Près de 900 modifications du code depuis juin, toutes lisibles sur GitHub.",
+    heading: "Tout a commencé un 15 juin",
+    note: "Plus de 1 200 modifications du code depuis, et vous pouvez toutes les lire sur GitHub.",
     items: [
       {
-        date: "15 juin 2026",
+        date: "15 juin",
         title: "La première ligne de code",
-        body: "Un tableau de bord, des catégories, et les opérations qui reviennent chaque mois.",
+        body: "Un tableau de bord, quelques catégories, et les opérations qui reviennent chaque mois.",
       },
       {
-        date: "23 juillet 2026",
+        date: "23 juillet",
         title: "L’app mobile",
-        body: "Le même compte dans la poche, avec les mêmes chiffres.",
+        body: "Le même compte, dans la poche.",
       },
       {
-        date: "11 août 2026",
-        title: "Il s’appelle Pluclair",
-        body: "Votre argent, plus clair chaque mois.",
+        date: "11 août",
+        title: "Il a enfin un nom",
+        body: "Pluclair, parce que l’idée était d’y voir plus clair.",
       },
       {
-        date: "2 septembre 2026",
-        title: "La banque, en lecture seule",
-        body: "Un mois se clôt contre le solde de la banque, et ce qui a filé apparaît.",
+        date: "2 septembre",
+        title: "Le bilan du mois",
+        body: "Le mois se compare au solde de la banque, et ce qui a filé apparaît.",
       },
       {
-        date: "2 octobre 2026",
+        date: "2 octobre",
         title: "L’immobilier",
-        body: "Une maison, ses prêts, et la part qui est déjà à vous.",
+        body: "Un logement, ses prêts, et la part qui est déjà à vous.",
       },
       {
-        date: "9 octobre 2026",
+        date: "9 octobre",
         title: "À deux",
         body: "Un espace commun pour le compte joint, et chacun garde le sien.",
       },
       {
-        date: "10 octobre 2026",
-        title: "Questions, une vraie conversation",
-        body: "Demandez « où part mon argent ? » et creusez à la suite.",
+        date: "10 octobre",
+        title: "Questions",
+        body: "On demande où part l’argent, et on creuse à partir de là.",
+      },
+      {
+        date: "13 octobre",
+        title: "Les relevés de votre banque",
+        body: "Un PDF, un fichier, même une capture d’écran, et le mois se remplit.",
+      },
+      {
+        date: "28 décembre",
+        title: "Trois pages",
+        body: "Mois, Patrimoine et Demain. Tout Pluclair, redessiné pour y tenir.",
       },
       {
         date: "Aujourd’hui",
-        title: "Bêta ouverte",
-        body: "Ouverte à tous, gratuite, et toujours en chantier.",
+        title: "Et ça continue",
+        body: "Pluclair est ouvert à tout le monde, gratuit, et toujours en chantier.",
       },
     ],
   },
@@ -109,50 +116,32 @@ export const aboutCopyFr: AboutCopy = {
   bill: {
     heading: "L’addition",
     intro:
-      "Pluclair est gratuit. Une seule option se paie à part, directement à son service — jamais à moi.",
-    optional: "Facultatif",
+      "Pluclair est gratuit. La seule chose qui se paie à part, c’est une IA de votre choix, si vous en voulez une. Et ça ne passe jamais par moi.",
     rows: [
       {
         label: "Pluclair",
-        detail: "Le site, l’app, toutes les fonctions",
+        detail: "Le site, l’app, tout ce qu’ils savent faire",
         amount: "0 €",
-        optional: false,
       },
       {
-        label: "L’IA de votre choix",
-        detail: "Votre compte OpenRouter · Mistral, ChatGPT ou Claude",
+        label: "Une IA, si vous en voulez une",
+        detail:
+          "Sur votre propre compte OpenRouter, avec Mistral, ChatGPT ou Claude",
         amount: "quelques centimes la question",
-        optional: true,
       },
     ],
     totalLabel: "Ce que Pluclair encaisse",
     footnote:
-      "Aucune commission sur ces deux services : Pluclair ne voit ni ne manipule jamais ces paiements.",
+      "Aucune commission : ces centimes vont à OpenRouter, et Pluclair n’en voit pas la couleur.",
   },
 
   beta: {
-    heading: "Essayez la bêta",
-    body: "Une bêta ouverte : tout marche et je m’en sers chaque jour, mais des choses bougent encore. Si quelque chose cloche, écrivez-moi — c’est moi qui lis.",
-    download: "Télécharger pour Android",
-    downloadMeta: "Fichier APK · gratuit · sans store",
+    heading: "À vous d’essayer",
+    body: "C’est une bêta : tout marche, je m’en sers chaque jour, et des choses bougent encore. Si quelque chose cloche, écrivez-moi. C’est moi qui lis.",
+    download: "Télécharger pour Android ou iPhone",
     web: "Commencer sur le web",
     openApp: "Ouvrir Pluclair",
-    notYet:
-      "L’app Android arrive ici très bientôt. En attendant, Pluclair s’utilise dans le navigateur de votre téléphone.",
-    stepsHeading: "Installer sur Android",
-    steps: [
-      "Ouvrez cette page sur votre téléphone et téléchargez le fichier. C’est lui, l’application.",
-      "Android demande si votre navigateur a le droit d’installer des applications. Dites oui, il ne le redemandera pas.",
-      "Un avertissement parle d’une application inconnue ? C’est normal hors du Play Store : choisissez « Installer quand même », et c’est fini.",
-    ],
-    iphone:
-      "Sur iPhone, pas encore d’app : Pluclair se met sur l’écran d’accueil depuis Safari, avec le même compte.",
-    iphoneHow: "Comment faire",
-  },
-
-  elsewhere: {
-    heading: "Me trouver",
-    source: { title: "Le code", detail: "Lisible par tous, sur GitHub" },
-    write: { title: "M’écrire" },
+    write: "M’écrire",
+    source: "Lire le code sur GitHub",
   },
 };

@@ -1,10 +1,9 @@
-import { SealCheck } from "@phosphor-icons/react/dist/ssr";
 import { cn } from "@/lib/utils";
 
 /**
  * Who wrote it and when: a pseudonym, the « Pluclair » mark on the owner's
- * answers (ink, not gold: a name is not a moment), and the day in words.
- * Nothing when the account is gone — « Message supprimé » says enough.
+ * answers, and the day in words. Nothing but the day when the account is
+ * gone: « Message supprimé » says enough.
  */
 export function AuthorLine({
   handle,
@@ -24,23 +23,21 @@ export function AuthorLine({
   return (
     <p
       className={cn(
-        "flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-marketing-faint",
+        "flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[1.0625rem] text-muted-foreground",
         className,
       )}
     >
       {handle ? (
-        <span className="font-medium text-marketing-muted">{handle}</span>
+        <span className="font-semibold text-foreground">{handle}</span>
       ) : null}
       {isPluclair ? (
-        <span className="inline-flex items-center gap-1 rounded-full border border-white/15 bg-white/[0.06] px-2 py-0.5 text-xs text-marketing-ink">
-          <SealCheck size={12} weight="fill" aria-hidden />
+        <span className="rounded-full bg-primary px-2.5 py-0.5 text-[0.9375rem] font-semibold text-primary-foreground">
           {pluclairLabel}
         </span>
       ) : null}
-      {handle ? <span aria-hidden>·</span> : null}
       <span>
         {when}
-        {edited ? ` · ${edited}` : ""}
+        {edited ? `, ${edited}` : ""}
       </span>
     </p>
   );

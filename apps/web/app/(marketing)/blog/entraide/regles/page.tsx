@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { entraideRulesCopyFor } from "@/components/marketing/entraide-rules-copy";
-import { LegalArticle } from "@/components/marketing/LegalPage";
+import { LegalArticle, LegalLink } from "@/components/marketing/LegalPage";
 import {
   LEGAL_PATHS,
   legalCopyFor,
@@ -12,9 +11,7 @@ import {
   ENTRAIDE_RULES_DRAFT,
   entraideRulesVisible,
 } from "@/components/marketing/legal-status";
-import { marketingFocus } from "@/components/marketing/marketing-focus";
 import { getLocale } from "@/lib/locale";
-import { cn } from "@/lib/utils";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { document } = entraideRulesCopyFor(await getLocale());
@@ -32,11 +29,6 @@ export default async function EntraideRulesPage() {
   const locale = await getLocale();
   const copy = entraideRulesCopyFor(locale);
   const legal = legalCopyFor(locale);
-  const linkClass = cn(
-    "rounded-control underline decoration-white/30 underline-offset-4 transition-colors duration-hover hover:text-white",
-    marketingFocus,
-  );
-
   return (
     <LegalArticle
       page={copy.document}
@@ -46,12 +38,8 @@ export default async function EntraideRulesPage() {
     >
       {legalPagesVisible() ? (
         <>
-          <Link href={LEGAL_PATHS.terms} className={linkClass}>
-            {legal.nav.terms}
-          </Link>
-          <Link href={LEGAL_PATHS.privacy} className={linkClass}>
-            {legal.nav.privacy}
-          </Link>
+          <LegalLink href={LEGAL_PATHS.terms}>{legal.nav.terms}</LegalLink>
+          <LegalLink href={LEGAL_PATHS.privacy}>{legal.nav.privacy}</LegalLink>
         </>
       ) : null}
     </LegalArticle>

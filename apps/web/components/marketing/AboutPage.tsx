@@ -1,134 +1,71 @@
-/* Hallmark · genre: atmospheric · macrostructure: Letter (scroll-told) · theme: design.md (Pluclair) · enrichment: portrait in the bezel, orb until the photo · nav: kept · footer: kept */
-
-import { EnvelopeSimple, GithubLogo } from "@phosphor-icons/react/dist/ssr";
-import type { Locale } from "@finance/core/i18n/locale";
 import { feedbackEmail } from "@/lib/feedback-email";
 import { getLocale } from "@/lib/locale";
-import { ANDROID_DOWNLOAD_PATH, storeLinks } from "@/lib/store-links";
-import { aboutCopyFor, SOURCE_URL } from "@/components/marketing/about-copy";
+import { aboutCopyFor } from "@/components/marketing/about-copy";
 import { AboutHero } from "@/components/marketing/about/AboutHero";
 import { Bill } from "@/components/marketing/about/Bill";
 import { Hats } from "@/components/marketing/about/Hats";
 import { Run } from "@/components/marketing/about/Run";
 import { TryBeta } from "@/components/marketing/about/TryBeta";
+import { Band } from "@/components/marketing/kit/Band";
 import { LitPhrase } from "@/components/marketing/kit/LitPhrase";
-import { ElsewhereLink } from "@/components/marketing/ElsewhereLink";
 import { FadeUp, RiseWords } from "@/components/marketing/kit/reveal";
 
 /**
- * The owner's photo, in `public/` at 4:5 (1200 × 1500, metadata stripped:
- * the repository is public). Null puts the orb in the frame instead.
- */
-const PORTRAIT: string | null = "/about/charles.jpg";
-
-/**
- * Who makes Pluclair, told as a letter the page is scrolled through: a
- * greeting and a portrait, why it exists lit word by word, the letter
- * itself, the three trades lit one at a time, the run from the first line of
- * code to the beta drawn down the page, the bill rolling to 0, and the
- * beta to try. See the Motion section of DESIGN.md.
+ * Who makes Pluclair, told as a letter the page is scrolled through, a band
+ * to each part: a greeting and a portrait, why it exists lit word by word,
+ * the letter itself, the three trades lit one at a time, the run from the
+ * first line of code to today drawn down the page, the bill rolling to 0,
+ * and the beta to try. See « The Public Site » in DESIGN.md.
  */
 export async function AboutPage({ isLoggedIn }: { isLoggedIn: boolean }) {
-  return (
-    <AboutView
-      locale={await getLocale()}
-      isLoggedIn={isLoggedIn}
-      portrait={PORTRAIT}
-      apkHref={storeLinks().androidApk ? ANDROID_DOWNLOAD_PATH : null}
-      email={feedbackEmail()}
-    />
-  );
-}
-
-/** The page itself, from what the request decided. */
-function AboutView({
-  locale,
-  isLoggedIn,
-  portrait,
-  apkHref,
-  email,
-}: {
-  locale: Locale;
-  isLoggedIn: boolean;
-  portrait: string | null;
-  apkHref: string | null;
-  email: string | null;
-}) {
+  const locale = await getLocale();
   const copy = aboutCopyFor(locale);
 
   return (
-    <article className="relative isolate overflow-x-clip">
-      <AboutHero copy={copy.hero} portrait={portrait} />
+    <>
+      <AboutHero copy={copy.hero} />
 
-      <LitPhrase text={copy.why} />
+      <Band ground="sheet">
+        <div className="site-in py-6 wide:py-14">
+          <LitPhrase
+            as="p"
+            text={copy.why}
+            className="max-w-[80rem] text-[clamp(3rem,8vw,8rem)] leading-[0.96]"
+          />
+        </div>
+      </Band>
 
-      {/* ---------------------------------------------------------- letter */}
-      {/* A letter's measure: one narrow column, the prose a size up from
-          the rest of the site, signed. */}
-      <section className="relative px-6 py-24 md:py-32">
-        <div className="mx-auto max-w-[38rem]">
+      <Band ground="wealth">
+        <div className="site-in grid gap-x-16 gap-y-8 wide:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] wide:items-start">
           <RiseWords
             text={copy.letter.heading}
-            className="marketing-display text-display-sub"
+            className="site-big text-site-sub"
           />
-          <div className="mt-10 flex flex-col gap-6">
-            {copy.letter.paragraphs.map((paragraph, index) => (
-              <FadeUp key={paragraph} delay={index * 0.06}>
-                <p className="text-lg leading-relaxed text-marketing-muted md:text-xl">
-                  {paragraph}
-                </p>
-              </FadeUp>
-            ))}
+          <div className="max-w-[46.25rem]">
+            <div className="flex flex-col gap-7 text-xl leading-normal wide:pt-3 wide:text-[1.625rem] wide:leading-[1.45]">
+              {copy.letter.paragraphs.map((paragraph, index) => (
+                <FadeUp key={paragraph} delay={index * 0.06}>
+                  <p>{paragraph}</p>
+                </FadeUp>
+              ))}
+            </div>
+            <RiseWords
+              as="p"
+              text={copy.letter.signature}
+              className="site-big mt-10 text-site-sub"
+            />
           </div>
-          <FadeUp delay={0.1}>
-            <p className="marketing-display mt-12 text-display-sub">
-              {copy.letter.signature}
-            </p>
-          </FadeUp>
         </div>
-      </section>
+      </Band>
 
       <Hats copy={copy.hats} />
-
       <Run copy={copy.run} />
-
       <Bill copy={copy.bill} euroFirst={locale === "en"} />
-
-      <TryBeta copy={copy.beta} apkHref={apkHref} isLoggedIn={isLoggedIn} />
-
-      {/* ------------------------------------------------------- elsewhere */}
-      <section className="relative px-6 pb-28 md:pb-36">
-        <div className="mx-auto max-w-6xl">
-          <RiseWords
-            text={copy.elsewhere.heading}
-            className="marketing-display text-display-sub"
-          />
-          <ul className="mt-10 grid gap-4 sm:grid-cols-2">
-            <li>
-              <FadeUp>
-                <ElsewhereLink
-                  href={SOURCE_URL}
-                  title={copy.elsewhere.source.title}
-                  detail={copy.elsewhere.source.detail}
-                  icon={<GithubLogo size={22} aria-hidden />}
-                />
-              </FadeUp>
-            </li>
-            {email ? (
-              <li>
-                <FadeUp delay={0.08}>
-                  <ElsewhereLink
-                    href={`mailto:${email}`}
-                    title={copy.elsewhere.write.title}
-                    detail={email}
-                    icon={<EnvelopeSimple size={22} aria-hidden />}
-                  />
-                </FadeUp>
-              </li>
-            ) : null}
-          </ul>
-        </div>
-      </section>
-    </article>
+      <TryBeta
+        copy={copy.beta}
+        isLoggedIn={isLoggedIn}
+        email={feedbackEmail()}
+      />
+    </>
   );
 }

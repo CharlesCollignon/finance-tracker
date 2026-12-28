@@ -3,6 +3,7 @@
 import { useRef } from "react";
 import { m, useReducedMotion, useScroll, useTransform } from "motion/react";
 import type { AboutCopy } from "@/components/marketing/about-copy";
+import { Band } from "@/components/marketing/kit/Band";
 import { FadeUp, RiseWords } from "@/components/marketing/kit/reveal";
 
 /**
@@ -15,26 +16,21 @@ import { FadeUp, RiseWords } from "@/components/marketing/kit/reveal";
  */
 export function Hats({ copy }: { copy: AboutCopy["hats"] }) {
   return (
-    <section className="relative px-6 py-24 md:py-36">
-      <div className="mx-auto grid max-w-6xl gap-10 md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] md:gap-16">
-        <div className="md:sticky md:top-32 md:self-start">
-          <RiseWords
-            text={copy.heading}
-            className="marketing-display text-display-section"
-          />
+    <Band ground="ahead">
+      <div className="site-in grid gap-x-16 gap-y-10 wide:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+        <div className="wide:sticky wide:top-32 wide:self-start">
+          <RiseWords text={copy.heading} className="site-big text-site-sub" />
           <FadeUp delay={0.1}>
-            <p className="mt-6 max-w-sm text-base leading-relaxed text-marketing-muted">
-              {copy.intro}
-            </p>
+            <p className="site-lead mt-6 max-w-[28rem]">{copy.intro}</p>
           </FadeUp>
         </div>
-        <ul>
+        <ul className="flex flex-col gap-14 wide:gap-0">
           {copy.items.map((item) => (
             <Hat key={item.title} item={item} />
           ))}
         </ul>
       </div>
-    </section>
+    </Band>
   );
 }
 
@@ -48,24 +44,14 @@ function Hat({ item }: { item: { title: string; body: string } }) {
   const opacity = useTransform(
     scrollYProgress,
     [0.15, 0.42, 0.62, 0.9],
-    still ? [1, 1, 1, 1] : [0.14, 1, 1, 0.14],
-  );
-  const x = useTransform(
-    scrollYProgress,
-    [0.15, 0.42],
-    still ? [0, 0] : [-28, 0],
+    still ? [1, 1, 1, 1] : [0.16, 1, 1, 0.16],
   );
 
   return (
-    <li
-      ref={ref}
-      className="flex min-h-[44vh] flex-col justify-center border-t border-white/10 py-10 last:border-b md:min-h-[58vh]"
-    >
-      <m.div style={{ opacity, x }}>
-        <h3 className="marketing-display text-display-section">{item.title}</h3>
-        <p className="mt-5 max-w-md text-base leading-relaxed text-marketing-muted md:text-lg">
-          {item.body}
-        </p>
+    <li ref={ref} className="flex flex-col justify-center wide:min-h-[52vh]">
+      <m.div style={{ opacity }}>
+        <h3 className="site-big text-site-head">{item.title}</h3>
+        <p className="site-lead mt-5 max-w-[38rem]">{item.body}</p>
       </m.div>
     </li>
   );

@@ -59,6 +59,8 @@ export interface EntraideCopy {
   list: {
     /** The phone's way back from the list. */
     back: string;
+    /** Over the site's list. */
+    heading: string;
     empty: string;
     emptyFiltered: string;
     more: string;
@@ -171,7 +173,7 @@ export const entraideCopy: EntraideCopy = {
   hero: {
     title: "Entraide",
     intro:
-      "Ask your questions about money in everyday life, and answer other people's. Each answer is its author's view, never advice from Pluclair.",
+      "A question about money, something odd in your month? Ask here, and answer other people when you know. Each answer is the view of whoever wrote it, never advice from Pluclair.",
     rules: "Entraide's rules",
   },
   filters: {
@@ -222,6 +224,7 @@ export const entraideCopy: EntraideCopy = {
   },
   list: {
     back: "Back",
+    heading: "What people are asking",
     empty: "No question yet. Ask the first one.",
     emptyFiltered: "Nothing here for now.",
     more: "Show more",
@@ -237,7 +240,7 @@ export const entraideCopy: EntraideCopy = {
     answers: { one: "1 answer", many: "{count} answers" },
     noAnswers: "No answer yet. Yours could be the first.",
     views:
-      "Each answer is its author's view, not advice from Pluclair. Answers marked « Pluclair » come from Pluclair itself.",
+      "Each answer is the view of whoever wrote it, not advice from Pluclair. Answers marked « Pluclair » come from Pluclair itself.",
     replyLabel: "Your answer",
     replyPlaceholder: "What you know, and how you know it.",
     reply: "Answer",

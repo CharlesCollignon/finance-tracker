@@ -21,14 +21,14 @@ export function DecisionNotice({
   return (
     <div
       role="note"
-      className="flex items-start gap-3 rounded-2xl border border-white/10 bg-white/[0.04] px-4 py-3 text-sm leading-relaxed text-marketing-ink"
+      className="flex items-start gap-4 rounded-[22px] bg-secondary p-5 text-lg leading-snug"
     >
-      <EyeSlash size={18} aria-hidden className="mt-0.5 shrink-0" />
-      <div className="flex flex-col gap-1.5">
-        <p>{words.hidden}</p>
+      <EyeSlash size={26} weight="bold" aria-hidden className="shrink-0" />
+      <div className="flex flex-col gap-2">
+        <p className="font-semibold">{words.hidden}</p>
         {decision?.action === "hide" && rule ? (
           <>
-            <p className="text-marketing-muted">
+            <p>
               {decision.automatic
                 ? words.automatic.replace("{rule}", rule)
                 : words.moderator.replace("{rule}", rule)}{" "}
@@ -39,11 +39,9 @@ export function DecisionNotice({
                   : words.ownInitiative}
             </p>
             {decision.facts ? (
-              <p className="text-marketing-muted">
-                {words.facts.replace("{facts}", decision.facts)}
-              </p>
+              <p>{words.facts.replace("{facts}", decision.facts)}</p>
             ) : null}
-            <p className="text-marketing-faint">{words.challenge}</p>
+            <p className="text-muted-foreground">{words.challenge}</p>
           </>
         ) : null}
       </div>

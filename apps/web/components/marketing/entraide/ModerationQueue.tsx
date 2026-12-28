@@ -1,29 +1,35 @@
 "use client";
 
-import { useState } from "react";
-import { AnimatePresence, LazyMotion, m, MotionConfig } from "motion/react";
-import { EnvelopeSimple, Flag } from "@phosphor-icons/react";
+import { useId, useState } from "react";
 import {
   ENTRAIDE_RULES,
   threadHref,
   type EntraideRule,
 } from "@finance/core/entraide";
-import type { ModerationItem } from "@finance/data/entraide-moderation";
-import { moderate } from "@/lib/actions/entraide-moderation";
 import {
   entraideErrorText,
   type EntraideCopy,
 } from "@finance/core/entraide-copy";
-import { fieldClass } from "@/components/marketing/entraide/Composer";
+import type { ModerationItem } from "@finance/data/entraide-moderation";
+import { moderate } from "@/lib/actions/entraide-moderation";
+import {
+  CTA_BASE,
+  CTA_SIZES,
+  CTA_SOLID,
+} from "@/components/marketing/cta-classes";
 import { EntraideText } from "@/components/marketing/entraide/EntraideText";
+import {
+  Field,
+  fieldClass,
+  FormButtons,
+  Refusal,
+  Reveal,
+  RuleChoice,
+} from "@/components/marketing/entraide/form";
+import { Choice } from "@/components/marketing/feature/parts";
 import { marketingFocus } from "@/components/marketing/marketing-focus";
 import { countLabel } from "@/components/marketing/nouveautes-copy";
-import { FADE_HEIGHT } from "@/components/motion/fade";
 import { cn } from "@/lib/utils";
-
-/** Motion's layout engine, fetched after the page — see `lib/motion-features`. */
-const loadMotionFeatures = () =>
-  import("@/lib/motion-features").then((mod) => mod.default);
 
 type Measure = "hide" | "bar";
 
@@ -56,35 +62,31 @@ export function ModerationQueue({
     (item) => !decided.some((done) => done.item.target === item.target),
   );
   if (open.length + decided.length === 0) {
-    return <p className="text-marketing-muted">{copy.moderation.empty}</p>;
+    return <p className="site-lead">{copy.moderation.empty}</p>;
   }
   return (
-    <LazyMotion features={loadMotionFeatures} strict>
-      <MotionConfig reducedMotion="user">
-        <ul className="flex flex-col gap-4">
-          {decided.map(({ item, decision }) => (
-            <Item
-              key={item.target}
-              item={item}
-              copy={copy}
-              decided={decision}
-              onDecided={() => undefined}
-            />
-          ))}
-          {open.map((item) => (
-            <Item
-              key={item.target}
-              item={item}
-              copy={copy}
-              decided={null}
-              onDecided={(decision) =>
-                setDecided((current) => [...current, { item, decision }])
-              }
-            />
-          ))}
-        </ul>
-      </MotionConfig>
-    </LazyMotion>
+    <ul className="flex flex-col gap-1.5">
+      {decided.map(({ item, decision }) => (
+        <Item
+          key={item.target}
+          item={item}
+          copy={copy}
+          decided={decision}
+          onDecided={() => undefined}
+        />
+      ))}
+      {open.map((item) => (
+        <Item
+          key={item.target}
+          item={item}
+          copy={copy}
+          decided={null}
+          onDecided={(decision) =>
+            setDecided((current) => [...current, { item, decision }])
+          }
+        />
+      ))}
+    </ul>
   );
 }
 
@@ -107,35 +109,23 @@ function Item({
   const [facts, setFacts] = useState("");
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const factsId = useId();
   const href = threadHref(item.threadId, item.threadTitle);
+  const linkClass = cn(
+    "rounded-lg font-semibold underline underline-offset-4 hover:decoration-2",
+    marketingFocus,
+  );
 
   async function act(input: Decision) {
+    const authorId = item.author.id ?? "";
     setPending(true);
     setError(null);
-    const result = await moderate(
-      input.action === "keep"
-        ? { action: "keep", target: item.target }
-        : input.action === "unbar"
-          ? {
-              action: "unbar",
-              target: item.target,
-              authorId: item.author.id ?? "",
-            }
-          : input.action === "hide"
-            ? {
-                action: "hide",
-                target: item.target,
-                rule: input.rule,
-                facts: input.facts,
-              }
-            : {
-                action: "bar",
-                target: item.target,
-                authorId: item.author.id ?? "",
-                rule: input.rule,
-                facts: input.facts,
-              },
-    );
+    const result = await moderate({
+      target: item.target,
+      ...(input.action === "unbar" || input.action === "bar"
+        ? { ...input, authorId }
+        : input),
+    });
     setPending(false);
     if (!result.success) {
       setError(entraideErrorText(copy, result.error));
@@ -145,16 +135,160 @@ function Item({
     onDecided(input);
   }
 
-  // The reason, as an email the moderator sends from their own address.
+  return (
+    <li className="flex flex-col gap-6 rounded-[34px] bg-card p-5 wide:p-9">
+      <div>
+        <h2 className="site-big text-[2.5rem] leading-none">
+          {countLabel(words.reports, item.reports.length)}
+          {item.automaticallyHidden ? `, ${words.auto.toLowerCase()}` : ""}
+        </h2>
+        <p className="mt-3 text-lg text-muted-foreground">
+          {item.kind === "post" ? words.question : words.answer} {words.in}{" "}
+          <a
+            href={href}
+            target="_blank"
+            rel="noopener"
+            className={cn(linkClass, "text-foreground")}
+          >
+            {item.threadTitle || copy.list.gone}
+          </a>{" "}
+          {words.by}{" "}
+          <span className="font-semibold text-foreground">
+            {item.author.handle ?? "—"}
+          </span>
+          {item.author.barred ? ` (${words.barred})` : ""}
+          {item.author.email ? (
+            <>
+              {", "}
+              <a href={`mailto:${item.author.email}`} className={linkClass}>
+                {item.author.email}
+              </a>
+            </>
+          ) : null}
+        </p>
+      </div>
+
+      <div className="rounded-[22px] bg-secondary px-5 py-4">
+        {item.title ? (
+          <p className="mb-3 text-xl font-semibold leading-tight">
+            {item.title}
+          </p>
+        ) : null}
+        <EntraideText markdown={item.body || " "} />
+      </div>
+
+      <ul className="flex flex-col gap-1.5 text-lg">
+        {item.reports.map((report) => (
+          <li key={report.id}>
+            <span className="font-semibold">{copy.rules[report.reason]}</span>
+            {report.note ? `\u00a0: ${report.note}` : ""}
+          </li>
+        ))}
+      </ul>
+
+      {decided ? (
+        <Decided item={item} decision={decided} href={href} copy={copy} />
+      ) : (
+        <div>
+          <div className="flex flex-wrap items-center gap-2">
+            <Choice
+              active={false}
+              onClick={() => void act({ action: "keep" })}
+              disabled={pending}
+            >
+              {words.keep}
+            </Choice>
+            <Choice
+              onClick={() => setMeasure(measure === "hide" ? null : "hide")}
+              active={measure === "hide"}
+              disabled={pending || item.status === "deleted"}
+            >
+              {words.hide}
+            </Choice>
+            {item.author.id && !item.author.barred ? (
+              <Choice
+                onClick={() => setMeasure(measure === "bar" ? null : "bar")}
+                active={measure === "bar"}
+                disabled={pending}
+              >
+                {words.bar}
+              </Choice>
+            ) : null}
+            {item.author.id && item.author.barred ? (
+              <Choice
+                active={false}
+                onClick={() => void act({ action: "unbar" })}
+                disabled={pending}
+              >
+                {words.unbar}
+              </Choice>
+            ) : null}
+          </div>
+          <Reveal show={measure !== null}>
+            <form
+              className="flex flex-col gap-6 pt-7"
+              onSubmit={(event) => {
+                event.preventDefault();
+                void act({ action: measure ?? "hide", rule, facts });
+              }}
+            >
+              <RuleChoice
+                label={words.rule}
+                rules={ENTRAIDE_RULES}
+                value={rule}
+                onChange={setRule}
+                copy={copy}
+              />
+              <Field id={factsId} label={words.facts}>
+                <textarea
+                  id={factsId}
+                  value={facts}
+                  onChange={(event) => setFacts(event.target.value)}
+                  rows={3}
+                  maxLength={2000}
+                  placeholder={words.factsPlaceholder}
+                  className={cn(fieldClass, "resize-y leading-normal")}
+                />
+              </Field>
+              <FormButtons
+                submit={words.confirm}
+                pending={pending}
+                ready={facts.trim().length > 0}
+                cancel={words.cancel}
+                onCancel={() => setMeasure(null)}
+              />
+            </form>
+          </Reveal>
+          <div className="mt-3">
+            <Refusal>{error}</Refusal>
+          </div>
+        </div>
+      )}
+    </li>
+  );
+}
+
+/** What was decided, and its reason as an email the moderator sends. */
+function Decided({
+  item,
+  decision,
+  href,
+  copy,
+}: {
+  item: ModerationItem;
+  decision: Decision;
+  href: string;
+  copy: EntraideCopy;
+}) {
+  const words = copy.moderation;
   const mail =
-    decided &&
-    (decided.action === "hide" || decided.action === "bar") &&
+    (decision.action === "hide" || decision.action === "bar") &&
     item.author.email
       ? `mailto:${item.author.email}?subject=${encodeURIComponent(
           words.mailSubject,
         )}&body=${encodeURIComponent(
           [
-            decided.action === "hide"
+            decision.action === "hide"
               ? words.mailHidden.replace(
                   "{where}",
                   `«\u00a0${item.threadTitle}\u00a0» (${
@@ -162,8 +296,8 @@ function Item({
                   }${href})`,
                 )
               : words.mailBarred,
-            words.mailRule.replace("{rule}", copy.rules[decided.rule]),
-            words.mailFacts.replace("{facts}", decided.facts),
+            words.mailRule.replace("{rule}", copy.rules[decision.rule]),
+            words.mailFacts.replace("{facts}", decision.facts),
             words.mailHow.replace(
               "{how}",
               item.reports.length > 0 ? words.mailReport : words.mailOwn,
@@ -175,219 +309,14 @@ function Item({
           ].join("\n"),
         )}`
       : null;
-
   return (
-    <li className="glass-flat flex flex-col gap-4 rounded-[1.5rem] p-5 md:p-6">
-      <p className="flex flex-wrap items-center gap-2 text-[11px] font-medium uppercase tracking-[0.16em] text-marketing-faint">
-        <span>{item.kind === "post" ? words.question : words.answer}</span>
-        <span aria-hidden>·</span>
-        <span className="inline-flex items-center gap-1">
-          <Flag size={12} aria-hidden />
-          {countLabel(words.reports, item.reports.length)}
-        </span>
-        {item.automaticallyHidden ? (
-          <span className="rounded-full border border-white/15 px-2 py-0.5 normal-case tracking-normal text-marketing-ink">
-            {words.auto}
-          </span>
-        ) : null}
-      </p>
-
-      <p className="text-sm text-marketing-muted">
-        {words.in}{" "}
-        <a
-          href={href}
-          target="_blank"
-          rel="noopener"
-          className={cn(
-            "rounded-control text-marketing-ink underline decoration-white/30 underline-offset-4",
-            marketingFocus,
-          )}
-        >
-          {item.threadTitle || copy.list.gone}
-        </a>{" "}
-        {words.by}{" "}
-        <span className="text-marketing-ink">{item.author.handle ?? "—"}</span>
-        {item.author.email ? (
-          <>
-            {" "}
-            ·{" "}
-            <a
-              href={`mailto:${item.author.email}`}
-              className="underline decoration-white/20 underline-offset-2"
-            >
-              {item.author.email}
-            </a>
-          </>
-        ) : null}
-        {item.author.barred ? ` · ${words.barred}` : ""}
-      </p>
-
-      <div className="rounded-2xl border border-white/10 bg-white/[0.02] px-4 py-3">
-        {item.title ? (
-          <p className="mb-2 font-head text-marketing-ink">{item.title}</p>
-        ) : null}
-        <EntraideText markdown={item.body || " "} />
-      </div>
-
-      <ul className="flex flex-col gap-1.5 text-sm">
-        {item.reports.map((report) => (
-          <li key={report.id} className="text-marketing-muted">
-            <span className="text-marketing-ink">
-              {copy.rules[report.reason]}
-            </span>
-            {report.note ? ` — ${report.note}` : ""}
-          </li>
-        ))}
-      </ul>
-
-      {decided ? (
-        <div className="flex flex-wrap items-center gap-3 text-sm text-marketing-ink">
-          <span>{words.done}</span>
-          {mail ? (
-            <a
-              href={mail}
-              className={cn(
-                "inline-flex min-h-11 items-center gap-2 rounded-full border border-white/15 px-4",
-                marketingFocus,
-              )}
-            >
-              <EnvelopeSimple size={16} aria-hidden />
-              {words.mail}
-            </a>
-          ) : null}
-        </div>
-      ) : (
-        <>
-          <div className="flex flex-wrap items-center gap-2">
-            <Choice
-              label={words.keep}
-              onClick={() => void act({ action: "keep" })}
-              disabled={pending}
-            />
-            <Choice
-              label={words.hide}
-              onClick={() => setMeasure(measure === "hide" ? null : "hide")}
-              pressed={measure === "hide"}
-              disabled={pending || item.status === "deleted"}
-            />
-            {item.author.id && !item.author.barred ? (
-              <Choice
-                label={words.bar}
-                onClick={() => setMeasure(measure === "bar" ? null : "bar")}
-                pressed={measure === "bar"}
-                disabled={pending}
-              />
-            ) : null}
-            {item.author.id && item.author.barred ? (
-              <Choice
-                label={words.unbar}
-                onClick={() => void act({ action: "unbar" })}
-                disabled={pending}
-              />
-            ) : null}
-          </div>
-          <AnimatePresence initial={false}>
-            {measure ? (
-              <m.form
-                key={measure}
-                className="flex flex-col gap-3 overflow-hidden"
-                {...FADE_HEIGHT}
-                onSubmit={(event) => {
-                  event.preventDefault();
-                  void act(
-                    measure === "hide"
-                      ? { action: "hide", rule, facts }
-                      : { action: "bar", rule, facts },
-                  );
-                }}
-              >
-                <label className="flex flex-col gap-1.5 pt-1">
-                  <span className="text-sm text-marketing-ink">
-                    {words.rule}
-                  </span>
-                  <select
-                    value={rule}
-                    onChange={(event) =>
-                      setRule(event.target.value as EntraideRule)
-                    }
-                    className={cn(fieldClass, "md:max-w-sm")}
-                  >
-                    {ENTRAIDE_RULES.map((key) => (
-                      <option key={key} value={key}>
-                        {copy.rules[key]}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-                <label className="flex flex-col gap-1.5">
-                  <span className="text-sm text-marketing-ink">
-                    {words.facts}
-                  </span>
-                  <textarea
-                    value={facts}
-                    onChange={(event) => setFacts(event.target.value)}
-                    rows={3}
-                    maxLength={2000}
-                    placeholder={words.factsPlaceholder}
-                    className={cn(fieldClass, "resize-y")}
-                  />
-                </label>
-                <div className="flex justify-end gap-2">
-                  <Choice
-                    label={words.cancel}
-                    onClick={() => setMeasure(null)}
-                  />
-                  <button
-                    type="submit"
-                    disabled={pending || facts.trim().length === 0}
-                    className={cn(
-                      "min-h-11 rounded-full bg-primary px-5 text-sm font-medium text-primary-foreground transition-opacity duration-hover disabled:opacity-40",
-                      marketingFocus,
-                    )}
-                  >
-                    {words.confirm}
-                  </button>
-                </div>
-              </m.form>
-            ) : null}
-          </AnimatePresence>
-          {error ? (
-            <p role="alert" className="text-sm text-marketing-ink">
-              {error}
-            </p>
-          ) : null}
-        </>
-      )}
-    </li>
-  );
-}
-
-function Choice({
-  label,
-  onClick,
-  pressed,
-  disabled = false,
-}: {
-  label: string;
-  onClick: () => void;
-  pressed?: boolean;
-  disabled?: boolean;
-}) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      aria-pressed={pressed}
-      disabled={disabled}
-      className={cn(
-        "min-h-11 rounded-full border px-4 text-sm transition-colors duration-hover disabled:opacity-40",
-        marketingFocus,
-        pressed
-          ? "border-white/25 bg-white/[0.1] text-marketing-ink"
-          : "border-white/10 text-marketing-muted hover:text-white",
-      )}
-    >
-      {label}
-    </button>
+    <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
+      <p className="text-lg font-semibold">{words.done}</p>
+      {mail ? (
+        <a href={mail} className={cn(CTA_BASE, CTA_SIZES.lg, CTA_SOLID)}>
+          {words.mail}
+        </a>
+      ) : null}
+    </div>
   );
 }

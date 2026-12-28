@@ -6,7 +6,6 @@ export const DOWNLOAD_HREF = "/telecharger";
 
 /** Its iPhone section, for a link from elsewhere on the site. */
 export const IPHONE_SECTION_ID = "iphone";
-export const IPHONE_HREF = `${DOWNLOAD_HREF}#${IPHONE_SECTION_ID}`;
 
 export interface DownloadCopy {
   meta: { title: string; description: string };
