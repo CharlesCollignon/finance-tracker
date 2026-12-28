@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { Pressable, Text as RNText } from "react-native";
+import { Pressable, Text as RNText, useWindowDimensions } from "react-native";
 import Animated, {
   useAnimatedStyle,
   useSharedValue,
@@ -13,7 +13,7 @@ import { DURATION } from "@finance/core/motion";
 import type { CategoryType } from "@finance/core/types/database";
 
 import { useLocale, useT } from "@/providers/LocaleProvider";
-import { FIGURE_FACE, TRIM } from "@/theme/tokens";
+import { figureSize, figureStyle, PAGE } from "@/theme/pages";
 
 import { KIND_INK, withAlpha } from "./kind-ink";
 
@@ -86,6 +86,14 @@ export function AmountFigure({
     transform: [{ translateX: shift.get() }, { scale: scale.get() }],
   }));
 
+  // The small parts are counted full size, which is the room left either side.
+  const { width } = useWindowDimensions();
+  const size = figureSize(
+    `${display.integer}${display.fraction}${symbol}`,
+    width - PAGE.gutter * 2,
+    76,
+  );
+
   const spoken = display.empty
     ? t("entry.amountEmpty")
     : t("entry.amountLabel", {
@@ -102,21 +110,13 @@ export function AmountFigure({
       <Animated.View style={motion}>
         <RNText
           numberOfLines={1}
-          adjustsFontSizeToFit
-          minimumFontScale={0.5}
-          style={{
-            ...TRIM,
-            fontFamily: FIGURE_FACE,
-            fontSize: 76,
-            letterSpacing: -1.5,
-            color,
-            fontVariant: ["tabular-nums"],
-          }}
+          maxFontSizeMultiplier={1}
+          style={[figureStyle(size), { color }]}
         >
-          <RNText style={{ fontSize: 44 }}>{amountSign(kind)}</RNText>
+          <RNText style={{ fontSize: size * 0.58 }}>{amountSign(kind)}</RNText>
           {display.integer}
-          <RNText style={{ fontSize: 38 }}>{display.fraction}</RNText>
-          <RNText style={{ fontSize: 38 }}>{` ${symbol}`}</RNText>
+          <RNText style={{ fontSize: size * 0.5 }}>{display.fraction}</RNText>
+          <RNText style={{ fontSize: size * 0.5 }}>{` ${symbol}`}</RNText>
         </RNText>
       </Animated.View>
     </Pressable>

@@ -12,13 +12,14 @@ import { Ionicons } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { PrivateAmount } from "@/components/PrivateAmount";
+import { Button } from "@/components/ui/Button";
 import { KeyboardRoom } from "@/components/ui/KeyboardRoom";
 import { Press } from "@/components/ui/Press";
 import { RemoveLine } from "@/components/ui/RemoveLine";
 import { Text } from "@/components/ui/Text";
 import { cn } from "@/lib/cn";
 import { figureSize, figureStyle, PAGE } from "@/theme/pages";
-import { FIGURE_FACE, ICON, TRIM } from "@/theme/tokens";
+import { ICON } from "@/theme/tokens";
 import { useThemeColors } from "@/theme/useThemeColors";
 
 import { withAlpha } from "../add/kind-ink";
@@ -168,7 +169,7 @@ export function SheetHead({
       </View>
       <View
         className={cn(
-          "min-h-[60px] flex-row items-center justify-between gap-3 pr-6 pt-1.5",
+          "min-h-[62px] flex-row items-center justify-between gap-3 pb-2 pr-6 pt-3",
           onBack ? "pl-3" : "pl-6",
         )}
       >
@@ -239,6 +240,12 @@ export function FigureInput({
   const input = useRef<TextInput>(null);
   const empty = value.trim() === "";
   const color = empty ? withAlpha(ink, 0.45) : ink;
+  const { width } = useWindowDimensions();
+  const size = figureSize(
+    `${sign}${empty ? "0" : value}${symbol}`,
+    width - PAGE.gutter * 2,
+    68,
+  );
 
   return (
     <View className="items-center pb-1 pt-4">
@@ -249,20 +256,14 @@ export function FigureInput({
       >
         <RNText
           numberOfLines={1}
-          adjustsFontSizeToFit
-          minimumFontScale={0.5}
-          style={{
-            ...TRIM,
-            fontFamily: FIGURE_FACE,
-            fontSize: 68,
-            letterSpacing: -1.3,
-            color,
-            fontVariant: ["tabular-nums"],
-          }}
+          maxFontSizeMultiplier={1}
+          style={[figureStyle(size), { color }]}
         >
-          {sign ? <RNText style={{ fontSize: 38 }}>{sign}</RNText> : null}
+          {sign ? (
+            <RNText style={{ fontSize: size * 0.56 }}>{sign}</RNText>
+          ) : null}
           {empty ? "0" : value}
-          <RNText style={{ fontSize: 34 }}>{` ${symbol}`}</RNText>
+          <RNText style={{ fontSize: size * 0.5 }}>{` ${symbol}`}</RNText>
         </RNText>
         <View
           style={{
@@ -341,7 +342,7 @@ export function FigureValue({
   );
 }
 
-/** A field with its name above it, and a hint under the name when it needs one. */
+/** A field: its name above it and, when it needs one, a word under it. */
 export function Field({
   label,
   hint,
@@ -355,17 +356,9 @@ export function Field({
 }) {
   return (
     <View className={cn("gap-2", className)}>
-      <View className="gap-0.5">
-        <Text className="text-sm font-medium text-muted-foreground">
-          {label}
-        </Text>
-        {hint ? (
-          <Text variant="muted">
-            {hint}
-          </Text>
-        ) : null}
-      </View>
+      <Text variant="label">{label}</Text>
       {children}
+      {hint ? <Text variant="muted">{hint}</Text> : null}
     </View>
   );
 }
@@ -388,13 +381,13 @@ export function SaveButton({
 }) {
   const colors = useThemeColors();
   return (
-    <Pressable
+    <Press
       accessibilityRole="button"
       accessibilityState={{ disabled }}
       disabled={disabled}
       onPress={onPress}
       style={{ backgroundColor: disabled ? colors.secondary : colors.primary }}
-      className="min-h-14 flex-row items-center justify-center gap-2 rounded-full px-5 active:opacity-80"
+      className="min-h-14 flex-row items-center justify-center gap-2 rounded-full px-5"
     >
       <Text
         numberOfLines={1}
@@ -419,7 +412,7 @@ export function SaveButton({
           </Text>
         ) : null}
       </Text>
-    </Pressable>
+    </Press>
   );
 }
 
@@ -462,29 +455,21 @@ export function DangerAction({
       }}
     >
       <Text>{explanation}</Text>
-      <View className="flex-row gap-2">
-        <Pressable
-          accessibilityRole="button"
+      <View className="flex-row flex-wrap gap-2">
+        <Button
+          label={confirmLabel}
+          variant="danger"
+          className="grow"
           disabled={pending}
           onPress={onConfirm}
-          style={{ backgroundColor: colors.destructive }}
-          className="min-h-12 flex-1 items-center justify-center rounded-full px-3 active:opacity-80"
-        >
-          <Text
-            className="text-center font-semibold"
-            style={{ color: colors.destructiveForeground }}
-          >
-            {confirmLabel}
-          </Text>
-        </Pressable>
-        <Pressable
-          accessibilityRole="button"
+        />
+        <Button
+          label={cancelLabel}
+          variant="secondary"
+          className="grow"
           disabled={pending}
           onPress={() => setAsking(false)}
-          className="min-h-12 flex-1 items-center justify-center rounded-full bg-well px-3 active:bg-secondary"
-        >
-          <Text className="text-center font-medium">{cancelLabel}</Text>
-        </Pressable>
+        />
       </View>
     </View>
   );

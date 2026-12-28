@@ -11,8 +11,9 @@ interface ChoiceChipsProps<T extends string> {
   /** What the group chooses, read before the chips. */
   label: string;
   /**
-   * Each chip takes an equal share of the row, for two or three choices that
-   * belong side by side: monthly, weekly, yearly.
+   * The chips fill the row between them, for two or three choices that
+   * belong side by side: monthly, weekly, yearly. On a narrow phone, or with
+   * large text, the last goes under rather than being cut.
    */
   fill?: boolean;
   className?: string;
@@ -54,8 +55,8 @@ export function ChoiceChips<T extends string>({
               }
             }}
             className={cn(
-              "min-h-12 min-w-12 items-center justify-center rounded-full px-4",
-              fill && "flex-1",
+              "min-h-12 min-w-12 max-w-full items-center justify-center rounded-full py-2",
+              fill ? "grow px-3" : "px-4",
               selected ? "bg-foreground" : "bg-well",
             )}
           >

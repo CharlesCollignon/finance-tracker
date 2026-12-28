@@ -320,10 +320,12 @@ export function MonthPage({ width, height, top, active }: PageProps) {
             ListHeaderComponent={
               <View>
                 {inbox.length > 0 ? (
-                  <PageAction
-                    label={t("ledger.needsCategory", { count: inbox.length })}
-                    onPress={() => setReviewing(true)}
-                  />
+                  <View style={{ paddingBottom: 12 }}>
+                    <PageAction
+                      label={t("ledger.needsCategory", { count: inbox.length })}
+                      onPress={() => setReviewing(true)}
+                    />
+                  </View>
                 ) : null}
                 <PageTiles
                   ground={colors.raised}

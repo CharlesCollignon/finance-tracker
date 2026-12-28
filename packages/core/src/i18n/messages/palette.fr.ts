@@ -14,5 +14,5 @@ export const paletteFr: typeof paletteEn = {
   shop: "{name} · Journal",
   charge: "{name} · Récurrents",
   category: "{name} · Par catégorie",
-  empty: "Rien pour « {query} »",
+  empty: "Rien pour «\u00A0{query}\u00A0»",
 };

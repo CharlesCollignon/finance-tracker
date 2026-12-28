@@ -8,7 +8,7 @@ import {
 } from "@finance/core/recurring-fulfilment";
 import { formatShortDate, relativeDayLabel } from "@finance/core/constants";
 
-import { AskCard } from "@/components/pages/AskCard";
+import { AskCard } from "@/components/AskCard";
 import { Button } from "@/components/ui/Button";
 import { Section } from "@/components/ui/Section";
 import { fulfilOccurrence, refuseFulfilment } from "@/lib/mutations";
@@ -158,7 +158,7 @@ export function ArrivedCharges({
                 key={proposal.key}
                 name={proposal.label}
                 amount={`${income ? "+" : "−"}${formatEuro(proposal.actualAmount)}`}
-                type={proposal.categoryType}
+                income={income}
                 details={[
                   relativeDayLabel(proposal.actualOn, formatShortDate, locale),
                   // The bank's own words, so the row is recognisable as the
@@ -166,46 +166,49 @@ export function ArrivedCharges({
                   proposal.actualNote,
                   describeFulfilment(proposal, formatEuro, locale),
                 ]}
-              >
-                <Button
-                  className="grow"
-                  size="sm"
-                  // "Compter pour octobre" for a salary paid early for next
-                  // month: that is what pressing it does.
-                  label={confirmLabel(proposal, locale)}
-                  accessibilityLabel={`${confirmLabel(proposal, locale)}, ${proposal.label}`}
-                  disabled={pending}
-                  onPress={() =>
-                    answer(proposal, () =>
-                      fulfilOccurrence(
-                        proposal.templateId,
-                        proposal.occurredOn,
-                        proposal.transactionId,
-                        locale,
-                      ),
-                    )
-                  }
-                />
-                <Button
-                  className="grow"
-                  size="sm"
-                  variant="secondary"
-                  label={t("fulfilment.notIt")}
-                  accessibilityLabel={t("fulfilment.notThis", {
-                    name: proposal.label,
-                  })}
-                  disabled={pending}
-                  onPress={() =>
-                    answer(proposal, () =>
-                      refuseFulfilment(
-                        proposal.templateId,
-                        proposal.occurredOn,
-                        proposal.transactionId,
-                      ),
-                    )
-                  }
-                />
-              </AskCard>
+                answers={
+                  <>
+                    <Button
+                      className="grow"
+                      size="sm"
+                      // "Compter pour octobre" for a salary paid early for next
+                      // month: that is what pressing it does.
+                      label={confirmLabel(proposal, locale)}
+                      accessibilityLabel={`${confirmLabel(proposal, locale)}, ${proposal.label}`}
+                      disabled={pending}
+                      onPress={() =>
+                        answer(proposal, () =>
+                          fulfilOccurrence(
+                            proposal.templateId,
+                            proposal.occurredOn,
+                            proposal.transactionId,
+                            locale,
+                          ),
+                        )
+                      }
+                    />
+                    <Button
+                      className="grow"
+                      size="sm"
+                      variant="secondary"
+                      label={t("fulfilment.notIt")}
+                      accessibilityLabel={t("fulfilment.notThis", {
+                        name: proposal.label,
+                      })}
+                      disabled={pending}
+                      onPress={() =>
+                        answer(proposal, () =>
+                          refuseFulfilment(
+                            proposal.templateId,
+                            proposal.occurredOn,
+                            proposal.transactionId,
+                          ),
+                        )
+                      }
+                    />
+                  </>
+                }
+              />
             );
           })}
         </View>

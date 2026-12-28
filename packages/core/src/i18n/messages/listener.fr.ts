@@ -4,14 +4,14 @@ import type { listenerEn } from "./listener.en";
 export const listenerFr: typeof listenerEn = {
   title: "Les notifications de votre banque",
   intro:
-    "Avec l'« Accès aux notifications » d'Android, Pluclair lit, sur ce téléphone seulement, les notifications des applications bancaires que vous choisissez — « Paiement de 12,30 € chez MONOP' » — et chacune devient une ligne à vérifier au moment où elle s'affiche. Rien d'autre n'est lu, et rien ne quitte le téléphone que les lignes.",
+    "Avec l'«\u00A0Accès aux notifications\u00A0» d'Android, Pluclair lit, sur ce téléphone seulement, les notifications des applications bancaires que vous choisissez — «\u00A0Paiement de 12,30\u00A0€ chez MONOP'\u00A0» — et chacune devient une ligne à vérifier au moment où elle s'affiche. Rien d'autre n'est lu, et rien ne quitte le téléphone que les lignes.",
   invite:
     "Chaque paiement que votre banque annonce, en ligne à vérifier, tout seul.",
   notHere: "Ce téléphone ne peut pas lire les notifications",
   notHereBody:
     "Sur Android seulement, et seulement dans une version de Pluclair qui porte le lecteur.",
   accessTitle: "Accès aux notifications",
-  accessOn: "Accordé : Pluclair lit les applications cochées ci-dessous.",
+  accessOn: "Accordé\u00A0: Pluclair lit les applications cochées ci-dessous.",
   accessOff: "Pas encore accordé. Android le demande sur sa propre page.",
   openSettings: "Ouvrir les réglages Android",
   appsTitle: "Applications bancaires à lire",
@@ -42,5 +42,5 @@ export const listenerFr: typeof listenerEn = {
     other: "{count} lignes apportées jusqu'ici",
   },
   unverified:
-    "Mis au point sur les notifications que les banques françaises sont connues pour envoyer, et pas encore vu fonctionner sur un téléphone : vérifiez les premières lignes qu'il apporte.",
+    "Mis au point sur les notifications que les banques françaises sont connues pour envoyer, et pas encore vu fonctionner sur un téléphone\u00A0: vérifiez les premières lignes qu'il apporte.",
 };

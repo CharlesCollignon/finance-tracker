@@ -596,7 +596,7 @@ function Tile({
       style={{
         backgroundColor: withAlpha(colors.foreground, active ? 0.2 : 0.07),
       }}
-      className="min-h-[76px] flex-1 justify-center gap-1.5 rounded-control px-2 py-2.5"
+      className="min-h-[76px] flex-1 gap-1 rounded-control px-3 py-3"
     >
       <View className="flex-row items-center gap-1.5">
         <Text
@@ -682,9 +682,10 @@ function SaveButton({
         ) : null}
         <Text
           numberOfLines={1}
-          className="font-semibold"
+          adjustsFontSizeToFit
+          minimumFontScale={0.7}
+          className="shrink font-semibold"
           style={{
-            fontSize: 15.5,
             color: disabled ? colors.mutedForeground : colors.primaryForeground,
           }}
         >
@@ -700,7 +701,6 @@ function SaveButton({
           {!gap && !pending && !justSaved ? (
             <Text
               style={{
-                fontSize: 16,
                 color: colors.primaryForeground,
                 fontVariant: ["tabular-nums"],
               }}

@@ -5,7 +5,7 @@ export const propertyFr: typeof propertyEn = {
   add: "Ajouter un bien",
   emptyTitle: "Votre bien, son prêt, ce qu'il vaut",
   emptyBody:
-    "Ajoutez un bien que vous possédez : le prix payé, le prêt qui l'a financé, et sa mensualité rejoint vos opérations récurrentes.",
+    "Ajoutez un bien que vous possédez\u00A0: le prix payé, le prêt qui l'a financé, et sa mensualité rejoint vos opérations récurrentes.",
   totalLabel: "Valeur nette de vos biens",
   worthLine: "Valeur estimée {value} · Restant dû {owed}",
   netValue: "Valeur nette",

@@ -53,7 +53,8 @@ export function ToggleRow({
             value={value}
             disabled={disabled}
             trackColor={{
-              false: colors.secondary,
+              // Seen on the sheet and on a raised block alike.
+              false: `${colors.foreground}40`,
               true: ink ?? colors.primary,
             }}
             thumbColor={value ? colors.background : colors.foreground}

@@ -5,7 +5,7 @@ import { amountSign } from "@finance/core/amount-sign";
 import { formatShortDate } from "@finance/core/constants";
 import type { PurchaseToConfirm } from "@finance/core/purchases-to-confirm";
 
-import { AskCard } from "@/components/pages/AskCard";
+import { AskCard } from "@/components/AskCard";
 import { Button } from "@/components/ui/Button";
 import { Section } from "@/components/ui/Section";
 import { Text } from "@/components/ui/Text";
@@ -111,78 +111,79 @@ export function PurchasesToConfirm({
                 key={purchase.key}
                 name={purchase.label}
                 amount={`${amountSign("investment")}${formatEuro(purchase.amount)}`}
-                type="investment"
+                income={false}
                 details={[t("fulfilment.purchaseDue", { date })]}
-              >
-                {choosing === purchase.key ? (
-                  <>
-                    <Text className="w-full">
-                      {t("fulfilment.purchaseLaterWhich")}
-                    </Text>
-                    {purchase.laterDays.map((day) => {
-                      const on = formatShortDate(day, locale);
-                      return (
-                        <Button
-                          key={day}
-                          size="sm"
-                          variant="secondary"
-                          label={on}
-                          accessibilityLabel={`${t("fulfilment.purchaseLaterOn", { date: on })}, ${purchase.label}`}
-                          disabled={pending}
-                          onPress={() => record(day)}
-                        />
-                      );
-                    })}
-                    <Button
-                      size="sm"
-                      variant="ghost"
-                      label={t("common.cancel")}
-                      onPress={() => setChoosing(null)}
-                    />
-                  </>
-                ) : (
-                  <>
-                    <Button
-                      className="grow"
-                      size="sm"
-                      label={t("fulfilment.purchaseYes")}
-                      accessibilityLabel={`${t("fulfilment.purchaseYes")}, ${purchase.label}`}
-                      disabled={pending}
-                      onPress={() => record()}
-                    />
-                    <Button
-                      className="grow"
-                      size="sm"
-                      variant="secondary"
-                      label={t("fulfilment.purchaseNo")}
-                      accessibilityLabel={`${t("fulfilment.purchaseNo")}, ${purchase.label}`}
-                      disabled={pending}
-                      onPress={() =>
-                        answer(
-                          purchase,
-                          () =>
-                            skipPlannedOccurrence(
-                              purchase.templateId,
-                              purchase.occurredOn,
-                            ),
-                          t("planned.skipped", { date }),
-                        )
-                      }
-                    />
-                    {purchase.laterDays.length > 0 ? (
+                answers={
+                  choosing === purchase.key ? (
+                    <>
+                      <Text className="w-full">
+                        {t("fulfilment.purchaseLaterWhich")}
+                      </Text>
+                      {purchase.laterDays.map((day) => {
+                        const on = formatShortDate(day, locale);
+                        return (
+                          <Button
+                            key={day}
+                            size="sm"
+                            variant="secondary"
+                            label={on}
+                            accessibilityLabel={`${t("fulfilment.purchaseLaterOn", { date: on })}, ${purchase.label}`}
+                            disabled={pending}
+                            onPress={() => record(day)}
+                          />
+                        );
+                      })}
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        label={t("common.cancel")}
+                        onPress={() => setChoosing(null)}
+                      />
+                    </>
+                  ) : (
+                    <>
+                      <Button
+                        className="grow"
+                        size="sm"
+                        label={t("fulfilment.purchaseYes")}
+                        accessibilityLabel={`${t("fulfilment.purchaseYes")}, ${purchase.label}`}
+                        disabled={pending}
+                        onPress={() => record()}
+                      />
                       <Button
                         className="grow"
                         size="sm"
                         variant="secondary"
-                        label={t("fulfilment.purchaseLater")}
-                        accessibilityLabel={`${t("fulfilment.purchaseLater")}, ${purchase.label}`}
+                        label={t("fulfilment.purchaseNo")}
+                        accessibilityLabel={`${t("fulfilment.purchaseNo")}, ${purchase.label}`}
                         disabled={pending}
-                        onPress={() => setChoosing(purchase.key)}
+                        onPress={() =>
+                          answer(
+                            purchase,
+                            () =>
+                              skipPlannedOccurrence(
+                                purchase.templateId,
+                                purchase.occurredOn,
+                              ),
+                            t("planned.skipped", { date }),
+                          )
+                        }
                       />
-                    ) : null}
-                  </>
-                )}
-              </AskCard>
+                      {purchase.laterDays.length > 0 ? (
+                        <Button
+                          className="grow"
+                          size="sm"
+                          variant="secondary"
+                          label={t("fulfilment.purchaseLater")}
+                          accessibilityLabel={`${t("fulfilment.purchaseLater")}, ${purchase.label}`}
+                          disabled={pending}
+                          onPress={() => setChoosing(purchase.key)}
+                        />
+                      ) : null}
+                    </>
+                  )
+                }
+              />
             );
           })}
         </View>
