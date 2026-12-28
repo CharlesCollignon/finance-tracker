@@ -87,7 +87,7 @@ export function CalendarPulse({
           }
           className={cn(
             FIGURE,
-            totals.net < 0 ? "text-destructive" : "text-success",
+            totals.net < 0 ? "text-foreground" : "text-success",
           )}
         />
       </div>
@@ -131,8 +131,8 @@ export function CalendarPulse({
                       )
                     : day.outflow > 0
                       ? lit
-                        ? "bg-destructive"
-                        : "bg-destructive/40"
+                        ? "bg-primary"
+                        : "bg-primary/45"
                       : cn(
                           "border border-b-0 border-dashed bg-transparent",
                           lit

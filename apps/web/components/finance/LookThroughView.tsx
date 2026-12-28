@@ -293,8 +293,8 @@ export function LookThroughView({
                    same signal the rest of the app spends on an outflow — and
                    never red alone, since the words say "in charges" too. */
             lookThrough.charges.weightedAllIn !== null ? (
-              <span className="flex flex-col items-center gap-0.5">
-                <PrivateAmount className="font-medium text-[var(--destructive)]">
+              <span className="flex flex-col items-start gap-0.5">
+                <PrivateAmount className="font-medium text-foreground">
                   {t("lookThrough.costPerYear", {
                     amount: formatEuro(lookThrough.charges.allInAnnualCost),
                   })}

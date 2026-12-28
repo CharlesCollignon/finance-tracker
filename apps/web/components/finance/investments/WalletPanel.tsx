@@ -108,7 +108,7 @@ export function WalletPanel({
       className="w-full"
       innerClassName="flex w-full min-w-0 max-w-full flex-col gap-6 p-5 md:p-6"
     >
-      <div className="flex min-w-0 flex-col items-center gap-3 text-center">
+      <div className="min-w-0">
         <div className="grid w-full min-w-0 max-w-md grid-cols-3 gap-2 sm:gap-4">
           <Metric
             label={t("wallets.value")}

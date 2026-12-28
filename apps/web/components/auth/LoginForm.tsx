@@ -45,7 +45,7 @@ export function LoginForm() {
       className="w-full max-w-md md:max-w-lg"
       innerClassName="p-6 md:p-8"
     >
-      <h1 className="text-center font-serif text-2xl italic md:text-3xl">
+      <h1 className="text-center font-head text-2xl font-semibold tracking-tight md:text-3xl">
         {t("auth.welcomeBack")}
       </h1>
       <p className="mt-1 text-center text-sm text-muted-foreground">

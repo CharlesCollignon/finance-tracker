@@ -201,22 +201,26 @@ export function ProfileView({
     <>
       <PageHeader titleKey="nav.profile" />
 
-      <PageContainer className="flex flex-col gap-6">
+      {/* Two columns once there is room for two: a row whose value sits a
+          whole desktop away from its name is a row read twice. */}
+      <PageContainer className="flex flex-col gap-6 lg:block lg:columns-2 lg:gap-6 lg:[&>*]:mb-6 lg:[&>*]:break-inside-avoid">
         {/* Who is signed in, said once at the top rather than as three rows
             the eye has to assemble. */}
         <Card.Bezel
           className="w-full"
-          innerClassName="flex flex-col items-center gap-1 p-6"
+          innerClassName="flex items-center gap-4 p-6"
         >
           <UserInitial
             initial={(fullName || email || "?").slice(0, 1).toUpperCase()}
             name={fullName || email}
             className="size-14 text-xl"
           />
-          <p className="mt-2 text-base font-semibold">
-            {fullName || t("profile.noName")}
-          </p>
-          <p className={cn("text-muted-foreground", MICRO)}>{email}</p>
+          <div className="min-w-0">
+            <p className="truncate text-xl font-semibold tracking-tight">
+              {fullName || t("profile.noName")}
+            </p>
+            <p className="truncate text-sm text-muted-foreground">{email}</p>
+          </div>
         </Card.Bezel>
 
         <ListSection title={t("profile.accountSection")}>

@@ -6,9 +6,11 @@ interface PageContainerProps {
   className?: string;
 }
 
-/** The column every screen behind a page is set in, its head and its body. */
-export const PAGE_WIDTH =
-  "mx-auto w-full min-w-0 max-w-[84rem] px-4 md:px-6 lg:px-10";
+/**
+ * The column every screen behind a page is set in, its head and its body:
+ * from the band's own edge, so a screen starts under the logo.
+ */
+export const PAGE_WIDTH = "w-full min-w-0 max-w-[112rem] px-4 md:px-6 lg:px-10";
 
 /**
  * Note for anyone adding a slot prop to a page.

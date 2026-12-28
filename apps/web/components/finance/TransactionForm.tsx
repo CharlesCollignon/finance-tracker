@@ -14,7 +14,6 @@ import {
   SheetDanger,
   SheetField,
   SheetFigure,
-  SheetGlow,
   SheetSave,
   typedAmount,
 } from "@/components/finance/sheet/entry-sheet";
@@ -227,9 +226,7 @@ function TransactionFormFields({
       title={t("transaction.editTitle")}
     >
       <div className="relative">
-        <div className="relative -mx-4 -mt-4 h-0 md:-mx-5 md:-mt-5">
-          <SheetGlow ink={ink} />
-        </div>
+        <div className="relative -mx-4 -mt-4 h-0 md:-mx-5 md:-mt-5"></div>
         <form action={action} className="relative flex flex-col gap-4">
           <input type="hidden" name="id" value={transaction.id} />
           <SheetFigure

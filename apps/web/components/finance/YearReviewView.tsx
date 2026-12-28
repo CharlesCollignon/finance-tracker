@@ -408,9 +408,7 @@ function Rise({
 function SlideTitle({ children }: { children: ReactNode }) {
   return (
     <Rise order={0}>
-      <p className="text-sm font-semibold uppercase tracking-widest text-muted-foreground">
-        {children}
-      </p>
+      <p className="text-sm font-semibold text-muted-foreground">{children}</p>
     </Rise>
   );
 }

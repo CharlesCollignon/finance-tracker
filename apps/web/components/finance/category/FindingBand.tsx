@@ -5,7 +5,6 @@ import { PencilSimple } from "@phosphor-icons/react";
 import type { CategoryFinding } from "@finance/core/category-findings";
 import type { CategoryBreakdown } from "@finance/core/types/database";
 import { SpendStrip } from "@/components/finance/charts";
-import { Card } from "@/components/ui/Card";
 import { useToast } from "@/components/layout/ToastProvider";
 import { rerankFindingsAction } from "@/lib/actions/category-read";
 import { ICON } from "@/lib/icon-scale";
@@ -96,12 +95,12 @@ export function FindingBand({
   }
 
   return (
-    <Card className="block w-full">
-      <Card.Header>
-        <Card.Title>{t("categoryFindings.bandTitle")}</Card.Title>
-      </Card.Header>
-      <Card.Content className="flex flex-col gap-4">
-        <SpendStrip rows={breakdown} total={breakdownTotal} />
+    <div className="flex flex-col gap-6">
+      <SpendStrip rows={breakdown} total={breakdownTotal} />
+      <section className="flex flex-col gap-3">
+        <h2 className="text-lg font-semibold">
+          {t("categoryFindings.bandTitle")}
+        </h2>
         {shown.length === 0 ? (
           <p className="text-sm text-muted-foreground">
             {t("categoryFindings.bandEmpty")}
@@ -152,7 +151,7 @@ export function FindingBand({
             ) : null}
           </div>
         ) : null}
-      </Card.Content>
-    </Card>
+      </section>
+    </div>
   );
 }

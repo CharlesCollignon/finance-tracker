@@ -87,13 +87,21 @@ export function pageOf(pathname: string): NavPage | null {
   );
 }
 
+/** Screens opened from another screen rather than from a page. */
+const OPENED_FROM: readonly (readonly [prefix: string, from: string])[] = [
+  ["/property/", "/property"],
+  ["/import", "/transactions"],
+  ["/rules", "/categories"],
+];
+
 /**
- * Where « Retour » leads from a screen: up to the list it was opened from
- * when it is one thing in it — a property — and otherwise to its page.
+ * Where « Retour » leads from a screen: up to the screen it was opened from
+ * when there is one, and otherwise to its page.
  */
 export function backFrom(pathname: string): string {
-  if (pathname.startsWith("/property/")) {
-    return "/property";
+  const from = OPENED_FROM.find(([prefix]) => pathname.startsWith(prefix));
+  if (from) {
+    return from[1];
   }
   return pageOf(pathname)?.href ?? "/bearing";
 }

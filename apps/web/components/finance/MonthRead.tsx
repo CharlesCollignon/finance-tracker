@@ -177,7 +177,7 @@ export function MonthRead({
               lines are measurements and which are opinions. */}
           {rendered.suggestions.length > 0 ? (
             <div className="flex flex-col gap-2 border-t border-foreground/10 pt-3">
-              <h3 className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
+              <h3 className="text-xs font-medium text-muted-foreground">
                 {t("monthRead.suggestionsHeading")}
               </h3>
               <ul className="flex flex-col gap-2">

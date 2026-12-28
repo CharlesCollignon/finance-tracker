@@ -164,11 +164,7 @@ export function ListSection({
 }) {
   return (
     <section className="flex w-full flex-col gap-2">
-      {title ? (
-        <h2 className="px-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-          {title}
-        </h2>
-      ) : null}
+      {title ? <h2 className="px-1 text-base font-semibold">{title}</h2> : null}
       <Card.Bezel className="w-full" innerClassName="overflow-hidden p-0">
         {children}
       </Card.Bezel>

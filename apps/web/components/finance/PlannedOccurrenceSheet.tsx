@@ -8,11 +8,7 @@ import { resolveMessage } from "@finance/core/i18n/t";
 import { Button, buttonVariants } from "@/components/ui/Button";
 import { CategoryGlyph } from "@/components/finance/CategoryIcon";
 import { KIND_INK } from "@/components/finance/add/parts";
-import {
-  SheetGlow,
-  SheetSave,
-  SheetValue,
-} from "@/components/finance/sheet/entry-sheet";
+import { SheetSave, SheetValue } from "@/components/finance/sheet/entry-sheet";
 import { ICON } from "@/lib/icon-scale";
 import { amountSign } from "@finance/core/amount-sign";
 import {
@@ -147,9 +143,7 @@ export function PlannedOccurrenceSheet({
 
   return (
     <MobileSheet open onOpenChange={onOpenChange} title={occurrence.name}>
-      <div className="relative -mx-4 -mt-4 h-0 md:-mx-5 md:-mt-5">
-        <SheetGlow ink={KIND_INK[occurrence.categoryType]} />
-      </div>
+      <div className="relative -mx-4 -mt-4 h-0 md:-mx-5 md:-mt-5"></div>
       <div className="relative flex flex-col gap-5">
         <SheetValue
           value={`${amountSign(occurrence.categoryType)}${formatEuro(occurrence.amount)}`}

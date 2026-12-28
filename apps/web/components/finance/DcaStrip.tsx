@@ -13,7 +13,6 @@ import { formatShortDate, todayIsoLocal } from "@finance/core/constants";
 import { describeDcaNeed, type DcaMonth } from "@finance/core/dca-need";
 import { monthLong } from "@finance/core/i18n/calendar-names";
 import type { FulfilmentProposal } from "@finance/core/recurring-fulfilment";
-import { TYPE_AMOUNT_CLASS } from "@finance/core/category-styles";
 import { AnimatedAmount } from "@/components/finance/AnimatedAmount";
 import { useToast } from "@/components/layout/ToastProvider";
 import { PrivateAmount } from "@/components/layout/PrivateAmount";
@@ -117,7 +116,7 @@ export function DcaStrip({
             value={dca.need.amount}
             format={formatMoney}
             startFrom={state === "to-send" ? 0 : undefined}
-            className={cn("font-semibold", TYPE_AMOUNT_CLASS.investment)}
+            className={"font-semibold"}
           />
           <span className="inline-flex items-center gap-1 text-muted-foreground">
             {state === "sent"

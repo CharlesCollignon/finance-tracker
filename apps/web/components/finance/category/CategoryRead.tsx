@@ -135,7 +135,7 @@ export function CategoryRead({
       className={cn("flex flex-col gap-3 rounded-card p-card", CARD_GROUND)}
     >
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h4 className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+        <h4 className="flex items-center gap-1.5 text-xs font-semibold text-muted-foreground">
           <Sparkle size={ICON.sm} className="text-muted-foreground" />
           {t("categoryRead.title")}
         </h4>

@@ -10,7 +10,6 @@ import { MobileSheet } from "@/components/ui/MobileSheet";
 import {
   SHEET_FIELD,
   SheetDanger,
-  SheetGlow,
   SheetSave,
   SheetValue,
   SHEET_LABEL,
@@ -217,9 +216,7 @@ function InvestmentPositionForm({
   return (
     <MobileSheet open={open} onOpenChange={onOpenChange} title={title}>
       {isEdit ? (
-        <div className="relative -mx-4 -mt-4 h-0 md:-mx-5 md:-mt-5">
-          <SheetGlow ink={KIND_INK.investment} />
-        </div>
+        <div className="relative -mx-4 -mt-4 h-0 md:-mx-5 md:-mt-5"></div>
       ) : null}
       <form action={action} className="relative flex flex-col gap-4">
         {isEdit ? (
@@ -458,7 +455,7 @@ function InvestmentPositionForm({
               id="isin"
               name="isin"
               type="text"
-              className="text-base font-mono"
+              className="text-base"
               value={isin}
               onChange={(event) => setIsin(event.target.value.toUpperCase())}
               placeholder="IE00B4L5Y983"
@@ -535,16 +532,16 @@ function InvestmentPositionForm({
         {estimateShown !== null && (
           <Text className="text-sm text-muted-foreground">
             {t("position.liveEstimate")}{" "}
-            <span className="privacy-amount font-mono font-semibold text-foreground">
+            <span className="privacy-amount font-semibold text-foreground">
               ≈ {formatEuro(estimateShown.amount)}
             </span>
             {isCrypto ? (
-              <span className="privacy-sensitive block font-mono text-xs">
+              <span className="privacy-sensitive block text-xs">
                 @ {formatEuro(estimateShown.priceEur)} / BTC
               </span>
             ) : (
               estimateShown.currency !== "EUR" && (
-                <span className="privacy-sensitive block font-mono text-xs">
+                <span className="privacy-sensitive block text-xs">
                   {formatMoney(
                     estimateShown.priceOriginal,
                     estimateShown.currency,

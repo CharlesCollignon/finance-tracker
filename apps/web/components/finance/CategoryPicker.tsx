@@ -250,7 +250,7 @@ export function CategoryPicker({
           results.map((group) => (
             <div key={group.type} className="flex flex-col gap-1">
               {searching ? (
-                <p className="px-2 pt-1 text-xs font-medium uppercase tracking-wide text-muted-foreground">
+                <p className="px-2 pt-1 text-xs font-medium text-muted-foreground">
                   {group.label}
                 </p>
               ) : null}

@@ -1,19 +1,17 @@
 "use client";
 
-import { useState, type CSSProperties, type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { CheckCircle, Trash } from "@phosphor-icons/react";
 import { parseTypedAmount } from "@finance/core/amount-input";
 import { INTL_LOCALES, type Locale } from "@finance/core/i18n/locale";
 import { ICON } from "@/lib/icon-scale";
 import { cn } from "@/lib/utils";
 import { inkAt } from "../add/parts";
-import styles from "../add/add-sheet.module.css";
 
 /**
  * The pieces every entry sheet shares since November 2026 — Ajouter, and
  * the sheets that edit an operation, a recurring entry or a position — so
- * the four read as one family: the money as the figure at the top, lit in
- * its kind's colour; fields named above them; one orange button that says
+ * the four read as one family: the money as the figure at the top; fields named above them; one orange button that says
  * what it will do; removing at the bottom, in words.
  */
 
@@ -32,23 +30,6 @@ export const SHEET_LABEL =
 /** The class a text field takes inside an entry sheet. */
 export const SHEET_FIELD =
   "min-h-11 rounded-2xl bg-foreground/5 px-3.5 text-base";
-
-/**
- * The faint light of the money's colour behind the figure. Sits at the top
- * of a sheet's body, under its header.
- */
-export function SheetGlow({ ink }: { ink: string }) {
-  return (
-    <div
-      aria-hidden
-      style={{ "--kind": ink } as CSSProperties}
-      className={cn(
-        "pointer-events-none absolute inset-x-0 top-0 h-56",
-        styles.glow,
-      )}
-    />
-  );
-}
 
 /**
  * The amount as the subject of the sheet, and the field that edits it: the
@@ -82,8 +63,8 @@ export function SheetFigure({
   const empty = value.trim() === "";
   const parsed = parseTypedAmount(value);
   return (
-    <div className="relative pb-1 pt-5 text-center">
-      <div className="group relative mx-auto flex w-fit max-w-full items-center justify-center px-2 pb-2">
+    <div className="relative pb-1 pt-5">
+      <div className="group relative flex w-fit max-w-full items-center pb-2">
         <label htmlFor={id} className="sr-only">
           {label}
         </label>
@@ -114,22 +95,22 @@ export function SheetFigure({
           }}
         >
           {sign ? (
-            <span className="mr-1 text-[1.75rem] font-medium">{sign}</span>
+            <span className="mr-1 text-[2.5rem] font-semibold">{sign}</span>
           ) : null}
-          <span className="text-[3.25rem] font-semibold leading-none">
+          <span className="text-[4.5rem] font-semibold leading-none">
             {empty ? "0" : value}
           </span>
-          <span className="ml-1.5 text-[1.625rem] font-medium">{symbol}</span>
+          <span className="ml-1.5 text-[2.5rem] font-semibold">{symbol}</span>
         </div>
         {/* The focus indicator (SC 2.4.7): the input itself is invisible. */}
         <span
           aria-hidden
-          className="pointer-events-none absolute bottom-0 left-1/2 h-0.5 w-12 -translate-x-1/2 rounded-full opacity-0 transition-opacity duration-hover group-focus-within:opacity-100"
+          className="pointer-events-none absolute bottom-0 left-0 h-1 w-14 rounded-full opacity-0 transition-opacity duration-hover group-focus-within:opacity-100"
           style={{ background: ink }}
         />
       </div>
       {caption ? (
-        <p className="mt-1.5 truncate text-[13px] text-muted-foreground">
+        <p className="mt-1.5 truncate text-sm text-muted-foreground">
           {caption}
         </p>
       ) : null}
@@ -148,15 +129,15 @@ export function SheetValue({
   caption?: string;
 }) {
   return (
-    <div className="relative pb-1 pt-5 text-center">
+    <div className="relative pb-1 pt-5">
       <p
-        className="privacy-sensitive font-serif text-[3rem] font-semibold leading-none tabular-nums tracking-[-0.035em]"
+        className="privacy-sensitive font-serif text-[4rem] font-semibold leading-none tabular-nums tracking-[-0.035em]"
         style={{ color: ink }}
       >
         {value}
       </p>
       {caption ? (
-        <p className="privacy-sensitive mt-2.5 truncate text-[13px] text-muted-foreground">
+        <p className="privacy-sensitive mt-2.5 truncate text-sm text-muted-foreground">
           {caption}
         </p>
       ) : null}
@@ -217,7 +198,7 @@ export function SheetSave({
       disabled={disabled}
       onClick={onClick}
       className={cn(
-        "flex h-[52px] w-full min-w-0 items-center justify-center gap-2 rounded-2xl px-3 text-[0.97rem] font-semibold",
+        "flex h-15 w-full min-w-0 items-center justify-center gap-2 rounded-full px-5 text-[1.0625rem] font-semibold",
         "transition-[background-color,color,transform] duration-press",
         disabled
           ? "bg-secondary text-muted-foreground"

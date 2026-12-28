@@ -22,7 +22,6 @@ import { KIND_INK, KindSwitch } from "@/components/finance/add/parts";
 import {
   SHEET_FIELD,
   SheetField,
-  SheetGlow,
   SheetSave,
 } from "@/components/finance/sheet/entry-sheet";
 import { PageContainer } from "@/components/layout/PageContainer";
@@ -136,9 +135,10 @@ export function CategoriesView({ categories }: CategoriesViewProps) {
       <PageHeader titleKey="pages.categories" />
 
       <PageContainer className="flex flex-col gap-4">
-        <p className="text-sm text-muted-foreground">{t("categories.blurb")}</p>
-
-        <div className="flex md:justify-end">
+        <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+          <p className="max-w-prose text-sm text-muted-foreground">
+            {t("categories.blurb")}
+          </p>
           <Button
             variant="pill"
             size="lg"
@@ -156,7 +156,7 @@ export function CategoriesView({ categories }: CategoriesViewProps) {
             they decided, and where they go. */}
         <Link
           href="/rules"
-          className="flex items-center gap-3 rounded-control px-4 py-3 transition-colors duration-hover hover:bg-muted/40 bg-muted/60"
+          className="flex items-center gap-3 rounded-[1.75rem] bg-card px-6 py-4 transition-opacity duration-hover hover:opacity-80"
         >
           <Funnel size={ICON.md} className="shrink-0" aria-hidden />
           <span className="min-w-0 flex-1">
@@ -175,11 +175,11 @@ export function CategoriesView({ categories }: CategoriesViewProps) {
         <div className="flex flex-col gap-5">
           {groups.map((group) => (
             <section key={group.type}>
-              <h2 className="mb-2 font-head text-sm uppercase tracking-wide text-muted-foreground">
-                {group.label}
-              </h2>
+              <h2 className="mb-2 text-lg font-semibold">{group.label}</h2>
               <Card.Bezel innerClassName="p-2">
-                <ul className="flex flex-col">
+                {/* Two columns once there is room: a category and what can be
+                    done to it stay within one glance. */}
+                <ul className="grid grid-cols-1 lg:grid-cols-2 lg:gap-x-8">
                   {group.categories.map((category) => (
                     <li
                       key={category.id}
@@ -362,9 +362,7 @@ function CategoryFormSheet({
         isEditing ? t("categories.editCategory") : t("categories.addCategory")
       }
     >
-      <div className="relative -mx-4 -mt-4 h-0 md:-mx-5 md:-mt-5">
-        <SheetGlow ink={KIND_INK[type]} />
-      </div>
+      <div className="relative -mx-4 -mt-4 h-0 md:-mx-5 md:-mt-5"></div>
       <form action={action} className="relative flex flex-col gap-4">
         {isEditing && <input type="hidden" name="id" value={category.id} />}
         <input type="hidden" name="icon" value={icon} />

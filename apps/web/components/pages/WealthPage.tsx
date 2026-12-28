@@ -355,7 +355,7 @@ function WealthCard({
           "min-w-0 px-5 md:px-7 lg:group-not-last/card:pr-14",
           open ? "fade-in max-lg:pb-6" : "max-lg:hidden",
           // Beside an open card there is room for the name and the figure.
-          narrow && "lg:max-xl:hidden",
+          narrow && "lg:hidden",
         )}
       >
         {children}

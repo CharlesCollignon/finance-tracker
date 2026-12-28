@@ -92,7 +92,7 @@ export function RulesView({ rules, categories }: RulesViewProps) {
     <>
       <PageHeader titleKey="rules.title" />
 
-      <PageContainer className="flex flex-col gap-4">
+      <PageContainer className="flex max-w-4xl flex-col gap-4">
         <p className="text-sm text-muted-foreground">{t("rules.intro")}</p>
 
         <div className="flex md:justify-end">

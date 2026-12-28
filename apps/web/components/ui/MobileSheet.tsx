@@ -13,6 +13,8 @@ interface MobileSheetProps {
   title: string;
   /** Room for two columns, for a sheet that puts a list beside a list. */
   wide?: boolean;
+  /** The ground it stands on, when it is not the dark one of the app. */
+  ground?: "ground-month";
   children: ReactNode;
 }
 
@@ -30,6 +32,7 @@ export function MobileSheet({
   onOpenChange,
   title,
   wide = false,
+  ground,
   children,
 }: MobileSheetProps) {
   const t = useT();
@@ -114,7 +117,7 @@ export function MobileSheet({
         // z-50: same layer, later in the document, so the nav painted over
         // the bottom of every sheet on a phone. Toasts stay above both.
         "fixed inset-0 z-[60] flex justify-center",
-        "items-end md:items-center md:p-4",
+        "items-end",
         // In and out the way everything arrives and leaves: a fade.
         leaving ? "fade-out pointer-events-none" : "fade-in",
       )}
@@ -123,7 +126,7 @@ export function MobileSheet({
         type="button"
         aria-label={t("common.close")}
         tabIndex={-1}
-        className="absolute inset-0 bg-black/85"
+        className="absolute inset-0 bg-[#171210]/70"
         onClick={() => onOpenChange(false)}
       />
       <div
@@ -133,23 +136,22 @@ export function MobileSheet({
         aria-labelledby="mobile-sheet-title"
         className={cn(
           "relative z-10 w-full overflow-y-auto",
-          "bg-background",
+          ground ?? "ground-sheet",
           "max-h-[90dvh] max-w-lg",
           // Sheets that list rows to read need more than a phone's width once
           // there is a desktop to spend: a bank description is long, and the
           // whole job here is deciding what it is.
-          wide ? "md:max-w-4xl" : "md:max-w-xl",
+          wide ? "md:max-w-4xl" : "md:max-w-[37.5rem]",
           "rounded-t-shell",
-          "md:rounded-shell",
         )}
       >
         <header
           className={cn(
             "flex min-h-12 items-center justify-between",
-            "px-5 pt-3 text-foreground",
+            "px-4 pt-4 text-foreground md:px-5",
           )}
         >
-          <h2 id="mobile-sheet-title" className="font-head text-base">
+          <h2 id="mobile-sheet-title" className="text-lg font-semibold">
             {title}
           </h2>
           <button

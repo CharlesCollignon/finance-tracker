@@ -1584,6 +1584,7 @@ export const en = {
 
   /** The Ledger seen by date. */
   calendarView: {
+    addThatDay: "Add on that day",
     monthlyCalendar: "Monthly calendar",
     /**
      * A day cell's accessible name, and the two figures under a month.
@@ -1603,7 +1604,6 @@ export const en = {
     selectedDay: "Selected day details",
     noTransactions: "No transactions",
     emptyTitle: "Nothing on this day",
-    emptyBody: "Add a transaction or pick another date.",
     emptyBodyMobile: "Add what happened.",
     recurring: "Recurring",
     all: "All",

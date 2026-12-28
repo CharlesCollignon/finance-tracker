@@ -9,16 +9,13 @@ import {
   historyMonthLabel,
   taxAtHorizon,
 } from "@finance/core/history/plan-figures";
-import { ALLOCATION_COLORS } from "@finance/core/category-styles";
 import { todayIsoLocal } from "@finance/core/constants";
 import {
   distinctNote,
   formatRecurrenceSchedule,
 } from "@finance/core/recurrence";
 import {
-  allocationSegments,
   rollUpRecurring,
-  type AllocationKind,
   type RecurringRollup,
 } from "@finance/core/recurring-rollup";
 import type { RecurringTemplateWithCategory } from "@finance/core/types/database";
@@ -36,6 +33,7 @@ import {
 } from "@/components/finance/plan/use-plan-replay";
 import { RecurringForm } from "@/components/finance/RecurringForm";
 import { PrivateAmount } from "@/components/layout/PrivateAmount";
+import { LeftEachMonth } from "@/components/pages/LeftEachMonth";
 import {
   Fact,
   PageColumns,
@@ -62,7 +60,6 @@ const KIND_KEYS = {
   expense: "allocation.expenses",
   savings: "allocation.savings",
   investment: "allocation.investments",
-  left: "allocation.remaining",
 } as const;
 
 interface PlanLoad {
@@ -378,7 +375,7 @@ function AheadSheet({
   return (
     <>
       {recurring.templates.length > 0 ? (
-        <LeftEachMonth rollup={rollup} />
+        <LeftEachMonth rollup={rollup} className="pb-6" />
       ) : (
         <p className="pb-5 text-muted-foreground">{t("charges.emptyBody")}</p>
       )}
@@ -454,76 +451,5 @@ function AheadSheet({
         }}
       />
     </>
-  );
-}
-
-/** Each part of the bar in the allocation's own colour, from one map. */
-const SEGMENT_COLOR: Record<AllocationKind, string> = {
-  expense: ALLOCATION_COLORS.expenses,
-  savings: ALLOCATION_COLORS.savings,
-  investment: ALLOCATION_COLORS.investments,
-  left: ALLOCATION_COLORS.remaining,
-};
-
-/** What is left each month, over the bar of where a month's income goes. */
-function LeftEachMonth({ rollup }: { rollup: RecurringRollup }) {
-  const t = useT();
-  const whole = useWhole();
-  const segments = allocationSegments(rollup);
-
-  return (
-    <section className="flex flex-col gap-4 pb-6">
-      <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-        <h2 className="text-lg font-semibold">{t("charges.leftEachMonth")}</h2>
-        {rollup.income > 0 ? (
-          <PrivateAmount className="font-serif text-[2.625rem] font-semibold leading-none tracking-[-0.02em]">
-            {whole(rollup.left)}
-          </PrivateAmount>
-        ) : (
-          // Not a figure: with no income recorded, what is left would only
-          // be the outgoings with a minus sign.
-          <p className="text-sm text-muted-foreground">
-            {t("charges.noIncomeYet")}
-          </p>
-        )}
-      </div>
-      {segments.length > 0 ? (
-        <>
-          {/* Hidden from screen readers: the legend says the same in words. */}
-          <div
-            aria-hidden
-            className="flex h-15 w-full gap-[3px] overflow-hidden rounded-[1.125rem]"
-          >
-            {segments.map((segment) => (
-              <span
-                key={segment.kind}
-                className="min-w-1"
-                style={{
-                  flex: `${segment.share} 1 0%`,
-                  backgroundColor: SEGMENT_COLOR[segment.kind],
-                }}
-              />
-            ))}
-          </div>
-          <ul className="flex flex-wrap gap-x-5 gap-y-2 text-sm">
-            {segments.map((segment) => (
-              <li key={segment.kind} className="flex items-center gap-2">
-                <span
-                  aria-hidden
-                  className="size-2.5 rounded-[4px]"
-                  style={{ backgroundColor: SEGMENT_COLOR[segment.kind] }}
-                />
-                <span className="text-muted-foreground">
-                  {t(KIND_KEYS[segment.kind])}
-                </span>
-                <PrivateAmount className="font-medium">
-                  {whole(segment.amount)}
-                </PrivateAmount>
-              </li>
-            ))}
-          </ul>
-        </>
-      ) : null}
-    </section>
   );
 }

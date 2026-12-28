@@ -24,7 +24,7 @@ export function PageHeader({ titleKey, children }: PageHeaderProps) {
     <div
       className={cn(
         PAGE_WIDTH,
-        "flex flex-wrap items-center justify-between gap-x-6 gap-y-3 pb-2 pt-3 md:pt-6",
+        "flex flex-wrap items-center justify-between gap-x-6 gap-y-3 pb-1 pt-2 md:pt-3",
       )}
     >
       <div className="flex min-w-0 items-center gap-2.5 md:gap-3.5">
@@ -34,7 +34,9 @@ export function PageHeader({ titleKey, children }: PageHeaderProps) {
         </h1>
       </div>
       {children ? (
-        <div className="flex min-w-0 items-center gap-2">{children}</div>
+        <div className="flex min-w-0 flex-wrap items-center gap-2 max-md:w-full">
+          {children}
+        </div>
       ) : null}
     </div>
   );

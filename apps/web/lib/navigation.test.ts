@@ -30,6 +30,8 @@ describe("the three pages", () => {
   it("leads back to the list first, then to the page", () => {
     expect(backFrom("/property/abc")).toBe("/property");
     expect(backFrom("/property")).toBe("/wealth");
+    expect(backFrom("/import")).toBe("/transactions");
+    expect(backFrom("/rules")).toBe("/categories");
     expect(backFrom("/plan")).toBe("/ahead");
     expect(backFrom("/profile")).toBe("/bearing");
   });

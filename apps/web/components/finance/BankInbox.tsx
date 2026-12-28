@@ -569,7 +569,7 @@ export function BankInbox({
       >
         <div className="flex flex-col gap-6 md:flex-row md:gap-8">
           <section className="flex min-w-0 flex-1 flex-col gap-3">
-            <h3 className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
+            <h3 className="text-xs font-medium text-muted-foreground">
               {visible.length > 0
                 ? t("inbox.needsCategory")
                 : t("inbox.nothingWaiting")}
@@ -862,7 +862,7 @@ export function BankInbox({
 
           {decided.length > 0 ? (
             <section className="flex min-w-0 flex-col gap-3 pt-6 md:w-80 md:shrink-0 md:pl-8 md:pt-0">
-              <h3 className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
+              <h3 className="text-xs font-medium text-muted-foreground">
                 {t("inbox.recentlyDecided")}
               </h3>
               <p className="text-sm text-muted-foreground">

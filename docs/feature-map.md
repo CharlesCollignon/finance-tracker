@@ -436,9 +436,10 @@ under `apps/mobile/src/app/`. Checked by `pnpm check:docs`.
 
 - `/` — landing
 - `/a-propos` — about the maker
+- `/ahead` — Demain
 - `/ask` — Questions
 - `/bank` — Banque
-- `/bearing` — Le point
+- `/bearing` — Mois
 - `/blog` — Le blog
 - `/blog/[slug]` — a guide
 - `/blog/entraide` — Entraide
@@ -471,6 +472,7 @@ under `apps/mobile/src/app/`. Checked by `pnpm check:docs`.
 - `/telecharger` — download the apps
 - `/terms` — terms of use
 - `/transactions` — Journal, Liste
+- `/wealth` — Patrimoine
 - `/welcome` — Bienvenue
 - `/year` — Votre année
 

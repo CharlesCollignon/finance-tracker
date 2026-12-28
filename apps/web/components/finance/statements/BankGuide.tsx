@@ -73,7 +73,7 @@ export function BankGuide({
             {...FADE_HEIGHT}
             className="overflow-hidden"
           >
-            <p className="pt-3 text-xs font-medium uppercase tracking-wide text-muted-foreground">
+            <p className="pt-3 text-xs font-medium text-muted-foreground">
               {t("statements.wherePick")}
             </p>
             <div role="group" className="mt-2 flex flex-wrap gap-1.5">

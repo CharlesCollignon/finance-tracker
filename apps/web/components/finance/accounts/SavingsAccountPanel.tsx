@@ -67,7 +67,7 @@ export function SavingsAccountPanel({
       className="w-full"
       innerClassName="flex w-full min-w-0 max-w-full flex-col gap-6 p-5 md:p-6"
     >
-      <div className="flex min-w-0 flex-col items-center gap-1 text-center">
+      <div className="flex min-w-0 flex-col gap-1">
         <p className="text-sm text-muted-foreground">
           {t(ENVELOPE_NAME_KEYS[account.kind])}
         </p>

@@ -44,10 +44,8 @@ import { AnimatedAmount } from "@/components/finance/AnimatedAmount";
 import { AnimatedDay, AnimatedDays } from "@/components/finance/AnimatedDays";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import { amountSign } from "@finance/core/amount-sign";
-import {
-  categoryTypeLabels,
-  TYPE_AMOUNT_CLASS,
-} from "@finance/core/category-styles";
+import { categoryTypeLabels } from "@finance/core/category-styles";
+import { amountClass } from "@/lib/amount-class";
 import { cn } from "@/lib/utils";
 import { MICRO } from "@/lib/type-scale";
 import { useFormatCurrency } from "@/lib/use-currency";
@@ -146,7 +144,7 @@ function downloadCsv(filename: string, csv: string): void {
  * wrapping a `<tr>` in something that is not allowed to contain it.
  */
 const LEDGER_COLUMNS =
-  "xl:grid xl:grid-cols-[minmax(0,20rem)_minmax(0,1fr)_7rem] xl:items-center xl:gap-4";
+  "xl:grid xl:grid-cols-[minmax(0,24rem)_minmax(0,1fr)_9rem] xl:items-center xl:gap-4";
 
 /** Nothing deleted yet: the optimistic set's resting state. */
 const NONE_DELETED: ReadonlySet<string> = new Set();
@@ -393,7 +391,8 @@ export function TransactionsView({
     // Distinct ids: at phone width both copies are in the document at once,
     // the toolbar's hidden by CSS and the panel's showing.
     const suffix = stacked ? "-panel" : "";
-    const triggerClass = "h-9 min-h-11 rounded-full px-3.5 text-sm lg:min-h-0";
+    const triggerClass =
+      "h-12 rounded-full border-0 bg-card px-5 text-sm font-semibold md:h-14";
     return (
       <CategoryPicker
         id={`ledger-category-filter${suffix}`}
@@ -403,7 +402,7 @@ export function TransactionsView({
         onValueChange={(categoryId) => setCategoryFilter(categoryId || "all")}
         allLabel={t("ledger.allCategories")}
         label={t("ledger.filterByCategory")}
-        className={stacked ? "w-full" : "w-44 flex-none"}
+        className={stacked ? "w-full" : "w-56 flex-none"}
         triggerClassName={triggerClass}
       />
     );
@@ -429,8 +428,8 @@ export function TransactionsView({
             label: account.label,
           })),
         ]}
-        className={stacked ? "w-full" : "w-44 flex-none"}
-        triggerClassName="h-9 min-h-11 rounded-full px-3.5 text-sm lg:min-h-0"
+        className={stacked ? "w-full" : "w-56 flex-none"}
+        triggerClassName="h-12 rounded-full border-0 bg-card px-5 text-sm font-semibold md:h-14"
       />
     );
   }
@@ -472,16 +471,15 @@ export function TransactionsView({
             description={t("ledger.emptyBody")}
           />
         ) : (
-          // No card on a phone: the list runs the full width and starts
-          // right under its toolbar instead of inside another frame.
-          <section className="flex flex-col gap-3 md:gap-4 md:rounded-card md:bg-card md:p-card">
+          // On the page itself, the list the width of the screen.
+          <section className="flex flex-col gap-3 md:gap-4">
             <div className="flex flex-col gap-2 md:gap-3">
               <div className="flex items-center gap-2">
                 <div className="relative min-w-0 flex-1">
                   <MagnifyingGlass
                     size={ICON.md}
                     weight="light"
-                    className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-muted-foreground"
+                    className="pointer-events-none absolute left-5 top-1/2 -translate-y-1/2 text-muted-foreground"
                     aria-hidden
                   />
                   <input
@@ -491,9 +489,9 @@ export function TransactionsView({
                     placeholder={t("ledger.searchPlaceholder")}
                     aria-label={t("ledger.searchLabel")}
                     className={cn(
-                      "h-9 min-h-11 lg:min-h-0 w-full rounded-full bg-background",
-                      "pl-9 pr-3 text-sm text-foreground outline-none",
-                      "focus:border-foreground",
+                      "h-12 w-full rounded-full bg-card md:h-14",
+                      "pl-12 pr-5 text-base text-foreground outline-none",
+                      "focus-visible:ring-2 focus-visible:ring-ring",
                     )}
                   />
                 </div>
@@ -559,11 +557,11 @@ export function TransactionsView({
                       aria-pressed={filter === option.value}
                       onClick={() => setFilter(option.value)}
                       className={cn(
-                        "shrink-0 rounded-full border px-3 py-1 text-xs font-medium",
+                        "flex min-h-10 shrink-0 items-center rounded-full px-4 text-sm font-semibold",
                         "transition-colors duration-hover",
                         filter === option.value
-                          ? "border-foreground bg-foreground text-background"
-                          : "border-transparent text-muted-foreground hover:text-foreground bg-muted/60",
+                          ? "bg-foreground text-background"
+                          : "bg-secondary hover:opacity-80",
                       )}
                     >
                       {option.label}
@@ -741,11 +739,7 @@ export function TransactionsView({
                   <span className="text-muted-foreground">
                     {t("ledger.out")}{" "}
                   </span>
-                  <AnimatedAmount
-                    value={shownOut}
-                    format={formatEuro}
-                    className="text-destructive"
-                  />
+                  <AnimatedAmount value={shownOut} format={formatEuro} />
                 </span>
               </p>
             </div>
@@ -780,13 +774,13 @@ export function TransactionsView({
                         LEDGER_COLUMNS,
                       )}
                     >
-                      <h3 className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
+                      <h3 className="text-sm font-medium text-muted-foreground">
                         {relativeDayLabel(day.date, formatShortDate, locale)}
                       </h3>
                       {/* A day's total only when it adds something: with
                           one row it repeated that row's amount above it. */}
                       {day.rows.length > 1 ? (
-                        <span className="privacy-amount text-xs tabular-nums text-muted-foreground xl:col-start-3 xl:text-right">
+                        <span className="privacy-amount text-sm tabular-nums text-muted-foreground xl:col-start-3 xl:text-right">
                           {day.net >= 0 ? "+" : "−"}
                           {formatEuro(Math.abs(day.net))}
                         </span>
@@ -803,7 +797,7 @@ export function TransactionsView({
                             name: tx.categories.name,
                           })}
                           className={cn(
-                            "-mx-2 flex w-[calc(100%+1rem)] items-center justify-between gap-3 rounded-control px-2 py-2.5 text-left",
+                            "-mx-2 flex w-[calc(100%+1rem)] items-center justify-between gap-3 min-h-16 rounded-control px-2 py-2 text-left",
                             // A press gives a little under the finger.
                             "transition-[background-color,scale] duration-press hover:bg-muted/40 active:scale-[0.985]",
                             LEDGER_COLUMNS,
@@ -828,7 +822,7 @@ export function TransactionsView({
                             <span className="relative shrink-0">
                               <CategoryIcon
                                 icon={tx.categories.icon}
-                                className="size-9 shrink-0 rounded-control border-0 bg-muted"
+                                className="size-11 shrink-0 rounded-control border-0 bg-card"
                               />
                               <AuthorBadge createdBy={tx.created_by} />
                             </span>
@@ -837,7 +831,7 @@ export function TransactionsView({
                                 {/* `min-w-0` because a flex item defaults to
                                     `min-width: auto`, which defeats `truncate`
                                     and would push the dot out of the row. */}
-                                <span className="min-w-0 truncate text-sm font-medium">
+                                <span className="min-w-0 truncate font-semibold">
                                   {tx.categories.name}
                                 </span>
                                 <FulfilmentDot
@@ -867,7 +861,7 @@ export function TransactionsView({
                                   the colour alone does not say which of the
                                   row's two colour schemes it belongs to. */}
                               {rowSubtitle(tx) ? (
-                                <span className="block truncate text-xs text-muted-foreground xl:hidden">
+                                <span className="block truncate text-sm text-muted-foreground xl:hidden">
                                   {rowSubtitle(tx)}
                                 </span>
                               ) : null}
@@ -878,18 +872,10 @@ export function TransactionsView({
                             {rowSubtitle(tx)}
                           </span>
 
-                          {/* The sign is the second channel, and the row had
-                              only one. Amounts are stored positive, so
-                              `TYPE_AMOUNT_CLASS` alone had to say both what
-                              kind of money this is and which way it went —
-                              and colour cannot say two things, let alone to
-                              a reader who does not separate green from
-                              salmon. The day header above has carried `+`/`−`
-                              all along; the rows now agree with it. */}
                           <span
                             className={cn(
-                              "privacy-amount shrink-0 whitespace-nowrap text-sm tabular-nums xl:text-right",
-                              TYPE_AMOUNT_CLASS[tx.categories.type],
+                              "privacy-amount shrink-0 whitespace-nowrap font-semibold tabular-nums xl:text-right",
+                              amountClass(tx.categories.type),
                             )}
                           >
                             {amountSign(tx.categories.type)}
@@ -981,7 +967,7 @@ function PlannedRow({
       onClick={onOpen}
       aria-label={`${occurrence.name}, ${word}`}
       className={cn(
-        "-mx-2 flex w-[calc(100%+1rem)] items-center justify-between gap-3 rounded-control px-2 py-2.5 text-left",
+        "-mx-2 flex w-[calc(100%+1rem)] items-center justify-between gap-3 min-h-16 rounded-control px-2 py-2 text-left",
         "transition-colors hover:bg-muted/40",
         LEDGER_COLUMNS,
       )}
@@ -989,13 +975,13 @@ function PlannedRow({
       <span className="flex min-w-0 items-center gap-3">
         <CategoryIcon
           icon={occurrence.categoryIcon}
-          className="size-9 shrink-0 rounded-control border border-dashed border-hairline-strong bg-transparent opacity-70"
+          className="size-11 shrink-0 rounded-control border border-dashed border-hairline-strong bg-transparent opacity-70"
         />
         <span className="min-w-0">
-          <span className="block truncate text-sm font-medium text-muted-foreground">
+          <span className="block truncate font-semibold text-muted-foreground">
             {occurrence.categoryName}
           </span>
-          <span className="block truncate text-xs text-muted-foreground xl:hidden">
+          <span className="block truncate text-sm text-muted-foreground xl:hidden">
             {subtitle}
           </span>
         </span>
@@ -1005,7 +991,7 @@ function PlannedRow({
         {subtitle}
       </span>
 
-      <span className="privacy-amount shrink-0 whitespace-nowrap text-sm tabular-nums text-muted-foreground xl:text-right">
+      <span className="privacy-amount shrink-0 whitespace-nowrap font-semibold tabular-nums text-muted-foreground xl:text-right">
         {amountSign(occurrence.categoryType)}
         {formatEuro(occurrence.amount)}
       </span>

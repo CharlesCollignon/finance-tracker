@@ -130,7 +130,7 @@ export function CategoryPanel({
 
       {behind.length > 0 ? (
         <div className="flex flex-col gap-1">
-          <h4 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+          <h4 className="text-xs font-semibold text-muted-foreground">
             {t("categoryScreen.behindThisMonth", { month: behindMonthLabel })}
           </h4>
           <ul className="flex flex-col">

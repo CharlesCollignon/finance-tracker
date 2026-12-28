@@ -1238,6 +1238,7 @@ export const fr: Messages = {
   },
 
   calendarView: {
+    addThatDay: "Ajouter ce jour-là",
     monthlyCalendar: "Calendrier du mois",
     dayLabel: "{day} — {entries}",
     pulseStillToCome: "{amount} encore à venir",
@@ -1250,7 +1251,6 @@ export const fr: Messages = {
     selectedDay: "Détail du jour sélectionné",
     noTransactions: "Aucune opération",
     emptyTitle: "Rien ce jour-là",
-    emptyBody: "Ajoutez une opération ou choisissez une autre date.",
     emptyBodyMobile: "Ajoutez ce qui s'est passé.",
     recurring: "Récurrent",
     all: "Tout",

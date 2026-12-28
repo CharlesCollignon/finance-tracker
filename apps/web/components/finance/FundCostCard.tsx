@@ -110,10 +110,10 @@ export function FundCostCard({ portfolio }: FundCostCardProps) {
                     {INVESTMENT_WALLET_LABELS[row.walletId]}
                   </span>
                 </span>
-                <span className="shrink-0 font-mono text-xs text-muted-foreground">
+                <span className="shrink-0 text-xs text-muted-foreground">
                   {formatCharge(row.ongoingCharge, locale)}
                 </span>
-                <span className="privacy-amount w-20 shrink-0 text-right font-mono tabular-nums">
+                <span className="privacy-amount w-20 shrink-0 text-right tabular-nums">
                   {formatEuro(row.annualCost ?? 0)}
                 </span>
               </li>

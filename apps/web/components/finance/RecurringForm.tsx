@@ -17,7 +17,6 @@ import {
   SHEET_FIELD,
   SheetDanger,
   SheetFigure,
-  SheetGlow,
   SheetSave,
   typedAmount,
   SHEET_LABEL,
@@ -429,9 +428,7 @@ function RecurringFormBody({
 
   return (
     <form action={action} className="relative flex flex-col gap-4">
-      <div className="relative -mx-4 -mt-4 h-0 md:-mx-5 md:-mt-5">
-        <SheetGlow ink={ink} />
-      </div>
+      <div className="relative -mx-4 -mt-4 h-0 md:-mx-5 md:-mt-5"></div>
       {typesAmount ? (
         <SheetFigure
           id="recurring-amount"
@@ -570,7 +567,7 @@ function RecurringFormBody({
               </p>
             )}
             {!estimateLoading && estimateShown && (
-              <p className="privacy-sensitive mt-1 font-mono tabular-nums text-base font-semibold">
+              <p className="privacy-sensitive mt-1 tabular-nums text-base font-semibold">
                 ≈ {formatEuro(estimateShown.amount)}
                 <span className="ml-2 block text-xs font-normal text-muted-foreground">
                   {t("recurring.perSharePrice", {

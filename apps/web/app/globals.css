@@ -384,6 +384,21 @@ html:has(.app-shell.ground-ahead) {
   scrollbar-color: rgba(28, 18, 11, 0.35) transparent;
 }
 
+/* A sheet's veil stops at the scrollbar's gutter, so the strip beside it
+   darkens with the rest of the page. */
+html:has(.app-shell):has([role="dialog"][aria-modal="true"]) {
+  scrollbar-color: transparent transparent;
+}
+html:has(.app-shell.ground-month):has([aria-modal="true"]) {
+  background-color: #5b3e29;
+}
+html:has(.app-shell.ground-wealth):has([aria-modal="true"]) {
+  background-color: #595654;
+}
+html:has(.app-shell.ground-ahead):has([aria-modal="true"]) {
+  background-color: #5d4a3d;
+}
+
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);

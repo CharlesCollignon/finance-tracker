@@ -2,7 +2,6 @@
 
 import type { PropertyChoice } from "@finance/core/rental";
 import { createContext, useContext, type ReactNode } from "react";
-import { FIGURE } from "@/lib/type-scale";
 import {
   useEffect,
   useMemo,
@@ -35,16 +34,7 @@ import {
   distinctNote,
   formatRecurrenceSchedule,
 } from "@finance/core/recurrence";
-import {
-  allocationSegments,
-  rollUpRecurring,
-  type AllocationKind,
-  type RecurringRollup,
-} from "@finance/core/recurring-rollup";
-import {
-  ALLOCATION_COLORS,
-  TYPE_AMOUNT_CLASS,
-} from "@finance/core/category-styles";
+import { rollUpRecurring } from "@finance/core/recurring-rollup";
 import { formatSharesLabel } from "@finance/core/recurring-shares";
 import { cn } from "@/lib/utils";
 import { useFormatCurrency } from "@/lib/use-currency";
@@ -57,6 +47,9 @@ import type {
   CategoryType,
   RecurringTemplateWithCategory,
 } from "@finance/core/types/database";
+import { LeftEachMonth } from "@/components/pages/LeftEachMonth";
+import { PAGE_CHIP, useWhole } from "@/components/pages/parts";
+import { amountClass } from "@/lib/amount-class";
 import { ICON } from "@/lib/icon-scale";
 import { useLocale, useT } from "@/lib/locale-context";
 import type { Translate } from "@finance/core/i18n/t";
@@ -164,7 +157,7 @@ function RecurringItemRow({
             name: template.categories.name,
           })}
         >
-          <p className="text-sm font-medium leading-snug break-words">
+          <p className="font-semibold leading-snug break-words">
             {template.categories.name}
           </p>
           {template.pricing_type === "shares" && sharesLabel ? (
@@ -240,8 +233,8 @@ function RecurringItemRow({
             Semantic Amount Rule, from the same map. */}
         <span
           className={cn(
-            "privacy-amount text-sm font-semibold tabular-nums",
-            TYPE_AMOUNT_CLASS[template.categories.type],
+            "privacy-amount font-semibold tabular-nums",
+            amountClass(template.categories.type),
           )}
         >
           {template.pricing_type === "shares" ? "≈" : ""}
@@ -305,6 +298,14 @@ function GroupList({
   );
 }
 
+/** The ground a column stands on: its own card's in « Patrimoine ». */
+const GROUND: Record<CategoryType, string> = {
+  income: "bg-card",
+  expense: "bg-card",
+  savings: "ground-savings",
+  investment: "ground-investments",
+};
+
 /**
  * One kind of charge, with what it costs a month and anything the statement
  * suggests belongs in it. The monthly figure is the rollup's `byType`, the
@@ -322,6 +323,7 @@ function GroupCard({
   proposals,
   onEdit,
   onToggle,
+  onAdd,
   header,
 }: {
   type: CategoryType;
@@ -331,35 +333,39 @@ function GroupCard({
   proposals: RecurringProposal[];
   onEdit: (template: RecurringTemplateWithCategory) => void;
   onToggle: (id: string, active: boolean) => void;
+  onAdd: (type: CategoryType) => void;
   /** Drawn under the title: the investments' transfer to the broker. */
   header?: ReactNode;
 }) {
   const t = useT();
-  const formatEuro = useFormatCurrency();
+  const whole = useWhole();
 
   return (
-    <section className="flex min-w-0 flex-col gap-3 rounded-card p-card bg-card">
-      <div className="flex items-baseline justify-between gap-3">
-        <h2 className="text-sm font-medium">{label}</h2>
-        {monthly > 0 ? (
-          <span
-            className={cn(
-              "privacy-amount text-sm tabular-nums",
-              TYPE_AMOUNT_CLASS[type],
-            )}
-          >
-            {formatEuro(monthly)}
-            <span className="text-xs text-muted-foreground">
-              {t("charges.perMonthSuffix")}
-            </span>
+    <section
+      className={cn(
+        "flex min-w-0 flex-col gap-4 rounded-[1.75rem] p-5 md:p-6",
+        GROUND[type],
+      )}
+    >
+      <div className="flex flex-col gap-1.5">
+        <h2 className="text-lg font-semibold">{label}</h2>
+        <p>
+          <AnimatedAmount
+            value={monthly}
+            format={whole}
+            className="font-serif text-[2.625rem] font-semibold leading-none tracking-[-0.02em]"
+          />
+          <span className="text-sm text-muted-foreground">
+            {t("charges.perMonthSuffix")}
           </span>
-        ) : null}
+        </p>
       </div>
       {header}
       <RecurringProposals
         proposals={proposals.filter((p) => p.categoryType === type)}
       />
       <GroupList items={items} onEdit={onEdit} onToggle={onToggle} />
+      <ColumnAdd type={type} label={label} onAdd={onAdd} />
     </section>
   );
 }
@@ -380,7 +386,7 @@ function BrokerTransferHeader({
   const t = useT();
   const formatEuro = useFormatCurrency();
   return (
-    <div className="flex items-center justify-between gap-3 rounded-control bg-muted/20 px-3 py-2">
+    <div className="flex items-center justify-between gap-3 rounded-control bg-muted px-3.5 py-2.5">
       <div className="min-w-0">
         <p className="text-sm font-medium">{t("dcaTransfer.headerTitle")}</p>
         <p className="text-xs text-muted-foreground">
@@ -390,20 +396,13 @@ function BrokerTransferHeader({
       <AnimatedAmount
         value={amount}
         format={formatEuro}
-        className={cn(
-          "shrink-0 text-sm font-semibold",
-          TYPE_AMOUNT_CLASS.investment,
-        )}
+        className="shrink-0 text-sm font-semibold"
       />
     </div>
   );
 }
 
-/**
- * A column's way in, above its card: a thin card in outline only, that takes
- * shape under the pointer — its border drawn, its ground filled, its cross a
- * quarter turned — and opens the add sheet on a charge of the column's kind.
- */
+/** A column's way in: the add sheet, open on a charge of its kind. */
 function ColumnAdd({
   type,
   label,
@@ -414,139 +413,15 @@ function ColumnAdd({
   onAdd: (type: CategoryType) => void;
 }) {
   const t = useT();
-  const addLabel = t("charges.addTo", { group: label });
   return (
     <button
       type="button"
       onClick={() => onAdd(type)}
-      aria-label={addLabel}
-      title={addLabel}
-      className={cn(
-        "group/add flex h-9 w-full items-center justify-center rounded-card text-muted-foreground bg-muted/60",
-        "transition-[background-color,border-color,color,transform] duration-hover ease-out",
-        "hover:border-solid hover:border-foreground/30 hover:bg-card hover:text-foreground active:scale-[0.99]",
-        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-      )}
+      aria-label={t("charges.addTo", { group: label })}
+      className={cn(PAGE_CHIP, "mt-auto w-full")}
     >
-      <Plus
-        size={ICON.sm}
-        weight="bold"
-        aria-hidden
-        className="transition-transform duration-300 ease-out group-hover/add:rotate-90 motion-reduce:transition-none motion-reduce:group-hover/add:rotate-0"
-      />
+      {t("ledger.add")}
     </button>
-  );
-}
-
-/** A figure at the documented card-level step, behind the privacy blur. */
-function PrivateFigure({ children }: { children: ReactNode }) {
-  return <span className={cn("privacy-amount", FIGURE)}>{children}</span>;
-}
-
-/** Each part of the bar in the allocation chart's own colour, from one map. */
-const SEGMENT_COLOR: Record<AllocationKind, string> = {
-  expense: ALLOCATION_COLORS.expenses,
-  savings: ALLOCATION_COLORS.savings,
-  investment: ALLOCATION_COLORS.investments,
-  left: ALLOCATION_COLORS.remaining,
-};
-
-/**
- * What a month of charges leaves, and where the rest of the income goes.
- *
- * One card in place of four tiles, which sat in the same four-column rhythm
- * as the groups below and read as their headings while meaning something
- * else. `Left` leads, uncoloured: a small figure there is a circumstance, not
- * a kind of money. The bar and its legend keep every other term on screen —
- * a total whose subtrahends nobody can see is not believed — in the colours
- * the groups below give the same amounts.
- */
-function WhereItGoes({ rollup }: { rollup: RecurringRollup }) {
-  const t = useT();
-  const formatEuro = useFormatCurrency();
-  const segments = allocationSegments(rollup);
-  const labels: Record<AllocationKind, string> = {
-    expense: t("allocation.expenses"),
-    savings: t("allocation.savings"),
-    investment: t("allocation.investments"),
-    left: t("charges.tileLeft"),
-  };
-
-  return (
-    <section className="flex flex-col gap-4 rounded-card bg-card px-5 py-6">
-      <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
-        <div className="flex flex-col gap-2">
-          <h2 className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
-            {t("charges.leftEachMonth")}
-          </h2>
-          {rollup.income > 0 ? (
-            <PrivateFigure>{formatEuro(rollup.left)}</PrivateFigure>
-          ) : (
-            // Not a figure: with no income recorded, what is left would only
-            // be the outgoings with a minus sign.
-            <p className="text-sm text-muted-foreground">
-              {t("charges.noIncomeYet")}
-            </p>
-          )}
-        </div>
-        {rollup.income > 0 ? (
-          <p className="text-sm text-muted-foreground">
-            {t("charges.ofIncomeBefore")}{" "}
-            <span
-              className={cn(
-                "privacy-amount tabular-nums",
-                TYPE_AMOUNT_CLASS.income,
-              )}
-            >
-              {formatEuro(rollup.income)}
-            </span>{" "}
-            {t("charges.ofIncomeAfter")}
-          </p>
-        ) : null}
-      </div>
-
-      {segments.length > 0 ? (
-        <>
-          {/* Hidden from screen readers: the legend says the same in words.
-              Grown by share rather than sized in percent, so the gaps between
-              segments come out of the bar instead of overflowing it. */}
-          <div
-            aria-hidden="true"
-            className="flex h-2 w-full gap-0.5 overflow-hidden rounded-full"
-          >
-            {segments.map((segment) => (
-              <span
-                key={segment.kind}
-                className="h-full"
-                style={{
-                  flex: `${segment.share} 1 0%`,
-                  backgroundColor: SEGMENT_COLOR[segment.kind],
-                }}
-              />
-            ))}
-          </div>
-          <ul className="flex flex-wrap gap-x-6 gap-y-2 text-sm">
-            {segments.map((segment) => (
-              <li key={segment.kind} className="flex items-baseline gap-2">
-                <span className="text-muted-foreground">
-                  {labels[segment.kind]}
-                </span>
-                <span
-                  className={cn(
-                    "privacy-amount tabular-nums",
-                    segment.kind === "left"
-                      ? "text-foreground"
-                      : TYPE_AMOUNT_CLASS[segment.kind],
-                  )}
-                >
-                  {formatEuro(segment.amount)}
-                </span>
-              </li>
-            ))}
-          </ul>
-        </>
-      ) : null}
-    </section>
   );
 }
 
@@ -701,13 +576,11 @@ export function RecurringView({
         <PageHeader titleKey="nav.charges" />
 
         <PageContainer className="flex flex-col gap-4">
-          <p className="text-sm text-muted-foreground">{t("charges.blurb")}</p>
-
           {hasTemplates ? (
             <>
-              <WhereItGoes rollup={rollup} />
+              <LeftEachMonth rollup={rollup} className="max-w-4xl pb-1" />
 
-              <p className="-mt-1 px-1 text-xs text-muted-foreground">
+              <p className="text-sm text-muted-foreground">
                 {t("charges.perMonth")}
                 {rollup.deployed > 0 ? (
                   <>
@@ -744,11 +617,11 @@ export function RecurringView({
                       aria-pressed={activeTab === type}
                       onClick={() => setTabOverride(type)}
                       className={cn(
-                        "shrink-0 rounded-full border px-3 py-1 text-xs font-medium",
+                        "flex min-h-11 shrink-0 items-center rounded-full px-4 text-sm font-semibold",
                         "transition-colors duration-hover",
                         activeTab === type
-                          ? "border-foreground bg-foreground text-background"
-                          : "border-transparent text-muted-foreground hover:text-foreground bg-muted/60",
+                          ? "bg-foreground text-background"
+                          : "bg-secondary hover:opacity-80",
                       )}
                     >
                       {label}
@@ -757,48 +630,39 @@ export function RecurringView({
                   ))}
                 </div>
                 {activeGroup ? (
-                  <div className="flex flex-col gap-2">
-                    <ColumnAdd
-                      type={activeGroup.type}
-                      label={activeGroup.label}
-                      onAdd={openCreate}
-                    />
-                    <GroupCard
-                      type={activeGroup.type}
-                      label={activeGroup.label}
-                      monthly={rollup.byType[activeGroup.type]}
-                      items={activeGroup.items}
-                      proposals={proposals}
-                      onEdit={openEdit}
-                      onToggle={handleToggle}
-                      header={
-                        activeGroup.type === "investment"
-                          ? transferHeader
-                          : null
-                      }
-                    />
-                  </div>
+                  <GroupCard
+                    type={activeGroup.type}
+                    label={activeGroup.label}
+                    monthly={rollup.byType[activeGroup.type]}
+                    items={activeGroup.items}
+                    proposals={proposals}
+                    onEdit={openEdit}
+                    onToggle={handleToggle}
+                    onAdd={openCreate}
+                    header={
+                      activeGroup.type === "investment" ? transferHeader : null
+                    }
+                  />
                 ) : null}
               </div>
 
               {/* Four columns from xl, in the order of the tiles above. Not from
                 lg: beside the side rail it left about 170px a column, too
                 narrow for a name, an amount and its on/off pill. */}
-              <div className="hidden items-start gap-4 md:grid md:grid-cols-2 xl:grid-cols-4">
+              <div className="hidden items-start gap-3 md:grid md:grid-cols-2 xl:grid-cols-4">
                 {groups.map(({ type, label, items }) => (
-                  <div key={type} className="flex min-w-0 flex-col gap-2">
-                    <ColumnAdd type={type} label={label} onAdd={openCreate} />
-                    <GroupCard
-                      type={type}
-                      label={label}
-                      monthly={rollup.byType[type]}
-                      items={items}
-                      proposals={proposals}
-                      onEdit={openEdit}
-                      onToggle={handleToggle}
-                      header={type === "investment" ? transferHeader : null}
-                    />
-                  </div>
+                  <GroupCard
+                    key={type}
+                    type={type}
+                    label={label}
+                    monthly={rollup.byType[type]}
+                    items={items}
+                    proposals={proposals}
+                    onEdit={openEdit}
+                    onToggle={handleToggle}
+                    onAdd={openCreate}
+                    header={type === "investment" ? transferHeader : null}
+                  />
                 ))}
               </div>
             </>

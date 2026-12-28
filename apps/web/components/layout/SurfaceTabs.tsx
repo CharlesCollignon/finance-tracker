@@ -85,11 +85,9 @@ export function SurfaceTabs({ tabs, className }: SurfaceTabsProps) {
                   }
                 }}
                 className={cn(
-                  "relative shrink-0 rounded-full px-3.5 py-1.5 text-sm font-medium",
-                  "transition-colors duration-hover",
-                  active
-                    ? "text-background"
-                    : "text-muted-foreground hover:bg-muted hover:text-foreground",
+                  "relative flex min-h-11 shrink-0 items-center rounded-full px-4 text-[0.9375rem] font-semibold md:px-5",
+                  "transition-[color,opacity] duration-hover",
+                  active ? "text-background" : "bg-secondary hover:opacity-80",
                 )}
               >
                 {active ? (

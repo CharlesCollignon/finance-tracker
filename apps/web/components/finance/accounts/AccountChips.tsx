@@ -282,7 +282,7 @@ export function AccountChips({
       <MotionConfig reducedMotion="user">
         <div
           ref={row}
-          className="relative flex w-full min-w-0 flex-wrap justify-center gap-2"
+          className="relative flex w-full min-w-0 flex-wrap gap-2"
           role="group"
           aria-label={t("accounts.yourAccounts")}
         >

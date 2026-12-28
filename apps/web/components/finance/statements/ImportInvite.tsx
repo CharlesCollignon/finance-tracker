@@ -47,7 +47,7 @@ export function ImportInvite({ className }: { className?: string }) {
   return (
     <div
       className={cn(
-        "flex flex-wrap items-center gap-3 rounded-control border border-primary/30 bg-accent px-3 py-2.5",
+        "flex flex-wrap items-center gap-3 rounded-[1.75rem] bg-card px-5 py-3.5",
         className,
       )}
     >

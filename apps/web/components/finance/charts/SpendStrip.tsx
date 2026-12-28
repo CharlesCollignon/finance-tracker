@@ -12,35 +12,12 @@ interface SpendStripProps {
   bands?: number;
 }
 
-/** The chart tokens, in the order the palette was verified in. */
-const SERIES = [
-  "var(--chart-1)",
-  "var(--chart-2)",
-  "var(--chart-3)",
-  "var(--chart-4)",
-  "var(--chart-5)",
-];
-
 /**
- * Where the month went, as one bar.
- *
- * This replaces the Sankey on this screen. A Sankey draws flow — it earns its
- * complexity when money moves through several stages — and here there is only
- * one stage: it went out, into categories. The strip says that in a tenth of
- * the pixels and none of the JavaScript, and it stays readable at the width of
- * a phone, which the Sankey never did.
- *
- * Five bands and a remainder, because a band thinner than a couple of percent
- * is a colour nobody can match to a legend.
- *
- * Every word here is a key and every amount sits in a `PrivateAmount`,
- * including the pooled tail's label and the bar's own description for a
- * screen reader. Those were English in the source and legible through privacy
- * mode until this commit; the rule on this project is that a surface we touch
- * goes through the catalogues and the wrapper whole, and a chart drawn on
- * three screens is three surfaces.
+ * Where the month went: one bar a category, filled against the largest, the
+ * name and the amount on it. The length is the comparison, so no colour has
+ * to be matched to a legend. Past the first few the rest are pooled.
  */
-export function SpendStrip({ rows, total, bands = 5 }: SpendStripProps) {
+export function SpendStrip({ rows, total, bands = 7 }: SpendStripProps) {
   const formatMoney = useFormatCurrency();
   const t = useT();
 
@@ -54,11 +31,10 @@ export function SpendStrip({ rows, total, bands = 5 }: SpendStripProps) {
   const restTotal = rest.reduce((sum, row) => sum + row.total, 0);
 
   const segments = [
-    ...head.map((row, index) => ({
+    ...head.map((row) => ({
       key: row.categoryId,
       name: row.name,
       amount: row.total,
-      color: SERIES[index % SERIES.length]!,
     })),
     ...(restTotal > 0
       ? [
@@ -66,52 +42,36 @@ export function SpendStrip({ rows, total, bands = 5 }: SpendStripProps) {
             key: "rest",
             name: t("spendStrip.more", { count: rest.length }),
             amount: restTotal,
-            color: "var(--muted-foreground)",
           },
         ]
       : []),
   ];
 
-  return (
-    <div className="flex flex-col gap-3">
-      <div
-        className="flex h-2.5 w-full overflow-hidden rounded-full"
-        role="img"
-        aria-label={t("spendStrip.label", { count: segments.length })}
-      >
-        {segments.map((segment) => (
-          <div
-            key={segment.key}
-            style={{
-              width: `${(segment.amount / total) * 100}%`,
-              backgroundColor: segment.color,
-            }}
-          />
-        ))}
-      </div>
+  const largest = Math.max(...segments.map((segment) => segment.amount));
 
-      <ul className="flex flex-col gap-1.5">
-        {segments.map((segment) => (
-          <li
-            key={segment.key}
-            className="flex items-baseline justify-between gap-3 text-sm"
-          >
-            <span className="flex min-w-0 items-center gap-2">
-              <span
-                aria-hidden
-                className="size-2 shrink-0 rounded-full"
-                style={{ backgroundColor: segment.color }}
-              />
-              <span className="truncate text-muted-foreground">
-                {segment.name}
-              </span>
-            </span>
-            <PrivateAmount className="shrink-0">
-              {formatMoney(segment.amount)}
-            </PrivateAmount>
-          </li>
-        ))}
-      </ul>
-    </div>
+  return (
+    <ul
+      aria-label={t("spendStrip.label", { count: segments.length })}
+      className="flex flex-col gap-2"
+    >
+      {segments.map((segment) => (
+        <li
+          key={segment.key}
+          className="relative flex min-h-14 items-center justify-between gap-4 overflow-hidden rounded-card bg-card px-5"
+        >
+          <span
+            aria-hidden
+            className="privacy-share absolute inset-y-0 left-0 rounded-card bg-[color-mix(in_srgb,var(--primary)_30%,transparent)]"
+            style={{ width: `${(segment.amount / largest) * 100}%` }}
+          />
+          <span className="relative min-w-0 truncate font-semibold">
+            {segment.name}
+          </span>
+          <PrivateAmount className="relative shrink-0 font-serif text-[1.625rem] font-semibold leading-none">
+            {formatMoney(segment.amount)}
+          </PrivateAmount>
+        </li>
+      ))}
+    </ul>
   );
 }

@@ -12,11 +12,10 @@ import { LedgerToolbar } from "@/components/layout/LedgerToolbar";
 export default function LedgerLayout({ children }: { children: ReactNode }) {
   return (
     <>
-      <PageHeader titleKey="nav.ledger" />
-      <PageContainer>
+      <PageHeader titleKey="nav.ledger">
         <LedgerToolbar />
-        {children}
-      </PageContainer>
+      </PageHeader>
+      <PageContainer>{children}</PageContainer>
     </>
   );
 }
