@@ -37,8 +37,7 @@ export default function SignupScreen() {
       onSubmit={submit}
       newPassword
       initialEmail={lastEmail}
-      footerPrompt={t("auth.haveAccount")}
-      footerLinkLabel={t("auth.signIn")}
+      footerLabel={t("mix.haveAccount")}
       footerHref="/login"
     />
   );

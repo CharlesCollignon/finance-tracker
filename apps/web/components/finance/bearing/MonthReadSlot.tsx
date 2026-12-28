@@ -2,7 +2,7 @@ import { formatMonthLabel } from "@finance/core/constants";
 import { writesRemaining } from "@finance/core/month-read-budget";
 import { MonthRead } from "@/components/finance/MonthRead";
 import { getLocale } from "@/lib/locale";
-import { GLASS_CARD } from "@/lib/glass";
+import { CARD_GROUND } from "@/lib/surface";
 import { ACCOUNT_ALLOWANCE, writerStateFor } from "@/lib/ai/writer";
 import { createClient } from "@/lib/supabase/server";
 import { gatherMonthFacts } from "@/lib/month-read/facts";
@@ -51,7 +51,7 @@ export async function MonthReadSlot({
       : facts;
 
   return (
-    <section className={cn(GLASS_CARD, "rounded-card p-card")}>
+    <section className={cn(CARD_GROUND, "rounded-card p-card")}>
       <MonthRead
         // Remounted per month: the writes left are counted per month, and a
         // count carried over from the month switched away from was the one

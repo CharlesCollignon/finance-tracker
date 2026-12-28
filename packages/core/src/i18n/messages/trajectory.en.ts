@@ -58,7 +58,7 @@ export const trajectoryEn = {
   milestoneWhen: "{month}, from the middle start",
   milestonesReached: "Reached",
   cushionLabel: "Safety cushion",
-  runLink: "Close the month on Le point",
+  runLink: "Close the month on Month",
 
   accountsTitle: "Your accounts",
   accountsLead:

@@ -8,22 +8,17 @@ interface EmptyStateProps {
   /** What could be done here, in a handful of words. */
   title: string;
   /** One short line. If it needs a second, it belongs behind the action. */
-  description: string;
+  description?: string;
   className?: string;
   /** The single thing to do next. One, not a choice of two. */
   children?: ReactNode;
 }
 
 /**
- * An empty view is an invitation, not a void.
- *
- * These had been a centred statement over a dashed outline with a paragraph
- * under it — the shape of a missing thing. A dashed border reads as a
- * placeholder that failed to load; a solid surface with something to do on it
- * reads as a step. Left-aligned for the same reason the rest of the app is:
- * a heading centred over body text has nothing to line up with.
+ * An empty view is an invitation, not a void: what could be done here, large,
+ * straight on the sheet, and the one thing to press under it. Left-aligned,
+ * as everything else on the sheet is.
  */
-
 export function EmptyState({
   title,
   description,
@@ -31,15 +26,18 @@ export function EmptyState({
   children,
 }: EmptyStateProps) {
   return (
-    <View
-      className={cn(
-        "gap-2 rounded-card p-card bg-card",
-        className,
-      )}
-    >
-      <Text variant="title">{title}</Text>
-      <Text variant="muted">{description}</Text>
-      {children ? <View className="mt-3">{children}</View> : null}
+    <View className={cn("gap-2", className)}>
+      <Text accessibilityRole="header" className="text-2xl font-semibold">
+        {title}
+      </Text>
+      {description ? (
+        <Text variant="muted" className="text-base">
+          {description}
+        </Text>
+      ) : null}
+      {children ? (
+        <View className="mt-4 items-start gap-3">{children}</View>
+      ) : null}
     </View>
   );
 }

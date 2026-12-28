@@ -52,6 +52,8 @@ import { WalletPanel } from "@/components/finance/investments/WalletPanel";
 import type { InvestmentEvent } from "@finance/core/investment-events";
 
 interface InvestmentsViewProps {
+  /** The account to open on; the first one without it. */
+  initialAccount?: AccountId | null;
   portfolio: InvestmentPortfolioSummary;
   recurringTemplates: RecurringTemplateWithCategory[];
   fundingNeeds: WalletFundingNeed[];
@@ -83,6 +85,7 @@ interface InvestmentsViewProps {
  * at all for the LDDS they do have.
  */
 export function InvestmentsView({
+  initialAccount = null,
   portfolio,
   recurringTemplates,
   fundingNeeds,
@@ -99,7 +102,7 @@ export function InvestmentsView({
   const locale = useLocale();
   const formatEuro = useFormatCurrency();
   const { toast } = useToast();
-  const [chosen, setChosen] = useState<AccountId | null>(null);
+  const [chosen, setChosen] = useState<AccountId | null>(initialAccount);
   const [addOpen, setAddOpen] = useState(false);
   // The account chosen, while it is still there; else the first one.
   const selected =
@@ -207,7 +210,7 @@ export function InvestmentsView({
                     {" · "}
                     <span
                       className={cn(
-                        "privacy-amount font-mono font-medium",
+                        "privacy-amount font-medium",
                         portfolio.totalGainLoss > 0
                           ? "text-success"
                           : "text-destructive",
@@ -226,22 +229,22 @@ export function InvestmentsView({
         </FadeInItem>
 
         {visibleFunding.length > 0 || nextPurchase ? (
-          <FadeInItem className="flex w-full flex-col items-center gap-3">
+          <FadeInItem className="flex w-full flex-col items-start gap-3">
             {/* One row of tags rather than one sentence per wallet: three
                   lines of "Send to X €Y / month" is three lines of height for
                   three numbers, and the wallet name is label enough. */}
             {visibleFunding.length > 0 ? (
               <ul
                 aria-label={t("wallets.fundingLabel")}
-                className="flex flex-wrap items-center justify-center gap-2"
+                className="flex flex-wrap items-center gap-2"
               >
                 {visibleFunding.map((tag) => (
                   <li
                     key={tag.id}
-                    className="dca-chip flex items-baseline gap-1.5 rounded-full border border-border px-3 py-1 text-xs text-muted-foreground sm:text-sm"
+                    className="flex items-baseline gap-1.5 rounded-full px-3 py-1 text-xs text-muted-foreground sm:text-sm bg-muted/50"
                   >
                     <span>{accountShortName(tag.id, locale)}</span>
-                    <span className="privacy-amount font-mono font-medium text-foreground tabular-nums">
+                    <span className="privacy-amount font-medium text-foreground tabular-nums">
                       {formatEuro(tag.monthly)}
                     </span>
                     <span>{t("wallets.perMonth")}</span>
@@ -251,7 +254,7 @@ export function InvestmentsView({
             ) : null}
             {/* The one date a holder looks for: when the next purchase goes. */}
             {nextPurchase ? (
-              <p className="privacy-sensitive text-center text-xs text-muted-foreground sm:text-sm">
+              <p className="privacy-sensitive text-xs text-muted-foreground sm:text-sm">
                 {t("wallets.nextContributionOn", {
                   date: nextPurchase.dateLabel,
                   amount: formatEuro(nextPurchase.amount),
@@ -303,7 +306,7 @@ export function InvestmentsView({
                     type="button"
                     onClick={() => setAddOpen(true)}
                     className={cn(
-                      "account-chip flex min-h-11 shrink-0 items-center gap-1.5 rounded-full border border-border px-4 py-2 text-sm text-muted-foreground lg:min-h-0",
+                      "flex min-h-11 shrink-0 items-center gap-1.5 rounded-full px-4 py-2 text-sm text-muted-foreground lg:min-h-0 bg-muted/60",
                       "transition-colors duration-hover hover:bg-muted hover:text-foreground",
                       "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                     )}

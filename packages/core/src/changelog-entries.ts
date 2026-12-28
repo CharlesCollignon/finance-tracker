@@ -35,17 +35,35 @@ export const CHANGELOG: readonly ChangelogEntry[] = [
     },
   },
   {
+    id: "2026-12-28-phone-wealth-curve",
+    date: "2026-12-28",
+    kind: "new",
+    platforms: ["phone"],
+    fr: {
+      title: "Votre patrimoine, mois par mois",
+      body: "La page Patrimoine dessine ce que valaient votre épargne, vos biens et vos placements à la fin de chaque mois, aussi loin que vos opérations, vos achats et vos prêts permettent de remonter. Passez le doigt dessus : le grand chiffre et les trois cartes donnent les montants de ce mois-là. Une carte ouverte a sa propre courbe.",
+      detail:
+        "C’est une estimation, refaite à partir de ce que vous possédez aujourd’hui. Le compte courant n’y est pas, parce que Pluclair ne garde pas ses soldes passés.",
+    },
+    en: {
+      title: "Your wealth, month by month",
+      body: "The Wealth page draws what your savings, property and investments were worth at the end of each month, as far back as your entries, purchases and loans allow. Move a finger along it: the large figure and the three cards give that month’s amounts. An open card has a curve of its own.",
+      detail:
+        "It is an estimate, worked back from what you own today. The current account is not in it, because Pluclair does not keep its past balances.",
+    },
+  },
+  {
     id: "2026-12-28-phone-quieter-look",
     date: "2026-12-28",
     kind: "better",
     platforms: ["phone"],
     fr: {
       title: "Plus léger, partout",
-      body: "Tous les écrans du téléphone prennent la même allure : l’orange de l’orbe sur un fond sombre, de grands chiffres, de gros boutons, et plus de bordures. La connexion et le déverrouillage aussi.",
+      body: "Tous les écrans du téléphone prennent la même allure : l’orange de l’orbe sur un fond sombre, de grands chiffres, de gros boutons, et plus de bordures. Un montant trop long pour sa ligne passe dessous au lieu d’être coupé, et le téléphone ne vibre plus. La connexion et le déverrouillage suivent.",
     },
     en: {
       title: "Lighter, everywhere",
-      body: "Every screen on the phone takes the same look: the orb’s orange on a dark ground, large figures, big buttons, and no more borders. Signing in and unlocking too.",
+      body: "Every screen on the phone takes the same look: the orb’s orange on a dark ground, large figures, big buttons, and no more borders. An amount too long for its line goes under it instead of being cut, and the phone no longer vibrates. Signing in and unlocking follow.",
     },
   },
   {
@@ -116,6 +134,70 @@ export const CHANGELOG: readonly ChangelogEntry[] = [
     en: {
       title: "The calendar first, and sheets that close with a drag",
       body: "The Ledger opens on the month’s calendar. Bottom sheets close when you drag them down. The “By shop” tab goes: search the shop’s name in the list.",
+    },
+  },
+  {
+    id: "2026-12-28-web-wealth-curve",
+    date: "2026-12-28",
+    kind: "new",
+    platforms: ["web"],
+    fr: {
+      title: "Votre patrimoine, mois par mois",
+      body: "Sur le web, la page Patrimoine dessine maintenant ce que valaient votre épargne, vos biens et vos placements à la fin de chaque mois, aussi loin que vos opérations, vos achats et vos prêts permettent de remonter. Passez le pointeur ou le doigt dessus : le grand chiffre et les trois cartes donnent les montants de ce mois-là. Une carte ouverte a sa propre courbe.",
+      detail:
+        "C’est une estimation, refaite à partir de ce que vous possédez aujourd’hui : les parts que vous aviez chaque mois à leur cours d’alors, le prix d’achat d’un bien suivi par l’indice des prix de son secteur, moins ce qui restait dû. Le compte courant n’y est pas, parce que Pluclair ne garde pas ses soldes passés.",
+    },
+    en: {
+      title: "Your wealth, month by month",
+      body: "On the web, the Wealth page now draws what your savings, property and investments were worth at the end of each month, as far back as your entries, purchases and loans allow. Move the pointer or a finger along it: the large figure and the three cards give that month’s amounts. An open card has a curve of its own.",
+      detail:
+        "It is an estimate, worked back from what you own today: the shares you held each month at their price then, a home’s purchase price carried by its area’s price index, less what was still owed. The current account is not in it, because Pluclair does not keep its past balances.",
+    },
+  },
+  {
+    id: "2026-12-28-web-small-words",
+    date: "2026-12-28",
+    kind: "fixed",
+    platforms: ["web"],
+    fr: {
+      title: "Des dates et des pourcentages mieux écrits",
+      body: "Dans « À faire », les dates s’écrivent en entier. « Vos mois » arrondit la part gardée au lieu d’écrire 53.3 %, la monnaie s’appelle « Dollar américain ($) » en français, et un prix ou un pourcentage n’est plus coupé en deux au bout d’une ligne.",
+    },
+    en: {
+      title: "Dates and percentages, better written",
+      body: "Dates in “To do” are written in full, “Your months” rounds the share kept, the currency is named in your language, and in French a price or a percentage is no longer cut in two at the end of a line.",
+    },
+  },
+  {
+    id: "2026-12-28-web-three-pages",
+    date: "2026-12-28",
+    kind: "new",
+    platforms: ["web"],
+    fr: {
+      title: "Trois pages au lieu de cinq onglets",
+      body: "Sur le web, Pluclair tient maintenant en trois pages : Mois, ce qu’il y a sur le compte et où finit le mois ; Patrimoine, votre épargne, vos placements et vos biens réunis ; Demain, où tout cela mène et ce qui reste chaque mois. Chacune a sa couleur et un grand chiffre, et la flèche en haut d’un écran ramène à sa page.",
+      detail:
+        "Rien n’a disparu : le Journal et les catégories sont derrière Mois, Placements et Immobilier derrière Patrimoine, Récurrents et le Plan derrière Demain. « Chercher », ou Ctrl+K, mène partout. Appuyer sur le grand chiffre cache ou montre tous les montants.",
+    },
+    en: {
+      title: "Three pages instead of five tabs",
+      body: "On the web, Pluclair now fits in three pages: Month, what is in the account and where the month ends; Wealth, your savings, investments and homes together; Ahead, where it all leads and what is left each month. Each has its colour and one large figure, and the arrow at the top of a screen leads back to its page.",
+      detail:
+        "Nothing is gone: the Ledger and the categories are behind Month, Investments and Property behind Wealth, Recurring and the Plan behind Ahead. “Search”, or Ctrl+K, leads everywhere. Pressing the large figure hides or shows every amount.",
+    },
+  },
+  {
+    id: "2026-12-28-web-one-look",
+    date: "2026-12-28",
+    kind: "better",
+    platforms: ["web"],
+    fr: {
+      title: "Un seul design, plus léger",
+      body: "Plus de bordures ni de verre : de grands boutons, des chiffres plus grands, l’orange de l’orbe, et sur un grand écran la place va au détail. Le calendrier montre la journée choisie à côté du mois, « Par catégorie » s’ouvre sur des barres, et l’argent qui rentre s’écrit en vert, le reste dans la couleur du texte. « Apparence » quitte le Profil : Nuit, Papier, Bento et Console laissent la place à ce design.",
+    },
+    en: {
+      title: "One look, a lighter one",
+      body: "No more borders or glass: large buttons, larger figures, the orb’s orange, and on a wide screen the room goes to detail. The calendar shows the chosen day beside the month, “By category” opens on bars, and money coming in is written in green, the rest in the text’s colour. “Appearance” leaves the Profile: Nuit, Papier, Bento and Console make way for this look.",
     },
   },
   {
@@ -2580,10 +2662,10 @@ export const CHANGELOG: readonly ChangelogEntry[] = [
  */
 export const CHANGELOG_STATS = {
   /** `git rev-list --count HEAD` on the branch that wrote the newest entry. */
-  commits: 1373,
+  commits: 1419,
   /** The repository's first commit. */
   since: "2026-06-15",
-  asOf: "2026-11-24",
+  asOf: "2026-12-28",
 } as const;
 
 /**

@@ -77,7 +77,7 @@ export function PasskeysPanel({ initialPasskeys }: PasskeysPanelProps) {
           {t("passkeys.none")}
         </p>
       ) : (
-        <ul className="flex flex-col divide-y divide-border">
+        <ul className="flex flex-col">
           {passkeys.map((item) => (
             <li
               key={item.id}

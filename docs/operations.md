@@ -238,10 +238,13 @@ then set `IOS_TESTFLIGHT_URL` (the page and `/ios` switch to it). Steps in
   `apps/web/public/fonts/` and `apps/mobile/assets/fonts/`.
 - Text faces on the web: self-hosted in `apps/web/app/fonts/` with their OFL
   licences.
-- The phone's two Fraunces files are static instances (`opsz 48`, `wght` 400
-  and 600), because React Native can't set variation axes. To regenerate
-  one: `curl -A "Mozilla/4.0" "https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@48,600"`
-  and download the `.ttf` it points at.
+- The phone's Instrument Sans files are static instances, one per weight and
+  one condensed for the figures, because React Native can't set variation
+  axes. Each carries a narrow no-break space (U+202F) and a thin one (U+2009)
+  the released font lacks: French amounts are grouped with the first, and a
+  phone would otherwise borrow it from another font at another width. Add
+  them again (fontTools: an empty glyph, 0.19 em, 0.143 in the condensed) if a
+  file is ever replaced.
 - App icons, splash and favicons: `node scripts/build-brand-icons.mjs`
   regenerates every PNG from the orb's colours.
 

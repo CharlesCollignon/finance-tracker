@@ -76,7 +76,7 @@ export function BarSeries({
                 style={{ height: `${above}%` }}
               >
                 {point.empty ? (
-                  <div className="w-full border-t border-dashed border-border" />
+                  <div className="w-full border-t border-dashed border-hairline-strong" />
                 ) : point.value > 0 ? (
                   <div
                     className="w-full rounded-t transition-[height]"

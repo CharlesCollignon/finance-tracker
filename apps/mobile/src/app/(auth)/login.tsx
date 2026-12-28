@@ -12,8 +12,7 @@ export default function LoginScreen() {
       submitLabel={t("auth.signIn")}
       onSubmit={signIn}
       showPasskey
-      footerPrompt={t("auth.noAccountYet")}
-      footerLinkLabel={t("auth.createOne")}
+      footerLabel={t("auth.createAccount")}
       footerHref="/signup"
       forgotHref="/reset"
     />

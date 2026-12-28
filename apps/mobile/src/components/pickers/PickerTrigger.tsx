@@ -1,10 +1,10 @@
 import type { ReactNode } from "react";
-import { Pressable, View } from "react-native";
+import { View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 
+import { Press } from "@/components/ui/Press";
 import { Text } from "@/components/ui/Text";
 import { cn } from "@/lib/cn";
-import { hapticLight } from "@/lib/haptics";
 import { useT } from "@/providers/LocaleProvider";
 import { ICON } from "@/theme/tokens";
 import { useThemeColors } from "@/theme/useThemeColors";
@@ -43,7 +43,7 @@ export function PickerTrigger({
   const colors = useThemeColors();
 
   return (
-    <Pressable
+    <Press
       accessibilityRole="button"
       accessibilityLabel={t("formPickers.fieldValue", {
         label,
@@ -51,19 +51,15 @@ export function PickerTrigger({
       })}
       accessibilityState={{ expanded: open, disabled }}
       disabled={disabled}
-      onPress={() => {
-        void hapticLight();
-        onPress();
-      }}
+      onPress={onPress}
       className={cn(
-        "min-h-12 w-full flex-row items-center gap-2 rounded-control bg-well px-4 py-2",
+        "min-h-14 w-full flex-row items-center gap-3 rounded-control bg-well px-4 py-2.5",
         disabled && "opacity-50",
         className,
       )}
     >
       {leading ? <View>{leading}</View> : null}
       <Text
-        numberOfLines={1}
         className={cn(
           "min-w-0 flex-1 text-base",
           value ? "text-foreground" : "text-muted-foreground",
@@ -76,6 +72,6 @@ export function PickerTrigger({
         size={ICON.sm}
         color={colors.mutedForeground}
       />
-    </Pressable>
+    </Press>
   );
 }

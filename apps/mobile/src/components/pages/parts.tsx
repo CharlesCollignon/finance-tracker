@@ -1,12 +1,14 @@
 import { Ionicons } from "@expo/vector-icons";
-import type { ReactNode } from "react";
-import { Pressable, ScrollView, View } from "react-native";
+import type { ComponentProps, ReactNode } from "react";
+import { View } from "react-native";
 import { PHONE_PALETTE, type Surface } from "@finance/core/phone-palettes";
 
 import { PrivateAmount } from "@/components/PrivateAmount";
+import { Press } from "@/components/ui/Press";
 import { Text } from "@/components/ui/Text";
-import { hapticLight } from "@/lib/haptics";
+import { usePrivacy } from "@/providers/PrivacyProvider";
 import { PAGE } from "@/theme/pages";
+import { COLORS } from "@/theme/tokens";
 
 /**
  * One line of a sheet or a card: a name, a few small words, an amount. No
@@ -17,15 +19,19 @@ export function PageRow({
   name,
   detail,
   amount,
+  value,
   under,
   mark,
   tall = false,
   faint = false,
+  gain = false,
 }: {
   surface: Surface;
   name: string;
   detail?: string | null;
   amount?: string;
+  /** In the amount's place, what is not money: a rate, a date. Never blurred. */
+  value?: string;
   /** Under the amount: what a holding made. */
   under?: string | null;
   /** After the name: a split, a receipt, a state. */
@@ -33,6 +39,8 @@ export function PageRow({
   tall?: boolean;
   /** Not there yet: planned, or paused. */
   faint?: boolean;
+  /** Money that came in: the one amount with a colour, on the dark sheet. */
+  gain?: boolean;
 }) {
   return (
     <View
@@ -48,19 +56,20 @@ export function PageRow({
       <View className="min-w-0 flex-1" style={{ gap: 2 }}>
         <View className="flex-row items-center" style={{ gap: 6 }}>
           <Text
-            numberOfLines={1}
+            numberOfLines={3}
             className="shrink font-medium"
-            style={{ fontSize: 17, color: faint ? surface.soft : surface.ink }}
+            style={{
+              fontSize: 17,
+              lineHeight: 22,
+              color: faint ? surface.soft : surface.ink,
+            }}
           >
             {name}
           </Text>
           {mark}
         </View>
         {detail ? (
-          <Text
-            numberOfLines={2}
-            style={{ fontSize: 14, lineHeight: 18, color: surface.soft }}
-          >
+          <Text style={{ fontSize: 14, lineHeight: 19, color: surface.soft }}>
             {detail}
           </Text>
         ) : null}
@@ -70,7 +79,14 @@ export function PageRow({
           <PrivateAmount
             numberOfLines={1}
             className="font-semibold"
-            style={{ fontSize: 17, color: faint ? surface.soft : surface.ink }}
+            style={{
+              fontSize: 17,
+              color: faint
+                ? surface.soft
+                : gain
+                  ? COLORS.success
+                  : surface.ink,
+            }}
           >
             {amount}
           </PrivateAmount>
@@ -83,6 +99,21 @@ export function PageRow({
             </PrivateAmount>
           ) : null}
         </View>
+      ) : value !== undefined ? (
+        <Text
+          className="font-semibold tabular-nums"
+          style={{
+            // The name gives way first, but not to nothing.
+            flexShrink: 0,
+            maxWidth: "55%",
+            textAlign: "right",
+            fontSize: 17,
+            lineHeight: 22,
+            color: faint ? surface.soft : surface.ink,
+          }}
+        >
+          {value}
+        </Text>
       ) : null}
     </View>
   );
@@ -130,25 +161,22 @@ export function PageAction({
 }) {
   const { action } = PHONE_PALETTE;
   return (
-    <Pressable
+    <Press
       accessibilityRole="button"
-      onPress={() => {
-        void hapticLight();
-        onPress();
-      }}
-      style={({ pressed }) => ({
+      onPress={onPress}
+      style={{
         minHeight: 64,
         marginHorizontal: PAGE.gutter,
-        marginTop: 6,
         borderRadius: 32,
-        paddingHorizontal: 24,
+        paddingLeft: 24,
+        paddingRight: 20,
+        paddingVertical: 12,
         flexDirection: "row",
         alignItems: "center",
         justifyContent: "space-between",
         gap: 12,
         backgroundColor: action.ground,
-        opacity: pressed ? 0.85 : 1,
-      })}
+      }}
     >
       <Text
         className="shrink font-semibold"
@@ -157,53 +185,81 @@ export function PageAction({
         {label}
       </Text>
       <Ionicons name="arrow-forward" size={24} color={action.ink} />
-    </Pressable>
+    </Press>
   );
 }
 
-/** The screens behind a page, one press away, as a row that scrolls. */
-export function PageLinks({
-  links,
+export interface PageTile {
+  icon: ComponentProps<typeof Ionicons>["name"];
+  /** One word, or two short ones: four of them share the width. */
+  label: string;
+  /** The same in full, where a word alone would leave a listener guessing. */
+  spoken?: string;
+  onPress: () => void;
+}
+
+/**
+ * The screens behind a page, as tiles that share its width: a drawing, a
+ * word, a ground of their own.
+ *
+ * They were a row of words that scrolled sideways until December 2026. A
+ * finger along it turned the page instead, and nothing said they could be
+ * pressed. Everything is in view now, so there is nothing to scroll.
+ */
+export function PageTiles({
+  tiles,
   ground,
   ink,
 }: {
-  links: readonly { label: string; onPress: () => void }[];
+  tiles: readonly PageTile[];
   ground: string;
   ink: string;
 }) {
+  // Three or four stand side by side, the drawing over the word; one or two
+  // are wide enough to be read along.
+  const across = tiles.length < 3;
   return (
-    <ScrollView
-      horizontal
-      showsHorizontalScrollIndicator={false}
-      contentContainerStyle={{
-        gap: 8,
-        paddingHorizontal: PAGE.gutter,
-        paddingVertical: 10,
-      }}
+    <View
+      style={{ flexDirection: "row", gap: 8, paddingHorizontal: PAGE.gutter }}
     >
-      {links.map((link) => (
-        <Pressable
-          key={link.label}
+      {tiles.map((tile) => (
+        <Press
+          key={tile.label}
           accessibilityRole="button"
-          onPress={() => {
-            void hapticLight();
-            link.onPress();
-          }}
-          style={({ pressed }) => ({
-            minHeight: 48,
+          accessibilityLabel={tile.spoken ?? tile.label}
+          onPress={tile.onPress}
+          style={{
+            flex: 1,
+            minHeight: across ? 60 : 82,
             borderRadius: 24,
-            paddingHorizontal: 20,
+            paddingHorizontal: across ? 14 : 2,
+            flexDirection: across ? "row" : "column",
+            alignItems: "center",
             justifyContent: "center",
+            gap: across ? 10 : 7,
             backgroundColor: ground,
-            opacity: pressed ? 0.7 : 1,
-          })}
+          }}
         >
-          <Text className="font-medium" style={{ fontSize: 16, color: ink }}>
-            {link.label}
+          <Ionicons name={tile.icon} size={24} color={ink} />
+          <Text
+            numberOfLines={1}
+            adjustsFontSizeToFit
+            minimumFontScale={0.8}
+            // Side by side in fours, the words have no room to grow in.
+            maxFontSizeMultiplier={across ? 1.15 : 1}
+            className="font-medium"
+            style={{
+              flexShrink: 1,
+              fontSize: across ? 16 : 13,
+              textAlign: "center",
+              color: ink,
+            }}
+          >
+            {tile.label}
           </Text>
-        </Pressable>
+        </Press>
       ))}
-    </ScrollView>
+    </View>
   );
 }
 
@@ -218,21 +274,17 @@ export function PagePill({
   onPress: () => void;
 }) {
   return (
-    <Pressable
+    <Press
       accessibilityRole="button"
       hitSlop={8}
-      onPress={() => {
-        void hapticLight();
-        onPress();
-      }}
-      style={({ pressed }) => ({
-        minHeight: 36,
-        borderRadius: 18,
-        paddingHorizontal: 14,
+      onPress={onPress}
+      style={{
+        minHeight: 40,
+        borderRadius: 20,
+        paddingHorizontal: 16,
         justifyContent: "center",
         backgroundColor: `${surface.ink}1f`,
-        opacity: pressed ? 0.6 : 1,
-      })}
+      }}
     >
       <Text
         numberOfLines={1}
@@ -242,35 +294,33 @@ export function PagePill({
       >
         {label}
       </Text>
-    </Pressable>
+    </Press>
   );
 }
 
 /** A line that opens something and has nothing to delete. */
 export function PressRow({
   label,
+  disabled = false,
   onPress,
   children,
 }: {
   label: string;
+  disabled?: boolean;
   onPress: () => void;
   children: ReactNode;
 }) {
   return (
-    <Pressable
+    <Press
+      feel="row"
       accessibilityRole="button"
       accessibilityLabel={label}
-      onPress={() => {
-        void hapticLight();
-        onPress();
-      }}
-      style={({ pressed }) => ({
-        paddingHorizontal: PAGE.gutter,
-        opacity: pressed ? 0.6 : 1,
-      })}
+      disabled={disabled}
+      onPress={onPress}
+      style={{ paddingHorizontal: PAGE.gutter }}
     >
-      {children}
-    </Pressable>
+      <View style={{ opacity: disabled ? 0.45 : 1 }}>{children}</View>
+    </Press>
   );
 }
 
@@ -282,8 +332,9 @@ export function PressRow({
 export function ShareBar({
   surface,
   share,
+  aim = null,
   name,
-  detail,
+  details,
   amount,
   label,
   onPress,
@@ -291,22 +342,23 @@ export function ShareBar({
   surface: Surface;
   /** Between 0 and 1; null draws no fill. */
   share: number | null;
+  /** A share meant to be reached, as an upright line where it falls. */
+  aim?: number | null;
   name: string;
-  detail: string;
+  /** Each on a line of its own. */
+  details: readonly string[];
   amount: string;
   label: string;
   onPress?: () => void;
 }) {
+  const { hidden } = usePrivacy();
   return (
-    <Pressable
+    <Press
       accessibilityRole={onPress ? "button" : "text"}
       accessibilityLabel={label}
       disabled={!onPress}
-      onPress={() => {
-        void hapticLight();
-        onPress?.();
-      }}
-      style={({ pressed }) => ({
+      onPress={onPress}
+      style={{
         minHeight: 104,
         marginHorizontal: PAGE.gutter,
         marginBottom: 10,
@@ -314,10 +366,10 @@ export function ShareBar({
         overflow: "hidden",
         justifyContent: "center",
         backgroundColor: `${surface.ink}14`,
-        opacity: pressed ? 0.8 : 1,
-      })}
+      }}
     >
-      {share !== null ? (
+      {/* Hidden, the length goes too: it is the amount drawn. */}
+      {share !== null && !hidden ? (
         <View
           style={{
             position: "absolute",
@@ -329,15 +381,26 @@ export function ShareBar({
           }}
         />
       ) : null}
+      {aim !== null && !hidden ? (
+        <View
+          style={{
+            position: "absolute",
+            left: `${Math.round(aim * 1000) / 10}%`,
+            top: 0,
+            bottom: 0,
+            width: 2,
+            backgroundColor: `${surface.ink}80`,
+          }}
+        />
+      ) : null}
       <View style={{ padding: 18, gap: 4 }}>
         <View
           className="flex-row items-baseline justify-between"
           style={{ gap: 12 }}
         >
           <Text
-            numberOfLines={1}
             className="shrink font-semibold"
-            style={{ fontSize: 18, color: surface.ink }}
+            style={{ fontSize: 18, lineHeight: 24, color: surface.ink }}
           >
             {name}
           </Text>
@@ -350,10 +413,15 @@ export function ShareBar({
             {amount}
           </PrivateAmount>
         </View>
-        <Text style={{ fontSize: 14, lineHeight: 19, color: surface.ink }}>
-          {detail}
-        </Text>
+        {details.map((detail) => (
+          <Text
+            key={detail}
+            style={{ fontSize: 14, lineHeight: 19, color: surface.ink }}
+          >
+            {detail}
+          </Text>
+        ))}
       </View>
-    </Pressable>
+    </Press>
   );
 }

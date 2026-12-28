@@ -7,15 +7,15 @@ import { cn } from "@/lib/utils";
 import { useT } from "@/lib/locale-context";
 
 /**
- * The colour each kind of money already wears on every amount in the app —
- * the Semantic Amount Rule — lent to the Add sheet while that kind is being
- * entered: the figure, the chosen category, the field being filled.
+ * What an entry sheet draws its figure, the chosen category and the field
+ * being filled in: the amounts' own rule (`amountClass`), green for money
+ * coming in and the text's colour for the rest.
  */
 export const KIND_INK: Record<CategoryType, string> = {
-  expense: "var(--destructive)",
+  expense: "var(--foreground)",
   income: "var(--success)",
-  savings: "var(--primary)",
-  investment: "var(--info)",
+  savings: "var(--foreground)",
+  investment: "var(--foreground)",
 };
 
 /** A kind's colour at an alpha, for a rim or a wash. */
@@ -31,9 +31,8 @@ const KIND_LABEL = {
 } as const;
 
 /**
- * Dépense · Revenu · Épargne · Placement, the first thing the sheet asks. A
- * raised pill under the chosen one slides across on **enter**, and a dot in
- * the kind's colour says which colour the figure is about to take.
+ * Dépense · Revenu · Épargne · Placement, the first thing the sheet asks. The
+ * pill under the chosen one slides across on **enter**.
  */
 export function KindSwitch({
   value,
@@ -48,13 +47,13 @@ export function KindSwitch({
     <div
       role="radiogroup"
       aria-label={t("entry.kinds")}
-      className="relative grid grid-cols-4 rounded-xl bg-foreground/5 p-[3px]"
+      className="relative grid grid-cols-4"
     >
       <span
         aria-hidden
-        className="absolute inset-y-[3px] left-[3px] rounded-[9px] border border-border bg-secondary transition-transform duration-enter ease-[cubic-bezier(0.32,0.72,0,1)]"
+        className="absolute inset-y-0 left-0 rounded-full bg-foreground transition-transform duration-enter ease-[cubic-bezier(0.32,0.72,0,1)]"
         style={{
-          width: "calc((100% - 6px) / 4)",
+          width: "25%",
           transform: `translateX(${index * 100}%)`,
         }}
       />
@@ -68,20 +67,11 @@ export function KindSwitch({
             aria-checked={selected}
             onClick={() => onChange(kind)}
             className={cn(
-              "relative z-10 flex h-9 items-center justify-center gap-1.5 rounded-[9px] text-[13px] font-medium",
+              "relative z-10 flex h-12 cursor-pointer items-center justify-center rounded-full text-[0.9375rem] font-semibold",
               "transition-colors duration-hover",
-              selected
-                ? "text-foreground"
-                : "text-muted-foreground hover:text-foreground",
+              selected ? "text-background" : "hover:opacity-80",
             )}
           >
-            {selected ? (
-              <span
-                aria-hidden
-                className="h-1.5 w-1.5 rounded-full"
-                style={{ background: KIND_INK[kind] }}
-              />
-            ) : null}
             {t(KIND_LABEL[kind])}
           </button>
         );
@@ -123,7 +113,7 @@ export function Chip({
         "transition-[color,background-color,border-color,transform] duration-press active:scale-[0.96]",
         selected
           ? "text-foreground"
-          : "border-border text-muted-foreground hover:bg-muted hover:text-foreground",
+          : "border-transparent text-muted-foreground hover:bg-muted hover:text-foreground bg-muted/60",
         className,
       )}
     >
@@ -162,7 +152,7 @@ export function Segmented<T extends string>({
             className={cn(
               "h-9 rounded-[9px] border text-[13px] font-medium transition-colors duration-hover",
               selected
-                ? "border-border bg-secondary text-foreground"
+                ? "border-transparent bg-secondary text-foreground"
                 : "border-transparent text-muted-foreground hover:text-foreground",
             )}
           >
@@ -292,13 +282,12 @@ export function Tile({
       onClick={onClick}
       style={style}
       className={cn(
-        "flex min-w-0 flex-1 flex-col gap-1 rounded-2xl border px-2.5 pb-2.5 pt-2 text-left",
+        "flex min-w-0 flex-1 flex-col gap-1 rounded-[1.25rem] border px-3.5 pb-3 pt-2.5 text-left",
         "transition-[background-color,border-color,transform] duration-press active:scale-[0.97]",
-        !active &&
-          "border-border bg-foreground/[0.04] hover:border-hairline-strong",
+        !active && "border-transparent bg-foreground/[0.07]",
       )}
     >
-      <span className="flex items-center gap-1.5 text-[11px] font-semibold tracking-[0.015em] text-muted-foreground">
+      <span className="flex items-center gap-1.5 text-xs font-semibold text-muted-foreground">
         {icon}
         <span className="truncate">{label}</span>
         {needed ? (

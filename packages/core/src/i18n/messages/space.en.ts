@@ -26,7 +26,7 @@ export const spaceEn = {
 
   shareRow: "Split of the spending",
   shareHint:
-    "What each of you takes of the shared spending, for « With my share » on Le point. The same for you both.",
+    "What each of you takes of the shared spending, for « With my share » on Month. The same for you both.",
   shareYou: "You {part}",
   sharePartner: "{name} {part}",
   shareLess: "Less for me",
@@ -74,8 +74,7 @@ export const spaceEn = {
     "What each of you put into the joint account, against your part of what it spent.",
   balancePut: "{name} put in {amount}",
   balancePart: "their part: {amount}",
-  balanceSettle:
-    "{name} would put in {amount} more to be level with the split",
+  balanceSettle: "{name} would put in {amount} more to be level with the split",
   balanceEven: "Level with the split",
   balanceNothing: "Nothing put in and nothing spent yet",
   balanceSpent: "Spent together: {amount}",

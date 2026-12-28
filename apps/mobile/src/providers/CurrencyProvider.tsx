@@ -18,6 +18,8 @@ interface CurrencyContextValue {
   format: (amount: number) => string;
 }
 
+const CURRENCY_SYMBOLS: Record<CurrencyCode, string> = { EUR: "€", USD: "$" };
+
 const CurrencyContext = createContext<CurrencyContextValue | null>(null);
 
 export function CurrencyProvider({ children }: { children: ReactNode }) {
@@ -64,4 +66,9 @@ export function useCurrency(): CurrencyContextValue {
 /** Drop-in replacement for `formatEuro` that reads the current display currency. */
 export function useFormatCurrency(): (amount: number) => string {
   return useCurrency().format;
+}
+
+/** The display currency's sign alone, for the end of a field. */
+export function useCurrencySymbol(): string {
+  return CURRENCY_SYMBOLS[useCurrency().currency];
 }

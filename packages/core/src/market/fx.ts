@@ -107,9 +107,8 @@ export async function fetchMonthlyFxToEur(
   }
 
   const { symbol, inverted } = fxSymbolForCurrency(normalized);
-  // `max`, not the two years `fetchMonthlyCloses` asks for: the 5Y and ALL
-  // ranges reach back further than that, and a point with no rate of its own
-  // falls back to today's — which is the very thing this exists to avoid.
+  // `max`: a point with no rate of its own falls back to today's, which is
+  // the very thing this exists to avoid.
   const { points } = await fetchDatedCloses(symbol, {
     range: "max",
     interval: "1mo",

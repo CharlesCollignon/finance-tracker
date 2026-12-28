@@ -223,7 +223,7 @@ export function CategoryPicker({
                 "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                 group.type === activeType
                   ? "border-foreground bg-foreground text-background"
-                  : "border-border text-muted-foreground hover:text-foreground",
+                  : "border-transparent text-muted-foreground hover:text-foreground bg-muted/60",
               )}
             >
               {group.label}
@@ -250,7 +250,7 @@ export function CategoryPicker({
           results.map((group) => (
             <div key={group.type} className="flex flex-col gap-1">
               {searching ? (
-                <p className="px-2 pt-1 text-xs font-medium uppercase tracking-wide text-muted-foreground">
+                <p className="px-2 pt-1 text-xs font-medium text-muted-foreground">
                   {group.label}
                 </p>
               ) : null}

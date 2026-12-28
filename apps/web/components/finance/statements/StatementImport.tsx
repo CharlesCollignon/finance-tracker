@@ -12,7 +12,6 @@ import {
 } from "motion/react";
 import {
   ArrowCounterClockwise,
-  ArrowLeft,
   ArrowRight,
   CheckCircle,
   FileArrowUp,
@@ -425,28 +424,9 @@ export function StatementImport({
   return (
     <LazyMotion features={domAnimation} strict>
       <MotionConfig reducedMotion="user">
-        <PageHeader titleKey="pages.import">
-          <Button
-            variant="link"
-            size="sm"
-            render={
-              <Link href="/transactions">
-                <ArrowLeft
-                  size={ICON.md}
-                  className="inline sm:mr-1"
-                  aria-hidden
-                />
-                {/* The arrow alone on a narrow screen, where the page's
-                    title needs the room. */}
-                <span className="sr-only sm:not-sr-only">
-                  {t("nav.ledger")}
-                </span>
-              </Link>
-            }
-          />
-        </PageHeader>
+        <PageHeader titleKey="pages.import" />
 
-        <PageContainer className="flex flex-col gap-4">
+        <PageContainer className="flex max-w-4xl flex-col gap-4">
           <AnimatePresence mode="wait" initial={false}>
             {stage.kind === "start" ? (
               <m.div
@@ -497,7 +477,7 @@ export function StatementImport({
                       "flex flex-col items-center justify-center gap-3 rounded-card border-2 border-dashed p-10 text-center transition-colors duration-hover",
                       dragging
                         ? "border-primary bg-primary/5"
-                        : "border-border",
+                        : "border-hairline-strong bg-muted/40",
                     )}
                   >
                     <m.span
@@ -774,7 +754,7 @@ function ImportHistory({
   return (
     <Card.Bezel className="w-full" innerClassName="flex flex-col gap-3 p-6">
       <h2 className="font-head text-base">{t("statements.history")}</h2>
-      <ul className="flex flex-col divide-y divide-border">
+      <ul className="flex flex-col">
         {past.map((item) => {
           const account = known.find(
             (one) => one.providerAccountId === item.providerAccountId,

@@ -152,7 +152,7 @@ export function ArrivedCharges({ proposals, onDecided }: ArrivedChargesProps) {
     <section aria-label={t("common.arrivedCharges")} className="flex flex-col">
       {waiting.length > 0 ? (
         <div className="flex items-center justify-between gap-3 border-b border-foreground/10 px-4 py-2">
-          <h3 className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
+          <h3 className="text-xs font-medium text-muted-foreground">
             {t("fulfilment.askTitle", { count: waiting.length })}
           </h3>
           {waiting.length > 1 ? (

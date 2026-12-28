@@ -2,8 +2,8 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { amountClass } from "@finance/core/category-styles";
 import { amountSign } from "@finance/core/amount-sign";
-import { TYPE_AMOUNT_CLASS } from "@finance/core/category-styles";
 import { formatShortDate } from "@finance/core/constants";
 import { searchNeedle, searchesEveryMonth } from "@finance/core/ledger-search";
 import type { TransactionWithCategory } from "@finance/core/types/database";
@@ -74,8 +74,8 @@ export function EveryMonthResults({
   }
 
   return (
-    <section className="flex flex-col gap-2 border-t border-border pt-4">
-      <h3 className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
+    <section className="flex flex-col gap-2 pt-4">
+      <h3 className="text-xs font-medium text-muted-foreground">
         {t("ledger.otherMonths", { count: others.length })}
         {found.more ? "+" : ""}
       </h3>
@@ -109,7 +109,7 @@ export function EveryMonthResults({
                 <PrivateAmount
                   className={cn(
                     "shrink-0 text-sm font-medium tabular-nums",
-                    TYPE_AMOUNT_CLASS[tx.categories.type],
+                    amountClass(tx.categories.type),
                   )}
                 >
                   {`${amountSign(tx.categories.type)}${format(Number(tx.amount))}`}

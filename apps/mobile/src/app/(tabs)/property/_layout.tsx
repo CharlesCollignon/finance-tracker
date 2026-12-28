@@ -1,6 +1,5 @@
 import { Stack } from "expo-router";
 
-import { OwnBackdrops } from "@/components/AppBackdrop";
 import { COLORS } from "@/theme/tokens";
 import { DURATION } from "@finance/core/motion";
 
@@ -14,20 +13,16 @@ import { DURATION } from "@finance/core/motion";
 export const unstable_settings = { initialRouteName: "index" };
 
 export default function PropertyLayout() {
-  // Each screen on its own ground, as before the tabs shared one: a
-  // property fades in over the list, which must not show through it.
   return (
-    <OwnBackdrops>
-      <Stack
-        screenOptions={{
-          headerShown: false,
-          contentStyle: { backgroundColor: COLORS.background },
-          // A screen arrives as everything does: a fade (its length is
-          // Android's own; iOS takes ours).
-          animation: "fade",
-          animationDuration: DURATION.enter,
-        }}
-      />
-    </OwnBackdrops>
+    <Stack
+      screenOptions={{
+        headerShown: false,
+        contentStyle: { backgroundColor: COLORS.background },
+        // A screen arrives as everything does: a fade (its length is
+        // Android's own; iOS takes ours).
+        animation: "fade",
+        animationDuration: DURATION.enter,
+      }}
+    />
   );
 }

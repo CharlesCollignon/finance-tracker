@@ -57,8 +57,7 @@ disagree.
   (`useDeletedToast`). Undo also lifts the skip a charge's delete wrote. The
   nightly `/api/cron/sweep` deletes for good what is still marked after 30
   days. Without migration `036` a delete is final and no Undo is offered.
-- **Feedback.** Every committed write answers: a toast, and on the phone a
-  haptic — success for a save, warning for a delete. Rows a web delete
+- **Feedback.** Every committed write answers with a toast. Rows a web delete
   removes leave at once (`useOptimistic`) and come back if it fails.
 
 ## How every surface stays current
@@ -155,7 +154,7 @@ reads, no push of its own). The recap is the only place they are told:
 Récurrents listed them all under « Abonnements » until October 2026, when
 the owner took the block off both apps.
 
-The recap is also a card on Le point, Monday to Wednesday, until « Vu »
+The recap is also a card on Mois, Monday to Wednesday, until « Vu »
 (`dismissed_prompts`, `recap:<monday>`); the `recap` switch hides both. On
 the web the card offers the Monday push to a browser that has not taken
 notifications yet. The milestone already celebrated on the Plan is the
@@ -169,7 +168,7 @@ today's prices) leaves it unmarked, so the Plan still shows it as new.
 | ----------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
 | Monthly summary and its `current` / `month_end` views                                                       | `monthly-summary.ts`, `budget.ts`                                                                              |
 | « Il vous reste » (left to spend) until the next pay day, and per day                                       | `left-to-spend.ts`; read by `@finance/data/left-to-spend` (next month's line too when the pay day falls in it) |
-| Le point's setup cards, one at a time                                                                       | `setup-steps.ts`                                                                                               |
+| Mois' setup cards, one at a time                                                                       | `setup-steps.ts`                                                                                               |
 | The Journal's search: words in a note or a category name, or an amount                                      | `ledger-search.ts`; every month through `@finance/data/ledger-search`                                          |
 | The Journal's list: the half shown, the rows a filter keeps, their order, their days, the figures over them, the category and type filters| `ledger-view.ts` (`buildLedgerView`, both apps; selection in `selection.ts`)                                   |
 | Subscriptions: what is paid every month or year, a price up, a new one, one stopped, two of a kind          | `subscription-watch.ts`; read by `@finance/data/subscriptions`, and in the recap (`weekly-recap.ts`)           |
@@ -272,13 +271,35 @@ each loan ends), and the homes at the long view's horizon (each grown at its
 tax a sale would pay; `propertyGainTax`). The milestones and the long view's
 monthly income leave property out.
 
-## Le point, first
+## The wealth over the months
+
+« Patrimoine » draws what is owned month by month, as far back as anything
+dated allows (`@finance/core/wealth-history`, read by
+`@finance/data/wealth-history`). No table holds it. It is worked back from
+the figures of the page, so its last point is always the page's own:
+
+- **savings**: each account's balance less every movement of its category
+  since, from its first known day;
+- **investments**: the shares held today less those bought since (the
+  ledger's purchases and the broker's operations, one same buy counted once
+  within a week), at each month's close (Yahoo, monthly, all it has). A
+  holding with no price follows what was put into it;
+- **property**: the price paid, carried by the same index as today's
+  estimate and brought to meet it, times the share owned, less what each
+  loan owed that month.
+
+The current account is left out: its past balances are not kept. A part is
+null before its first dated fact, which draws nothing, and the page writes
+« — » under the finger. The curve loads after the figures and is simply not
+drawn when it cannot be read.
+
+## Mois, first
 
 Both apps gather the month the same way, `@finance/data/bearing-month`
 (`readBearingMonth`): the web's `gatherBearingMonth` and the phone's
 `gatherHomeMonth` hand it their client and their own pricing of the wallets.
-Its cards are a file each on both apps (`BalanceCard`, `SpentCard`…, made of
-`card-parts.tsx`).
+Its parts are a file each on both apps (`SpentCard`, `WhereItWentCard`…); the
+phone's balance and what is still to come are in `MonthFigures`.
 
 « À faire » (`TodoStrip`, both apps) is the one list of what waits:
 `buildAttention` (the month's: a swallowed row, the close, « C'est
@@ -333,7 +354,7 @@ for spending, the card of what is to come for a recurring template.
 On the phone, a long press of the icon offers « Ajouter une dépense » and
 « Le point » (`plugins/with-quick-actions.js`). Android's open their
 `pluclair://` address; on iOS, `modules/quick-actions` hands the pressed one
-from the app delegate to the router. `/add` opens the add sheet over Le point
+from the app delegate to the router. `/add` opens the add sheet over Mois
 (`?add=1`, read by `QuickAddProvider`). Checked through prebuild and
 autolinking only, not on a device yet.
 
@@ -469,7 +490,7 @@ added a joint transaction or charge.
 (`lib/owner.ts`; the `pluclair-owner` cookie, honoured only for a member) and
 `asOwner` for writes; on the phone `OwnerProvider`, remembered on the device,
 with the writes in `mutations.ts` reading it through `lib/owner.ts`. The
-shared screens — Le point, the Journal and its calendar, search and
+shared screens — Mois, the Journal and its calendar, search and
 categories, Récurrents, the close, the review, the import, the quick add —
 load by it; Plan, Placements, Profile, the bank page and the notification
 settings stay the person's, and the bars drop Plan and Placements under
@@ -502,7 +523,7 @@ says them to each member under their own switches, keyed
 
 **My share** (migration 062): each member's part of the joint spending,
 50/50 until either sets it in Profile, the two always making the whole
-(`set_space_share`). « Avec ma part du commun » on Le point, under « Moi »,
+(`set_space_share`). « Avec ma part du commun » on Mois, under « Moi »,
 recounts the spending card and « Où c'est parti » on the person's rows less
 their transfers to the joint account plus their part of the space's
 expenses (`withMyShare`, `readMyShare`); the balance, « Il vous reste » and
@@ -515,7 +536,7 @@ account — `space_contributions`, a member-only function summing each
 member's own « Versement au compte commun » rows over a span, by the
 category's name in either language — against their part of what the space
 spent, and what the partner behind would put in to be level with the
-split. A card on Le point under « Commun » (`BalanceBetweenCard`, both
+split. A card on Mois under « Commun » (`BalanceBetweenCard`, both
 apps, the month shown) and a row in the profile's space section since the
 space began. Never a payment between the two.
 
@@ -611,7 +632,7 @@ and pairing an alert go by the purchase day too.
 
 Cards (migration 087, `cards.ts`): a line names its card (`card_key`: the
 last four digits, or `acct:<id>` for a card the bank shows as its own account,
-role `card`). Each card is asked about once — an attention row on Le point,
+role `card`). Each card is asked about once — an attention row on Mois,
 then « Vos cartes » on the bank page. For a deferred one, an alert's, a
 notification's or a card account's payment leaves the account on the card's
 debit day (`debited_on`, the transaction's `cash_on`); a card line's late

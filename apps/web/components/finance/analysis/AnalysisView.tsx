@@ -248,7 +248,7 @@ function ReturnCard({
       ) : null}
 
       {savingsAccounts.length > 0 ? (
-        <div className={cn(hasWallets && "mt-4 border-t border-border pt-4")}>
+        <div className={cn(hasWallets && "mt-4 pt-4")}>
           <p className="text-sm font-medium text-muted-foreground">
             {t("placementsWeb.returnsSavings")}
           </p>
@@ -336,7 +336,7 @@ function EnvelopeFeeField({
             value={value}
             onChange={(event) => setValue(event.target.value)}
             placeholder="0,75"
-            className="h-10 min-h-11 lg:min-h-0 w-24 rounded-control border border-border bg-background px-3 text-base"
+            className="h-10 min-h-11 lg:min-h-0 w-24 rounded-control bg-background px-3 text-base"
           />
           <span className="text-sm text-muted-foreground">%</span>
         </div>

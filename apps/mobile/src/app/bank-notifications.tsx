@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { Platform, Pressable, ScrollView, View } from "react-native";
-import { Ionicons } from "@expo/vector-icons";
+import { Platform, View } from "react-native";
 import { useRouter, type Href } from "expo-router";
 
 import { formatShortDate } from "@finance/core/constants";
@@ -10,12 +9,12 @@ import type { FileAccount } from "@finance/data/statements";
 
 import { ScreenError } from "@/components/ScreenError";
 import { Button } from "@/components/ui/Button";
+import { ChoiceRow } from "@/components/ui/ChoiceRow";
 import { EmptyState } from "@/components/ui/EmptyState";
-import { Screen } from "@/components/ui/Screen";
+import { Screen, ScreenBody } from "@/components/ui/Screen";
+import { Section } from "@/components/ui/Section";
 import { Text } from "@/components/ui/Text";
 import { useAppForeground } from "@/hooks/useAppForeground";
-import { cn } from "@/lib/cn";
-import { hapticLight, hapticSuccess } from "@/lib/haptics";
 import {
   drainBankNotifications,
   installedBankApps,
@@ -30,8 +29,6 @@ import { useAuth } from "@/providers/AuthProvider";
 import { useLocale, useT } from "@/providers/LocaleProvider";
 import { useOwner } from "@/providers/OwnerProvider";
 import { useToast } from "@/providers/ToastProvider";
-import { ICON } from "@/theme/tokens";
-import { useThemeColors } from "@/theme/useThemeColors";
 import {
   listenedPackages,
   listenerAvailable,
@@ -52,7 +49,6 @@ export default function BankNotificationsScreen() {
   const t = useT();
   const locale = useLocale();
   const router = useRouter();
-  const colors = useThemeColors();
   const { toast } = useToast();
   const { user } = useAuth();
   const { ownerId } = useOwner();
@@ -130,14 +126,13 @@ export default function BankNotificationsScreen() {
     refresh();
     const skipped =
       "skipped" in result && result.skipped > 0
-        ? ` · ${t("listener.skipped", { count: result.skipped })}`
+        ? `. ${t("listener.skipped", { count: result.skipped })}`
         : "";
     if (result.kind === "error") {
       toast(resolveMessage(t, result.error) + skipped, "error");
       return;
     }
     if (result.kind === "read" && result.brought > 0) {
-      void hapticSuccess();
       toast(t("listener.read", { count: result.brought }) + skipped);
       return;
     }
@@ -145,7 +140,6 @@ export default function BankNotificationsScreen() {
   }
 
   function toggleApp(packageName: string) {
-    void hapticLight();
     const next = chosen.includes(packageName)
       ? chosen.filter((one) => one !== packageName)
       : [...chosen, packageName];
@@ -170,7 +164,9 @@ export default function BankNotificationsScreen() {
   if (Platform.OS !== "android" || !listenerAvailable) {
     return (
       <Screen title={t("listener.title")} back={back}>
-        <EmptyState title={t("listener.notHere")} description={t("listener.notHereBody")} />
+        <ScreenBody>
+          <EmptyState title={t("listener.notHere")} description={t("listener.notHereBody")} />
+        </ScreenBody>
       </Screen>
     );
   }
@@ -178,136 +174,90 @@ export default function BankNotificationsScreen() {
   const chosenAccountId = account?.kind === "existing" ? account.providerAccountId : null;
 
   return (
-    <Screen title={t("listener.title")} back={back} inset="none">
-      <ScrollView contentContainerClassName="gap-4 px-4 pb-24 pt-4">
+    <Screen title={t("listener.title")} back={back}>
+      <ScreenBody gap={40}>
         {error ? <ScreenError message={error} onRetry={refresh} /> : null}
 
-        <Text variant="muted" className="leading-5">
+        <Text variant="muted" className="text-base">
           {t("listener.intro")}
         </Text>
 
         {/* The access. */}
-        <View
-          className="gap-3 rounded-card bg-card p-card"
+        <Section
+          title={t("listener.accessTitle")}
+          detail={enabled ? t("listener.accessOn") : t("listener.accessOff")}
         >
-          <View className="flex-row items-center gap-2">
-            <Ionicons
-              name={enabled ? "notifications-outline" : "notifications-off-outline"}
-              size={ICON.md}
-              color={enabled ? colors.primary : colors.mutedForeground}
-            />
-            <Text variant="head">{t("listener.accessTitle")}</Text>
-          </View>
-          <Text variant="muted" className="text-sm">
-            {enabled ? t("listener.accessOn") : t("listener.accessOff")}
-          </Text>
-          <View className="flex-row">
-            <Button
-              label={t("listener.openSettings")}
-              variant={enabled ? "secondary" : "default"}
-              size="sm"
-              onPress={() => openListenerSettings()}
-            />
-          </View>
-        </View>
+          <Button
+            label={t("listener.openSettings")}
+            variant={enabled ? "secondary" : "default"}
+            size="lg"
+            onPress={() => openListenerSettings()}
+          />
+        </Section>
 
         {/* The apps. */}
-        <View
-          className="gap-2 rounded-card bg-card p-card"
+        <Section
+          title={t("listener.appsTitle")}
+          detail={t(apps.length === 0 ? "listener.appsNone" : "listener.appsHint")}
         >
-          <Text variant="head">{t("listener.appsTitle")}</Text>
-          {apps.length === 0 ? (
-            <Text variant="muted" className="text-sm">
-              {t("listener.appsNone")}
-            </Text>
-          ) : (
-            <>
-              {apps.map((app) => {
-                const on = chosen.includes(app.packageName);
-                return (
-                  <Pressable
-                    key={app.packageName}
-                    accessibilityRole="checkbox"
-                    accessibilityState={{ checked: on }}
-                    accessibilityLabel={BANK_NAMES[app.bank]}
-                    onPress={() => toggleApp(app.packageName)}
-                    className="min-h-11 flex-row items-center justify-between gap-3 py-1"
-                  >
-                    <Text className="text-sm">{BANK_NAMES[app.bank]}</Text>
-                    <Ionicons
-                      name={on ? "checkbox" : "square-outline"}
-                      size={ICON.md}
-                      color={on ? colors.primary : colors.mutedForeground}
-                    />
-                  </Pressable>
-                );
-              })}
-              <Text variant="muted" className="text-xs">
-                {t("listener.appsHint")}
-              </Text>
-            </>
-          )}
-        </View>
+          {apps.length > 0 ? (
+            <View className="gap-2">
+              {apps.map((app) => (
+                <ChoiceRow
+                  key={app.packageName}
+                  many
+                  label={BANK_NAMES[app.bank]}
+                  selected={chosen.includes(app.packageName)}
+                  onPress={() => toggleApp(app.packageName)}
+                />
+              ))}
+            </View>
+          ) : null}
+        </Section>
 
         {/* The account. */}
-        <View
-          className="gap-2 rounded-card bg-card p-card"
+        <Section
+          title={t("listener.accountTitle")}
+          detail={accounts?.length === 0 ? t("listener.accountNone") : undefined}
         >
-          <Text variant="head">{t("listener.accountTitle")}</Text>
-          {accounts === null ? null : accounts.length === 0 ? (
-            <Text variant="muted" className="text-sm">
-              {t("listener.accountNone")}
-            </Text>
-          ) : (
-            accounts.map((one) => {
-              const on = chosenAccountId === one.providerAccountId;
-              return (
-                <Pressable
+          {accounts && accounts.length > 0 ? (
+            <View accessibilityRole="radiogroup" className="gap-2">
+              {accounts.map((one) => (
+                <ChoiceRow
                   key={one.providerAccountId}
-                  accessibilityRole="radio"
-                  accessibilityState={{ selected: on }}
-                  accessibilityLabel={one.label}
+                  label={one.label}
+                  selected={chosenAccountId === one.providerAccountId}
                   onPress={() => void chooseAccount(one)}
-                  className="min-h-11 flex-row items-center justify-between gap-3 py-1"
-                >
-                  <Text className={cn("text-sm", on && "font-medium")}>{one.label}</Text>
-                  <Ionicons
-                    name={on ? "radio-button-on" : "radio-button-off"}
-                    size={ICON.md}
-                    color={on ? colors.primary : colors.mutedForeground}
-                  />
-                </Pressable>
-              );
-            })
-          )}
-        </View>
+                />
+              ))}
+            </View>
+          ) : null}
+        </Section>
 
         {/* Reading. */}
-        <View
-          className="gap-2 rounded-card bg-card p-card"
+        <Section
+          title={t("listener.waiting", { count: waiting })}
+          detail={[
+            stats.lastReadAt
+              ? t("listener.lastRead", { date: formatShortDate(new Date(stats.lastReadAt).toISOString().slice(0, 10), locale) })
+              : null,
+            stats.broughtSoFar > 0
+              ? t("listener.broughtSoFar", { count: stats.broughtSoFar })
+              : null,
+          ]
+            .filter((part): part is string => part !== null)
+            .join("\n")}
         >
-          <Text variant="muted" className="text-sm">
-            {t("listener.waiting", { count: waiting })}
-            {stats.lastReadAt
-              ? ` · ${t("listener.lastRead", { date: formatShortDate(new Date(stats.lastReadAt).toISOString().slice(0, 10), locale) })}`
-              : ""}
-            {stats.broughtSoFar > 0
-              ? ` · ${t("listener.broughtSoFar", { count: stats.broughtSoFar })}`
-              : ""}
-          </Text>
-          <View className="flex-row">
-            <Button
-              label={reading ? t("listener.reading") : t("listener.readNow")}
-              size="sm"
-              disabled={reading || !enabled || account === null}
-              onPress={() => void readNow()}
-            />
-          </View>
-          <Text variant="muted" className="text-xs">
-            {t("listener.unverified")}
-          </Text>
-        </View>
-      </ScrollView>
+          <Button
+            label={reading ? t("listener.reading") : t("listener.readNow")}
+            size="lg"
+            variant="secondary"
+            disabled={reading || !enabled || account === null}
+            onPress={() => void readNow()}
+          />
+          <Text variant="muted">{t("listener.unverified")}</Text>
+        </Section>
+      </ScreenBody>
     </Screen>
   );
 }

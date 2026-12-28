@@ -406,7 +406,7 @@ export function MonthCloseSheet({
               </div>
             )}
 
-            <div className="rounded-2xl border border-border bg-foreground/[0.03] px-3.5 py-2.5">
+            <div className="rounded-2xl bg-foreground/[0.03] px-3.5 py-2.5">
               <Figure
                 label={t("monthClose.cameIn")}
                 value={formatMoney(result.flows.income)}

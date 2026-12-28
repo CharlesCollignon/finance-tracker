@@ -11,7 +11,11 @@ import {
   TrendUp,
 } from "@phosphor-icons/react";
 import { CLOSE_WAIT_REASON_KEYS } from "@finance/core/bank-balance";
-import { formatShortDate, lastDayIsoOfMonth } from "@finance/core/constants";
+import {
+  capitalised,
+  formatShortDate,
+  lastDayIsoOfMonth,
+} from "@finance/core/constants";
 import { monthShort } from "@finance/core/i18n/calendar-names";
 import {
   closeInvitation,
@@ -204,7 +208,7 @@ export function MomentumCard({
           <button
             type="button"
             onClick={() => setMonthsOpen(true)}
-            className="flex items-center justify-between gap-3 rounded-control border border-border px-3 py-2.5 text-left transition-colors duration-hover hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="flex items-center justify-between gap-3 rounded-control px-3 py-2.5 text-left transition-colors duration-hover hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring bg-muted/60"
           >
             <span className="flex items-center gap-2 text-sm text-muted-foreground">
               <ChartBar size={ICON.md} />
@@ -217,7 +221,7 @@ export function MomentumCard({
         {data.invested !== null ? (
           <Link
             href="/investments"
-            className="mt-auto flex items-center justify-between gap-3 rounded-control border border-border px-3 py-2.5 transition-colors duration-hover hover:bg-muted"
+            className="mt-auto flex items-center justify-between gap-3 rounded-control px-3 py-2.5 transition-colors duration-hover hover:bg-muted bg-muted/60"
           >
             <span className="flex items-center gap-2 text-sm text-muted-foreground">
               <TrendUp size={ICON.md} />
@@ -291,7 +295,7 @@ function CloseDue({
           : t("monthClose.inviteBare");
 
   return (
-    <div className="flex flex-col gap-3 rounded-control border border-border p-3">
+    <div className="flex flex-col gap-3 rounded-control p-3 bg-muted/50">
       <div>
         {streak > 0 ? (
           <p className="text-sm font-medium">
@@ -313,7 +317,7 @@ function CloseDue({
           <div className="mt-2 text-sm text-muted-foreground">
             <p>
               {t("monthClose.waitBody", {
-                month: next.label,
+                month: capitalised(next.label),
                 date: formatShortDate(
                   lastDayIsoOfMonth(next.year, next.month),
                   locale,

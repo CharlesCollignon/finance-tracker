@@ -1,8 +1,9 @@
 # 0016. Four designs, each with its own layouts; the logo never changes
 
 - **Date:** 2026-11-06
-- **Status:** Accepted on the web; superseded on the phone by
-  [0029](0029-phone-le-mix.md)
+- **Status:** Superseded by [0029](0029-phone-le-mix.md) on the phone and
+  [0031](0031-web-mirrors-the-phone.md) on the web. The logo still never
+  changes.
 - **See also:** `docs/plans/DESIGN_LAYOUTS_PLAN.md`
 
 ## Context

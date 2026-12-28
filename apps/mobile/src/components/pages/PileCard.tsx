@@ -1,9 +1,8 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, type ReactNode } from "react";
 import { Pressable, View } from "react-native";
 import { GestureDetector } from "react-native-gesture-handler";
 import Animated, {
   useAnimatedStyle,
-  useSharedValue,
   type SharedValue,
 } from "react-native-reanimated";
 import type { Surface } from "@finance/core/phone-palettes";
@@ -13,11 +12,11 @@ import { Handle } from "@/components/pages/PageSheet";
 import { RowsProvider } from "@/components/pages/SwipeRow";
 import { usePull } from "@/components/pages/usePull";
 import { Text } from "@/components/ui/Text";
-import { hapticLight } from "@/lib/haptics";
 import { useT } from "@/providers/LocaleProvider";
 import {
   figureSize,
   figureStyle,
+  figureWidth,
   PAGE,
 } from "@/theme/pages";
 
@@ -78,8 +77,9 @@ export function PileCard({
   const text = amount === null ? "" : amount;
   const size = figureSize(text, room);
   const small = SMALL / size;
-  const measured = useSharedValue(0);
-  const [ready, setReady] = useState(false);
+  // From the text alone, so a figure that changes under a finger never lands
+  // off the margin while it is measured.
+  const aside = Math.max(0, room - figureWidth(text) * SMALL);
 
   useEffect(() => {
     onRaised(raised);
@@ -105,11 +105,10 @@ export function PileCard({
   const figure = useAnimatedStyle(() => {
     const open = progress.get();
     const scale = small + (1 - small) * open;
-    const right = Math.max(0, room - measured.get() * small);
     const shut = (PAGE.strip - FIGURE_BOX * small) / 2;
     return {
       transform: [
-        { translateX: right * (1 - open) },
+        { translateX: aside * (1 - open) },
         { translateY: shut + (OPEN_FIGURE_Y - shut) * open },
         { scale },
       ],
@@ -160,10 +159,6 @@ export function PileCard({
         {amount === null ? null : (
           <Animated.View
             pointerEvents="none"
-            onLayout={(event) => {
-              measured.set(event.nativeEvent.layout.width);
-              setReady(true);
-            }}
             style={[
               {
                 position: "absolute",
@@ -174,8 +169,6 @@ export function PileCard({
                 transformOrigin: "left top",
               },
               figure,
-              // Where it stands depends on its own width.
-              ready ? null : { opacity: 0 },
             ]}
           >
             <PrivateAmount
@@ -229,10 +222,7 @@ export function PileCard({
             accessibilityLabel={name}
             accessibilityState={{ expanded: false }}
             accessibilityHint={t("mix.raise")}
-            onPress={() => {
-              void hapticLight();
-              raise();
-            }}
+            onPress={() => raise()}
             style={{
               position: "absolute",
               left: 0,

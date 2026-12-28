@@ -80,9 +80,9 @@ export function CategoryTile({
       aria-controls={panelId}
       aria-label={t("categoryScreen.open", { name: history.name })}
       className={cn(
-        "surface-card flex flex-col gap-1 rounded-card p-row border border-border text-left",
-        "transition-colors hover:border-hairline-strong",
-        open && "border-hairline-strong bg-muted/40",
+        "flex flex-col gap-1 rounded-card bg-card p-4 text-left",
+        "transition-colors duration-hover hover:bg-muted",
+        open && "bg-muted",
       )}
     >
       <span className="flex items-baseline justify-between gap-2">

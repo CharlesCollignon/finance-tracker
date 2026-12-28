@@ -56,7 +56,7 @@ export function AiWelcomeStep({ onSkip }: { onSkip: () => void }) {
             <span
               key={brand}
               title={AI_BRAND_MARKS[brand].name}
-              className="flex size-10 items-center justify-center rounded-full border border-border bg-card"
+              className="flex size-10 items-center justify-center rounded-full bg-card"
             >
               <AiMark brand={brand} className="size-5" />
             </span>

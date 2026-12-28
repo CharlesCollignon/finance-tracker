@@ -12,7 +12,7 @@ const Card = ({ className, ...props }: ICardProps) => {
       className={cn(
         // The card radius, as every other surface holding content: it was
         // the control radius, 10px against the system's 20.
-        "surface-card inline-block rounded-card border border-border bg-card",
+        "inline-block rounded-card border border-border bg-card",
         className,
       )}
       {...props}
@@ -24,7 +24,11 @@ interface ICardBezelProps extends ICardProps {
   innerClassName?: string;
 }
 
-/** Double-bezel nested card: tinted outer shell around the real surface. */
+/**
+ * A card's ground at the card radius, with its padding on the inside. It was
+ * two frames, one in the other; with no edges left it is one ground, and the
+ * two class names still say which box they are for.
+ */
 const CardBezel = ({
   className,
   innerClassName,
@@ -32,19 +36,8 @@ const CardBezel = ({
   ...props
 }: ICardBezelProps) => {
   return (
-    <div
-      className={cn(
-        "surface-bezel rounded-shell border border-border bg-foreground/[0.04] p-1.5",
-        className,
-      )}
-      {...props}
-    >
-      <div
-        className={cn(
-          "surface-bezel-inner h-full rounded-card bg-card shadow-bezel-inset",
-          innerClassName,
-        )}
-      >
+    <div className={cn("rounded-card bg-card", className)} {...props}>
+      <div className={cn("h-full rounded-card", innerClassName)}>
         {children}
       </div>
     </div>

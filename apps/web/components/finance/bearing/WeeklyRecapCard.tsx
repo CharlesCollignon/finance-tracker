@@ -7,7 +7,7 @@ import { resolveMessage } from "@finance/core/i18n/t";
 import { weeklyRecapLines, type WeeklyRecap } from "@finance/core/weekly-recap";
 import { useToast } from "@/components/layout/ToastProvider";
 import { dismissWeeklyRecap } from "@/lib/actions/weekly-recap";
-import { GLASS_CARD } from "@/lib/glass";
+import { CARD_GROUND } from "@/lib/surface";
 import { ICON } from "@/lib/icon-scale";
 import { useLocale, useT } from "@/lib/locale-context";
 import { useFormatCurrency } from "@/lib/use-currency";
@@ -69,7 +69,7 @@ export function WeeklyRecapCard({
     <section
       aria-label={t("recap.title")}
       className={cn(
-        GLASS_CARD,
+        CARD_GROUND,
         "fade-in flex flex-col gap-3 rounded-card p-card",
         "transition-[opacity,transform] duration-200",
         leaving && "scale-[0.98] opacity-0",
@@ -155,7 +155,7 @@ function PushOptIn({ publicKey }: { publicKey: string }) {
       type="button"
       onClick={enable}
       disabled={pending}
-      className="self-start rounded-full border border-border px-3 py-1.5 text-sm font-medium transition-colors duration-hover hover:bg-muted disabled:opacity-60"
+      className="self-start rounded-full px-3 py-1.5 text-sm font-medium transition-colors duration-hover hover:bg-muted disabled:opacity-60 bg-muted/60"
     >
       {t("recap.optIn")}
     </button>

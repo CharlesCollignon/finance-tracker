@@ -2,7 +2,7 @@
  * The figure scale — the web half of `TYPE` in
  * `apps/mobile/src/theme/tokens.ts`.
  *
- * Kept as strings rather than components for the reason `lib/glass.ts` gives
+ * Kept as strings rather than components for the reason `lib/surface.ts` gives
  * about its own three weights: they compose with `cn` at the call site, and a
  * wrapper per step would be three components that only forward children.
  *

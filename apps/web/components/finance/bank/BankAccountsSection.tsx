@@ -23,7 +23,7 @@ import {
   type AccountChoice,
 } from "@/components/finance/bank/AccountRoleEditor";
 import { fileBankAccounts } from "@/lib/actions/bank";
-import { GLASS_CARD } from "@/lib/glass";
+import { CARD_GROUND } from "@/lib/surface";
 import { ICON } from "@/lib/icon-scale";
 import { useFormatCurrency } from "@/lib/use-currency";
 import { cn } from "@/lib/utils";
@@ -67,7 +67,7 @@ export function BankAccountsSection({
 
   return (
     <section
-      className={cn(GLASS_CARD, "flex flex-col gap-4 rounded-card p-card")}
+      className={cn(CARD_GROUND, "flex flex-col gap-4 rounded-card p-card")}
     >
       <div>
         <h2 className="text-base font-semibold">{t("bankAccounts.heading")}</h2>
@@ -151,7 +151,7 @@ export function BankHeading({
   const warn = followed && renew !== null;
 
   return (
-    <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5 border-b border-border pb-2">
+    <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5 pb-2">
       <h3 className="text-sm font-semibold">
         {bank ?? t("bankAccounts.otherBank")}
       </h3>
@@ -253,12 +253,7 @@ function KnownAccountRow({
   }
 
   return (
-    <li
-      className={cn(
-        "flex flex-col gap-2.5 border-b border-border py-3 last:border-0",
-        pending && "opacity-70",
-      )}
-    >
+    <li className={cn("flex flex-col gap-2.5 py-3", pending && "opacity-70")}>
       <AccountName account={account} />
       {/* Never answered for and unreadable: nothing to decide until it can
           be read again, when it is asked about with the new accounts. */}

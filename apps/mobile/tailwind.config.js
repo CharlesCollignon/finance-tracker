@@ -98,6 +98,17 @@ module.exports = {
         card: "20px",
         row: "12px",
       },
+      // The type scale. Nothing is read under 13, and what a screen says is
+      // read at 15 or 17: the sizes the three pages set themselves in. The
+      // same figures are in `lib/blur-text.ts`, for an amount drawn hidden.
+      fontSize: {
+        xs: ["13px", "18px"],
+        sm: ["15px", "21px"],
+        base: ["17px", "24px"],
+        lg: ["19px", "25px"],
+        xl: ["21px", "27px"],
+        "2xl": ["24px", "30px"],
+      },
       fontFamily: {
         sans: ["InstrumentSans-Regular"],
         mono: ["IBMPlexMono-Regular"],

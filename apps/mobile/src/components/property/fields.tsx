@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { Pressable, Switch, View } from "react-native";
+import { View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 
 import {
@@ -43,10 +43,13 @@ import type {
 } from "@finance/core/types/database";
 import { loanSchema } from "@finance/core/validations/property";
 
+import { Button } from "@/components/ui/Button";
 import { ChipRow } from "@/components/ui/ChipRow";
 import { DateField } from "@/components/ui/DateField";
 import { Input } from "@/components/ui/Input";
+import { Press } from "@/components/ui/Press";
 import { Text } from "@/components/ui/Text";
+import { ToggleRow } from "@/components/ui/ToggleRow";
 import { findAddresses, type LoanChange, type PropertyChange } from "@/lib/properties";
 import { useFormatCurrency } from "@/providers/CurrencyProvider";
 import { useLocale, useT } from "@/providers/LocaleProvider";
@@ -505,7 +508,6 @@ export function LoanFields({
   const t = useT();
   const locale = useLocale();
   const format = useFormatCurrency();
-  const colors = useThemeColors();
   const preview = (() => {
     if (!draft.parsed.success) {
       return null;
@@ -648,28 +650,27 @@ export function LoanFields({
           />
         </>
       ) : (
-        <Pressable
-          accessibilityRole="button"
+        <Button
+          label={t("property.moreOptions")}
+          variant="secondary"
+          size="sm"
+          className="self-start"
           onPress={() => draft.setMoreOptions(true)}
-          className="min-h-11 flex-row items-center gap-1.5 self-start"
-        >
-          <Ionicons name="add" size={ICON.md} color={colors.mutedForeground} />
-          <Text variant="muted">{t("property.moreOptions")}</Text>
-        </Pressable>
+        />
       )}
 
       {preview ? (
-        <View className="gap-1 rounded-control bg-well p-3">
-          <Text className="text-base font-medium">
+        <View className="gap-1 rounded-card bg-well p-card">
+          <Text className="font-semibold">
             {t("property.preview", { amount: format(preview.outlay) })}
           </Text>
           {preview.partial ? (
-            <Text className="text-sm">
+            <Text>
               {t("property.previewShare", { amount: format(preview.share) })}
             </Text>
           ) : null}
           {preview.totals.endsOn ? (
-            <Text variant="muted" className="text-xs">
+            <Text variant="muted">
               {t("property.previewEnds", {
                 date: monthAndYear(preview.totals.endsOn, locale),
                 cost: format(preview.totals.cost),
@@ -736,21 +737,17 @@ function AddressSearch({
 
   if (value) {
     return (
-      <View className="min-h-12 flex-row items-center gap-3 rounded-control bg-well px-3">
-        <Ionicons name="location-outline" size={ICON.md} color={colors.foreground} />
-        <Text numberOfLines={1} className="min-w-0 flex-1 text-sm">
-          {value.label}
-        </Text>
-        <Pressable
-          accessibilityRole="button"
+      <View className="min-h-14 flex-row items-center gap-3 rounded-control bg-well py-1.5 pl-4 pr-1.5">
+        <Text className="min-w-0 flex-1">{value.label}</Text>
+        <Button
+          label={t("property.addressChange")}
+          variant="secondary"
+          size="sm"
           onPress={() => {
             setQuery(value.label);
             onChange(null);
           }}
-          className="h-11 justify-center"
-        >
-          <Text className="text-sm font-medium">{t("property.addressChange")}</Text>
-        </Pressable>
+        />
       </View>
     );
   }
@@ -769,37 +766,27 @@ function AddressSearch({
         autoCapitalize="none"
       />
       {searchable && !current ? (
-        <Text variant="muted" className="text-xs">
-          {t("property.addressSearching")}
-        </Text>
+        <Text variant="muted">{t("property.addressSearching")}</Text>
       ) : null}
       {current && current.matches.length === 0 ? (
-        <Text variant="muted" className="text-xs">
-          {t("property.addressNone")}
-        </Text>
+        <Text variant="muted">{t("property.addressNone")}</Text>
       ) : null}
       {current && current.matches.length > 0 ? (
-        <View className="overflow-hidden rounded-control bg-well">
-          {current.matches.map((match, index) => (
-            <Pressable
+        <View className="gap-2">
+          {current.matches.map((match) => (
+            <Press
               key={`${match.citycode}-${match.label}`}
               accessibilityRole="button"
               onPress={() => onChange(match)}
-              className={
-                index > 0
-                  ? "min-h-11 flex-row items-center gap-2 px-3"
-                  : "min-h-11 flex-row items-center gap-2 px-3"
-              }
+              className="min-h-14 flex-row items-center gap-3 rounded-control bg-well px-4 py-3"
             >
               <Ionicons
                 name="location-outline"
-                size={ICON.sm}
+                size={ICON.md}
                 color={colors.mutedForeground}
               />
-              <Text numberOfLines={1} className="min-w-0 flex-1 text-sm">
-                {match.label}
-              </Text>
-            </Pressable>
+              <Text className="min-w-0 flex-1">{match.label}</Text>
+            </Press>
           ))}
         </View>
       ) : null}
@@ -820,17 +807,17 @@ export function Field({
 }) {
   const t = useT();
   return (
-    <View className="min-w-0 gap-1.5">
-      <Text className="text-sm font-medium">{label}</Text>
+    <View className="min-w-0 gap-2">
+      <Text variant="muted" className="font-medium">
+        {label}
+      </Text>
       {children}
       {error ? (
-        <Text accessibilityRole="alert" className="text-xs text-destructive">
+        <Text accessibilityRole="alert" className="text-sm text-destructive">
           {resolveMessage(t, error)}
         </Text>
       ) : hint ? (
-        <Text variant="muted" className="text-xs">
-          {hint}
-        </Text>
+        <Text variant="muted">{hint}</Text>
       ) : null}
     </View>
   );
@@ -866,41 +853,15 @@ export function TextField({
           invalid={Boolean(error)}
           keyboardType={numeric ? "decimal-pad" : "default"}
           inputMode={numeric ? "decimal" : "text"}
-          className={suffix ? "pr-9" : undefined}
+          className={suffix ? "pr-10" : undefined}
           style={numeric ? { fontVariant: ["tabular-nums"] } : undefined}
         />
         {suffix ? (
-          <Text variant="muted" className="absolute right-4 text-sm">
+          <Text variant="muted" className="absolute right-4 text-base">
             {suffix}
           </Text>
         ) : null}
       </View>
     </Field>
-  );
-}
-
-export function ToggleRow({
-  label,
-  hint,
-  value,
-  onChange,
-}: {
-  label: string;
-  hint?: string;
-  value: boolean;
-  onChange: (value: boolean) => void;
-}) {
-  return (
-    <View className="flex-row items-center justify-between gap-3">
-      <View className="min-w-0 flex-1">
-        <Text className="text-sm font-medium">{label}</Text>
-        {hint ? (
-          <Text variant="muted" className="text-xs">
-            {hint}
-          </Text>
-        ) : null}
-      </View>
-      <Switch accessibilityLabel={label} value={value} onValueChange={onChange} />
-    </View>
   );
 }

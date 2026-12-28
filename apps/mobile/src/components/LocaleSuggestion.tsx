@@ -1,11 +1,12 @@
 import { useEffect, useState } from "react";
-import { Pressable, View } from "react-native";
+import { View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { LOCALE_LABELS, type Locale } from "@finance/core/i18n/locale";
 import { suggestLocale } from "@finance/core/i18n/locale-suggestion";
 import { translator } from "@finance/core/i18n/t";
 
+import { Button } from "@/components/ui/Button";
 import { Text } from "@/components/ui/Text";
 import { devicePreferredLocale } from "@/lib/locale";
 import { useLocaleContext } from "@/providers/LocaleProvider";
@@ -93,39 +94,30 @@ export function LocaleSuggestion({ enabled }: { enabled: boolean }) {
       pointerEvents="box-none"
       style={{ position: "absolute", top: insets.top, left: 0, right: 0 }}
     >
-      <View
-        className="mx-4 gap-3 rounded-card p-card bg-card"
-      >
+      <View className="mx-3 mt-2 gap-5 rounded-card bg-card p-card">
         <View className="gap-1">
-          <Text variant="head">{offer("locale.suggest.title")}</Text>
+          <Text variant="title">{offer("locale.suggest.title")}</Text>
           <Text variant="muted">{offer("locale.suggest.body")}</Text>
+          {/* The copy above is written in each language rather than about it,
+              so the two names go here — the offer has to be unambiguous when
+              the reader can only make out one half of the banner. */}
+          <Text variant="muted">
+            {LOCALE_LABELS[locale]} → {LOCALE_LABELS[suggested]}
+          </Text>
         </View>
-        <View className="flex-row items-center gap-3">
-          <Pressable
-            accessibilityRole="button"
+        <View className="flex-row flex-wrap gap-2">
+          <Button
+            label={offer("locale.suggest.accept")}
+            className="grow"
             onPress={() => void answer(suggested)}
-            className="rounded-full bg-foreground px-4 py-2"
-          >
-            <Text variant="muted" className="font-medium text-background">
-              {offer("locale.suggest.accept")}
-            </Text>
-          </Pressable>
-          <Pressable
-            accessibilityRole="button"
+          />
+          <Button
+            label={current("locale.suggest.dismiss")}
+            variant="secondary"
+            className="grow"
             onPress={() => void answer(null)}
-            className="px-2 py-2"
-          >
-            <Text variant="muted" className="underline">
-              {current("locale.suggest.dismiss")}
-            </Text>
-          </Pressable>
+          />
         </View>
-        {/* The copy above is written in each language rather than about it,
-            so the two names go here — the offer has to be unambiguous when
-            the reader can only make out one half of the banner. */}
-        <Text variant="micro" className="text-muted-foreground">
-          {LOCALE_LABELS[locale]} → {LOCALE_LABELS[suggested]}
-        </Text>
       </View>
     </View>
   );

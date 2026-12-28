@@ -1,22 +1,26 @@
-import { Pressable, View } from "react-native";
-import { useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
+import { useRouter } from "expo-router";
+import { View } from "react-native";
 
 import { formatShortDate } from "@finance/core/constants";
 import type { TrustSignal } from "@finance/core/month-trust";
 
 import { attentionHref } from "@/components/bearing/TodoStrip";
-import { HomeCard } from "@/components/bearing/card-parts";
 import { PrivateAmount } from "@/components/PrivateAmount";
+import { Press } from "@/components/ui/Press";
+import { Section } from "@/components/ui/Section";
 import { Text } from "@/components/ui/Text";
-import { cn } from "@/lib/cn";
-import { hapticLight } from "@/lib/haptics";
 import { useFormatCurrency } from "@/providers/CurrencyProvider";
 import { useLocale, useT } from "@/providers/LocaleProvider";
 import { ICON } from "@/theme/tokens";
 import { useThemeColors } from "@/theme/useThemeColors";
 
-/* ----------------------------------------------------- what backs the month */
+/** A line's state, by colour and shape; the sentence says it in words. */
+const TONE = {
+  ok: { icon: "checkmark-circle", ink: "success" },
+  waiting: { icon: "time", ink: "warning" },
+  none: { icon: "remove-circle-outline", ink: "mutedForeground" },
+} as const;
 
 /**
  * « Fiabilité du mois »: what the month's figures rest on, one fact a line
@@ -33,8 +37,8 @@ export function TrustCard({ signals }: { signals: TrustSignal[] }) {
   const colors = useThemeColors();
 
   return (
-    <HomeCard icon="shield-checkmark-outline" title={t("bearingMonth.trust.title")}>
-      <View className="gap-1">
+    <Section title={t("bearingMonth.trust.title")} gap={6}>
+      <View>
         {signals.map((signal) => {
           const text = t(signal.messageKey, {
             ...signal.params,
@@ -45,73 +49,47 @@ export function TrustCard({ signals }: { signals: TrustSignal[] }) {
               ? { date: formatShortDate(signal.date, locale) }
               : {}),
           });
-          const row = (
-            <View className="min-h-8 flex-row items-center gap-2.5">
-              <ToneIcon tone={signal.tone} />
+          const to = signal.href ? attentionHref(signal.href) : null;
+          const { icon, ink } = TONE[signal.tone];
+          return (
+            <Press
+              key={signal.id}
+              feel="row"
+              accessibilityRole={to ? "link" : "text"}
+              accessibilityLabel={text}
+              disabled={!to}
+              onPress={() => {
+                if (to) {
+                  router.push(to);
+                }
+              }}
+              className="min-h-[52px] flex-row items-center gap-3.5 py-2"
+            >
+              <Ionicons name={icon} size={ICON.lg} color={colors[ink]} />
               {signal.amount !== undefined ? (
-                <PrivateAmount className="flex-1 text-sm">{text}</PrivateAmount>
+                <PrivateAmount className="flex-1 text-base">{text}</PrivateAmount>
               ) : (
                 <Text
-                  className={cn(
-                    "flex-1 text-sm",
-                    signal.tone === "none" && "text-muted-foreground",
-                  )}
+                  className={
+                    signal.tone === "none"
+                      ? "flex-1 text-muted-foreground"
+                      : "flex-1"
+                  }
                 >
                   {text}
                 </Text>
               )}
-              {signal.href ? (
+              {to ? (
                 <Ionicons
                   name="chevron-forward"
-                  size={ICON.sm}
+                  size={ICON.md}
                   color={colors.mutedForeground}
                 />
               ) : null}
-            </View>
-          );
-          return signal.href ? (
-            <Pressable
-              key={signal.id}
-              accessibilityRole="link"
-              accessibilityLabel={text}
-              hitSlop={4}
-              onPress={() => {
-                const to = attentionHref(signal.href!);
-                if (to) {
-                  void hapticLight();
-                  router.push(to);
-                }
-              }}
-            >
-              {row}
-            </Pressable>
-          ) : (
-            <View key={signal.id} accessible accessibilityLabel={text}>
-              {row}
-            </View>
+            </Press>
           );
         })}
       </View>
-    </HomeCard>
-  );
-}
-
-/** The line's state, by colour and shape; the sentence says it in words. */
-function ToneIcon({ tone }: { tone: TrustSignal["tone"] }) {
-  const colors = useThemeColors();
-  if (tone === "ok") {
-    return (
-      <Ionicons name="checkmark-circle" size={ICON.md} color={colors.success} />
-    );
-  }
-  if (tone === "waiting") {
-    return <Ionicons name="time" size={ICON.md} color={colors.warning} />;
-  }
-  return (
-    <Ionicons
-      name="remove-circle-outline"
-      size={ICON.md}
-      color={colors.mutedForeground}
-    />
+    </Section>
   );
 }

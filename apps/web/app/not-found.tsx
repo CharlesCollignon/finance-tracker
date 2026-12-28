@@ -15,7 +15,7 @@ export default async function NotFound() {
 
   return (
     <div className="mx-auto flex min-h-[70vh] w-full max-w-md flex-col items-center justify-center px-4 text-center">
-      <div className="w-full rounded-control border border-border bg-card p-8 ">
+      <div className="w-full rounded-control bg-card p-8">
         <p className="font-head text-3xl">404</p>
         <p className="mt-2 font-head text-lg">{t("errorPage.notFoundTitle")}</p>
         <p className="mt-2 text-sm text-muted-foreground">

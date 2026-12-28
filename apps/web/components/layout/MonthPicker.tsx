@@ -16,7 +16,7 @@ import type { MonthAvailability } from "@/lib/queries/month-availability";
 import { getMonthAvailabilityAction } from "@/lib/actions/months";
 import { rememberMonth } from "@/lib/month-memory";
 import { cn } from "@/lib/utils";
-import { SOLID_PANEL } from "@/lib/glass";
+import { PANEL_GROUND } from "@/lib/surface";
 import { ICON } from "@/lib/icon-scale";
 import { useLocale, useT } from "@/lib/locale-context";
 
@@ -28,7 +28,7 @@ interface MonthPickerProps {
 /** The arrows' shape, shared by the two of them. */
 const ARROW_CLASS = cn(
   "flex size-11 shrink-0 items-center justify-center rounded-full",
-  "border border-border transition-colors duration-hover hover:bg-accent",
+  "transition-colors duration-hover hover:bg-accent bg-muted/60",
 );
 
 /**
@@ -128,7 +128,7 @@ export function MonthPicker({ basePath, className }: MonthPickerProps) {
           onClick={() => rememberMonth(current.year, current.month)}
           className={cn(
             "absolute left-full top-1/2 ml-2 hidden -translate-y-1/2 whitespace-nowrap sm:inline-flex",
-            "min-h-9 items-center rounded-full border border-border px-3 text-xs font-medium",
+            "min-h-9 items-center rounded-full px-3 text-xs font-medium bg-muted/60",
             "text-muted-foreground transition-colors duration-hover hover:bg-muted hover:text-foreground",
           )}
         >
@@ -241,7 +241,7 @@ function MonthGrid({
       className={cn(
         "absolute left-1/2 top-full z-50 mt-1 w-[min(17rem,calc(100vw-2rem))] -translate-x-1/2",
         "rounded-card p-row",
-        SOLID_PANEL,
+        PANEL_GROUND,
         "fade-in",
       )}
     >

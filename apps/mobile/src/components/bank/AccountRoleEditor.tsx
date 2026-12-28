@@ -9,10 +9,9 @@ import type {
   SavingsAccountKind,
 } from "@finance/core/types/database";
 
+import { EntrySheet, Field } from "@/components/sheet/EntrySheet";
 import { ChipRow } from "@/components/ui/ChipRow";
-import { SegmentedControl } from "@/components/ui/SegmentedControl";
-import { Text } from "@/components/ui/Text";
-import { cn } from "@/lib/cn";
+import { ChoiceRow } from "@/components/ui/ChoiceRow";
 import { useT } from "@/providers/LocaleProvider";
 import { useOwner } from "@/providers/OwnerProvider";
 
@@ -22,83 +21,108 @@ export interface AccountChoice {
   savingsKind: SavingsAccountKind | null;
 }
 
+/** What each role is called, wherever an account says what it is. */
+const ROLE_KEYS = {
+  spending: "bankAccounts.roleSpending",
+  joint: "bankAccounts.roleJoint",
+  savings: "bankAccounts.roleSavings",
+  card: "bankAccounts.roleCard",
+  ignored: "bankAccounts.roleIgnored",
+} as const satisfies Record<BankAccountRole, string>;
+
+/** « Courant », « Épargne, Livret A »: an account's answer, in its tile. */
+export function useRoleLabel() {
+  const t = useT();
+  return (choice: AccountChoice) =>
+    choice.role === "savings" && choice.savingsKind
+      ? `${t(ROLE_KEYS.savings)}, ${t(SAVINGS_KIND_SHORT_KEYS[choice.savingsKind])}`
+      : t(ROLE_KEYS[choice.role]);
+}
+
 /**
  * What one bank account is — Courant, Épargne or Ne pas suivre — and, as
- * Épargne, which Livret on Placements it is: the web's editor, with the
- * phone's own controls. Shared by the question about new accounts and the
- * list of known ones. The one thing said under the choice is the thing a
- * user could not guess: an account Pluclair does not follow is still billed
- * by open-banking.io.
+ * Épargne, which Livret on Placements it is: the web's editor, in a sheet.
+ * Shared by the question about new accounts and the list of known ones.
+ * Under each answer, the thing a user could not guess about it: an account
+ * Pluclair does not follow is still billed by open-banking.io.
  */
-export function AccountRoleEditor({
+export function AccountRoleSheet({
   account,
   value,
   onChange,
+  onClose,
   disabled = false,
 }: {
-  /** The account's name, for the choice's accessible name. */
+  /** The account's name, which the sheet is called by. */
   account: string;
   value: AccountChoice;
   onChange: (next: AccountChoice) => void;
+  onClose: () => void;
   disabled?: boolean;
 }) {
   const t = useT();
   const { space } = useOwner();
+  const roles: { role: BankAccountRole; hint?: string }[] = [
+    { role: "spending" },
+    // « Compte commun », for someone in a shared space (migration 061).
+    ...(space || value.role === "joint"
+      ? [
+          {
+            role: "joint" as const,
+            hint: space
+              ? t("bankAccounts.jointHint", { space: space.name })
+              : undefined,
+          },
+        ]
+      : []),
+    { role: "savings" },
+    // A deferred-debit card shown as its own account, once said so in
+    // « Vos cartes » (migration 087).
+    ...(value.role === "card"
+      ? [{ role: "card" as const, hint: t("bankAccounts.cardHint") }]
+      : []),
+    { role: "ignored", hint: t("bankAccounts.ignoredBilled") },
+  ];
 
   return (
-    <View
-      pointerEvents={disabled ? "none" : "auto"}
-      className={cn("gap-2", disabled && "opacity-60")}
+    <EntrySheet
+      title={account}
+      closeLabel={t("common.close")}
+      onClose={onClose}
     >
-      <SegmentedControl<BankAccountRole>
-        label={t("bankAccounts.roleGroup", { account })}
-        value={value.role}
-        onChange={(role) => onChange({ ...value, role })}
-        segments={[
-          { value: "spending", label: t("bankAccounts.roleSpending") },
-          // « Compte commun », for someone in a shared space (migration 061).
-          ...(space || value.role === "joint"
-            ? [{ value: "joint" as const, label: t("bankAccounts.roleJoint") }]
-            : []),
-          { value: "savings", label: t("bankAccounts.roleSavings") },
-          // A deferred-debit card shown as its own account, once said so in
-          // « Vos cartes » (migration 087).
-          ...(value.role === "card"
-            ? [{ value: "card" as const, label: t("bankAccounts.roleCard") }]
-            : []),
-          { value: "ignored", label: t("bankAccounts.roleIgnored") },
-        ]}
-      />
-      {value.role === "savings" ? (
-        <View className="gap-1.5">
-          <Text variant="muted" className="text-xs">
-            {t("bankAccounts.livretLabel")}
-          </Text>
-          <ChipRow<SavingsAccountKind | "">
-            label={t("bankAccounts.livretPanel")}
-            value={value.savingsKind ?? ""}
-            onChange={(kind) =>
-              onChange({ ...value, savingsKind: kind === "" ? null : kind })
-            }
-            options={SAVINGS_KINDS.map((kind) => ({
-              value: kind,
-              label: t(SAVINGS_KIND_SHORT_KEYS[kind]),
-            }))}
-          />
+      <View className="gap-6 pb-2 pt-1">
+        <View
+          accessibilityRole="radiogroup"
+          accessibilityLabel={t("bankAccounts.roleGroup", { account })}
+          className="gap-2"
+        >
+          {roles.map(({ role, hint }) => (
+            <ChoiceRow
+              key={role}
+              label={t(ROLE_KEYS[role])}
+              hint={hint}
+              selected={value.role === role}
+              disabled={disabled}
+              onPress={() => onChange({ ...value, role })}
+            />
+          ))}
         </View>
-      ) : value.role === "ignored" ? (
-        <Text variant="muted" className="text-xs">
-          {t("bankAccounts.ignoredBilled")}
-        </Text>
-      ) : value.role === "card" ? (
-        <Text variant="muted" className="text-xs">
-          {t("bankAccounts.cardHint")}
-        </Text>
-      ) : value.role === "joint" && space ? (
-        <Text variant="muted" className="text-xs">
-          {t("bankAccounts.jointHint", { space: space.name })}
-        </Text>
-      ) : null}
-    </View>
+        {value.role === "savings" ? (
+          <Field label={t("bankAccounts.livretLabel")}>
+            <ChipRow<SavingsAccountKind | "">
+              label={t("bankAccounts.livretPanel")}
+              value={value.savingsKind ?? ""}
+              onChange={(kind) =>
+                onChange({ ...value, savingsKind: kind === "" ? null : kind })
+              }
+              options={SAVINGS_KINDS.map((kind) => ({
+                value: kind,
+                label: t(SAVINGS_KIND_SHORT_KEYS[kind]),
+              }))}
+            />
+          </Field>
+        ) : null}
+      </View>
+    </EntrySheet>
   );
 }

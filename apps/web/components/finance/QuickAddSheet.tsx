@@ -427,7 +427,12 @@ function AddSheet({
   const sheetStyle = { "--kind": ink } as CSSProperties;
 
   return (
-    <MobileSheet open={open} onOpenChange={onOpenChange} title={t("add.title")}>
+    <MobileSheet
+      open={open}
+      onOpenChange={onOpenChange}
+      title={t("add.title")}
+      ground="ground-month"
+    >
       <div
         style={sheetStyle}
         className="relative -m-4 flex flex-col md:-m-5"
@@ -457,21 +462,13 @@ function AddSheet({
           }
         }}
       >
-        <div
-          aria-hidden
-          className={cn(
-            "pointer-events-none absolute inset-x-0 top-0 h-56",
-            styles.glow,
-          )}
-        />
-
         <div className="relative flex flex-col gap-1 px-4 pt-4 md:px-5">
           <KindSwitch value={kind} onChange={changeKind} />
         </div>
 
         {/* ---- the figure, and the entry said back ----------------- */}
-        <div className="relative px-4 pb-1 pt-5 text-center md:px-5">
-          <div className="group relative mx-auto flex w-fit max-w-full items-center justify-center px-2 pb-2">
+        <div className="relative px-4 pb-1 pt-5 md:px-5">
+          <div className="group relative flex w-fit max-w-full items-center pb-2">
             <label htmlFor="quick-amount" className="sr-only">
               {t("quickAdd.amount")}
             </label>
@@ -523,16 +520,16 @@ function AddSheet({
                   : ink,
               }}
             >
-              <span className="mr-1 text-[2rem] font-medium">
+              <span className="mr-1 text-[2.75rem] font-semibold">
                 {amountSign(kind)}
               </span>
-              <span className="text-[3.5rem] font-semibold leading-none md:text-[3.75rem]">
+              <span className="text-[4.75rem] font-semibold leading-none md:text-[5.5rem]">
                 {display.integer}
               </span>
-              <span className="text-[1.75rem] font-semibold">
+              <span className="text-[2.75rem] font-semibold">
                 {display.fraction}
               </span>
-              <span className="ml-1.5 text-[1.75rem] font-medium">
+              <span className="ml-1.5 text-[2.75rem] font-semibold">
                 {symbol}
               </span>
             </div>
@@ -541,7 +538,7 @@ function AddSheet({
                 into, in the kind's colour, while the caret is there. */}
             <span
               aria-hidden
-              className="pointer-events-none absolute bottom-0 left-1/2 h-0.5 w-12 -translate-x-1/2 rounded-full opacity-0 transition-opacity duration-hover group-focus-within:opacity-100"
+              className="pointer-events-none absolute bottom-0 left-0 h-1 w-14 rounded-full opacity-0 transition-opacity duration-hover group-focus-within:opacity-100"
               style={{ background: ink }}
             />
           </div>
@@ -605,7 +602,7 @@ function AddSheet({
         <div
           id="add-panel"
           key={panel}
-          className="fade-in mt-3 h-[19rem] overflow-y-auto border-t border-border px-4 py-3.5 md:h-[20rem] md:px-5"
+          className="fade-in mt-3 h-[19rem] overflow-y-auto px-4 py-3.5 md:h-[20rem] md:px-5"
         >
           {panel === "category" ? (
             <CategoryGrid
@@ -655,7 +652,7 @@ function AddSheet({
         ) : null}
 
         {/* ---- save, or save and keep going ------------------------ */}
-        <div className="flex items-center gap-2 border-t border-border px-4 pb-4 pt-3 md:px-5 md:pb-5">
+        <div className="flex items-center gap-2 px-4 pb-4 pt-3 md:px-5 md:pb-5">
           <button
             type="button"
             aria-label={t("entry.saveAnother")}
@@ -663,9 +660,9 @@ function AddSheet({
             disabled={Boolean(gap) || pending || justSaved}
             onClick={() => void save(true)}
             className={cn(
-              "flex h-[52px] w-[52px] shrink-0 items-center justify-center rounded-2xl border border-hairline-strong",
+              "flex h-15 w-15 shrink-0 cursor-pointer items-center justify-center rounded-full bg-secondary",
               "transition-[background-color,opacity,transform] duration-press",
-              "hover:bg-secondary active:scale-95 disabled:opacity-40 disabled:hover:bg-transparent disabled:active:scale-100",
+              "hover:opacity-80 active:scale-95 disabled:opacity-40 disabled:active:scale-100",
             )}
           >
             <Plus size={ICON.xl} />
@@ -676,7 +673,7 @@ function AddSheet({
             aria-busy={pending}
             onClick={() => void save(false)}
             className={cn(
-              "flex h-[52px] min-w-0 flex-1 items-center justify-center rounded-2xl px-3 text-[0.97rem] font-semibold",
+              "flex h-15 min-w-0 flex-1 cursor-pointer items-center justify-center rounded-full px-5 text-[1.0625rem] font-semibold",
               "transition-[background-color,color,transform] duration-press",
               justSaved
                 ? "bg-primary text-primary-foreground"

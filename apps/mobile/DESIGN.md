@@ -28,8 +28,8 @@ typography:
     fontFeature: "tabular-nums"
   figure:
     fontFamily: "InstrumentSansCondensed-SemiBold"
-    fontSize: "32px"
-    letterSpacing: "-0.5px"
+    fontSize: "40px"
+    letterSpacing: "-0.8px"
     fontFeature: "tabular-nums"
   title:
     fontFamily: "InstrumentSans-Regular"
@@ -37,27 +37,26 @@ typography:
     fontWeight: 700
   head:
     fontFamily: "InstrumentSans-Regular"
-    fontSize: "16px"
+    fontSize: "17px"
     fontWeight: 700
   body:
     fontFamily: "InstrumentSans-Regular"
-    fontSize: "16px"
+    fontSize: "17px"
     fontWeight: 400
   muted:
     fontFamily: "InstrumentSans-Regular"
-    fontSize: "14px"
+    fontSize: "15px"
   label:
     fontFamily: "InstrumentSans-Regular"
-    fontSize: "12px"
-    fontWeight: 600
-    letterSpacing: "0.015em"
+    fontSize: "15px"
+    fontWeight: 500
   amount:
     fontFamily: "InstrumentSans-Regular"
-    fontSize: "16px"
+    fontSize: "17px"
     fontFeature: "tabular-nums"
   micro:
     fontFamily: "InstrumentSans-Regular"
-    fontSize: "12px"
+    fontSize: "13px"
   logo:
     fontFamily: "Orbit"
 rounded:
@@ -68,12 +67,12 @@ rounded:
 spacing:
   row: "12px"
   card: "20px"
-  icon-xs: "12px"
-  icon-sm: "14px"
-  icon-md: "16px"
-  icon-lg: "18px"
-  icon-xl: "20px"
-  icon-hero: "28px"
+  icon-xs: "14px"
+  icon-sm: "16px"
+  icon-md: "20px"
+  icon-lg: "22px"
+  icon-xl: "24px"
+  icon-hero: "32px"
 components:
   button-primary:
     backgroundColor: "{colors.lamplit-orange}"
@@ -135,7 +134,8 @@ colours for the same kinds of money. It no longer shares the web's material
 - One condensed face for the large figures, so an amount is big and still fits
 - Round, tall controls: a button is a pill of 48 or more
 - One header on every screen, and one menu, behind the orb
-- Amounts coloured by what kind of money they are, not by sign
+- Money coming in is green, and every other amount the text's colour
+- Values are written in full: too long, they go under their name
 - Everything that arrives or leaves fades, quickly: 180 ms in, 120 ms out
 
 ## The Three Pages
@@ -152,6 +152,16 @@ figure each.
   is long, never under 40 (`figureSize`). The file in `assets/fonts` carries a
   narrow no-break space of its own, which the released font lacks: keep it if
   the font is ever updated. Pressing the figure hides or shows every amount.
+- **What is drawn under it** takes the room there is down to the sheet
+  (`sheetPlaces`, 260 at most), so no ground is left empty between them.
+- **Patrimoine** draws what is owned month by month, as far back as anything
+  dated goes: savings, property and investments stacked under one line
+  (`Curve`'s `layers`), each in its card's colour, so the colours run on into
+  the cards. A finger along it reads a month in the figure and in the three
+  cards; an open card has its own line (`PartCurve`).
+- **The ways in** (Calendrier, Catégories…) are tiles in equal parts
+  (`PageTiles`), an icon over a word, all in view. Nothing beside the pager
+  scrolls sideways: a finger along it would turn the page.
 - **Measures** live in `PAGE` (`src/theme/pages.ts`): a 24 gutter, one radius
   of 34 for sheets and cards, strips of 88. A row is a press of 48 or more.
 - **What the finger moves** follows it exactly and settles in 380 ms
@@ -172,8 +182,8 @@ raised surface and in a well.
 
 ### Primary
 
-- **Lamplit Orange** (`#fa9f55`): the primary button, the dock's « + », a
-  savings amount.
+- **Lamplit Orange** (`#fa9f55`): the primary button, the dock's « + »,
+  a moment.
 
 ### Neutral
 
@@ -185,21 +195,20 @@ raised surface and in a well.
 - **Raised Surface** (`#3a302a`): the tracks of bars and switches.
 - **Foreground** (`#fff7f0`) and **Muted Foreground** (`#b5a9a1`).
 
-### Semantic Amount Colors
+### Amounts
 
-Shared with the web through `@finance/core`, and the reason the accent is not
-purely decorative:
+Money coming in is Success green (`#34d399`); every other amount is the
+text's own colour, with its sign in front (`amountClass`, `KIND_INK`). A gain
+or a loss on a holding is the one figure coloured by its sign.
 
-- **Income** — Success green (`#34d399`)
-- **Expense** — Destructive salmon (`#f87171`)
-- **Savings** — the accent (`#fa9f55`)
-- **Investment** — Info cyan (`#22d3ee`)
+What a kind is drawn in when it is a shape and not words, a share or a bar, is
+`KIND_FILL`: spending has the colour of Mois, the two ways of setting money
+aside those of their cards on Patrimoine.
 
-**Awaiting Amber** (`#fbbd23`) is separate from all four. It marks a row
-waiting on a decision, and it is amber rather than orange specifically so that
-at 8px it can be told apart from both the orange accent and a salmon amount
-sitting in the same row. It was orange while the accent was gold; the two
-traded places on 2026-10-26.
+**Awaiting Amber** (`#fbbd23`) marks a row waiting on a decision,
+and is amber rather than orange so that at 8px it can be told apart from the
+accent. It was orange while the accent was gold; the two traded places on
+2026-10-26.
 
 ### Chart Colors
 
@@ -215,14 +224,12 @@ fell to 5.4.
 at boot, and values on `:root` with no `prefers-color-scheme` branch. The
 screens read classes and `useThemeColors()`; the three pages `PHONE_PALETTE`.
 
-**The Shared Meaning Rule.** What a colour means is the web's: the four kinds
-of money, the amber of a pending decision, the red of what cannot be undone.
-Only the neutrals are the phone's own.
+**The Shared Meaning Rule.** What a colour means is the web's: the green of
+money coming in, the amber of a pending decision, the red of what cannot be
+undone.
 
-**The Semantic Amount Rule.** An amount's colour says what kind of money it is —
-income, expense, savings or investment — never whether it is positive or
-negative. Do not colour an amount by sign, and do not invent a fifth category
-colour.
+**The Amount Rule.** Green for what comes in, the text's colour for the rest.
+Red is for a fault, an overdrawn account or a deletion, never for spending.
 
 ## Typography
 
@@ -234,8 +241,8 @@ colour.
 the CSV preview on the import screen
 **Logo Face:** Orbit
 
-**Character:** A figure that owns a screen or a card is set condensed, at 60
-or 32 points. Every other amount — a ledger row, a
+**Character:** A figure that owns a screen or a card is set condensed, at 72,
+60 or 40 points. Every other amount — a ledger row, a
 legend, a total — is the UI face with tabular digits, so it lines up with the
 rows above and below without changing typeface. It used to be IBM Plex Mono,
 whose no-break space is three times as wide and printed "20 €".
@@ -248,18 +255,22 @@ class only reaches the web; `Text` and `PrivateAmount` add the native
 
 ### Hierarchy
 
-- **Hero** (condensed, 60, tracking -1.2, tabular): The one figure that
-  owns a screen — money on hand, a portfolio total. One line, shrinking to fit.
-- **Figure** (condensed, 32, tracking -0.5, tabular): Card-level
-  amounts, one step under the hero. One line, shrinking to fit.
-- **Title** (Instrument Sans, 24, bold): A screen or sheet heading.
-- **Head** (Instrument Sans, 16, bold): A block heading inside a screen.
-- **Body** (Instrument Sans, 16): Prose and row labels.
-- **Muted** (Instrument Sans, 14): Secondary text and row subtitles.
-- **Amount** (Instrument Sans, 16, tabular): Every amount in a row, with its
-  sign in front (+ in, − out) so the direction never rests on colour alone.
-- **Label** (Instrument Sans, 12, semibold, uppercase): Section headers.
-- **Micro** (12): Timestamps, units, the line under a figure.
+- **Hero** (condensed, 60, tracking -1.2, tabular): The one figure that owns a
+  sheet. A screen's own, on its head, is 72 at most (`Screen`'s `figure`).
+- **Figure** (condensed, 40, tracking -0.8, tabular): Card-level amounts.
+- **Title** (24, bold): A screen or sheet heading.
+- **Section name** (20, semibold): `Section`.
+- **Head** (17, bold): A block heading inside a section.
+- **Body** (17): Prose and row labels.
+- **Muted** (15): Secondary text and row subtitles.
+- **Amount** (17, tabular): Every amount in a row, with its sign in front
+  (+ in, − out) so the direction never rests on colour alone.
+- **Label** (15, medium, sentence case): What a group or a field is called.
+- **Micro** (13): The one step under 15, for a date under a bar or a mark in a
+  chart. Never a sentence.
+
+A rem is 16 (`inlineRem`, `metro.config.js`); NativeWind's own is 14 on a
+phone, which set the whole app a size too small until December 2026.
 
 ### Named Rules
 
@@ -267,10 +278,18 @@ class only reaches the web; `Text` and `PrivateAmount` add the native
 family name and does not synthesise a weight from `fontWeight`. A semibold face
 is asked for by name (`InstrumentSans-SemiBold`), never by weighting the regular one.
 
+**The Fitted Figure Rule.** A figure that has a room to fill is sized for it
+from its text (`figureSize`, `src/theme/pages.ts`), with
+`maxFontSizeMultiplier={1}`. `adjustsFontSizeToFit` alone let long amounts
+and large text run over the edge. `figureInset` moves the first digit onto the
+margin the words are on.
+
 **The Unset Line Height Rule.** Display sizes carry no `text-*` class and no
-line height. Tailwind's size utilities set `lineHeight` alongside `fontSize`,
+line height. A figure drawn through `Text` with a size class takes the words'
+line height and is cut: use a variant, or `PrivateAmount` with a style. Tailwind's size utilities set `lineHeight` alongside `fontSize`,
 and on Android that clipped this font's taller glyphs. The platform uses the
-font's own metrics instead.
+font's own metrics instead. Every text drops Android's font padding (`TRIM`),
+without which words sit too high beside an icon.
 
 **The One Size Class Rule.** A text carries one size utility. When a call site
 names a size or a face, `Text` drops its variant's (`withoutNamed`,
@@ -288,36 +307,46 @@ Surfaces inset their contents by `card` (20px); list rhythm is `row` (12px).
 Twenty was the phone's own habit before it was a token — `p-5` in 36 of 54
 surface paddings — and the web was asked to meet it rather than the reverse.
 
-List rows are a minimum of 56px with `14px 20px` padding, comfortably over both
-platform minimums (44pt on iOS, 48dp on Android). Rows are divided by the space
+Every screen is `Screen`: a **head** in the colour of the page it is behind
+(`tone`), with the way back, the name, the orb, the one figure the screen is
+about and its views (`HeadSegments`, all in view); and a dark **sheet** over
+it that holds the rest, on a 24 gutter. The head's bar stays while the sheet
+goes up under it with its corners still round, and the figure goes up beside
+the name. Its child is one of `ScreenBody` (scrolls), `ScreenList` (many rows)
+or `ScreenSheet` (stays put). `typed` is for a screen that is written in.
+
+Inside the sheet a part is a `Section`: its name, a line under it, what can be
+done at the end of its name, then what it holds, straight on the sheet. A card
+is for what stands apart from the rest, not for each part.
+
+Rows are 60 or more, 48 at the least for a press, and divided by the space
 between them, never a rule.
 
-`Screen` insets a page by 16. A list that runs on under the dock takes
-`inset="scroll"`, and a screen whose parts bring their own takes
-`inset="none"`. It is a prop because a class loses: `px-0` over `px-4` is
-settled by the stylesheet's order.
-
-Icon sizes are a closed six-step scale — 12, 14, 16, 18, 20, 28 — with
-two-point steps at the small end, because one point is a visible difference on
-a 14pt glyph and a meaningless one on a 28pt glyph. This replaced ten inline
-literals across the app.
+Icon sizes are a closed six-step scale: 14, 16, 20, 22, 24, 32.
 
 Content lays out inside safe-area insets on both platforms. The app is portrait
 only.
 
 ### Named Rules
 
-**The Closed Icon Scale Rule.** Six sizes, no others. `size={13}` at a call
-site is exactly what this scale replaced.
+**The Closed Icon Scale Rule.** Six sizes, no others.
+
+**The Whole Value Rule.** An amount, a rate or a date is never cut by « … » nor
+broken in two. The name beside it wraps first; then the amount goes under the
+name (`flex-row flex-wrap items-baseline gap-x-3`, the name `shrink grow`, the
+amount on one line). Checked at 360 wide with the system's text at 1.3 and
+seven-figure amounts. Where a tight control cannot grow, a tile, a segment, a
+bar's month, its words stop growing instead (`maxFontSizeMultiplier`).
 
 ## Elevation & Depth
 
-Three grounds, one on the other: the page, a card on it, a well in the card.
-A sheet comes up over all of them, with a scrim.
+Three grounds, one on the other: the head, the sheet over it, a well in the
+sheet. An entry sheet comes up over all of them, with a scrim.
 
 ### Named Rules
 
-**The No Edge Rule.** No border, divider, shadow, blur or translucency. If
+**The No Edge Rule.** No border, divider, shadow, glow or translucency. Blur
+is for hidden amounts only. If
 something must read as separate, give it a ground or more room. An edge is
 only a state: the chosen one among several (`border-2 border-foreground`, and
 the same width transparent on the others), or a field in error. Marks in a
@@ -325,21 +354,20 @@ chart, and the ring that parts two overlapping initials, are drawings, not
 edges.
 
 **The Gold Is For Decisions Rule.** The accent marks the one thing on a screen
-that wants a decision — the review inbox bar, a primary button. A selected
-chip, an active tab, a success toast and a list icon are the foreground, not
-gold; the phone had 89 gold references against the web's 12.
+that wants a decision: what waits, a primary button. A selected chip, an
+active tab, a success toast and a list icon are the foreground.
 
 One exception: **a moment**, something the user did said back to them where
 it happened. On Plan, a milestone reached and the rungs of a cushion passed —
-and on Le point, a run still alive and the best month among the bars — may
+and on « Le mois en détail », a run still alive and the best month among the bars — may
 take the accent. In the close sheet, a closed month's Kept counts up in gold and, when
 the close extended the run, a pill with the flame says so; and an emptied
 review inbox says so with a gold tick and how many shops it just taught; and a loan half
 repaid or repaid, or half a home the user's, carries a gold pill, popping once per phone
 (`lib/moments.ts`). A property's progress bars (`components/property/ProgressBars.tsx`)
 are neutral, as a milestone ahead is: only a mark already passed is gold. Moments are real
-and measured, come once, arrive and then rest, and end on a success haptic —
-the web's DESIGN.md ("Moments") has the full rule, which holds here as it
+and measured, come once, arrive and then rest: the
+web's DESIGN.md ("Moments") has the full rule, which holds here as it
 stands. Nothing that is merely selected or pressed takes the accent, on Plan
 or anywhere else. Until October 2026 the rule was that only Plan celebrates.
 
@@ -359,28 +387,43 @@ them together. They are the phone's own and do not follow the web's.
 
 ### Buttons
 
-- **Character:** Tactile and confident — the press is acknowledged immediately
-  and precisely, and the gesture stops there.
+- **What is pressed goes through `Press`** (`ui/Press.tsx`), or a `Button`. A
+  `style` given as a function is lost under NativeWind on a phone, ground,
+  row and margins with it; the lint refuses it.
 - **Variants:** default (the accent), secondary (a wash of the ink), ghost
   (nothing), danger (solid red).
 - **Shape:** always a pill, 44, 48 or 56 tall. An icon trails the label.
+- **Side by side** they wrap and share the line (`flex-row flex-wrap gap-2`,
+  each `grow`).
+- **Something done to one thing**, attach, split, remove, is an `ActionLine`:
+  an icon and words on the sheet, red when it takes away (`RemoveLine` asks
+  first, in place).
 
-### Chips and segments
+### Chips, tiles and segments
 
 What is chosen is the ink itself: `bg-foreground` with `text-background`. The
-others sit in a well. Tabs under a header, filters (`ChipRow`), periods
-(`SegmentedControl`) and accounts all say it the same way.
+others sit in a well. Everything there is to choose from is in view:
+
+- `HeadSegments` on a head, `SegmentedControl` in a sheet: two to five short
+  words on one track.
+- `ChipRow`: filters, which go on to the next line. Past three lines, a sheet.
+- `TileRow`, `AccountTiles`: a name over its figure, two to a line.
+- `ChoiceRow`: one of a few answers that need a sentence, a line each with its
+  mark.
+- `ToggleRow`: a switch at the end of what it is for.
 
 ### Cards
 
-- `rounded-card bg-card p-card`, and `flush` for rows that bring their inset.
+- `rounded-card bg-card p-card`, in `bg-well` on a sheet.
 - A card never holds a card. Inside one, a well.
 
 ### List Rows
 
-- Minimum 56px, `14px 20px`, a 12px gap between elements.
-- Grouped under an uppercase label, with an optional micro footnote below.
-- A row of the ledger is its name, its note and its amount. No category icon.
+- `PageRow` in a `PressRow`: the name, a line under it, the amount.
+- « Name, name » or two lines, not « name · name ».
+- No category icon in the ledger.
+- A row in a raised sheet or an open card shows « Modifier » and
+  « Supprimer » under a finger to the left (`SwipeRow`); a long press selects.
 
 ### Navigation
 
@@ -394,10 +437,12 @@ the sheet's own ground.
 The orb, top right of a page, opens the one menu. Patrimoine and Demain have
 no other chrome.
 
-Every other screen has the one header of `Screen`: a chevron back, the name at
-22, and the orb. No band and no rule: it is the top of the page. Someone in a
-shared space sees « Moi · Commun » in the name's place where both have the
-screen. The orb's menu leaves out the screen it is opened from.
+The menu is a sheet of large rows: its height is what it holds. It leaves out
+the screen it is opened from.
+
+Someone in a shared space chooses whose money they see with `OwnerSwitch`: in
+words under a screen's figure, and on the three pages as two marks beside the
+orb, where the month's name is never cut for it.
 
 A screen behind a page (`(tabs)/month`, `/calendar`, `/investments`…) pads its
 scroll content with `useTabBarClearance()`. `PagesProvider` says which page a
@@ -434,9 +479,8 @@ investments' value has come, because every card counts them. Two cards:
   horizon (1, 5, 10, 20, 30 years); the middle start at that horizon counts
   to its new value; under it in words the band eight starts in ten end in,
   the value after tax, the worst start by its month. The chart is one gold
-  line inside a gold-washed band with round amounts as gridlines; a finger
-  along it reads a month out in the lines above, with a tick each year it
-  crosses, and a vertical swipe that starts on it still scrolls. « Avec vos
+  line inside a gold-washed band; a finger along it reads a month out in the
+  head's figure, and a vertical swipe that starts on it still scrolls. « Avec vos
   biens » adds the homes' net value as a plain line.
 - **Vos comptes**, in the same card under the chart, because the line is
   made of them: one small card per account — what it holds today and what
@@ -451,13 +495,12 @@ investments' value has come, because every card counts them. Two cards:
   kept on the phone (`plan-edits:v1:`), read with the web's rule.
 - **Progression** — reached milestones as gold pills, the next with its date
   on the middle start; the cushion's three rungs; the run, and the way to
-  Le point. A milestone crossed since the last visit pops once (a zoom on
-  the enter duration) with a success haptic.
+  Mois. A milestone crossed since the last visit pops once.
 
 « Face à l'histoire » and « Et si… » were taken off in October 2026, at the
 owner's call, as on the web.
 
-The run, the close and the months moved to Le point in October 2026
+The run, the close and the months are on « Le mois en détail »
 (`components/bearing/MomentumCard.tsx`): the streak and its last six months,
 the close one press away, and « Vos mois » opening under the card — bars
 fading in with the best one in gold, and behind a disclosure the close's
@@ -468,29 +511,19 @@ Reduced motion turns every fade and pop into a cut.
 
 ### Placements
 
-What the user owns, one account at a time (`app/(tabs)/investments.tsx`).
-The summary at the top is two lines — what every investment is worth, and
-what that made in euros and in percent — and unfolds on a press into what was
-put in, the savings beside it, the months running and what goes in next: the
-holdings are what the screen puts forward (the owner's ask, December 2026).
-**Your accounts** is the `ChipRow`: the savings accounts declared
-(Livret A, LDDS, LEP, CEL, PEL, another livret), then the wallets kept — the
-ones with positions or that the user added — and a last chip, "+ Add an
-account", which opens the add sheet rather than selecting anything. The
-sheet offers only the kinds not there yet, each short name over its full
-one; a savings account then asks what is in it, or which bank account to
-read it from. A savings account's card is its balance and the day it was
-true, its rate and a year's interest after tax, how full it is against its
-ceiling, what goes in each month — and a row of secondary buttons to
-update it. A wallet's holdings are cards the width of the screen, one to a line
-(`InvestmentPositionCard`): the name, the value over what was put in, the
-gain or loss in euros above its percentage, and the price line at the foot;
-"Add a holding" and "Remove this account" sit under them. Removing asks first, in a `ConfirmSheet`.
+What the user owns, one account at a time (`app/(tabs)/investments.tsx`): the
+total on the head, what it made in one line, then **the accounts as tiles**
+(`AccountTiles`), each its short name over its value, two to a line, the last
+one adding another. Pressing one puts what it holds under them. A savings
+account is its balance and the day it was true, its rate and a year's interest
+after tax, how full it is against its ceiling and what goes in each month. A
+wallet's holdings are cards the width of the screen, one to a line
+(`InvestmentPositionCard`): the name, the value over what was put in, the gain
+or loss in euros above its percentage, and the price line at the foot; « Ajouter
+une ligne », its operations and « Retirer ce compte » sit under them.
 
-Three views under one strip, **Accounts · Analysis · What's inside**
-(`investments.tsx`, `analysis.tsx`, `look-through.tsx`). Accounts is the
-summary, the chips and the selected account;
-the PEA's ceiling and five-year clock sit under the PEA itself (`PeaCard`).
+Three views on the head, **Accounts · Analysis · What's inside**
+(`investments.tsx`, `analysis.tsx`, `look-through.tsx`). The PEA's ceiling and five-year clock sit under the PEA itself (`PeaCard`).
 Analysis is what used to trail under it: the return per year of every
 account (a savings account's is its rate after tax, said as such), the
 split across every account kept with its targets, and the fees, where a
@@ -508,16 +541,26 @@ shown in the same colour.
 
 A property's screen carries « Évolution du prix » under its value card, as
 on the web: the move of the area's prices since the purchase (not coloured),
-over a `HistoryLine` (`components/charts/`) a finger reads along with a tick
-per quarter, then the purchase price, its value at the area's prices, and
-the estimated value as a hollow mark apart from the line.
+over a `Curve` a finger reads along (`PriceHistorySection`), then the purchase
+price, its value at the area's prices, and the estimated value, said apart from
+the line.
 
 ### Sheets and Modals
 
-Bottom sheets carry a grabber and are the default for a focused sub-task;
-confirmation uses a dedicated sheet rather than a system alert. They open and
-close with `Modal`'s fade, not a slide up, as everything arrives. Honour
-swipe-to-dismiss unless dismissing would lose data.
+`EntrySheet` (`components/sheet/`) is the one sheet frame: a grabber, a title
+with a way out at its end, a body that scrolls, and a foot that stays above the
+keyboard. It stops under the status bar and holds what it holds: short, it is
+short. They open and close with `Modal`'s fade.
+
+- **A figure is typed at the top** (`FigureInput`), sized to its room.
+- **A `Field`** is a label, the control, and its hint **under** it.
+- **One thing to do**, `SaveButton` in the foot. What cannot be undone is
+  asked again in place (`DangerAction`, `ConfirmSheet`), and by typing a word
+  where it takes everything (`TypedConfirmSheet`).
+- **Several steps** are one sheet whose body and title change, with a way back
+  (`onBack`), not a sheet over a sheet.
+- **The keyboard:** `KeyboardRoom`, on both systems. An Expo window is no
+  longer resized on Android, so what was left to it stayed under the keyboard.
 
 ### Nouveautés
 
@@ -529,15 +572,19 @@ opens one in place with the rest moving down (`LAYOUT`); what was new on
 arrival keeps its green mark for the visit. After an update, « Quoi de
 neuf » fades in as a sheet with its cards. Under each change, « J'adore »,
 « Utile » and « Enfin ! » (and « J'attends ça » on « Bientôt »): the mark
-zooms in filled on a spring with a light haptic, in ink rather than gold.
+zooms in filled on a spring, in ink rather than gold.
 Under reduced motion every card and mark is simply there.
 
 ### Signature: Hidden Amounts
 
-Amounts render through `PrivateAmount`, which puts dots in their place, so
-every figure on screen can be hidden with one press: on a page's figure, or
-in the orb's menu. Any new surface showing money must route its figures
-through it.
+Amounts render through `PrivateAmount`, `AnimatedAmount` or a `Text` holding
+one, which put them out of focus while they are hidden (`lib/blur-text.ts`: a
+shadow of the text's own colour with the text itself gone, so Android draws it
+with no native view). One press hides or shows them all: on a page's figure,
+or in the orb's menu. What is blurred is a stand-in of the same shape, never
+the amount, so a screenshot cannot be sharpened back; a screen reader hears
+that it is hidden. Any new surface showing money must route its figures
+through them, and a bar whose length says an amount is evened out.
 
 ### Motion and Feedback
 
@@ -553,12 +600,13 @@ stack's fade (`animationDuration` is iOS's; Android keeps its own length),
 and one screen of `(tabs)` gives way to the next the same way: the screen left fades out,
 then the other fades in (`TAB_FADE` in `(tabs)/_layout.tsx`), never the two
 through each other. Reduced motion cuts instead.
-What moves beyond a fade is the web's list: what follows the finger (a knob,
-a pill, a slider, a press giving a little), a figure counting up, the orb and
-the backdrop, the loading marks, the moments, and « Votre année ».
+What moves beyond a fade is the web's list: what follows the finger (a page, a
+sheet, a card, a row, a slider, a press giving a little), a figure counting
+up, the orb, the loading marks, the moments, and « Votre année ».
 
-Haptics confirm a committed action rather than decorating a tap. Reduced motion
-is consulted throughout — the codebase reads the accessibility setting in
+**Nothing vibrates.** The owner had every haptic taken out in December 2026: a
+committed action answers with a toast, a gesture with what it moves. Reduced
+motion is consulted throughout — the codebase reads the accessibility setting in
 seventeen places — and animations degrade to a cut rather than merely
 shortening.
 
@@ -569,11 +617,12 @@ shortening.
 - **Do** separate things with a ground or with room.
 - **Do** set a screen's or a card's figure in `TYPE.hero` or `TYPE.figure`
   and every other amount in Instrument Sans, all with tabular digits.
-- **Do** put a row of filters on one line that scrolls sideways (`ChipRow`),
-  never a wrapping block of chips.
-- **Do** colour amounts by category type through `@finance/core`.
+- **Do** show every choice there is (`ChipRow` wraps, segments share their
+  track): nothing that scrolls sideways.
+- **Do** give a value the room it needs, under its name if it must.
+- **Do** put small text at 15 or more; 13 is for marks.
 - **Do** ask for a font weight by its registered instance name.
-- **Do** keep every touch target at 48dp or more, and list rows at 56px.
+- **Do** keep every touch target at 48dp or more, and list rows at 60.
 - **Do** lay out inside safe-area insets, and honour the system Back gesture on
   Android and the left-edge back gesture on iOS.
 - **Do** check reduced motion before animating, and degrade to a cut.
@@ -584,7 +633,9 @@ shortening.
 
 ### Don't:
 
-- **Don't** draw a border, a divider, a shadow or a blur.
+- **Don't** draw a border, a divider, a shadow or a glow.
+- **Don't** vibrate.
+- **Don't** put a card round each part of a screen: `Section`, and room.
 - **Don't** add a light palette, a second design or a scheme-conditional
   token.
 - **Don't** write a colour in a component: take it from the palette.
@@ -592,7 +643,7 @@ shortening.
 - **Don't** build a percentage or a sign by hand. Every number goes through
   `Intl` (`formatPercentLabel`, `formatSignedPercentOf`): French writes
   "34,7 %", and Hermes once printed "+34.7+".
-- **Don't** colour an amount by whether it is positive or negative.
+- **Don't** write an amount in red because it is spending.
 - **Don't** reinvent a platform control — switches, pickers, date fields,
   action sheets and the system Back behaviour belong to the OS.
 - **Don't** let the two radius declarations drift; `tokens.ts` and

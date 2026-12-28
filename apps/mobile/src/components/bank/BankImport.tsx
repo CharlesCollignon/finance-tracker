@@ -6,7 +6,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { resolveMessage } from "@finance/core/i18n/t";
 
 import { Button } from "@/components/ui/Button";
-import { Card } from "@/components/ui/Card";
+import { Section } from "@/components/ui/Section";
 import { Text } from "@/components/ui/Text";
 import {
   OPEN_BANKING_APP,
@@ -15,7 +15,6 @@ import {
   listImportAccounts,
 } from "@/lib/bank-connect";
 import { notifyDataChanged } from "@/lib/data-version";
-import { hapticSuccess } from "@/lib/haptics";
 import { reviewAsk } from "@/lib/review-ask";
 import { useT } from "@/providers/LocaleProvider";
 import { ICON } from "@/theme/tokens";
@@ -126,7 +125,6 @@ export function BankImport({
     setPending(waiting);
     if (rows.every((row) => row.state === "done")) {
       await finishBankImport();
-      void hapticSuccess();
       setDone(true);
     }
     // Every account that came in announced itself as it landed, so every
@@ -168,27 +166,20 @@ export function BankImport({
   }
 
   return (
-    <Card className="gap-4" accessibilityLiveRegion="polite">
-      <View className="gap-1">
-        <Text className="text-base font-semibold">
-          {done ? t("bankConnect.importDone") : t("bankConnect.importTitle")}
-        </Text>
-        {!done ? (
-          <Text variant="muted" className="text-sm">
-            {t("bankConnect.importBody")}
-          </Text>
-        ) : null}
-      </View>
+    <Section
+      title={done ? t("bankConnect.importDone") : t("bankConnect.importTitle")}
+      detail={done ? undefined : t("bankConnect.importBody")}
+    >
 
       {error ? (
-        <Text className="text-sm text-destructive">
+        <Text className="text-destructive">
           {resolveMessage(t, error)}
         </Text>
       ) : null}
 
       {empty ? (
-        <View className="gap-3">
-          <Text className="text-sm">{t("bankConnect.noAccountsYet")}</Text>
+        <View className="gap-4">
+          <Text>{t("bankConnect.noAccountsYet")}</Text>
           <View className="flex-row flex-wrap gap-2">
             <Button
               label={t("bankConnect.openSite")}
@@ -205,23 +196,23 @@ export function BankImport({
       ) : null}
 
       {accounts ? (
-        <View className="gap-2">
+        <View accessibilityLiveRegion="polite">
           {accounts.map((account) => (
             <View
               key={account.id}
-              className="min-h-11 flex-row items-center justify-between gap-3 rounded-control bg-well px-3 py-2.5"
+              className="min-h-14 flex-row flex-wrap items-center justify-between gap-x-4 gap-y-1 py-2"
             >
-              <View className="min-w-0 flex-1 flex-row items-center gap-2.5">
+              <View className="min-w-0 shrink grow flex-row items-center gap-3">
                 {account.state === "done" ? (
                   <Ionicons
                     name="checkmark-circle"
-                    size={ICON.md}
+                    size={ICON.lg}
                     color={colors.success}
                   />
                 ) : account.state === "failed" ? (
                   <Ionicons
                     name="alert-circle"
-                    size={ICON.md}
+                    size={ICON.lg}
                     color={colors.destructive}
                   />
                 ) : account.state === "running" ? (
@@ -232,15 +223,15 @@ export function BankImport({
                 ) : (
                   <Ionicons
                     name="ellipse-outline"
-                    size={ICON.md}
+                    size={ICON.lg}
                     color={colors.mutedForeground}
                   />
                 )}
-                <Text numberOfLines={1} className="min-w-0 flex-1 text-sm">
+                <Text className="min-w-0 shrink font-medium">
                   {account.label}
                 </Text>
               </View>
-              <Text variant="muted" className="shrink-0 text-xs">
+              <Text variant="muted" className="shrink">
                 {account.state === "done"
                   ? t("bankConnect.importAccountDone", {
                       count: account.entries,
@@ -259,6 +250,7 @@ export function BankImport({
           {pending > 0 ? (
             <Button
               label={t("bankConnect.reviewCta", { count: pending })}
+              size="lg"
               onPress={() =>
                 router.navigate({
                   pathname: "/transactions",
@@ -269,11 +261,12 @@ export function BankImport({
           ) : null}
           <Button
             label={t("bankConnect.toBearing")}
+            size="lg"
             variant={pending > 0 ? "secondary" : "default"}
             onPress={() => router.navigate("/" as Href)}
           />
         </View>
       ) : null}
-    </Card>
+    </Section>
   );
 }

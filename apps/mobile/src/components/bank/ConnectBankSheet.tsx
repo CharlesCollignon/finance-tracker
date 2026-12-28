@@ -1,12 +1,12 @@
 import { useEffect, useState } from "react";
-import { Modal, Pressable, ScrollView, View } from "react-native";
+import { View } from "react-native";
 import { useRouter, type Href } from "expo-router";
 import * as WebBrowser from "expo-web-browser";
 import { Ionicons } from "@expo/vector-icons";
 
+import { EntrySheet } from "@/components/sheet/EntrySheet";
 import { Button } from "@/components/ui/Button";
-import { SheetPanel } from "@/components/ui/SheetDrag";
-import { SheetGrabber } from "@/components/ui/SheetGrabber";
+import { ChoiceRow } from "@/components/ui/ChoiceRow";
 import { Text } from "@/components/ui/Text";
 import {
   connectBankFromFile,
@@ -16,7 +16,6 @@ import {
   saveBankWizardStep,
 } from "@/lib/bank-connect";
 import { cn } from "@/lib/cn";
-import { hapticLight, hapticSuccess, hapticWarning } from "@/lib/haptics";
 import { BANK_CONSENT_VERSION } from "@finance/core/bank-consent";
 import {
   BANK_WIZARD_STEPS,
@@ -70,7 +69,6 @@ export function ConnectBankSheet({
   const [problem, setProblem] = useState<string | null>(null);
   const [consented, setConsented] = useState(false);
   const [step, setStep] = useState<BankWizardStep>(1);
-  const colors = useThemeColors();
   const locale = useLocale();
   const { user } = useAuth();
 
@@ -91,7 +89,6 @@ export function ConnectBankSheet({
   }, [open, user]);
 
   function goTo(next: BankWizardStep) {
-    void hapticLight();
     setProblem(null);
     setStep(next);
     if (user) {
@@ -116,7 +113,6 @@ export function ConnectBankSheet({
       return;
     }
     if ("error" in result) {
-      void hapticWarning();
       setStep(bankWizardStepFor(result.error));
       setProblem(resolveMessage(t, result.error));
       return;
@@ -124,12 +120,10 @@ export function ConnectBankSheet({
     if (result.outcome === "connected" && result.accounts === 0) {
       // The file works; the bank is what is missing. Back to connecting it,
       // from where « C'est fait » leads on to the file again.
-      void hapticWarning();
       setStep(2);
       setProblem(t("bankConnect.noAccountsYet"));
       return;
     }
-    void hapticSuccess();
     onOpenChange(false);
     toast(
       result.outcome === "paused"
@@ -164,177 +158,119 @@ export function ConnectBankSheet({
   const shown = steps[step];
 
   return (
-    <Modal
+    <EntrySheet
       visible={open}
-      transparent
-      animationType="fade"
-      statusBarTranslucent
-      onRequestClose={() => onOpenChange(false)}
-    >
-      <View className="flex-1 justify-end bg-black/50">
-        <Pressable
-          accessibilityLabel={t("common.cancel")}
-          className="flex-1"
-          onPress={() => onOpenChange(false)}
-        />
-        <SheetPanel
-          onClose={() => onOpenChange(false)}
-          className="max-h-[88%] rounded-t-sheet bg-card p-card"
-        >
-          <SheetGrabber />
-          <Text className="font-semibold" style={{ fontSize: 18 }}>
-            {t("bankConnect.sheetTitle")}
-          </Text>
-          <ScrollView
-            className="mt-2"
-            contentContainerClassName="gap-5 pb-2"
-            showsVerticalScrollIndicator={false}
+      title={t("bankConnect.sheetTitle")}
+      closeLabel={t("common.close")}
+      onClose={() => onOpenChange(false)}
+      onBack={
+        step > 1 ? () => goTo((step - 1) as BankWizardStep) : undefined
+      }
+      backLabel={t("bankConnect.previous")}
+      scrollKey={String(step)}
+      header={
+        <View className="gap-2.5">
+          <View
+            accessibilityElementsHidden
+            importantForAccessibility="no-hide-descendants"
+            className="flex-row gap-1.5"
           >
-            {step === 1 ? (
-              <Text variant="muted" className="text-sm">
-                {t("bankConnect.sheetLead")}
-              </Text>
-            ) : null}
-
-            <View className="flex-row items-center justify-between gap-3">
-              <Text variant="muted" className="text-xs font-medium">
-                {t("bankConnect.stepOf", { step, total: BANK_WIZARD_STEPS })}
-              </Text>
+            {[1, 2, 3, 4].map((dot) => (
               <View
-                accessibilityElementsHidden
-                importantForAccessibility="no-hide-descendants"
-                className="flex-row gap-1.5"
-              >
-                {[1, 2, 3, 4].map((dot) => (
-                  <View
-                    key={dot}
-                    className={cn(
-                      "h-1.5 w-6 rounded-full",
-                      dot <= step ? "bg-primary" : "bg-muted",
-                    )}
-                  />
-                ))}
-              </View>
-            </View>
-
-            <View accessibilityLiveRegion="polite" className="flex-row gap-3">
-              <View
-                accessibilityElementsHidden
-                importantForAccessibility="no-hide-descendants"
-                className="h-7 w-7 items-center justify-center rounded-full bg-primary"
-              >
-                <Text className="text-sm font-semibold text-primary-foreground">
-                  {String(step)}
-                </Text>
-              </View>
-              <View className="min-w-0 flex-1 gap-0.5">
-                <Text accessibilityRole="header" className="text-sm font-medium">
-                  {shown.title}
-                </Text>
-                <Text variant="muted" className="text-sm">
-                  {shown.body}
-                </Text>
-                {shown.href ? (
-                  <Button
-                    label={t("bankConnect.openSite")}
-                    variant="secondary"
-                    size="sm"
-                    className="mt-3 self-start"
-                    onPress={() =>
-                      void WebBrowser.openBrowserAsync(shown.href!)
-                    }
-                  />
-                ) : null}
-              </View>
-            </View>
-
-            {step === 3 ? <RightFile /> : null}
-
-            {step === 4 ? (
-              <>
-                <View className="gap-2 rounded-control bg-well p-3">
-                  {[
-                    t("bankConnect.factReadOnly"),
-                    t("bankConnect.factKey"),
-                    t("bankConnect.factConsent"),
-                    t("bankConnect.factHistory"),
-                    t("bankConnect.notRegulated"),
-                  ].map((fact) => (
-                    <Text key={fact} variant="muted" className="text-xs">
-                      {fact}
-                    </Text>
-                  ))}
-                </View>
-                {/* Last before the file goes: who the data comes from, what
-                    is done with it, how it is withdrawn. Its version is
-                    stored. */}
-                <Pressable
-                  accessibilityRole="checkbox"
-                  accessibilityState={{ checked: consented }}
-                  onPress={() => {
-                    setConsented((value) => !value);
-                    setProblem(null);
-                  }}
-                  className="flex-row gap-3 rounded-control bg-well p-3"
-                >
-                  <Ionicons
-                    name={consented ? "checkbox" : "square-outline"}
-                    size={ICON.lg}
-                    color={
-                      consented ? colors.primaryInk : colors.mutedForeground
-                    }
-                  />
-                  <Text className="min-w-0 flex-1 text-xs leading-relaxed">
-                    {t("bankConnect.consentLabel")}
-                  </Text>
-                </Pressable>
-              </>
-            ) : null}
-          </ScrollView>
-
+                key={dot}
+                className={cn(
+                  "h-1.5 flex-1 rounded-full",
+                  dot <= step ? "bg-primary" : "bg-secondary",
+                )}
+              />
+            ))}
+          </View>
+          <Text variant="muted">
+            {t("bankConnect.stepOf", { step, total: BANK_WIZARD_STEPS })}
+          </Text>
+        </View>
+      }
+      footer={
+        <View className="gap-3">
           {problem ? (
             <Text
               accessibilityRole="alert"
-              className="mt-3 rounded-control bg-destructive/10 px-3 py-2.5 text-sm"
+              className="rounded-control bg-destructive/10 px-4 py-3"
             >
               {problem}
             </Text>
           ) : null}
-
           {step === 4 ? (
             <Button
               label={
                 pending ? t("bankConnect.checking") : t("bankConnect.chooseFile")
               }
               size="lg"
-              className="mt-4"
               disabled={pending || !consented}
               onPress={() => void choose()}
             />
+          ) : (
+            <Button
+              label={t("bankConnect.done")}
+              size="lg"
+              onPress={() => goTo((step + 1) as BankWizardStep)}
+            />
+          )}
+        </View>
+      }
+    >
+      <View className="gap-6">
+        <View accessibilityLiveRegion="polite" className="gap-2">
+          <Text accessibilityRole="header" className="text-xl font-semibold">
+            {shown.title}
+          </Text>
+          <Text variant="muted" className="text-base">
+            {step === 1
+              ? `${t("bankConnect.sheetLead")} ${shown.body}`
+              : shown.body}
+          </Text>
+          {shown.href ? (
+            <Button
+              label={t("bankConnect.openSite")}
+              variant="secondary"
+              className="mt-2 self-start"
+              onPress={() => void WebBrowser.openBrowserAsync(shown.href!)}
+            />
           ) : null}
+        </View>
 
-          <View className="mt-3 flex-row items-center justify-between gap-3">
-            {step > 1 ? (
-              <Button
-                label={t("bankConnect.previous")}
-                variant="ghost"
-                size="sm"
-                onPress={() => goTo((step - 1) as BankWizardStep)}
-              />
-            ) : (
-              <View />
-            )}
-            {step < 4 ? (
-              <Button
-                label={t("bankConnect.done")}
-                size="sm"
-                onPress={() => goTo((step + 1) as BankWizardStep)}
-              />
-            ) : null}
-          </View>
-        </SheetPanel>
+        {step === 3 ? <RightFile /> : null}
+
+        {step === 4 ? (
+          <>
+            <View className="gap-3">
+              {[
+                t("bankConnect.factReadOnly"),
+                t("bankConnect.factKey"),
+                t("bankConnect.factConsent"),
+                t("bankConnect.factHistory"),
+                t("bankConnect.notRegulated"),
+              ].map((fact) => (
+                <Text key={fact} variant="muted">
+                  {fact}
+                </Text>
+              ))}
+            </View>
+            {/* Last before the file goes: who the data comes from, what is
+                done with it, how it is withdrawn. Its version is stored. */}
+            <ChoiceRow
+              many
+              label={t("bankConnect.consentLabel")}
+              selected={consented}
+              onPress={() => {
+                setConsented((value) => !value);
+                setProblem(null);
+              }}
+            />
+          </>
+        ) : null}
       </View>
-    </Modal>
+    </EntrySheet>
   );
 }
 
@@ -345,39 +281,60 @@ export function ConnectBankSheet({
  */
 function RightFile() {
   const t = useT();
-  const colors = useThemeColors();
   return (
-    <View className="gap-2">
-      <Text variant="muted" className="text-xs font-medium">
+    <View className="gap-3">
+      <Text variant="muted" className="font-medium">
         {t("bankConnect.trapTitle")}
       </Text>
-      <View className="gap-2 rounded-control bg-success/10 p-3">
-        <Text variant="muted" className="text-xs">
-          {t("bankConnect.trapRight")}
+      <OneFile
+        right
+        about={t("bankConnect.trapRight")}
+        note={t("bankConnect.trapRightNote")}
+      />
+      <OneFile
+        about={t("bankConnect.trapWrong")}
+        note={t("bankConnect.trapWrongNote")}
+      />
+    </View>
+  );
+}
+
+function OneFile({
+  right = false,
+  about,
+  note,
+}: {
+  right?: boolean;
+  about: string;
+  note: string;
+}) {
+  const t = useT();
+  const colors = useThemeColors();
+  return (
+    <View
+      className={cn(
+        "gap-3 rounded-control p-4",
+        right ? "bg-success/10" : "bg-destructive/10",
+      )}
+    >
+      <Text variant="muted">{about}</Text>
+      <Text className="rounded-control bg-background px-3 py-2.5 font-mono text-sm">
+        {t("bankConnect.trapFile")}
+      </Text>
+      <View className="flex-row items-center gap-2">
+        <Ionicons
+          name={right ? "checkmark-circle" : "close-circle"}
+          size={ICON.md}
+          color={right ? colors.success : colors.destructive}
+        />
+        <Text
+          className={cn(
+            "shrink text-sm font-medium",
+            right ? "text-success" : "text-destructive",
+          )}
+        >
+          {note}
         </Text>
-        <Text className="rounded-control bg-muted px-2 py-1.5 font-mono text-xs">
-          {t("bankConnect.trapFile")}
-        </Text>
-        <View className="flex-row items-center gap-1.5">
-          <Ionicons name="checkmark-circle" size={ICON.sm} color={colors.success} />
-          <Text className="text-xs font-medium text-success">
-            {t("bankConnect.trapRightNote")}
-          </Text>
-        </View>
-      </View>
-      <View className="gap-2 rounded-control bg-destructive/10 p-3">
-        <Text variant="muted" className="text-xs">
-          {t("bankConnect.trapWrong")}
-        </Text>
-        <Text className="rounded-control bg-muted px-2 py-1.5 font-mono text-xs opacity-70">
-          {t("bankConnect.trapFile")}
-        </Text>
-        <View className="flex-row items-center gap-1.5">
-          <Ionicons name="close-circle" size={ICON.sm} color={colors.destructive} />
-          <Text className="text-xs font-medium text-destructive">
-            {t("bankConnect.trapWrongNote")}
-          </Text>
-        </View>
       </View>
     </View>
   );

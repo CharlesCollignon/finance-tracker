@@ -92,9 +92,9 @@ export function StatementDropTarget() {
             <m.div
               key="drop"
               {...FADE}
-              className="pointer-events-none fixed inset-0 z-[60] flex items-center justify-center bg-background/70 p-6 backdrop-blur-sm"
+              className="pointer-events-none fixed inset-0 z-[60] flex items-center justify-center bg-black/80 p-6"
             >
-              <div className="flex flex-col items-center gap-3 rounded-card border-2 border-dashed border-primary bg-card px-10 py-12 text-center">
+              <div className="flex flex-col items-center gap-3 ground-sheet rounded-card border-2 border-dashed border-primary bg-card px-10 py-12 text-center">
                 <FileArrowDown
                   size={ICON.hero}
                   aria-hidden

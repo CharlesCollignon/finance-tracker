@@ -1,6 +1,5 @@
 import { useState } from "react";
 import { View } from "react-native";
-import { Ionicons } from "@expo/vector-icons";
 
 import { bankAttention } from "@finance/core/bank-attention";
 import {
@@ -9,7 +8,7 @@ import {
   isFollowed,
   proposeForAccount,
 } from "@finance/core/bank-accounts";
-import { formatShortDate, todayIsoLocal } from "@finance/core/constants";
+import { formatFullDate, todayIsoLocal } from "@finance/core/constants";
 import { resolveMessage } from "@finance/core/i18n/t";
 import { SAVINGS_KIND_SHORT_KEYS } from "@finance/core/savings-accounts";
 import type {
@@ -18,20 +17,18 @@ import type {
 } from "@finance/core/types/database";
 
 import {
-  AccountRoleEditor,
+  AccountRoleSheet,
+  useRoleLabel,
   type AccountChoice,
 } from "@/components/bank/AccountRoleEditor";
-import { PrivateAmount } from "@/components/PrivateAmount";
 import { Button } from "@/components/ui/Button";
-import { Card } from "@/components/ui/Card";
+import { Section } from "@/components/ui/Section";
 import { Text } from "@/components/ui/Text";
-import { cn } from "@/lib/cn";
-import { hapticLight } from "@/lib/haptics";
+import { TileRow } from "@/components/ui/TileRow";
 import { fileBankAccounts } from "@/lib/mutations";
 import { useFormatCurrency } from "@/providers/CurrencyProvider";
 import { useLocale, useT } from "@/providers/LocaleProvider";
 import { useToast } from "@/providers/ToastProvider";
-import { ICON } from "@/theme/tokens";
 import { useThemeColors } from "@/theme/useThemeColors";
 
 /** Which Livret reads which bank account, from Placements. */
@@ -43,7 +40,7 @@ export interface LivretLink {
 /**
  * The accounts the user has already said something about, bank by bank —
  * the web's list. Each bank says how long it still shares; each account
- * says what it is, and changing that is one tap, saved at once. The
+ * says what it is, and changing that is in its own sheet, saved at once. The
  * accounts no one has answered for yet are the new-accounts card's. The way
  * to add a bank sits at the bottom, where someone looking for a missing
  * account ends up.
@@ -69,18 +66,13 @@ export function BankAccountsSection({
   }
 
   return (
-    <Card className="gap-4">
-      <View className="gap-1">
-        <Text className="text-base font-semibold">
-          {t("bankAccounts.heading")}
-        </Text>
-        <Text variant="muted" className="text-sm">
-          {t("bankAccounts.body")}
-        </Text>
-      </View>
-
+    <Section
+      title={t("bankAccounts.heading")}
+      detail={t("bankAccounts.body")}
+      gap={20}
+    >
       {groupByBank(known).map((group) => (
-        <View key={group.bank ?? ""}>
+        <View key={group.bank ?? ""} className="gap-2">
           <BankHeading
             bank={group.bank}
             consentValidUntil={group.consentValidUntil}
@@ -88,11 +80,10 @@ export function BankAccountsSection({
               isFollowed(account.role),
             )}
           />
-          {group.accounts.map((account, index) => (
+          {group.accounts.map((account) => (
             <KnownAccountRow
               key={account.provider_account_id}
               account={account}
-              last={index === group.accounts.length - 1}
               livret={
                 livrets.find(
                   (link) => link.bankAccountId === account.provider_account_id,
@@ -107,11 +98,10 @@ export function BankAccountsSection({
         <Button
           label={t("bankAccounts.addBank")}
           variant="secondary"
-          className="self-start"
           onPress={onAddBank}
         />
       ) : null}
-    </Card>
+    </Section>
   );
 }
 
@@ -140,21 +130,21 @@ export function BankHeading({
       )
     : null;
   const date = consentValidUntil
-    ? formatShortDate(consentValidUntil.slice(0, 10), locale)
+    ? formatFullDate(consentValidUntil.slice(0, 10), locale)
     : null;
   const renew = attention?.kind === "renew" ? attention : null;
   const ended = renew !== null && renew.daysLeft < 0;
   const warn = followed && renew !== null;
 
   return (
-    <View className="gap-0.5 pb-2">
-      <Text className="text-sm font-semibold">
+    <View className="gap-0.5 pb-1">
+      <Text className="font-semibold">
         {bank ?? t("bankAccounts.otherBank")}
       </Text>
       {date && (followed || !ended) ? (
         <Text
           variant="muted"
-          className={cn("text-xs", warn && "font-medium")}
+          className={warn ? "font-medium" : undefined}
           style={warn ? { color: colors.warning } : undefined}
         >
           {!warn
@@ -168,58 +158,54 @@ export function BankHeading({
   );
 }
 
-/** What the bank calls an account, and the product when it says more. */
-export function AccountName({ account }: { account: BankAccount }) {
+/**
+ * An account among its bank's: what the bank calls it, its balance, what it
+ * was said to be. A press opens what it is.
+ */
+export function AccountTile({
+  account,
+  answer,
+  onPress,
+}: {
+  account: BankAccount;
+  answer: AccountChoice;
+  onPress: () => void;
+}) {
   const t = useT();
-  const colors = useThemeColors();
   const formatMoney = useFormatCurrency();
+  const roleLabel = useRoleLabel();
   const product =
     account.product &&
     account.product.trim().toLowerCase() !== account.label.trim().toLowerCase()
       ? account.product
       : null;
   return (
-    <View className="flex-row items-start gap-3">
-      <View className="min-w-0 flex-1 gap-0.5">
-        <Text numberOfLines={1} className="text-sm font-medium">
-          {account.label}
-        </Text>
-        {product ? (
-          <Text variant="muted" numberOfLines={1} className="text-xs">
-            {product}
-          </Text>
-        ) : null}
-        {account.needs_reconnect ? (
-          <View className="flex-row items-center gap-1">
-            <Ionicons
-              name="warning"
-              size={ICON.xs}
-              color={colors.destructive}
-            />
-            <Text className="text-xs text-destructive">
-              {t("bearing.panel.cashAccountsLapsed")}
-            </Text>
-          </View>
-        ) : null}
-      </View>
-      {account.reported_balance !== null && !account.needs_reconnect ? (
-        <PrivateAmount className="text-sm">
-          {formatMoney(Number(account.reported_balance))}
-        </PrivateAmount>
-      ) : null}
-    </View>
+    <TileRow
+      name={account.label}
+      amount={
+        account.reported_balance !== null && !account.needs_reconnect
+          ? formatMoney(Number(account.reported_balance))
+          : undefined
+      }
+      details={[
+        product,
+        account.needs_reconnect
+          ? t("bearing.panel.cashAccountsLapsed")
+          : roleLabel(answer),
+      ].filter((part): part is string => part !== null)}
+      faint={answer.role === "ignored"}
+      onPress={onPress}
+    />
   );
 }
 
 function KnownAccountRow({
   account,
   livret,
-  last,
 }: {
   account: BankAccount;
   /** The Livret that reads this account, if one does. */
   livret: SavingsAccountKind | null;
-  last: boolean;
 }) {
   const t = useT();
   const { toast } = useToast();
@@ -239,6 +225,7 @@ function KnownAccountRow({
     setChosen(null);
   }
   const [pending, setPending] = useState(false);
+  const [open, setOpen] = useState(false);
 
   async function change(next: AccountChoice) {
     if (pending) {
@@ -249,7 +236,6 @@ function KnownAccountRow({
       next.role !== "savings"
         ? null
         : (next.savingsKind ?? proposeForAccount(account).savingsKind);
-    void hapticLight();
     setChosen({ role: next.role, savingsKind });
     setPending(true);
     const result = await fileBankAccounts([
@@ -278,20 +264,27 @@ function KnownAccountRow({
   }
 
   return (
-    <View
-      className="gap-2.5 py-3"
-    >
-      <AccountName account={account} />
-      {/* Never answered for and unreadable: nothing to decide until it can
-          be read again, when it is asked about with the new accounts. */}
-      {account.role === null && account.needs_reconnect ? null : (
-        <AccountRoleEditor
+    <>
+      <AccountTile
+        account={account}
+        answer={chosen ?? saved}
+        onPress={() => {
+          // Never answered for and unreadable: nothing to decide until it
+          // can be read again, when it is asked about with the new accounts.
+          if (account.role !== null || !account.needs_reconnect) {
+            setOpen(true);
+          }
+        }}
+      />
+      {open ? (
+        <AccountRoleSheet
           account={account.label}
           value={chosen ?? saved}
           onChange={(next) => void change(next)}
+          onClose={() => setOpen(false)}
           disabled={pending}
         />
-      )}
-    </View>
+      ) : null}
+    </>
   );
 }

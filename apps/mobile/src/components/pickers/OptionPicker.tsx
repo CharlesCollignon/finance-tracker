@@ -89,15 +89,18 @@ export function OptionPicker({
         }
       >
         {shown.length === 0 ? (
-          <Text variant="muted" className="px-2 py-3 text-sm">
+          <Text variant="muted" className="text-base">
             {t("picker.noMatch", { query: query.trim() })}
           </Text>
         ) : (
-          <View accessibilityRole="radiogroup" className="flex-row flex-wrap">
+          <View
+            accessibilityRole="radiogroup"
+            className="-m-1 flex-row flex-wrap"
+          >
             {shown.map((option) => (
               <View
                 key={option.value}
-                className="p-0.5"
+                className="p-1"
                 style={{ width: cellWidth(columns) }}
               >
                 <PickerOptionRow

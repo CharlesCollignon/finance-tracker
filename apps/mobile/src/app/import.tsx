@@ -1,13 +1,11 @@
 import { useCallback, useEffect, useState } from "react";
-import { Platform, Pressable, ScrollView, View } from "react-native";
+import { Platform, View } from "react-native";
 import { useRouter, type Href } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import * as DocumentPicker from "expo-document-picker";
 import { File } from "expo-file-system";
 import { useIncomingShare } from "expo-sharing";
-import Animated, {
-  useReducedMotion,
-} from "react-native-reanimated";
+import Animated, { useReducedMotion } from "react-native-reanimated";
 
 import { formatFullDate } from "@finance/core/constants";
 import { resolveMessage } from "@finance/core/i18n/t";
@@ -34,11 +32,14 @@ import { MailInbox, MailWaiting } from "@/components/statements/MailInbox";
 import { MappingCard } from "@/components/statements/MappingCard";
 import { ScanOffer } from "@/components/statements/ScanOffer";
 import { Button } from "@/components/ui/Button";
-import { Screen } from "@/components/ui/Screen";
+import { ConfirmSheet } from "@/components/ui/ConfirmSheet";
+import { Press } from "@/components/ui/Press";
+import { Screen, ScreenBody } from "@/components/ui/Screen";
+import { Section } from "@/components/ui/Section";
 import { Text } from "@/components/ui/Text";
+import { TileRow } from "@/components/ui/TileRow";
 import { useRefreshable } from "@/hooks/useRefreshable";
 import { getWriterState } from "@/lib/ai-writer";
-import { hapticLight, hapticSuccess } from "@/lib/haptics";
 import {
   importMailItem,
   importStatement,
@@ -58,7 +59,6 @@ import { useAuth } from "@/providers/AuthProvider";
 import { useLocale, useT } from "@/providers/LocaleProvider";
 import { useOwner } from "@/providers/OwnerProvider";
 import { useToast } from "@/providers/ToastProvider";
-import { ICON } from "@/theme/tokens";
 import { useThemeColors } from "@/theme/useThemeColors";
 import { FADE_IN } from "@/components/motion/fade";
 
@@ -186,6 +186,8 @@ export default function ImportScreen() {
   const [problem, setProblem] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
   const [scanning, setScanning] = useState(false);
+  /** The imports about to be taken back, once confirmed. */
+  const [undoing, setUndoing] = useState<readonly string[] | null>(null);
 
   function open({ statement, fileName, source, uri, mailItemId = null }: Opened) {
     setChoices(
@@ -240,7 +242,6 @@ export default function ImportScreen() {
         toast(resolveMessage(t, result.error), "error");
         return;
       }
-      void hapticSuccess();
       open({ statement: result.statement, fileName, source, uri: null });
     } catch {
       toast(t("statements.scanFailed"), "error");
@@ -289,7 +290,6 @@ export default function ImportScreen() {
         setProblem(failed ?? t("statements.unreadable"));
         return;
       }
-      void hapticLight();
       setQueue(rest);
       open(first);
     })();
@@ -334,7 +334,6 @@ export default function ImportScreen() {
         setProblem(opened.error);
         return;
       }
-      void hapticLight();
       open(opened);
     } catch {
       setProblem(t("statements.unreadable"));
@@ -396,7 +395,6 @@ export default function ImportScreen() {
       }
     }
     setPending(false);
-    void hapticSuccess();
     if (reading.mailItemId) {
       setDismissed((current) => [...current, reading.mailItemId!]);
     }
@@ -446,15 +444,19 @@ export default function ImportScreen() {
         : null;
   const now = known?.readAt ?? 0;
 
+  const nextLabel =
+    queue.length > 0
+      ? t("statements.nextFile", { count: queue.length })
+      : t("statements.another");
+
   return (
     <Screen
       title={t("pages.import")}
       back={{ label: t("nav.ledger"), onPress: () => (router.canGoBack() ? router.back() : router.replace("/transactions" as Href)) }}
-      inset="none"
     >
-      <ScrollView contentContainerClassName="gap-4 px-4 pb-24 pt-4" keyboardShouldPersistTaps="handled">
+      <ScreenBody gap={44}>
         {stage.kind === "start" ? (
-          <Animated.View entering={reduceMotion ? undefined : FADE_IN} className="gap-4">
+          <>
             <MailWaiting
               items={mailItems}
               onOpen={(item) =>
@@ -468,67 +470,47 @@ export default function ImportScreen() {
               }
               onDismissed={(itemId) => setDismissed((current) => [...current, itemId])}
             />
-            <View
-              className="gap-4 rounded-card bg-card p-card"
-            >
-              <Text variant="title">{t("statements.heading")}</Text>
-              <Text variant="muted" className="leading-5">
-                {t("statements.intro")}
-              </Text>
-              <Pressable
+            <Section title={t("statements.heading")} detail={t("statements.intro")}>
+              <Press
                 accessibilityRole="button"
                 accessibilityLabel={t("statements.choose")}
                 disabled={pending}
                 onPress={() => void pickFile()}
-                className="items-center gap-3 rounded-card bg-well px-4 py-8 active:bg-foreground/10"
+                className="items-center gap-4 rounded-card bg-well px-6 py-10"
               >
-                <Ionicons name="document-attach-outline" size={36} color={colors.mutedForeground} />
-                <Text className="text-sm font-medium">
-                  {pending ? t("statements.reading") : t("statements.choose")}
-                </Text>
-                <Text variant="muted" className="text-center text-xs">
-                  {t("statements.formats")}
-                </Text>
-              </Pressable>
+                <Ionicons name="document-attach-outline" size={40} color={colors.foreground} />
+                <View className="gap-1">
+                  <Text className="text-center text-xl font-semibold">
+                    {pending ? t("statements.reading") : t("statements.choose")}
+                  </Text>
+                  <Text variant="muted" className="text-center">
+                    {t("statements.formats")}
+                  </Text>
+                </View>
+              </Press>
               {problem ? (
-                <Text accessibilityRole="alert" className="text-sm text-destructive">
+                <Text accessibilityRole="alert" className="text-destructive">
                   {problem}
                 </Text>
               ) : null}
               <BankGuide />
-            </View>
+            </Section>
 
-            {known?.mail ? <MailInbox view={known.mail} /> : null}
-
-            {listenerOn ? (
-              <View
-                className="gap-2 rounded-card bg-card p-card"
-              >
-                <View className="flex-row items-center gap-2">
-                  <Ionicons name="notifications-outline" size={ICON.md} color={colors.primary} />
-                  <Text variant="head">{t("listener.title")}</Text>
-                </View>
-                <Text variant="muted" className="text-sm">
-                  {t("listener.invite")}
-                </Text>
-                <View className="flex-row">
-                  <Button
-                    label={t("listener.open")}
-                    variant="secondary"
-                    size="sm"
+            {known?.mail?.available || listenerOn ? (
+              <Section title={t("mix.onItsOwn")} gap={8}>
+                {known?.mail ? <MailInbox view={known.mail} /> : null}
+                {listenerOn ? (
+                  <TileRow
+                    name={t("listener.title")}
+                    details={[t("listener.invite")]}
                     onPress={() => router.push("/bank-notifications" as Href)}
                   />
-                </View>
-              </View>
+                ) : null}
+              </Section>
             ) : null}
 
             {imports.length > 0 ? (
-              <View
-                className="gap-1 rounded-card bg-card p-card"
-              >
-                <Text variant="head" className="pb-1">
-                  {t("statements.history")}
-                </Text>
+              <Section title={t("statements.history")} gap={4}>
                 {imports.map((item) => {
                   const account = accounts.find((one) => one.providerAccountId === item.providerAccountId);
                   const name =
@@ -537,35 +519,37 @@ export default function ImportScreen() {
                     (item.bank && isBankId(item.bank) ? BANK_NAMES[item.bank] : t("statements.statement"));
                   const undoable = !item.undoneAt && now - new Date(item.createdAt).getTime() < UNDO_DAYS * 86_400_000;
                   return (
-                    <View key={item.id} className="min-h-14 flex-row items-center gap-3 py-2">
-                      <View className="flex-1 gap-0.5">
-                        <Text numberOfLines={1} className={item.undoneAt ? "text-sm text-muted-foreground line-through" : "text-sm"}>
+                    <View key={item.id} className="min-h-16 flex-row items-center gap-4 py-2">
+                      <View className="min-w-0 flex-1 gap-0.5">
+                        <Text className={item.undoneAt ? "font-medium text-muted-foreground" : "font-medium"}>
                           {name}
                         </Text>
-                        <Text variant="muted" className="text-xs">
-                          {formatFullDate(item.createdAt.slice(0, 10), locale)} ·{" "}
+                        <Text variant="muted">
+                          {formatFullDate(item.createdAt.slice(0, 10), locale)}
+                          {"\n"}
                           {item.undoneAt ? t("statements.undoneTag") : t("statements.added", { count: item.linesNew })}
                         </Text>
                       </View>
                       {undoable ? (
                         <Button
-                          label={t("statements.undo")}
-                          variant="ghost"
+                          label={t("common.cancel")}
+                          accessibilityLabel={t("statements.undo")}
+                          variant="secondary"
                           size="sm"
                           disabled={pending}
-                          onPress={() => void undo([item.id])}
+                          onPress={() => setUndoing([item.id])}
                         />
                       ) : null}
                     </View>
                   );
                 })}
-              </View>
+              </Section>
             ) : null}
-          </Animated.View>
+          </>
         ) : null}
 
         {reading && statement ? (
-          <View className="gap-4">
+          <>
             {statement.problem === "columns" && statement.table ? (
               <MappingCard
                 table={statement.table}
@@ -587,9 +571,7 @@ export default function ImportScreen() {
                 }}
               />
             ) : statement.blocks.length === 0 && scanReason ? (
-              <View
-                className="gap-5 rounded-card bg-card p-card"
-              >
+              <View className="gap-6">
                 <ScanOffer
                   reason={scanReason}
                   aiAccount={known?.aiAccount ?? false}
@@ -599,15 +581,10 @@ export default function ImportScreen() {
                 {scanning ? null : <BankGuide initialBank={statement.bank} />}
               </View>
             ) : statement.blocks.length === 0 ? (
-              <View
-                className="gap-4 rounded-card bg-card p-card"
-              >
-                <View className="flex-row items-start gap-2">
-                  <Ionicons name="alert-circle-outline" size={ICON.lg} color={colors.foreground} />
-                  <Text className="flex-1 text-sm leading-5">
-                    {notHere ?? (statement.problem === "empty" ? t("statements.empty") : t("statements.unreadable"))}
-                  </Text>
-                </View>
+              <View className="gap-6">
+                <Text accessibilityRole="header" className="text-2xl font-semibold">
+                  {notHere ?? (statement.problem === "empty" ? t("statements.empty") : t("statements.unreadable"))}
+                </Text>
                 <BankGuide initialBank={statement.bank} />
               </View>
             ) : (
@@ -625,71 +602,77 @@ export default function ImportScreen() {
                 />
               ))
             )}
-            {statement.skipped > 0 ? (
-              <Text variant="muted">{t("statements.skipped", { count: statement.skipped })}</Text>
-            ) : null}
-            {nothingNew ? (
-              <Text variant="muted" className="text-center">
-                {t("statements.nothingNew")}
-              </Text>
-            ) : statement.blocks.length > 0 ? (
-              <Button
-                label={pending ? t("statements.importing") : t("statements.import")}
-                size="lg"
-                disabled={pending}
-                onPress={() => void runImport()}
-              />
-            ) : null}
-            <Button
-              label={queue.length > 0 ? t("statements.nextFile", { count: queue.length }) : t("statements.another")}
-              variant="ghost"
-              disabled={scanning}
-              onPress={next}
-            />
-          </View>
+            <View className="gap-3">
+              {statement.skipped > 0 ? (
+                <Text variant="muted">{t("statements.skipped", { count: statement.skipped })}</Text>
+              ) : null}
+              {nothingNew ? (
+                <Text className="font-medium">{t("statements.nothingNew")}</Text>
+              ) : statement.blocks.length > 0 ? (
+                <Button
+                  label={pending ? t("statements.importing") : t("statements.import")}
+                  size="lg"
+                  disabled={pending}
+                  onPress={() => void runImport()}
+                />
+              ) : null}
+              <Button label={nextLabel} variant="secondary" size="lg" disabled={scanning} onPress={next} />
+            </View>
+          </>
         ) : null}
 
         {stage.kind === "done" ? (
-          <Animated.View
-            entering={reduceMotion ? undefined : FADE_IN}
-            className="items-start gap-4 rounded-card bg-card p-card"
-          >
-            <Animated.View entering={reduceMotion ? undefined : FADE_IN}>
-              <Ionicons name="checkmark-circle" size={44} color={colors.success} />
-            </Animated.View>
-            <View className="gap-1">
-              <Text variant="title">
-                {stage.added > 0 ? t("statements.added", { count: stage.added }) : t("statements.nothingNew")}
-              </Text>
+          <Animated.View entering={reduceMotion ? undefined : FADE_IN} className="gap-8 pt-2">
+            <View className="gap-3">
+              <Ionicons name="checkmark-circle" size={48} color={colors.success} />
+              <View className="gap-1">
+                <Text accessibilityRole="header" className="text-2xl font-semibold">
+                  {stage.added > 0 ? t("statements.added", { count: stage.added }) : t("statements.nothingNew")}
+                </Text>
+                {stage.waiting > 0 ? (
+                  <Text variant="muted" className="text-base">
+                    {t("statements.addedWaiting", { count: stage.waiting })}
+                  </Text>
+                ) : null}
+              </View>
+            </View>
+            <View className="gap-3">
               {stage.waiting > 0 ? (
-                <Text variant="muted">{t("statements.addedWaiting", { count: stage.waiting })}</Text>
+                <Button
+                  label={t("statements.review")}
+                  size="lg"
+                  onPress={() =>
+                    // Cast while the typed routes are generated by the dev server.
+                    router.replace({ pathname: "/transactions", params: { review: "inbox" } } as Href)
+                  }
+                />
+              ) : null}
+              <Button label={nextLabel} variant="secondary" size="lg" onPress={next} />
+              {stage.importIds.length > 0 ? (
+                <Button
+                  label={t("statements.undo")}
+                  variant="ghost"
+                  disabled={pending}
+                  onPress={() => setUndoing(stage.importIds)}
+                />
               ) : null}
             </View>
-            {stage.waiting > 0 ? (
-              <Button
-                label={t("statements.review")}
-                onPress={() =>
-                  // Cast while the typed routes are generated by the dev server.
-                  router.replace({ pathname: "/transactions", params: { review: "inbox" } } as Href)
-                }
-              />
-            ) : null}
-            <Button
-              label={queue.length > 0 ? t("statements.nextFile", { count: queue.length }) : t("statements.another")}
-              variant="secondary"
-              onPress={next}
-            />
-            {stage.importIds.length > 0 ? (
-              <Button
-                label={t("statements.undo")}
-                variant="ghost"
-                disabled={pending}
-                onPress={() => void undo(stage.importIds)}
-              />
-            ) : null}
           </Animated.View>
         ) : null}
-      </ScrollView>
+      </ScreenBody>
+
+      <ConfirmSheet
+        open={undoing !== null}
+        title={t("mix.undoImport")}
+        message={t("mix.undoImportBody")}
+        confirmLabel={t("statements.undo")}
+        cancelLabel={t("mix.keepImport")}
+        pending={pending}
+        onConfirm={() => {
+          void undo(undoing ?? []).then(() => setUndoing(null));
+        }}
+        onCancel={() => setUndoing(null)}
+      />
     </Screen>
   );
 }

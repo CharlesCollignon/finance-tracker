@@ -1,6 +1,5 @@
 import { useState } from "react";
 import { Linking, View } from "react-native";
-import { Ionicons } from "@expo/vector-icons";
 
 import { formatShortDate } from "@finance/core/constants";
 import { resolveMessage } from "@finance/core/i18n/t";
@@ -8,9 +7,10 @@ import type { ReceiptReading } from "@finance/core/receipts";
 import type { TransactionWithCategory } from "@finance/core/types/database";
 
 import { PrivateAmount } from "@/components/PrivateAmount";
+import { ActionLine } from "@/components/ui/ActionLine";
 import { Button } from "@/components/ui/Button";
+import { RemoveLine } from "@/components/ui/RemoveLine";
 import { Text } from "@/components/ui/Text";
-import { hapticSuccess } from "@/lib/haptics";
 import { updateTransaction } from "@/lib/mutations";
 import {
   attachReceipt,
@@ -23,8 +23,6 @@ import { useAuth } from "@/providers/AuthProvider";
 import { useFormatCurrency } from "@/providers/CurrencyProvider";
 import { useLocale, useT } from "@/providers/LocaleProvider";
 import { useToast } from "@/providers/ToastProvider";
-import { ICON } from "@/theme/tokens";
-import { useThemeColors } from "@/theme/useThemeColors";
 
 /**
  * « Justificatif » (migration 079) — the web's section: the picture or the
@@ -42,7 +40,6 @@ export function ReceiptRow({
   const t = useT();
   const locale = useLocale();
   const format = useFormatCurrency();
-  const colors = useThemeColors();
   const { toast } = useToast();
   const { user } = useAuth();
   const [pending, setPending] = useState(false);
@@ -80,7 +77,6 @@ export function ReceiptRow({
     setPending(false);
     say(result);
     if (result.success) {
-      void hapticSuccess();
       setPath(transaction.receipt_path ?? "attached");
     }
   }
@@ -141,7 +137,6 @@ export function ReceiptRow({
       toast(resolveMessage(t, result.error), "error");
       return;
     }
-    void hapticSuccess();
     toast(t("transaction.receiptApplied"), "success");
     onApplied();
   }
@@ -151,77 +146,74 @@ export function ReceiptRow({
   // actions that need no path are offered.
   const stored = path && path !== "attached" ? path : null;
 
+  if (!stored) {
+    return (
+      <ActionLine
+        icon="attach-outline"
+        label={
+          pending
+            ? t("transaction.receiptAttaching")
+            : path
+              ? t("transaction.receiptAttached")
+              : t("transaction.receiptAttach")
+        }
+        disabled={pending || path !== null}
+        onPress={() => void attach()}
+      />
+    );
+  }
+
   return (
-    <View className="gap-2">
-      <View className="flex-row items-center gap-1.5">
-        <Ionicons name="attach-outline" size={ICON.sm} color={colors.foreground} />
-        <Text className="text-sm font-medium">{t("transaction.receipt")}</Text>
-      </View>
-      <View className="flex-row flex-wrap gap-2">
-        {stored ? (
-          <>
-            <Button
-              label={t("transaction.receiptView")}
-              variant="secondary"
-              size="sm"
-              disabled={pending}
-              onPress={() => void open()}
-            />
-            <Button
-              label={pending ? t("transaction.receiptReading") : t("transaction.receiptRead")}
-              variant="secondary"
-              size="sm"
-              disabled={pending}
-              onPress={() => void read()}
-            />
-            <Button
-              label={t("transaction.receiptAttach")}
-              variant="ghost"
-              size="sm"
-              disabled={pending}
-              onPress={() => void attach()}
-            />
-            <Button
-              label={t("transaction.receiptRemove")}
-              variant="ghost"
-              size="sm"
-              disabled={pending}
-              onPress={() => void remove()}
-            />
-          </>
+    <View className="my-2 gap-4 rounded-card bg-well p-card">
+      <View className="gap-0.5">
+        <Text className="font-semibold">{t("transaction.receipt")}</Text>
+        {reading ? (
+          <PrivateAmount className="text-sm text-muted-foreground">
+            {[
+              reading.merchant,
+              reading.date ? formatShortDate(reading.date, locale) : null,
+              reading.total !== null ? format(reading.total) : null,
+            ]
+              .filter(Boolean)
+              .join(", ")}
+          </PrivateAmount>
         ) : (
-          <Button
-            label={
-              pending ? t("transaction.receiptAttaching") : t("transaction.receiptAttach")
-            }
-            variant="secondary"
-            size="sm"
-            disabled={pending}
-            onPress={() => void attach()}
-          />
+          <Text variant="muted">{t("transaction.receiptReadHint")}</Text>
         )}
       </View>
-      <Text variant="muted" className="text-xs">
-        {stored ? t("transaction.receiptReadHint") : t("transaction.receiptKind")}
-      </Text>
       {reading ? (
-        <View className="gap-2 rounded-control bg-well p-3">
-          <PrivateAmount className="text-sm">
-            {t("transaction.receiptReadResult", {
-              merchant: reading.merchant ?? "—",
-              date: reading.date ? formatShortDate(reading.date, locale) : "—",
-              amount: reading.total !== null ? format(reading.total) : "—",
-            })}
-          </PrivateAmount>
+        <Button
+          label={t("transaction.receiptApply")}
+          disabled={pending}
+          onPress={() => void apply(reading)}
+        />
+      ) : (
+        <View className="flex-row flex-wrap gap-2">
           <Button
-            label={t("transaction.receiptApply")}
-            size="sm"
-            className="self-start"
+            label={t("transaction.receiptView")}
+            variant="secondary"
+            className="grow"
             disabled={pending}
-            onPress={() => void apply(reading)}
+            onPress={() => void open()}
+          />
+          <Button
+            label={
+              pending
+                ? t("transaction.receiptReading")
+                : t("transaction.receiptRead")
+            }
+            variant="secondary"
+            className="grow"
+            disabled={pending}
+            onPress={() => void read()}
           />
         </View>
-      ) : null}
+      )}
+      <RemoveLine
+        label={t("transaction.receiptRemove")}
+        disabled={pending}
+        onPress={() => void remove()}
+      />
     </View>
   );
 }

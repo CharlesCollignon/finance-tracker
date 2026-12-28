@@ -3,12 +3,7 @@
 import { useId, useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import {
-  ArrowLeft,
-  CaretRight,
-  PencilSimple,
-  Plus,
-} from "@phosphor-icons/react";
+import { CaretRight, PencilSimple, Plus } from "@phosphor-icons/react";
 import { parseTypedAmount } from "@finance/core/amount-input";
 import { formatPercentLabel, formatShortDate } from "@finance/core/constants";
 import {
@@ -120,19 +115,11 @@ export function PropertyDetail({
   return (
     <>
       <FadeIn className="flex flex-col gap-8">
-        <Link
-          href="/property"
-          className="inline-flex items-center gap-1.5 self-start text-sm text-muted-foreground hover:text-foreground"
-        >
-          <ArrowLeft size={ICON.sm} aria-hidden />
-          {t("property.backToList")}
-        </Link>
-
         <Card.Bezel
           className="w-full"
           innerClassName="flex w-full min-w-0 flex-col gap-6 p-5 md:p-6"
         >
-          <div className="flex min-w-0 flex-col items-center gap-1 text-center">
+          <div className="flex min-w-0 flex-col items-start gap-1">
             <h2 className="font-head text-xl">{property.name}</h2>
             <p className="text-xs text-muted-foreground">
               {[
@@ -151,7 +138,7 @@ export function PropertyDetail({
               <AnimatedAmount
                 value={position.netValue}
                 format={format}
-                className="font-serif text-4xl font-semibold"
+                className="font-serif text-6xl font-semibold tracking-[-0.02em]"
               />
             </p>
             {partOwned ? (
@@ -176,9 +163,9 @@ export function PropertyDetail({
 
           {deed ? <JointDeed propertyId={property.id} deed={deed} /> : null}
 
-          <dl className="grid min-w-0 gap-4 sm:grid-cols-2">
+          <dl className="grid min-w-0 gap-4 gap-x-8 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
             <Fact label={t("property.estimatedValue")}>
-              <p className="text-sm font-medium">
+              <p className="text-lg font-semibold">
                 <AnimatedAmount
                   value={position.estimate.value}
                   format={format}
@@ -215,7 +202,7 @@ export function PropertyDetail({
             </Fact>
             {reading ? (
               <Fact label={t("property.pricePerM2")}>
-                <p className="privacy-sensitive text-sm font-medium tabular-nums">
+                <p className="privacy-sensitive text-lg font-semibold tabular-nums">
                   {t("property.pricePerM2Line", {
                     median: format(reading.medianM2),
                     low: format(reading.q1M2),
@@ -226,36 +213,36 @@ export function PropertyDetail({
             ) : null}
             {partOwned ? (
               <Fact label={t("property.yourValue")}>
-                <p className="privacy-sensitive text-sm font-medium tabular-nums">
+                <p className="privacy-sensitive text-lg font-semibold tabular-nums">
                   {format(position.value)}
                 </p>
               </Fact>
             ) : null}
             <Fact label={t("property.owed")}>
-              <p className="privacy-sensitive text-sm font-medium tabular-nums">
+              <p className="privacy-sensitive text-lg font-semibold tabular-nums">
                 {format(position.owed)}
               </p>
             </Fact>
             <Fact label={t("property.cost")}>
-              <p className="privacy-sensitive text-sm font-medium tabular-nums">
+              <p className="privacy-sensitive text-lg font-semibold tabular-nums">
                 {format(position.cost)}
               </p>
             </Fact>
             <Fact label={t("property.gain")}>
-              <p className="privacy-sensitive text-sm font-medium tabular-nums">
+              <p className="privacy-sensitive text-lg font-semibold tabular-nums">
                 {format(position.unrealisedGain)}
               </p>
             </Fact>
             {loans.length > 0 ? (
               <Fact label={t("property.principalRepaid")}>
-                <p className="privacy-sensitive text-sm font-medium tabular-nums">
+                <p className="privacy-sensitive text-lg font-semibold tabular-nums">
                   {format(position.principalRepaid)}
                 </p>
               </Fact>
             ) : null}
           </dl>
 
-          <div className="flex flex-col gap-2 border-t border-border pt-4">
+          <div className="flex flex-wrap items-start gap-2 pt-2">
             <Button
               type="button"
               variant="outline"
@@ -338,7 +325,7 @@ export function PropertyDetail({
               {t("property.templatesNone")}
             </p>
           ) : (
-            <ul className="surface-card flex flex-col divide-y divide-border rounded-card border border-border bg-card">
+            <ul className="flex flex-col rounded-card bg-card">
               {attached.map((template) => (
                 <TemplateRow key={template.id} template={template} />
               ))}
@@ -531,7 +518,7 @@ function LoanCard({
         ) : null}
       </dl>
 
-      <div className="flex flex-col gap-3 rounded-control border border-border p-3">
+      <div className="flex flex-col gap-3 rounded-control p-3 bg-muted/50">
         <DebitLine
           loanId={loan.id}
           debit="payment"
@@ -778,7 +765,7 @@ function KnownOutstanding({
 
   return (
     <form
-      className="flex flex-col gap-3 rounded-control border border-border p-3"
+      className="flex flex-col gap-3 rounded-control p-3 bg-muted/50"
       onSubmit={(event) => {
         event.preventDefault();
         if (!valid) {
@@ -923,7 +910,7 @@ function ScheduleTable({ schedule }: { schedule: readonly LoanPayment[] }) {
               </th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-border">
+          <tbody>
             {[...years].map(([year, sum]) => (
               <tr key={year}>
                 <th scope="row" className="py-1.5 pr-2 text-left font-medium">

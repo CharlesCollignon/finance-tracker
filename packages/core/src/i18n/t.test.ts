@@ -38,19 +38,19 @@ describe("translator", () => {
 
   it("fills in variables", () => {
     expect(
-      translator("en")("ledger.repeatBody", {
-        category: "Groceries",
-        amount: "€42",
+      translator("en")("recap.subscriptionNewMonthly", {
+        name: "Netflix",
+        amount: "€14",
       }),
-    ).toBe("Adds another Groceries of €42 dated today.");
+    ).toBe("New subscription: Netflix, €14 a month.");
   });
 
   it("leaves an unfilled placeholder visible rather than blanking it", () => {
     // A gap that names the missing variable is a bug report; a gap that
     // silently closes up is a sentence with a word missing.
     expect(
-      translator("en")("ledger.repeatBody", { category: "Groceries" }),
-    ).toBe("Adds another Groceries of {amount} dated today.");
+      translator("en")("recap.subscriptionNewMonthly", { name: "Netflix" }),
+    ).toBe("New subscription: Netflix, {amount} a month.");
   });
 
   it("selects the plural form from the count", () => {
@@ -96,12 +96,9 @@ describe("translator", () => {
     expect(
       translator("fr")("statements.openSite", { bank: "Hello bank" }),
     ).toBe("Ouvrir le site de Hello bank");
-    expect(
-      translator("fr")("ledger.repeatBody", {
-        category: "Café",
-        amount: "8 €",
-      }),
-    ).toBe("Ajoute un autre Café de 8 € daté d'aujourd'hui.");
+    expect(translator("fr")("monthClose.normalMonth", { amount: "8 €" })).toBe(
+      "Un mois normal chez vous tourne autour de 8 €.",
+    );
     expect(
       translator("en")("monthClose.closeMonth", { month: "October" }),
     ).toBe("Close October");

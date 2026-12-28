@@ -20,9 +20,6 @@ import { getCurrency } from "@/lib/currency";
 import { CurrencyProvider } from "@/lib/use-currency";
 import { LocaleSuggestion } from "@/components/layout/LocaleSuggestion";
 import { getSiteUrl } from "@/lib/supabase/env";
-import { getDesign } from "@/lib/design";
-import { DesignProvider } from "@/lib/design-context";
-import { isLightDesign, type Design } from "@finance/core/designs";
 import { readAudienceMeasurement } from "@finance/data/preferences";
 import { getAuthUser } from "@/lib/auth/get-user";
 import { createClient } from "@/lib/supabase/server";
@@ -35,24 +32,13 @@ const instrumentSans = localFont({
   display: "swap",
 });
 
-const fraunces = localFont({
-  src: [
-    {
-      path: "./fonts/fraunces-latin.woff2",
-      weight: "400 600",
-      style: "normal",
-    },
-    {
-      path: "./fonts/fraunces-italic-latin.woff2",
-      weight: "400 600",
-      style: "italic",
-    },
-  ],
-  variable: "--font-fraunces",
+// The condensed cut the phone sets its figures in, subset to the characters
+// an amount and its label can hold.
+const figure = localFont({
+  src: "./fonts/instrument-sans-condensed-600-latin.woff2",
+  variable: "--font-figure",
+  weight: "600",
   display: "swap",
-  // A serif: its metric-matched fallback is built on Times New Roman, as
-  // next/font/google built it.
-  adjustFontFallback: "Times New Roman",
 });
 
 const plexMono = localFont({
@@ -63,28 +49,6 @@ const plexMono = localFont({
   ],
   variable: "--font-plex-mono",
   display: "swap",
-});
-
-// The faces only the other designs set their figures and headings in
-// (`packages/core/src/designs.ts`): « Papier » in Newsreader, « Bento » in
-// Bricolage Grotesque. Not preloaded — a browser fetches a declared face only
-// when something on the page is set in it, so a reader in « Nuit » never
-// downloads either.
-const newsreader = localFont({
-  src: "./fonts/newsreader-latin.woff2",
-  variable: "--font-newsreader",
-  weight: "200 800",
-  display: "swap",
-  preload: false,
-  adjustFontFallback: "Times New Roman",
-});
-
-const bricolage = localFont({
-  src: "./fonts/bricolage-grotesque-latin.woff2",
-  variable: "--font-bricolage",
-  weight: "200 800",
-  display: "swap",
-  preload: false,
 });
 
 export const metadata: Metadata = {
@@ -110,28 +74,14 @@ export const metadata: Metadata = {
   },
 };
 
-/**
- * The browser's own chrome — the phone's status bar, an installed app's
- * title bar — in the ground of the reader's design, so it never shows a
- * near-black strip over paper. Each matches `--background` in globals.css.
- */
-const DESIGN_GROUND: Record<Design, string> = {
-  nuit: "#0a0a10",
-  papier: "#f6f1e7",
-  bento: "#eef0f3",
-  console: "#0b0b0b",
+/** The browser's own chrome, in the page's ground (`--background`). */
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+  themeColor: "#171210",
+  colorScheme: "dark",
 };
-
-export async function generateViewport(): Promise<Viewport> {
-  const design = await getDesign();
-  return {
-    width: "device-width",
-    initialScale: 1,
-    viewportFit: "cover",
-    themeColor: DESIGN_GROUND[design],
-    colorScheme: isLightDesign(design) ? "light" : "dark",
-  };
-}
 
 const privacyInitScript = `(function(){try{document.documentElement.dataset.privacy=localStorage.getItem("privacy-blur")==="1"?"on":"off";}catch(e){document.documentElement.dataset.privacy="off";}})();`;
 
@@ -153,25 +103,6 @@ async function isMeasured(): Promise<boolean> {
   );
 }
 
-/**
- * How wide the room kept for the scrollbar is (`scrollbar-gutter` in
- * globals.css), as `--scrollbar-gutter`: the bezel takes it on the other
- * three sides so the window is framed evenly. CSS cannot read it, and it
- * depends on the browser and the zoom — about 10px for a thin bar, nothing
- * where the bar floats — so it is measured, and again whenever the window
- * or the zoom changes.
- *
- * Measured as the window less the root's own box, which the room is kept
- * out of whether or not a scrollbar is drawn in it. Not `clientWidth`,
- * which only leaves out a scrollbar actually drawn — none on a page too
- * short to scroll, nor on any page this early.
- *
- * At the top of the body rather than in the head: an inline script there
- * waits for the stylesheets before it, so the room it measures is kept,
- * and it still runs before anything is painted.
- */
-const scrollbarGutterScript = `(function(){var d=document.documentElement;function m(){d.style.setProperty("--scrollbar-gutter",Math.max(0,Math.round(window.innerWidth-d.getBoundingClientRect().width))+"px");}m();window.addEventListener("resize",m);})();`;
-
 export default async function RootLayout({
   children,
 }: Readonly<{
@@ -180,35 +111,26 @@ export default async function RootLayout({
   // Reading a cookie makes this layout dynamic, which costs nothing here:
   // both group layouts below already call `getAuthUser()`, so every route in
   // the app was dynamic before this line existed.
-  const [locale, currency, design, measured] = await Promise.all([
+  const [locale, currency, measured] = await Promise.all([
     getLocale(),
     getCurrency(),
-    getDesign(),
     isMeasured(),
   ]);
 
   return (
-    // The design is rendered on the server rather than applied by a script,
-    // so there is no flash of the wrong one and no blocking script in the
-    // head: `data-design` picks the palette in globals.css, and `dark` stays
-    // on the dark designs for the `dark:` utilities that resolve against it.
     <html
       lang={locale}
-      data-design={design}
-      className={`${isLightDesign(design) ? "" : "dark "}${instrumentSans.variable} ${fraunces.variable} ${plexMono.variable} ${newsreader.variable} ${bricolage.variable} h-full`}
+      className={`dark ${instrumentSans.variable} ${figure.variable} ${plexMono.variable} h-full`}
       suppressHydrationWarning
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: privacyInitScript }} />
       </head>
       <body className="flex min-h-full flex-col bg-background text-foreground antialiased">
-        <script dangerouslySetInnerHTML={{ __html: scrollbarGutterScript }} />
         <LocaleProvider locale={locale}>
           <CurrencyProvider currency={currency}>
-            <DesignProvider design={design}>
-              <LocaleSuggestion />
-              {children}
-            </DesignProvider>
+            <LocaleSuggestion />
+            {children}
           </CurrencyProvider>
         </LocaleProvider>
         <VercelMeasurement on={measured} />

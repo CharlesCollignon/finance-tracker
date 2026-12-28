@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Modal, Pressable, View } from "react-native";
+import { View } from "react-native";
 import { useRouter, type Href } from "expo-router";
 import Animated, {
   useReducedMotion,
@@ -7,10 +7,9 @@ import Animated, {
 
 import { changeText } from "@finance/core/changelog";
 
-import { SheetPanel } from "@/components/ui/SheetDrag";
-import { SheetGrabber } from "@/components/ui/SheetGrabber";
+import { EntrySheet } from "@/components/sheet/EntrySheet";
+import { Button } from "@/components/ui/Button";
 import { Text } from "@/components/ui/Text";
-import { hapticLight } from "@/lib/haptics";
 import {
   isFirstLaunchAfterUpdate,
   markNouveautesSeen,
@@ -25,9 +24,8 @@ const SHOWN = 4;
 
 /**
  * « Quoi de neuf », once, on the first launch after the APK was updated: the
- * changes this account has not seen yet, fading in with a light haptic,
- * and « Tout voir » for the rest. Either button marks them
- * read, which clears the account menu's dot here and on the web. Nothing on
+ * changes this account has not seen yet, fading in, and « Tout voir »
+ * for the rest. Either button marks them read, which clears the account menu's dot here and on the web. Nothing on
  * a first install, nothing when everything was already seen.
  */
 export function WhatsNewSheet() {
@@ -67,69 +65,40 @@ export function WhatsNewSheet() {
   }
 
   return (
-    <Modal
+    <EntrySheet
       visible={visible}
-      transparent
-      animationType="fade"
-      statusBarTranslucent
-      onRequestClose={() => close(false)}
+      title={t("nouveautes.whatsNewTitle")}
+      closeLabel={t("nouveautes.whatsNewClose")}
+      onClose={() => close(false)}
+      footer={
+        <Button
+          label={t("nouveautes.whatsNewAll")}
+          size="lg"
+          accessibilityRole="link"
+          onPress={() => close(true)}
+        />
+      }
     >
-      <Pressable
-        accessibilityLabel={t("nouveautes.whatsNewClose")}
-        className="flex-1 justify-end bg-black/40"
-        onPress={() => close(false)}
-      >
-        <SheetPanel onClose={() => close(false)}>
-          <Pressable
-            accessible={false}
-            onPress={(event) => event.stopPropagation()}
-            className="gap-3 rounded-t-sheet bg-card px-4 pb-10 pt-3"
-          >
-            <SheetGrabber />
-            <Text variant="title">{t("nouveautes.whatsNewTitle")}</Text>
-            <Text variant="muted">{t("nouveautes.whatsNewIntro")}</Text>
-            {unseen.slice(0, SHOWN).map((entry) => {
-              const text = changeText(entry, locale);
-              return (
-                <Animated.View
-                  key={entry.id}
-                  entering={reduceMotion ? undefined : FADE_IN}
-                  className="flex-row gap-3 rounded-card bg-well p-3"
-                >
-                  <View className="mt-1.5 h-2 w-2 rounded-full bg-success" />
-                  <View className="flex-1 gap-0.5">
-                    <Text variant="head">{text.title}</Text>
-                    <Text variant="muted">{text.body}</Text>
-                  </View>
-                </Animated.View>
-              );
-            })}
-            <View className="flex-row gap-2 pt-2">
-              <Pressable
-                accessibilityRole="link"
-                onPress={() => {
-                  void hapticLight();
-                  close(true);
-                }}
-                className="min-h-11 flex-1 items-center justify-center rounded-full bg-foreground"
-              >
-                <Text className="text-sm font-semibold text-background">
-                  {t("nouveautes.whatsNewAll")}
-                </Text>
-              </Pressable>
-              <Pressable
-                accessibilityRole="button"
-                onPress={() => close(false)}
-                className="min-h-11 items-center justify-center rounded-full bg-well px-5"
-              >
-                <Text className="text-sm font-medium">
-                  {t("nouveautes.whatsNewClose")}
-                </Text>
-              </Pressable>
-            </View>
-          </Pressable>
-        </SheetPanel>
-      </Pressable>
-    </Modal>
+      <View className="gap-5">
+        <Text variant="muted" className="text-base">
+          {t("nouveautes.whatsNewIntro")}
+        </Text>
+        {unseen.slice(0, SHOWN).map((entry) => {
+          const text = changeText(entry, locale);
+          return (
+            <Animated.View
+              key={entry.id}
+              entering={reduceMotion ? undefined : FADE_IN}
+              className="gap-1"
+            >
+              <Text className="text-lg font-semibold">{text.title}</Text>
+              <Text variant="muted" className="text-base">
+                {text.body}
+              </Text>
+            </Animated.View>
+          );
+        })}
+      </View>
+    </EntrySheet>
   );
 }

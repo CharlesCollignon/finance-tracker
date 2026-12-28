@@ -5,7 +5,7 @@ import { domAnimation, LazyMotion, m, MotionConfig } from "motion/react";
 import { ArrowRight, Sparkle } from "@phosphor-icons/react";
 import { FADE } from "@/components/motion/fade";
 import { Button, ButtonNub } from "@/components/ui/Button";
-import { GLASS_CARD } from "@/lib/glass";
+import { CARD_GROUND } from "@/lib/surface";
 import { ICON } from "@/lib/icon-scale";
 import { useT } from "@/lib/locale-context";
 import { cn } from "@/lib/utils";
@@ -93,7 +93,7 @@ export function ConnectAiInvite({
           {...FADE}
           className={cn(
             "flex flex-col gap-4",
-            !bare && cn(GLASS_CARD, "rounded-card p-card"),
+            !bare && cn(CARD_GROUND, "rounded-card p-card"),
             className,
           )}
         >

@@ -65,9 +65,9 @@ import { getRecurringTemplates } from "./templates";
  * (`apps/web/lib/bearing/month.ts`) and the phone's (`lib/home-data.ts`)
  * were the same gathering written twice, and now hand this their client.
  *
- * The one thing each app reads its own way is what the wallets are worth —
- * priced on the web's server, through the web's route on the phone — so it
- * is handed in (`investedValue`), and asked only for the month in progress.
+ * The one thing it does not read itself is what the wallets are worth,
+ * priced on the web's server: that is handed in (`investedValue`), and asked
+ * only for the month in progress.
  */
 
 /** How many months the spending bars look back over, the month shown included. */
@@ -219,8 +219,11 @@ export async function readBearingMonth(
     myShare?: boolean | null;
     /** The templates, when the caller has them already for this render. */
     templates?: RecurringTemplateWithCategory[];
-    /** What the wallets are worth today, read the app's own way. */
-    investedValue: () => Promise<number>;
+    /**
+     * What the wallets are worth today, read the app's own way; left out by
+     * the phone, whose Patrimoine says it a swipe away.
+     */
+    investedValue?: () => Promise<number>;
   },
 ): Promise<BearingMonth> {
   const { start: first, end: last } = getMonthBounds(year, month);
@@ -361,7 +364,7 @@ export async function readBearingMonth(
           year,
           month,
         ).catch(() => null),
-        investedValue(),
+        investedValue ? investedValue() : null,
         // Lines wait for a category, and charges repeat, wherever lines
         // have come in — a statement's as much as the bank's.
         feeds ? countPendingFeedItems(db, userId) : Promise.resolve(0),
@@ -401,7 +404,7 @@ export async function readBearingMonth(
       wait: await readCloseWait(db, userId, closes.next, today),
     };
 
-    invested = total > 0 ? total : null;
+    invested = total !== null && total > 0 ? total : null;
 
     // Last month's statement, for someone who brings their own: from the
     // day the reminder says it, until it is brought.

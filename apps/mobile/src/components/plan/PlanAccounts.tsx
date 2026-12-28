@@ -1,6 +1,5 @@
-import { useMemo, useState, type ReactNode } from "react";
-import { Linking, Pressable, View } from "react-native";
-import { Ionicons } from "@expo/vector-icons";
+import { useMemo, useState } from "react";
+import { View } from "react-native";
 
 import { formatPercentLabel } from "@finance/core/constants";
 import {
@@ -25,40 +24,52 @@ import type {
   ReplayAccount,
 } from "@finance/core/history/replay";
 import { HISTORY_END, HISTORY_START } from "@finance/core/history/series";
-import { HISTORY_SOURCES } from "@finance/core/history/sources";
 import type { Locale } from "@finance/core/i18n/locale";
 import { resolveMessage, type Key, type Translate } from "@finance/core/i18n/t";
 import type { InvestmentWalletId } from "@finance/core/investments";
+import { PHONE_PALETTE } from "@finance/core/phone-palettes";
 import { DEFAULT_PROPERTY_GROWTH } from "@finance/core/property-future";
 import { isSavingsKind } from "@finance/core/savings-accounts";
 import type { PropertyRead } from "@finance/data/properties";
 
+import {
+  EntrySheet,
+  FigureValue,
+  SaveButton,
+} from "@/components/sheet/EntrySheet";
+import { PageRow } from "@/components/pages/parts";
+import { Button } from "@/components/ui/Button";
+import { Section } from "@/components/ui/Section";
 import { Text } from "@/components/ui/Text";
-import { hapticSelection } from "@/lib/haptics";
+import { TileRow } from "@/components/ui/TileRow";
 import { setGrowth } from "@/lib/properties";
 import { useLocale, useT } from "@/providers/LocaleProvider";
 import { useToast } from "@/providers/ToastProvider";
-import { ICON } from "@/theme/tokens";
-import { useThemeColors } from "@/theme/useThemeColors";
 
 import { NumberField } from "./Fields";
 import { usePlanMoney } from "./format";
 import type { PlanReplay } from "./use-plan-replay";
 
+/** Which account's sheet is open. */
+type Open =
+  | { kind: "cash"; id: string }
+  | { kind: "envelope"; id: string }
+  | { kind: "home"; id: string };
+
 /**
- * « Vos comptes », under the chart and in the same card, as on the web:
- * each account with what it holds today, what goes in each month, the
- * yearly return its history gave, its fees and the tax on its gains — every
- * one of them the reader's to change, and the chart follows. The current
- * account and what is set aside with no account sit in it too, read-only,
- * because the line starts from them as well; the total says where it
- * starts.
+ * « Vos comptes », what the line is made of: each account with what it holds
+ * today and what goes in each month, one line each. Pressed, it opens on
+ * where its middle start leads and every figure behind it — what is on it,
+ * what goes in, the return its history gave, its fees and the tax on its
+ * gains — the reader's to change. The current account and what is set aside
+ * with no account are there too, to be read only, because the line starts
+ * from them as well; the total says where it starts.
  *
  * A changed return shifts the account's whole history, its falls kept. The
- * milestones never read these edits: they are about money that exists. A
- * home's yearly growth is the one figure kept for the account, as its own
- * screen keeps it. Was « Hypothèses », folded under the screen, until the
- * owner asked for the figures to sit where the chart is (October 2026).
+ * milestones never read these edits: they are about money that exists. What
+ * is typed is replayed once it is saved rather than at each key: the replay
+ * is a second or two of a phone's time. A home's yearly growth is the one
+ * figure kept for the account, as its own screen keeps it.
  */
 export function PlanAccounts({
   replay,
@@ -72,7 +83,7 @@ export function PlanAccounts({
   replay: PlanReplay;
   edits: PlanEdits;
   onEdits: (edits: PlanEdits) => void;
-  /** The homes, when they join the chart. */
+  /** The homes, when there are any. */
   properties: readonly PropertyRead[] | null;
   /** The ISO day, for the homes' values. */
   today: string;
@@ -82,9 +93,8 @@ export function PlanAccounts({
 }) {
   const t = useT();
   const locale = useLocale();
-  const { shown } = usePlanMoney();
-  const signed = (value: number) =>
-    `${value >= 0 ? "+" : "−"}${shown(Math.abs(value))}`;
+  const { whole, shown } = usePlanMoney();
+  const [open, setOpen] = useState<Open | null>(null);
   const history = useMemo(
     () =>
       new Map(
@@ -96,9 +106,13 @@ export function PlanAccounts({
     [replay.dataEnvelopes, replay.wallets],
   );
   const byId = new Map(replay.accounts.map((account) => [account.id, account]));
+  const medians = new Map(
+    replay.result.accounts.map((account) => [account.id, account.median]),
+  );
   const cash = replay.accounts.filter(
     (account) => account.id === "current" || account.id === "elsewhere",
   );
+  const homes = replay.property && properties ? properties : [];
   const monthly = replay.accounts.reduce(
     (sum, account) => sum + account.monthly,
     0,
@@ -108,206 +122,95 @@ export function PlanAccounts({
     .filter((account) => replay.investedIds.has(account.id))
     .reduce((sum, account) => sum + account.median, 0);
 
-  function change(envelope: Envelope, patch: EnvelopeEdit) {
-    onEdits({
-      ...edits,
-      [envelope.id]: { ...edits[envelope.id], ...patch },
-    });
-  }
+  const rate = (value: number) =>
+    formatPercentLabel(Math.round(value * 1000) / 10, locale);
+  const signed = (value: number) =>
+    `${value >= 0 ? "+" : "−"}${shown(Math.abs(value))}`;
+  /** What each account is reckoned to return, typed or from its history. */
+  const returnOf = (envelope: Envelope) =>
+    edits[envelope.id]?.annualReturn ??
+    (envelope.id === "pel"
+      ? envelope.annualReturn
+      : (history.get(envelope.id) ?? null));
+
+  const openCash =
+    open?.kind === "cash" ? cash.find((each) => each.id === open.id) : null;
+  const openEnvelope =
+    open?.kind === "envelope"
+      ? replay.envelopes.find((each) => each.id === open.id)
+      : null;
+  const openHome =
+    open?.kind === "home"
+      ? homes.find((each) => each.property.id === open.id)
+      : null;
+  const close = () => setOpen(null);
 
   return (
-    <View className="gap-3 pt-4">
-      <View className="gap-1">
-        <Text accessibilityRole="header" className="text-base font-semibold">
-          {t("trajectory.accountsTitle")}
-        </Text>
-        <Text variant="muted" className="text-sm">
-          {t("trajectory.accountsLead")}
-        </Text>
-      </View>
-      {Object.keys(edits).length > 0 ? (
-        <Pressable
-          accessibilityRole="button"
-          onPress={() => {
-            void hapticSelection();
-            onEdits({});
-          }}
-          className="min-h-11 justify-center self-start"
-        >
-          <Text className="text-sm font-medium text-primary">
-            {t("futurePlan.accountsReset")}
-          </Text>
-        </Pressable>
-      ) : null}
-
-      {cash.map((account) => (
-        <Row
-          key={account.id}
-          name={t(trajectoryAccountKey(account.id))}
-          notes={[
-            account.id === "current"
-              ? t("trajectory.currentLine")
-              : t("trajectory.elsewhereLine"),
-          ]}
-        >
-          <View className="flex-row gap-3">
-            <Fixed label={t("futurePlan.fieldInitial")}>
-              {shown(account.value)}
-            </Fixed>
-            <Fixed
-              label={t("futurePlan.fieldMonthly")}
-              hint={t("trajectory.monthlyFromLedger")}
-            >
-              {`≈ ${signed(account.monthly)}`}
-            </Fixed>
-          </View>
-        </Row>
-      ))}
-
-      {replay.envelopes.map((envelope) => {
-        const account = byId.get(envelope.id);
-        const base = history.get(envelope.id) ?? null;
-        const typed = edits[envelope.id]?.annualReturn;
-        const isPel = envelope.id === "pel";
-        // History's own return to a tenth, as the line under it says it; a
-        // typed one as it was typed.
-        const returnValue =
-          typed ??
-          (isPel
-            ? envelope.annualReturn
-            : base === null
-              ? null
-              : Math.round(base * 1000) / 1000);
-        const returnHint = isPel
-          ? t("trajectory.returnContract")
-          : base !== null
-            ? t("trajectory.returnFromHistory", {
-                from: HISTORY_START.slice(0, 4),
-                to: HISTORY_END.slice(0, 4),
-                rate: formatPercentLabel(Math.round(base * 1000) / 10, locale),
-              })
-            : null;
-        const hasFees = !(
-          envelope.id === "savings" || isSavingsKind(envelope.id)
-        );
-        return (
-          <Row
-            key={envelope.id}
-            name={t(ENVELOPE_SHORT_KEYS[envelope.id])}
-            notes={
-              account
-                ? accountNotes({
-                    account,
-                    wallet: replay.wallets[envelope.id as InvestmentWalletId],
-                    odds: replay.odds.get(envelope.id) ?? null,
-                    years,
-                    t,
-                    locale,
-                  })
-                : []
-            }
-          >
-            <View className="flex-row gap-3">
-              <NumberField
-                label={t("futurePlan.fieldInitial")}
-                value={envelope.initial}
-                kind="money"
-                onChange={(initial) => change(envelope, { initial })}
-              />
-              <NumberField
-                label={t("futurePlan.fieldMonthly")}
-                value={envelope.monthly}
-                kind="money"
-                onChange={(value) => change(envelope, { monthly: value })}
-              />
-            </View>
-            <View className="flex-row gap-3">
-              {returnValue === null ? (
-                <Fixed
-                  label={t("futurePlan.fieldReturn")}
-                  hint={t("trajectory.returnNone")}
-                >
-                  —
-                </Fixed>
-              ) : (
-                <NumberField
-                  label={t("futurePlan.fieldReturn")}
-                  value={returnValue}
-                  kind="percent"
-                  decimals={2}
-                  min={-0.2}
-                  max={0.3}
-                  onChange={(annualReturn) =>
-                    change(envelope, { annualReturn })
-                  }
-                />
-              )}
-              {hasFees ? (
-                <NumberField
-                  label={t("futurePlan.fieldFees")}
-                  value={envelope.fees ?? 0}
-                  kind="percent"
-                  decimals={2}
-                  max={0.05}
-                  onChange={(fees) => change(envelope, { fees })}
-                />
-              ) : (
-                <NumberField
-                  label={t("futurePlan.fieldTax")}
-                  value={envelope.taxOnGains}
-                  kind="percent"
-                  max={1}
-                  onChange={(taxOnGains) => change(envelope, { taxOnGains })}
-                />
-              )}
-            </View>
-            {returnValue !== null && returnHint ? (
-              <Text variant="muted" className="text-xs">
-                {returnHint}
-              </Text>
-            ) : null}
-            {hasFees ? (
-              <View className="flex-row">
-                <NumberField
-                  label={t("futurePlan.fieldTax")}
-                  value={envelope.taxOnGains}
-                  kind="percent"
-                  max={1}
-                  onChange={(taxOnGains) => change(envelope, { taxOnGains })}
-                />
-              </View>
-            ) : null}
-            <Text variant="muted" className="text-xs">
-              {t(ENVELOPE_TAX_KEYS[envelope.id])}
-            </Text>
-          </Row>
-        );
-      })}
-
-      {replay.property && properties
-        ? properties.map((read) => (
-            <HomeRow
-              key={read.property.id}
-              read={read}
-              today={today}
-              onKept={onGrowthKept}
+    <Section
+      title={t("trajectory.accountsTitle")}
+      detail={t("mix.touchAccount")}
+      action={
+        Object.keys(edits).length > 0 ? (
+          <Button
+            label={t("futurePlan.accountsReset")}
+            variant="secondary"
+            size="sm"
+            onPress={() => onEdits({})}
+          />
+        ) : undefined
+      }
+    >
+      <View className="gap-2">
+        {cash.map((account) => (
+          <TileRow
+            key={account.id}
+            name={t(trajectoryAccountKey(account.id))}
+            amount={whole(account.value)}
+            details={[
+              t("mix.fromRecurring", { amount: `≈ ${signed(account.monthly)}` }),
+            ]}
+            onPress={() => setOpen({ kind: "cash", id: account.id })}
+          />
+        ))}
+        {replay.envelopes.map((envelope) => {
+          const yearly = returnOf(envelope);
+          const amount = shown(envelope.monthly);
+          return (
+            <TileRow
+              key={envelope.id}
+              name={t(ENVELOPE_SHORT_KEYS[envelope.id])}
+              amount={whole(envelope.initial)}
+              details={[
+                yearly === null
+                  ? t("mix.eachMonthTotal", { amount })
+                  : t("mix.monthlyAt", { amount, rate: rate(yearly) }),
+              ]}
+              onPress={() => setOpen({ kind: "envelope", id: envelope.id })}
             />
-          ))
-        : null}
-
-      <View className="flex-row flex-wrap items-baseline justify-between gap-x-3 gap-y-1 pt-3">
-        <Text className="text-sm font-semibold">
-          {t("trajectory.totalLine")}
-        </Text>
-        <Text className="text-sm font-semibold tabular-nums">
-          {`${shown(replay.today)} · ${t("futurePlan.whatIfPerMonth", {
-            amount: shown(monthly),
-          })}`}
-        </Text>
+          );
+        })}
+        {homes.map((read) => (
+          <TileRow
+            key={read.property.id}
+            name={read.property.name}
+            amount={whole(homesLine([read], today, 0)[0] ?? 0)}
+            details={[
+              t("mix.netGrowing", { rate: rate(growthOf(read)) }),
+            ]}
+            onPress={() => setOpen({ kind: "home", id: read.property.id })}
+          />
+        ))}
       </View>
+
+      <PageRow
+        surface={PHONE_PALETTE.sheet}
+        name={t("trajectory.totalLine")}
+        detail={t("mix.eachMonthTotal", { amount: signed(monthly) })}
+        amount={whole(replay.today)}
+      />
 
       {replay.withdrawal && investedEnd > 0 ? (
-        <Text variant="muted" className="text-sm">
+        <Text variant="muted">
           {t("trajectory.incomeLine", {
             amount: shown((investedEnd * replay.withdrawal.always) / 12),
             rate: formatPercentLabel(replay.withdrawal.always * 100, locale),
@@ -316,60 +219,236 @@ export function PlanAccounts({
         </Text>
       ) : null}
 
-      <SourcesFold />
-    </View>
-  );
-}
-
-/** One account: its name and what to know about it, then its figures. */
-function Row({
-  name,
-  notes,
-  children,
-}: {
-  name: string;
-  notes: readonly string[];
-  children: ReactNode;
-}) {
-  return (
-    <View className="gap-3 rounded-control bg-well p-3">
-      <View className="gap-0.5">
-        <Text className="text-sm font-medium">{name}</Text>
-        {notes.map((note) => (
-          <Text key={note} variant="muted" className="text-xs">
-            {note}
-          </Text>
-        ))}
-      </View>
-      {children}
-    </View>
-  );
-}
-
-/** A figure the reader cannot change here, in a field's place. */
-function Fixed({
-  label,
-  hint,
-  children,
-}: {
-  label: string;
-  hint?: string;
-  children: ReactNode;
-}) {
-  return (
-    <View className="min-w-0 flex-1 gap-1">
-      <Text variant="muted" numberOfLines={1} className="text-xs">
-        {label}
-      </Text>
-      <View className="min-h-12 justify-center">
-        <Text className="text-base tabular-nums">{children}</Text>
-      </View>
-      {hint ? (
-        <Text variant="muted" className="text-xs">
-          {hint}
-        </Text>
+      {openCash ? (
+        <EntrySheet
+          title={t(trajectoryAccountKey(openCash.id))}
+          closeLabel={t("common.close")}
+          onClose={close}
+        >
+          <View className="gap-4">
+            <FigureValue
+              value={whole(medians.get(openCash.id) ?? 0)}
+              ink={PHONE_PALETTE.sheet.ink}
+              caption={t("mix.medianIn", { count: years })}
+            />
+            <View>
+              <PageRow
+                surface={PHONE_PALETTE.sheet}
+                name={t("futurePlan.fieldInitial")}
+                amount={whole(openCash.value)}
+              />
+              <PageRow
+                surface={PHONE_PALETTE.sheet}
+                name={t("futurePlan.fieldMonthly")}
+                detail={t("trajectory.monthlyFromLedger")}
+                amount={`≈ ${openCash.monthly >= 0 ? "+" : "−"}${whole(Math.abs(openCash.monthly))}`}
+              />
+            </View>
+            <Text variant="muted">
+              {t(
+                openCash.id === "current"
+                  ? "trajectory.currentLine"
+                  : "trajectory.elsewhereLine",
+              )}
+            </Text>
+          </View>
+        </EntrySheet>
       ) : null}
-    </View>
+      {openEnvelope ? (
+        <EnvelopeSheet
+          envelope={openEnvelope}
+          median={medians.get(openEnvelope.id) ?? 0}
+          years={years}
+          base={history.get(openEnvelope.id) ?? null}
+          edit={edits[openEnvelope.id]}
+          notes={
+            byId.has(openEnvelope.id)
+              ? accountNotes({
+                  account: byId.get(openEnvelope.id)!,
+                  wallet: replay.wallets[openEnvelope.id as InvestmentWalletId],
+                  odds: replay.odds.get(openEnvelope.id) ?? null,
+                  years,
+                  t,
+                  locale,
+                })
+              : []
+          }
+          onSave={(edit) => {
+            const next = { ...edits };
+            if (edit) {
+              next[openEnvelope.id] = edit;
+            } else {
+              delete next[openEnvelope.id];
+            }
+            onEdits(next);
+            close();
+          }}
+          onClose={close}
+        />
+      ) : null}
+      {openHome ? (
+        <HomeSheet
+          read={openHome}
+          today={today}
+          years={years}
+          onKept={onGrowthKept}
+          onClose={close}
+        />
+      ) : null}
+    </Section>
+  );
+}
+
+/**
+ * One account's figures. What is typed stays in the sheet until it is saved;
+ * the page's figure then counts to its new value.
+ */
+function EnvelopeSheet({
+  envelope,
+  median,
+  years,
+  base,
+  edit,
+  notes,
+  onSave,
+  onClose,
+}: {
+  /** With what was changed before laid over it. */
+  envelope: Envelope;
+  median: number;
+  years: number;
+  /** The yearly return its history gave, when that is long enough. */
+  base: number | null;
+  edit: EnvelopeEdit | undefined;
+  notes: readonly string[];
+  /** Undefined puts the reader's own figures back. */
+  onSave: (edit: EnvelopeEdit | undefined) => void;
+  onClose: () => void;
+}) {
+  const t = useT();
+  const locale = useLocale();
+  const { whole } = usePlanMoney();
+  const [draft, setDraft] = useState<EnvelopeEdit>({});
+  const change = (patch: EnvelopeEdit) =>
+    setDraft((now) => ({ ...now, ...patch }));
+
+  const isPel = envelope.id === "pel";
+  // History's own return to a tenth, as the line under it says it; a typed
+  // one as it was typed.
+  const yearly =
+    draft.annualReturn ??
+    edit?.annualReturn ??
+    (isPel
+      ? envelope.annualReturn
+      : base === null
+        ? null
+        : Math.round(base * 1000) / 1000);
+  const returnHint = isPel
+    ? t("trajectory.returnContract")
+    : base !== null
+      ? t("trajectory.returnFromHistory", {
+          from: HISTORY_START.slice(0, 4),
+          to: HISTORY_END.slice(0, 4),
+          rate: formatPercentLabel(Math.round(base * 1000) / 10, locale),
+        })
+      : t("trajectory.returnNone");
+  const hasFees = !(envelope.id === "savings" || isSavingsKind(envelope.id));
+  const tax = (
+    <NumberField
+      label={t("futurePlan.fieldTax")}
+      value={draft.taxOnGains ?? envelope.taxOnGains}
+      kind="percent"
+      max={1}
+      onChange={(taxOnGains) => change({ taxOnGains })}
+    />
+  );
+  const fees = hasFees ? (
+    <NumberField
+      label={t("futurePlan.fieldFees")}
+      value={draft.fees ?? envelope.fees ?? 0}
+      kind="percent"
+      decimals={2}
+      max={0.05}
+      onChange={(next) => change({ fees: next })}
+    />
+  ) : null;
+  const changed = Object.keys(draft).length > 0;
+
+  return (
+    <EntrySheet
+      title={t(ENVELOPE_SHORT_KEYS[envelope.id])}
+      closeLabel={t("common.close")}
+      onClose={onClose}
+      footer={
+        <SaveButton
+          label={t("common.save")}
+          disabled={!changed}
+          onPress={() => onSave({ ...edit, ...draft })}
+        />
+      }
+    >
+      <View className="gap-6">
+        <FigureValue
+          value={whole(median)}
+          ink={PHONE_PALETTE.sheet.ink}
+          caption={t("mix.medianIn", { count: years })}
+        />
+        <View className="gap-4">
+          <View className="flex-row gap-3">
+            <NumberField
+              label={t("futurePlan.fieldInitial")}
+              value={draft.initial ?? envelope.initial}
+              kind="money"
+              onChange={(initial) => change({ initial })}
+            />
+            <NumberField
+              label={t("futurePlan.fieldMonthly")}
+              value={draft.monthly ?? envelope.monthly}
+              kind="money"
+              onChange={(monthly) => change({ monthly })}
+            />
+          </View>
+          {yearly === null ? null : (
+            <View className="flex-row gap-3">
+              <NumberField
+                label={t("futurePlan.fieldReturn")}
+                value={yearly}
+                kind="percent"
+                decimals={2}
+                min={-0.2}
+                max={0.3}
+                onChange={(annualReturn) => change({ annualReturn })}
+              />
+              {fees ?? tax}
+            </View>
+          )}
+          {/* What the row above left out: the fees when there is no return
+              to change, and the tax when they took its place. */}
+          {yearly === null || fees ? (
+            <View className="flex-row gap-3">
+              {yearly === null ? fees : null}
+              {tax}
+            </View>
+          ) : null}
+        </View>
+        <View className="gap-3">
+          <Text variant="muted">{returnHint}</Text>
+          {notes.map((note) => (
+            <Text key={note} variant="muted">
+              {note}
+            </Text>
+          ))}
+          <Text variant="muted">{t(ENVELOPE_TAX_KEYS[envelope.id])}</Text>
+        </View>
+        {edit ? (
+          <Button
+            label={t("futurePlan.accountsReset")}
+            variant="secondary"
+            onPress={() => onSave(undefined)}
+          />
+        ) : null}
+      </View>
+    </EntrySheet>
   );
 }
 
@@ -440,116 +519,88 @@ function accountNotes({
   return notes;
 }
 
+function growthOf(read: PropertyRead): number {
+  return read.property.yearly_growth === null
+    ? DEFAULT_PROPERTY_GROWTH
+    : Number(read.property.yearly_growth);
+}
+
 /**
- * A home in the chart: its net value today, and its yearly growth — the one
- * figure here kept for the account, saved when the field is left.
+ * A home in the chart: its net value today and at the horizon, and its yearly
+ * growth — the one figure here kept for the account.
  */
-function HomeRow({
+function HomeSheet({
   read,
   today,
+  years,
   onKept,
+  onClose,
 }: {
   read: PropertyRead;
   today: string;
+  years: number;
   onKept: () => void;
+  onClose: () => void;
 }) {
   const t = useT();
   const { toast } = useToast();
-  const { shown } = usePlanMoney();
-  const saved =
-    read.property.yearly_growth === null
-      ? DEFAULT_PROPERTY_GROWTH
-      : Number(read.property.yearly_growth);
+  const { whole } = usePlanMoney();
+  const saved = growthOf(read);
   const [growth, setGrowthTo] = useState(saved);
-  const [kept, setKept] = useState(saved);
-  const net = useMemo(() => homesLine([read], today, 0)[0] ?? 0, [read, today]);
+  const [pending, setPending] = useState(false);
+  const line = useMemo(
+    () => homesLine([read], today, years * 12),
+    [read, today, years],
+  );
 
-  function keep() {
-    if (growth === kept) {
+  async function save() {
+    setPending(true);
+    const result = await setGrowth(read.property.id, growth);
+    setPending(false);
+    if (!result.success) {
+      toast(resolveMessage(t, result.error), "error");
       return;
     }
-    setKept(growth);
-    void setGrowth(read.property.id, growth).then((result) => {
-      if (result.success) {
-        onKept();
-      } else {
-        toast(resolveMessage(t, result.error), "error");
-      }
-    });
+    onKept();
+    onClose();
   }
 
   return (
-    <Row name={read.property.name} notes={[t("trajectory.withPropertyHint")]}>
-      <View className="flex-row gap-3">
-        <Fixed label={t("futurePlan.fieldInitial")}>{shown(net)}</Fixed>
-        <NumberField
-          label={t("property.longViewGrowth")}
-          value={growth}
-          kind="percent"
-          min={-0.2}
-          max={0.2}
-          onChange={setGrowthTo}
-          onDone={keep}
+    <EntrySheet
+      title={read.property.name}
+      closeLabel={t("common.close")}
+      onClose={onClose}
+      footer={
+        <SaveButton
+          label={t(pending ? "common.working" : "common.save")}
+          disabled={pending || growth === saved}
+          onPress={() => void save()}
         />
-      </View>
-    </Row>
-  );
-}
-
-/** Where the history comes from and on what terms, folded. */
-function SourcesFold() {
-  const t = useT();
-  const locale = useLocale();
-  const colors = useThemeColors();
-  const [open, setOpen] = useState(false);
-  return (
-    <View>
-      <Pressable
-        accessibilityRole="button"
-        accessibilityState={{ expanded: open }}
-        onPress={() => {
-          void hapticSelection();
-          setOpen((value) => !value);
-        }}
-        className="min-h-12 flex-row items-center justify-between gap-3"
-      >
-        <Text variant="muted" className="text-sm font-medium">
-          {t("trajectory.sourcesFold")}
-        </Text>
-        <Ionicons
-          name={open ? "chevron-up" : "chevron-down"}
-          size={ICON.md}
-          color={colors.mutedForeground}
+      }
+    >
+      <View className="gap-6">
+        <FigureValue
+          value={whole(line.at(-1) ?? 0)}
+          ink={PHONE_PALETTE.sheet.ink}
+          caption={t("futurePlan.inYearsTitle", { count: years })}
         />
-      </Pressable>
-      {open ? (
-        <View className="gap-2 pb-1">
-          <Text variant="muted" className="text-xs">
-            {t("trajectory.realTermsNote")}
-          </Text>
-          <Text variant="muted" className="text-xs">
-            {t("trajectory.reconstructedNote")}
-          </Text>
-          <Text variant="muted" className="text-xs">
-            {t("trajectory.pastNotPromise")}
-          </Text>
-          {HISTORY_SOURCES.map((source) => (
-            <Pressable
-              key={source.url}
-              accessibilityRole="link"
-              onPress={() => void Linking.openURL(source.url)}
-              className="min-h-11 justify-center"
-            >
-              <Text variant="muted" className="text-xs">
-                <Text className="text-xs font-medium text-foreground underline">
-                  {source.publisher[locale]}
-                </Text>
-                {` — ${source.title[locale]} · ${source.terms[locale]}`}
-              </Text>
-            </Pressable>
-          ))}
+        <PageRow
+          surface={PHONE_PALETTE.sheet}
+          name={t("futurePlan.fieldInitial")}
+          amount={whole(line[0] ?? 0)}
+        />
+        <View className="flex-row">
+          <NumberField
+            label={t("property.longViewGrowth")}
+            value={growth}
+            kind="percent"
+            min={-0.2}
+            max={0.2}
+            onChange={setGrowthTo}
+          />
         </View>
-      ) : null}
-    </View>
+        <Text variant="muted">{t("trajectory.withPropertyHint")}</Text>
+      </View>
+    </EntrySheet>
   );
 }

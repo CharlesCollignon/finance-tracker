@@ -1,17 +1,24 @@
 import { useState } from "react";
-import { ScrollView, Switch, View } from "react-native";
-
+import { View } from "react-native";
+import { PHONE_PALETTE } from "@finance/core/phone-palettes";
 import type { TableMapping } from "@finance/core/statement";
 
+import { PageRow } from "@/components/pages/parts";
 import { ChoiceChips } from "@/components/pickers/ChoiceChips";
+import { Field } from "@/components/sheet/EntrySheet";
 import { Button } from "@/components/ui/Button";
-import { Text } from "@/components/ui/Text";
+import { Section } from "@/components/ui/Section";
+import { ToggleRow } from "@/components/ui/ToggleRow";
 import { useT } from "@/providers/LocaleProvider";
 
+/** How many of the file's lines show what the answers give. */
+const SHOWN = 3;
+
 /**
- * The rare file whose columns could not be told apart, on the phone: its
- * first rows, and which column is the date, the words, the amount (or the
- * debit and the credit) — asked once, then read as any other file.
+ * The rare file whose columns could not be told apart, on the phone: which
+ * column is the date, the words, the amount (or the debit and the credit) —
+ * asked once, then read as any other file. Under the answers, the file's
+ * first lines as they give them, so a wrong one shows at once.
  */
 export function MappingCard({
   table,
@@ -39,51 +46,32 @@ export function MappingCard({
   }));
 
   const pick = (label: string, value: number | null, onChange: (index: number) => void) => (
-    <View className="gap-2">
-      <Text className="text-sm font-medium">{label}</Text>
+    <Field label={label}>
       <ChoiceChips
         label={label}
         options={options}
         value={String(value ?? 0)}
         onChange={(chosen) => onChange(Number(chosen))}
       />
-    </View>
+    </Field>
   );
+  const cell = (row: string[], column: number | null) =>
+    column === null ? "" : (row[column]?.trim() ?? "");
 
   return (
-    <View
-      className="gap-4 rounded-card bg-card p-card"
-    >
-      <Text className="text-sm font-medium">{t("statements.columns")}</Text>
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} className="rounded-control bg-well">
-        <View>
-          {table.slice(0, 4).map((row, at) => (
-            <View key={at} className={at === 0 && mapping.header ? "flex-row bg-muted" : "flex-row"}>
-              {Array.from({ length: width }, (_, column) => (
-                <Text key={column} numberOfLines={1} className="w-28 px-3 py-2 text-xs">
-                  {row[column] ?? ""}
-                </Text>
-              ))}
-            </View>
-          ))}
-        </View>
-      </ScrollView>
-      <View className="min-h-11 flex-row items-center justify-between gap-3">
-        <Text className="flex-1 text-sm">{t("statements.mapHeader")}</Text>
-        <Switch
-          accessibilityLabel={t("statements.mapHeader")}
+    <View className="gap-9">
+      <Section title={t("statements.columns")} gap={24}>
+        <ToggleRow
+          label={t("statements.mapHeader")}
           value={mapping.header}
-          onValueChange={(header) => setMapping({ ...mapping, header })}
+          onChange={(header) => setMapping({ ...mapping, header })}
         />
-      </View>
-      {pick(t("statements.mapDate"), mapping.date, (date) => setMapping({ ...mapping, date }))}
-      {pick(t("statements.mapLabel"), mapping.label, (label) => setMapping({ ...mapping, label }))}
-      <View className="min-h-11 flex-row items-center justify-between gap-3">
-        <Text className="flex-1 text-sm">{t("statements.mapSplit")}</Text>
-        <Switch
-          accessibilityLabel={t("statements.mapSplit")}
+        {pick(t("statements.mapDate"), mapping.date, (date) => setMapping({ ...mapping, date }))}
+        {pick(t("statements.mapLabel"), mapping.label, (label) => setMapping({ ...mapping, label }))}
+        <ToggleRow
+          label={t("statements.mapSplit")}
           value={split}
-          onValueChange={(next) =>
+          onChange={(next) =>
             setMapping(
               next
                 ? { ...mapping, amount: null, debit: mapping.amount ?? 0, credit: Math.min((mapping.amount ?? 0) + 1, width - 1) }
@@ -91,16 +79,31 @@ export function MappingCard({
             )
           }
         />
-      </View>
-      {split ? (
-        <>
-          {pick(t("statements.mapDebit"), mapping.debit, (debit) => setMapping({ ...mapping, debit }))}
-          {pick(t("statements.mapCredit"), mapping.credit, (credit) => setMapping({ ...mapping, credit }))}
-        </>
-      ) : (
-        pick(t("statements.mapAmount"), mapping.amount, (amount) => setMapping({ ...mapping, amount }))
-      )}
-      <Button label={t("statements.mapApply")} onPress={() => onRead(mapping)} />
+        {split ? (
+          <>
+            {pick(t("statements.mapDebit"), mapping.debit, (debit) => setMapping({ ...mapping, debit }))}
+            {pick(t("statements.mapCredit"), mapping.credit, (credit) => setMapping({ ...mapping, credit }))}
+          </>
+        ) : (
+          pick(t("statements.mapAmount"), mapping.amount, (amount) => setMapping({ ...mapping, amount }))
+        )}
+      </Section>
+      <Section title={t("mix.mapPreview")} gap={6}>
+        {table.slice(mapping.header ? 1 : 0, (mapping.header ? 1 : 0) + SHOWN).map((row, at) => (
+          <PageRow
+            key={at}
+            surface={PHONE_PALETTE.sheet}
+            name={cell(row, mapping.label) || "—"}
+            detail={cell(row, mapping.date) || "—"}
+            amount={
+              (split
+                ? cell(row, mapping.debit) || cell(row, mapping.credit)
+                : cell(row, mapping.amount)) || "—"
+            }
+          />
+        ))}
+      </Section>
+      <Button label={t("statements.mapApply")} size="lg" onPress={() => onRead(mapping)} />
     </View>
   );
 }

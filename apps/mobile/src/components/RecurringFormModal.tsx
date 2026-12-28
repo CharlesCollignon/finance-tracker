@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { Pressable, Switch, View } from "react-native";
+import { View } from "react-native";
 
 import { parseTypedAmount } from "@finance/core/amount-input";
 import {
@@ -19,31 +19,29 @@ import {
 import { monthShort } from "@finance/core/i18n/calendar-names";
 import type {
   Category,
-  CategoryType,
   Recurrence,
   RecurringTemplateWithCategory,
 } from "@finance/core/types/database";
 
+import { PrivateAmount } from "@/components/PrivateAmount";
 import { CategoryPicker } from "@/components/pickers/CategoryPicker";
 import { ChoiceChips } from "@/components/pickers/ChoiceChips";
 import { OptionPicker } from "@/components/pickers/OptionPicker";
+import { ChoiceRow } from "@/components/ui/ChoiceRow";
 import { DateField } from "@/components/ui/DateField";
 import { Input } from "@/components/ui/Input";
+import { Press } from "@/components/ui/Press";
 import { Text } from "@/components/ui/Text";
+import { ToggleRow } from "@/components/ui/ToggleRow";
 import { KIND_INK } from "@/components/add/kind-ink";
 import {
   DangerAction,
   EntrySheet,
+  Field,
   FigureInput,
   SaveButton,
 } from "@/components/sheet/EntrySheet";
-import { useThemeColors } from "@/theme/useThemeColors";
 import { amountSign } from "@finance/core/amount-sign";
-import {
-  hapticSelection,
-  hapticSuccess,
-  hapticWarning,
-} from "@/lib/haptics";
 import { useToast } from "@/providers/ToastProvider";
 import {
   deleteRecurringTemplate,
@@ -64,18 +62,20 @@ interface RecurringFormModalProps {
   onClose: () => void;
   categories: Category[];
   template?: RecurringTemplateWithCategory | null;
-  /** The days this charge has been recorded on this month, today included. */
+  /**
+   * The days this charge has been recorded on this month, today included.
+   * When there are any, saving an edit asks whether they change too.
+   */
   recordedThisMonth?: string[];
-  /** The user's properties, which a charge can belong to. */
+  /**
+   * The user's properties, which a charge can belong to. With none, the
+   * field is not drawn and not sent, so saving leaves the charge's property
+   * as it was.
+   */
   properties?: PropertyChoice[];
 }
 
-/**
- * Editing a charge, in a sheet of its own.
- *
- * Adding one happens in the shared Add sheet, which draws the same fields
- * through `RecurringFormBody` — so the two can never ask for different things.
- */
+/** A charge that comes back, set up or edited, in a sheet of its own. */
 export function RecurringFormModal({
   open,
   onClose,
@@ -84,59 +84,8 @@ export function RecurringFormModal({
   recordedThisMonth = [],
   properties = [],
 }: RecurringFormModalProps) {
-  return (
-    <RecurringFormBody
-      open={open}
-      categories={categories}
-      template={template}
-      recordedThisMonth={recordedThisMonth}
-      properties={properties}
-      onDone={onClose}
-    />
-  );
-}
-
-interface RecurringFormBodyProps {
-  open: boolean;
-  categories: Category[];
-  template?: RecurringTemplateWithCategory | null;
-  /**
-   * The days this charge has been recorded on this month, today included.
-   * When there are any, saving an edit asks whether they change too.
-   */
-  recordedThisMonth?: string[];
-  /**
-   * The user's properties. With none — no property, or the Add sheet, which
-   * does not offer it — the field is not drawn and not sent, so saving leaves
-   * the charge's property as it was.
-   */
-  properties?: PropertyChoice[];
-  /**
-   * The kind of money the category picker opens on — a kind's « + » on
-   * Récurrents opens on that kind's.
-   */
-  initialType?: CategoryType;
-  /** Called once the sheet around these fields should close. */
-  onDone: () => void;
-}
-
-/**
- * The charge's fields, without a sheet around them. Drawn inside a scroll
- * view the caller owns: this modal's when editing, the Add sheet's when
- * adding.
- */
-function RecurringFormBody({
-  open,
-  categories,
-  template = null,
-  recordedThisMonth = [],
-  properties = [],
-  initialType,
-  onDone,
-}: RecurringFormBodyProps) {
   const locale = useLocale();
   const formatEuro = useFormatCurrency();
-  const colors = useThemeColors();
   const t = useT();
   const { toast } = useToast();
   const isEditing = template !== null;
@@ -227,7 +176,6 @@ function RecurringFormBody({
   }
 
   function togglePickedMonth(month: number) {
-    void hapticSelection();
     setPickedMonths((current) =>
       current.includes(month)
         ? current.length > 1
@@ -414,12 +362,11 @@ function RecurringFormBody({
       setError(result.error);
       return;
     }
-    void hapticSuccess();
     toast(
       isEditing ? t("recurring.updatedHint") : t("recurring.savedHint"),
       "success",
     );
-    onDone();
+    onClose();
   }
 
   async function handleDelete() {
@@ -433,32 +380,24 @@ function RecurringFormBody({
       setError(result.error);
       return;
     }
-    void hapticWarning();
     toast(t("recurring.deletedHint"));
-    onDone();
+    onClose();
   }
 
   const kind = selectedCategory?.type ?? "expense";
-  const ink = colors[KIND_INK[kind]];
+  const ink = KIND_INK[kind];
   const parsedAmount = parseTypedAmount(amount);
-  const caption = [
-    selectedCategory?.name,
-    description.trim(),
-  ]
-    .filter(Boolean)
-    .join(" · ");
 
   return (
     <EntrySheet
       visible={open}
-      onClose={onDone}
+      onClose={onClose}
       title={
         isEditing
           ? t("recurring.editTitleMobile")
           : t("recurring.addTitleMobile")
       }
       closeLabel={t("recurring.close")}
-      ink={ink}
       footer={
         <SaveButton
           label={pending ? t("recurring.saving") : t("recurring.save")}
@@ -472,380 +411,298 @@ function RecurringFormBody({
         />
       }
     >
-      {!follows && !sharePriced ? (
-        <FigureInput
-          value={amount}
-          onChange={setAmount}
-          ink={ink}
-          sign={amountSign(kind)}
-          label={
-            recurrence === "yearly"
-              ? t("recurring.annualAmount")
-              : t("recurring.amount")
-          }
-          caption={caption}
-        />
-      ) : null}
-      <View className="h-4" />
-      {/* Income included, as on the web: a salary is a recurring entry
-          too, and one opened from the Income group has to find its
-          category here. */}
-      <Text className="mb-2 text-xs font-semibold text-muted-foreground">
-        {t("recurring.category")}
-      </Text>
-      <CategoryPicker
-        label={t("recurring.category")}
-        categories={categories}
-        value={categoryId}
-        onChange={setCategoryId}
-        initialType={initialType}
-        className="mb-4"
-      />
-
-      {follows ? (
-        <View className="mb-4 rounded-control bg-well p-3">
-          <Text className="text-base font-semibold">
-            {t("recurring.followsPurchasesNow", {
-              amount: formatEuro(Number(template.amount)),
-            })}
-          </Text>
-          <Text variant="muted" className="mt-1 text-xs">
-            {t("recurring.followsPurchasesNote")}
-          </Text>
-        </View>
-      ) : sharePriced ? (
-        <>
-          <Text className="mb-2 text-xs font-semibold text-muted-foreground">
-            {t("recurring.shareCount")}
-          </Text>
-          <Input
-            tone="sheet"
-            value={shareCount}
-            onChangeText={setShareCount}
-            keyboardType="number-pad"
-            className="mb-1"
+      <View className="gap-6 pt-1">
+        {!follows && !sharePriced ? (
+          <FigureInput
+            value={amount}
+            onChange={setAmount}
+            ink={ink}
+            sign={amountSign(kind)}
+            label={
+              recurrence === "yearly"
+                ? t("recurring.annualAmount")
+                : t("recurring.amount")
+            }
           />
-          <Text variant="muted" className="mb-4 text-xs">
-            {template?.instrument_name ?? template?.instrument_symbol}
-            {template?.last_quote_price
-              ? ` · ${t("recurring.perSharePrice", {
-                  price: formatEuro(Number(template.last_quote_price)),
-                })}`
-              : ""}
-          </Text>
-        </>
-      ) : (
-        <>
-          <View className="mb-4 flex-row items-center justify-between gap-3">
-            <View className="min-w-0 flex-1">
-              <Text className="text-sm font-medium">
-                {t("recurring.amountVaries")}
-              </Text>
-              <Text variant="muted" className="text-xs">
-                {t("recurring.amountVariesHint")}
-              </Text>
-            </View>
-            <Switch
-              accessibilityLabel={t("recurring.amountVaries")}
-              value={amountVaries}
-              onValueChange={setAmountVaries}
-            />
+        ) : null}
+
+        {/* Income included, as on the web: a salary is a recurring entry
+            too, and one opened from the Income group has to find its
+            category here. */}
+        <Field label={t("recurring.category")}>
+          <CategoryPicker
+            label={t("recurring.category")}
+            categories={categories}
+            value={categoryId}
+            onChange={setCategoryId}
+          />
+        </Field>
+
+        {follows ? (
+          <View className="gap-1 rounded-card bg-well p-card">
+            <PrivateAmount className="text-base font-semibold">
+              {t("recurring.followsPurchasesNow", {
+                amount: formatEuro(Number(template.amount)),
+              })}
+            </PrivateAmount>
+            <Text variant="muted">{t("recurring.followsPurchasesNote")}</Text>
           </View>
-          {offersAdvance ? (
-            <>
-              <View className="mb-3 flex-row items-center justify-between gap-3">
-                <View className="min-w-0 flex-1">
-                  <Text className="text-sm font-medium">
-                    {t("recurring.advance")}
-                  </Text>
-                  <Text variant="muted" className="text-xs">
-                    {t("recurring.advanceHint")}
-                  </Text>
-                </View>
-                <Switch
-                  accessibilityLabel={t("recurring.advance")}
-                  value={withAdvance}
-                  onValueChange={setWithAdvance}
-                />
-              </View>
-              {withAdvance ? (
-                <View className="mb-4 flex-row gap-3">
-                  <View className="flex-1">
-                    <Text className="mb-2 text-xs font-semibold text-muted-foreground">
-                      {t("recurring.advanceAmount")}
-                    </Text>
-                    <Input
-                      tone="sheet"
-                      value={advanceAmount}
-                      onChangeText={setAdvanceAmount}
-                      keyboardType="decimal-pad"
-                    />
+        ) : sharePriced ? (
+          <Field
+            label={t("recurring.shareCount")}
+            hint={[
+              template?.instrument_name ?? template?.instrument_symbol,
+              template?.last_quote_price
+                ? t("recurring.perSharePrice", {
+                    price: formatEuro(Number(template.last_quote_price)),
+                  })
+                : null,
+            ]
+              .filter(Boolean)
+              .join(", ")}
+          >
+            <Input
+              accessibilityLabel={t("recurring.shareCount")}
+              value={shareCount}
+              onChangeText={setShareCount}
+              keyboardType="number-pad"
+            />
+          </Field>
+        ) : (
+          <View className="gap-2">
+            <ToggleRow
+              label={t("recurring.amountVaries")}
+              hint={t("recurring.amountVariesHint")}
+              value={amountVaries}
+              onChange={setAmountVaries}
+            />
+            {offersAdvance ? (
+              <ToggleRow
+                label={t("recurring.advance")}
+                hint={t("recurring.advanceHint")}
+                value={withAdvance}
+                onChange={setWithAdvance}
+              >
+                {withAdvance ? (
+                  <View className="flex-row gap-3 pt-3">
+                    <Field
+                      label={t("recurring.advanceAmount")}
+                      className="min-w-0 flex-1 justify-end"
+                    >
+                      <Input
+                        accessibilityLabel={t("recurring.advanceAmount")}
+                        value={advanceAmount}
+                        onChangeText={setAdvanceAmount}
+                        keyboardType="decimal-pad"
+                      />
+                    </Field>
+                    <Field
+                      label={t("recurring.advanceDay")}
+                      className="min-w-0 flex-1 justify-end"
+                    >
+                      <Input
+                        accessibilityLabel={t("recurring.advanceDay")}
+                        value={advanceDay}
+                        onChangeText={setAdvanceDay}
+                        keyboardType="number-pad"
+                        maxLength={2}
+                      />
+                    </Field>
                   </View>
-                  <View className="flex-1">
-                    <Text className="mb-2 text-xs font-semibold text-muted-foreground">
-                      {t("recurring.advanceDay")}
-                    </Text>
-                    <Input
-                      tone="sheet"
-                      value={advanceDay}
-                      onChangeText={setAdvanceDay}
-                      keyboardType="number-pad"
-                      maxLength={2}
-                    />
-                  </View>
-                </View>
-              ) : null}
-            </>
-          ) : null}
-        </>
-      )}
+                ) : null}
+              </ToggleRow>
+            ) : null}
+          </View>
+        )}
 
-      {offerProperty ? (
-        <>
-          <Text className="mb-2 text-xs font-semibold text-muted-foreground">
-            {t("property.attachLabel")}
-          </Text>
-          <ChoiceChips
+        {offerProperty ? (
+          <Field
             label={t("property.attachLabel")}
-            className="mb-1"
-            options={[
-              { value: "", label: t("property.attachNone") },
-              ...properties.map(({ id, name }) => ({ value: id, label: name })),
-            ]}
-            value={propertyId}
-            onChange={setPropertyId}
-          />
-          <Text variant="muted" className="mb-4 text-xs">
-            {t("property.attachHint")}
-          </Text>
-        </>
-      ) : null}
+            hint={t("property.attachHint")}
+          >
+            <ChoiceChips
+              label={t("property.attachLabel")}
+              options={[
+                { value: "", label: t("property.attachNone") },
+                ...properties.map(({ id, name }) => ({
+                  value: id,
+                  label: name,
+                })),
+              ]}
+              value={propertyId}
+              onChange={setPropertyId}
+            />
+          </Field>
+        ) : null}
 
-      <Text className="mb-2 text-xs font-semibold text-muted-foreground">
-        {t("recurring.description")}
-      </Text>
-      <Input
-        tone="sheet"
-        value={description}
-        onChangeText={setDescription}
-        className="mb-4"
-      />
-
-      <Text className="mb-2 text-xs font-semibold text-muted-foreground">
-        {t("recurring.schedule")}
-      </Text>
-      <ChoiceChips
-        label={t("recurring.schedule")}
-        fill
-        options={(["monthly", "weekly", "yearly"] as const).map((value) => ({
-          value,
-          label: t(`recurring.${value}`),
-        }))}
-        value={recurrence}
-        onChange={setRecurrence}
-        className={isYearlyExpense ? "mb-2" : "mb-4"}
-      />
-      {isYearlyExpense ? (
-        <Text variant="muted" className="mb-4 text-xs">
-          {t("recurring.yearlyNote")}
-        </Text>
-      ) : null}
-
-      {recurrence === "weekly" ? (
-        <>
-          <Text className="mb-2 text-xs font-semibold text-muted-foreground">
-            {t("recurring.dayOfWeek")}
-          </Text>
-          <OptionPicker
-            label={t("recurring.dayOfWeek")}
-            options={weekdayOptions}
-            value={dayOfWeek}
-            onChange={setDayOfWeek}
-            columns={2}
-            searchable={false}
-            className="mb-4"
-          />
-        </>
-      ) : (
-        <>
-          {recurrence === "yearly" ? (
-            <>
-              <Text className="mb-2 text-xs font-semibold text-muted-foreground">
-                {t("recurring.monthOfYear")}
-              </Text>
-              <OptionPicker
-                label={t("recurring.monthOfYear")}
-                options={monthOptions}
-                value={monthOfYear}
-                onChange={setMonthOfYear}
-                columns={3}
-                searchable={false}
-                className="mb-4"
-              />
-            </>
-          ) : null}
-          {offersRhythm ? (
-            <>
-              <Text className="mb-2 text-xs font-semibold text-muted-foreground">
-                {t("recurring.rhythm")}
-              </Text>
-              <OptionPicker
-                label={t("recurring.rhythm")}
-                options={rhythmOptions}
-                value={String(rhythm)}
-                onChange={chooseRhythm}
-                columns={1}
-                searchable={false}
-                className="mb-4"
-              />
-            </>
-          ) : null}
-          {offersRhythm && rhythm !== 1 && rhythm !== "some" ? (
-            <>
-              <Text className="mb-2 text-xs font-semibold text-muted-foreground">
-                {t("recurring.firstMonth")}
-              </Text>
-              <OptionPicker
-                label={t("recurring.firstMonth")}
-                options={monthOptions}
-                value={firstMonth}
-                onChange={setFirstMonth}
-                columns={3}
-                searchable={false}
-                className="mb-4"
-              />
-            </>
-          ) : null}
-          {offersRhythm && rhythm === "some" ? (
-            <>
-              <Text className="mb-2 text-xs font-semibold text-muted-foreground">
-                {t("recurring.whichMonths")}
-              </Text>
-              <View className="mb-4 flex-row flex-wrap gap-2">
-                {Array.from({ length: 12 }, (_, index) => index + 1).map(
-                  (month) => {
-                    const on = pickedMonths.includes(month);
-                    return (
-                      <Pressable
-                        key={month}
-                        accessibilityRole="checkbox"
-                        accessibilityState={{ checked: on }}
-                        accessibilityLabel={monthShort(month, locale)}
-                        onPress={() => togglePickedMonth(month)}
-                        className={cn(
-                          "min-h-11 w-[22%] items-center justify-center rounded-full border-2",
-                          on ? "border-foreground bg-well" : "border-transparent bg-well",
-                        )}
-                      >
-                        <Text
-                          className={cn(
-                            "text-sm font-medium",
-                            on ? "text-foreground" : "text-muted-foreground",
-                          )}
-                        >
-                          {monthShort(month, locale)}
-                        </Text>
-                      </Pressable>
-                    );
-                  },
-                )}
-              </View>
-            </>
-          ) : null}
-          {isSpreadMonthlyExpense ? (
-            <Text variant="muted" className="mb-4 text-xs">
-              {t("recurring.monthsSpreadNote")}
-            </Text>
-          ) : null}
-          <Text className="mb-2 text-xs font-semibold text-muted-foreground">
-            {t("recurring.dayOfMonth")}
-          </Text>
+        <Field label={t("recurring.description")}>
           <Input
-            tone="sheet"
-            value={dayOfMonth}
-            onChangeText={setDayOfMonth}
-            keyboardType="number-pad"
-            maxLength={2}
-            className="mb-4"
+            accessibilityLabel={t("recurring.description")}
+            value={description}
+            onChangeText={setDescription}
           />
-        </>
-      )}
+        </Field>
 
-      <Text className="mb-1 text-xs font-semibold text-muted-foreground">
-        {t("recurring.activePeriod")}
-      </Text>
-      <Text variant="muted" className="mb-3 text-xs">
-        {t("recurring.activePeriodNote")}
-      </Text>
-      <Text className="mb-2 text-xs font-semibold text-muted-foreground">
-        {t("recurring.startsOn")}
-      </Text>
-      <DateField
-        value={startsOn}
-        onChange={setStartsOn}
-        placeholder={t("recurring.noStartDate")}
-        clearable
-        className="mb-4"
-      />
-      <Text className="mb-2 text-xs font-semibold text-muted-foreground">{t("recurring.endsOn")}</Text>
-      <DateField
-        value={endsOn}
-        onChange={setEndsOn}
-        placeholder={t("recurring.noEndDate")}
-        clearable
-        className="mb-4"
-      />
+        <Field
+          label={t("recurring.schedule")}
+          hint={isYearlyExpense ? t("recurring.yearlyNote") : undefined}
+        >
+          <ChoiceChips
+            label={t("recurring.schedule")}
+            fill
+            options={(["monthly", "weekly", "yearly"] as const).map(
+              (value) => ({ value, label: t(`recurring.${value}`) }),
+            )}
+            value={recurrence}
+            onChange={setRecurrence}
+          />
+        </Field>
 
-      {askApplyTo ? (
-        <ThisMonthChoice
-          title={t("recurring.applyTo")}
-          value={applyToThisMonth}
-          onChange={setApplyToThisMonth}
-          no={{
-            label: t("recurring.scopeUpcoming"),
-            hint: t("recurring.scopeUpcomingHint", {
-              dates: formatOccurrenceDates(recordedThisMonth, locale),
-            }),
-          }}
-          yes={{
-            label: t("recurring.scopeThisMonth"),
-            hint: t("recurring.scopeThisMonthHint", {
-              dates: formatOccurrenceDates(recordedThisMonth, locale),
-            }),
-          }}
-          footnote={t("recurring.pastMonthsNote")}
-        />
-      ) : null}
+        {recurrence === "weekly" ? (
+          <Field label={t("recurring.dayOfWeek")}>
+            <OptionPicker
+              label={t("recurring.dayOfWeek")}
+              options={weekdayOptions}
+              value={dayOfWeek}
+              onChange={setDayOfWeek}
+              columns={2}
+              searchable={false}
+            />
+          </Field>
+        ) : (
+          <>
+            {recurrence === "yearly" ? (
+              <Field label={t("recurring.monthOfYear")}>
+                <OptionPicker
+                  label={t("recurring.monthOfYear")}
+                  options={monthOptions}
+                  value={monthOfYear}
+                  onChange={setMonthOfYear}
+                  columns={3}
+                  searchable={false}
+                />
+              </Field>
+            ) : null}
+            {offersRhythm ? (
+              <Field
+                label={t("recurring.rhythm")}
+                hint={
+                  isSpreadMonthlyExpense
+                    ? t("recurring.monthsSpreadNote")
+                    : undefined
+                }
+              >
+                <OptionPicker
+                  label={t("recurring.rhythm")}
+                  options={rhythmOptions}
+                  value={String(rhythm)}
+                  onChange={chooseRhythm}
+                  columns={1}
+                  searchable={false}
+                />
+              </Field>
+            ) : null}
+            {offersRhythm && rhythm !== 1 && rhythm !== "some" ? (
+              <Field label={t("recurring.firstMonth")}>
+                <OptionPicker
+                  label={t("recurring.firstMonth")}
+                  options={monthOptions}
+                  value={firstMonth}
+                  onChange={setFirstMonth}
+                  columns={3}
+                  searchable={false}
+                />
+              </Field>
+            ) : null}
+            {offersRhythm && rhythm === "some" ? (
+              <Field label={t("recurring.whichMonths")}>
+                <MonthsOfYear
+                  picked={pickedMonths}
+                  onToggle={togglePickedMonth}
+                />
+              </Field>
+            ) : null}
+            <Field label={t("recurring.dayOfMonth")}>
+              <Input
+                accessibilityLabel={t("recurring.dayOfMonth")}
+                value={dayOfMonth}
+                onChangeText={setDayOfMonth}
+                keyboardType="number-pad"
+                maxLength={2}
+              />
+            </Field>
+          </>
+        )}
 
-      {askStart ? (
-        <ThisMonthChoice
-          title={t("recurring.startFrom")}
-          value={startThisMonth}
-          onChange={setStartThisMonth}
-          no={{
-            label: t("recurring.startNow"),
-            hint: t("recurring.startNowHint"),
-          }}
-          yes={{
-            label: t("recurring.startThisMonth"),
-            hint: t("recurring.startThisMonthHint", {
-              count: pastThisMonth.length,
-              dates: formatOccurrenceDates(pastThisMonth, locale),
-            }),
-          }}
-        />
-      ) : null}
+        <Field label={t("recurring.startsOn")}>
+          <DateField
+            value={startsOn}
+            onChange={setStartsOn}
+            placeholder={t("recurring.noStartDate")}
+            clearable
+          />
+        </Field>
+        <Field
+          label={t("recurring.endsOn")}
+          hint={t("recurring.activePeriodNote")}
+        >
+          <DateField
+            value={endsOn}
+            onChange={setEndsOn}
+            placeholder={t("recurring.noEndDate")}
+            clearable
+          />
+        </Field>
 
-      {error ? (
-        <Text className="mb-3 text-destructive">
-          {resolveMessage(t, error)}
-        </Text>
-      ) : null}
+        {askApplyTo ? (
+          <ThisMonthChoice
+            title={t("recurring.applyTo")}
+            value={applyToThisMonth}
+            onChange={setApplyToThisMonth}
+            no={{
+              label: t("recurring.scopeUpcoming"),
+              hint: t("recurring.scopeUpcomingHint", {
+                dates: formatOccurrenceDates(recordedThisMonth, locale),
+              }),
+            }}
+            yes={{
+              label: t("recurring.scopeThisMonth"),
+              hint: t("recurring.scopeThisMonthHint", {
+                dates: formatOccurrenceDates(recordedThisMonth, locale),
+              }),
+            }}
+            footnote={t("recurring.pastMonthsNote")}
+          />
+        ) : null}
 
-      {isEditing ? (
-        // Behind a second press, as on the web: deleting a recurring entry
-        // also takes away what it had written ahead of today.
-        <View className="mt-2 pt-4">
+        {askStart ? (
+          <ThisMonthChoice
+            title={t("recurring.startFrom")}
+            value={startThisMonth}
+            onChange={setStartThisMonth}
+            no={{
+              label: t("recurring.startNow"),
+              hint: t("recurring.startNowHint"),
+            }}
+            yes={{
+              label: t("recurring.startThisMonth"),
+              hint: t("recurring.startThisMonthHint", {
+                count: pastThisMonth.length,
+                dates: formatOccurrenceDates(pastThisMonth, locale),
+              }),
+            }}
+          />
+        ) : null}
+
+        {error ? (
+          <Text accessibilityRole="alert" className="text-destructive">
+            {resolveMessage(t, error)}
+          </Text>
+        ) : null}
+
+        {isEditing ? (
+          // Behind a second press, as on the web: deleting a recurring entry
+          // also takes away what it had written ahead of today.
           <DangerAction
             label={t("recurring.delete")}
             explanation={t("recurring.deleteExplanation")}
@@ -856,9 +713,51 @@ function RecurringFormBody({
             pending={pending}
             onConfirm={() => void handleDelete()}
           />
-        </View>
-      ) : null}
+        ) : null}
+      </View>
     </EntrySheet>
+  );
+}
+
+/** The twelve months, four to a line, each in or out. */
+function MonthsOfYear({
+  picked,
+  onToggle,
+}: {
+  picked: readonly number[];
+  onToggle: (month: number) => void;
+}) {
+  const locale = useLocale();
+  return (
+    <View className="-m-1 flex-row flex-wrap">
+      {Array.from({ length: 12 }, (_, index) => index + 1).map((month) => {
+        const on = picked.includes(month);
+        return (
+          <View key={month} className="w-1/4 p-1">
+            <Press
+              accessibilityRole="checkbox"
+              accessibilityState={{ checked: on }}
+              accessibilityLabel={monthShort(month, locale)}
+              onPress={() => onToggle(month)}
+              className={cn(
+                "min-h-12 items-center justify-center rounded-full",
+                on ? "bg-foreground" : "bg-well",
+              )}
+            >
+              <Text
+                maxFontSizeMultiplier={1.2}
+                className={cn(
+                  "text-[15px] font-medium",
+                  on ? "text-background" : "text-foreground",
+                )}
+              >
+                {monthShort(month, locale)}
+              </Text>
+            </Press>
+          </View>
+        );
+      })}
+    </View>
   );
 }
 
@@ -893,41 +792,25 @@ function ThisMonthChoice({
   footnote?: string;
 }) {
   return (
-    <View className="mb-4">
-      <Text className="mb-2 text-xs font-semibold text-muted-foreground">{title}</Text>
+    <Field label={title} hint={footnote}>
       <View
         accessibilityRole="radiogroup"
         accessibilityLabel={title}
         className="gap-2"
       >
-        {[
-          { chosen: !value, option: no, next: false },
-          { chosen: value, option: yes, next: true },
-        ].map(({ chosen, option, next }) => (
-          <Pressable
-            key={String(next)}
-            accessibilityRole="radio"
-            accessibilityState={{ selected: chosen }}
-            accessibilityLabel={option.label}
-            accessibilityHint={option.hint}
-            onPress={() => onChange(next)}
-            className={cn(
-              "min-h-12 rounded-control border-2 px-4 py-3",
-              chosen ? "border-foreground bg-well" : "border-transparent bg-well",
-            )}
-          >
-            <Text className="text-sm font-semibold">{option.label}</Text>
-            <Text variant="muted" className="mt-0.5 text-xs">
-              {option.hint}
-            </Text>
-          </Pressable>
-        ))}
+        <ChoiceRow
+          label={no.label}
+          hint={no.hint}
+          selected={!value}
+          onPress={() => onChange(false)}
+        />
+        <ChoiceRow
+          label={yes.label}
+          hint={yes.hint}
+          selected={value}
+          onPress={() => onChange(true)}
+        />
       </View>
-      {footnote ? (
-        <Text variant="muted" className="mt-2 text-xs">
-          {footnote}
-        </Text>
-      ) : null}
-    </View>
+    </Field>
   );
 }

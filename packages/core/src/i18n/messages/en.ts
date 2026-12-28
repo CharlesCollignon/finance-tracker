@@ -133,13 +133,6 @@ export const en = {
     waiting: "{count} waiting",
     /** The name of the bar of surfaces, for screen readers. */
     main: "Main navigation",
-    /**
-     * « Console »'s command bar: a field that opens the palette, where an
-     * amount and a word add an entry and a name goes to a page.
-     */
-    command: "Add « 23.45 groceries », search, or go to…",
-    /** « Console »'s line under its surfaces: how the shortcuts work. */
-    shortcuts: "G then a letter goes to a surface.",
     /** « Nouveautés », in the account menus of both apps. */
     nouveautes: "What's new",
     /** How many changes this account has not seen yet. */
@@ -191,14 +184,11 @@ export const en = {
     securitySection: "Security",
     securityFooterWeb:
       "Passwordless sign-in, bound to this site and stored on your device.",
-    appUnlock: "App unlock",
     unlockWithBiometrics: "Unlock with biometrics",
     passkeys: "Passkeys",
     notificationsSection: "Notifications",
     notificationsFooterWeb:
       "The first switch is for this browser only. The others apply on all your devices.",
-    notificationsFooterMobile:
-      "The first switch is for this phone only. The others apply on all your devices.",
     onThisPhone: "On this phone",
     helpSection: "Help",
     feedback: "Send feedback",
@@ -390,7 +380,6 @@ export const en = {
     /* The phone's Ledger adds a few of its own. */
     add: "Add",
     addTransaction: "Add transaction",
-    importCsvShort: "Import CSV",
     clearSearch: "Clear search",
     allTypes: "All types",
     restore: "Restore",
@@ -401,19 +390,11 @@ export const en = {
       other: "{count} recurring entries skipped this month",
     },
     skippedBody: "Taken out of this month. Put one back to count it again.",
-    review: "Review",
     fillThisMonth: "Fill this month",
-    editHint: "Tap to edit · long-press to repeat today",
     needsCategory: {
       one: "{count} transaction needs a category",
       other: "{count} transactions need a category",
     },
-    needsCategoryAction: {
-      one: "{count} transaction needs a category. Review",
-      other: "{count} transactions need a category. Review",
-    },
-    repeatTitle: "Repeat this today?",
-    repeatBody: "Adds another {category} of {amount} dated today.",
     repeatConfirm: "Add for today",
     /**
      * A charge's occurrence still to come, drawn from its template rather
@@ -431,8 +412,8 @@ export const en = {
      * the line in the Ledger that leads there.
      */
     toConfirm: {
-      one: "{count} movement to confirm on Overview",
-      other: "{count} movements to confirm on Overview",
+      one: "{count} movement to confirm on Month",
+      other: "{count} movements to confirm on Month",
     },
     receivedOn: "Received on {date}",
     paidOn: "Debited on {date}",
@@ -528,7 +509,8 @@ export const en = {
     xls: "This old Excel format cannot be read yet. Choose CSV, or the newer Excel (.xlsx).",
     pdfReading: "Reading the PDF…",
     pdfUnread: "Pluclair did not recognise the transactions in this PDF.",
-    scanned: "This is a picture: Pluclair cannot take the text out of it on its own.",
+    scanned:
+      "This is a picture: Pluclair cannot take the text out of it on its own.",
     locked:
       "This PDF is locked with a password. Open it and save a copy without one (Print, then « Save as PDF »), or take your bank's CSV export instead.",
     tooBigToSend:
@@ -827,7 +809,10 @@ export const en = {
     inTimes: "paid in {count} instalments",
     inSeveralTimes: "paid in instalments",
     howManyTimes: "In how many instalments?",
-    paidSoFar: { one: "{count} instalment already paid", other: "{count} instalments already paid" },
+    paidSoFar: {
+      one: "{count} instalment already paid",
+      other: "{count} instalments already paid",
+    },
     times: "{count}×",
     severalTimesName: "Paid in instalments",
     seenTimes: { one: "seen {count} time", other: "seen {count} times" },
@@ -888,7 +873,8 @@ export const en = {
     receiptReadResult: "{merchant} · {date} · {amount}",
     receiptReadNothing: "Nothing readable on it",
     receiptReadFailed: "The receipt could not be read",
-    receiptNoAccount: "Reading a receipt needs your AI account, connected in your profile",
+    receiptNoAccount:
+      "Reading a receipt needs your AI account, connected in your profile",
     receiptApply: "Apply to this row",
     receiptApplied: "Row updated from the receipt",
     duplicated: "Duplicated to today",
@@ -927,7 +913,6 @@ export const en = {
     tileLeft: "Left",
     /** The web's summary card, which took the four tiles' place there. */
     leftEachMonth: "Left each month",
-    keptShare: "You keep {percent} of your income",
     ofIncomeBefore: "of",
     ofIncomeAfter: "income",
     perMonth: "Per month",
@@ -1092,7 +1077,7 @@ export const en = {
     progress: "Setup progress",
     welcomeTitle: "Welcome to Pluclair",
     welcomeBody:
-      "Two minutes now and the Overview will have real numbers in it instead of zeros.",
+      "Two minutes now and Month will have real numbers in it instead of zeros.",
     currencyTitle: "Which currency do you think in?",
     currencyBody:
       "Every amount in the app is shown this way. You can change it later in Profile.",
@@ -1345,8 +1330,6 @@ export const en = {
     emptyTitle: "No investments tracked yet",
     emptyBody:
       "Add what you hold in each account to follow what you paid in and what it is worth today.",
-    emptyTitleMobile: "Follow your investments",
-    emptyBodyMobile: "Your PEA, brokerage account and crypto, in one place.",
     trackBody:
       "A recurring payment into an investment shows up here on its own.",
     addBtcForValue: "Enter how much bitcoin you hold to see today's value",
@@ -1354,14 +1337,11 @@ export const en = {
     returnTitle: "Return per year",
     returnBody:
       "Worked out over each payment on its own date, so paying in a little every month is compared fairly with one large payment.",
-    summaryTitle: "Your investments",
-    summarySavings: "+ {amount} in savings accounts · {total} in all",
     contributionStreak: {
       one: "{count} month of contributions",
       other: "{count} months of contributions in a row",
     },
     nextContributionOn: "Next contribution: {date} · {amount}",
-    inWallet: "In your {wallet}",
     priceMove: "Price over the period: {change}",
     holdingsTitle: "All your holdings",
     holdingsBody:
@@ -1496,7 +1476,6 @@ export const en = {
    */
   inbox: {
     fromYourBank: "From your bank",
-    review: "Review",
     needsCategory: "Needs a category",
     nothingWaiting: "Nothing waiting",
     fetching: "Fetching…",
@@ -1505,8 +1484,6 @@ export const en = {
     add: "Add",
     done: "Done",
     close: "Close",
-    filterCategories: "Filter categories",
-    filterCategoriesPlaceholder: "Filter categories…",
     taughtIt:
       "Anything the app already recognised went straight in. Answering these teaches it for next time.",
     leaveOut: "Leave out",
@@ -1569,14 +1546,17 @@ export const en = {
       one: "{count} transaction selected",
       other: "{count} transactions selected",
     },
-    countSelected: "{count} selected",
+    countSelected: {
+      one: "{count} selected",
+      other: "{count} selected",
+    },
     move: "Move",
     moveTo: {
       one: "Move {count} transaction to",
       other: "Move {count} transactions to",
     },
     moving: "Moving…",
-    confirmMove: "Yes, move them",
+    confirmMove: "Yes, move",
     pickCategory: "Pick a category",
     delete: "Delete",
     deleting: "Deleting…",
@@ -1592,6 +1572,7 @@ export const en = {
 
   /** The Ledger seen by date. */
   calendarView: {
+    addThatDay: "Add on that day",
     monthlyCalendar: "Monthly calendar",
     /**
      * A day cell's accessible name, and the two figures under a month.
@@ -1610,9 +1591,6 @@ export const en = {
     inAndOut: "{income} in · {outflow} out",
     selectedDay: "Selected day details",
     noTransactions: "No transactions",
-    emptyTitle: "Nothing on this day",
-    emptyBody: "Add a transaction or pick another date.",
-    emptyBodyMobile: "Add what happened.",
     recurring: "Recurring",
     all: "All",
   },
@@ -1643,8 +1621,6 @@ export const en = {
     termsLink: "terms of use",
     privacyLink: "privacy policy",
     noAccount: "No account?",
-    noAccountYet: "No account yet?",
-    createOne: "Create one",
     or: "or",
     welcomeBack: "Welcome back",
     signUpHeading: "Start tracking income and expenses",
@@ -1949,7 +1925,6 @@ export const en = {
     /* The month picker's own grid: its year stepper, its shortcut, its key. */
     showYear: "Show {year}",
     thisMonth: "This month",
-    backToThisMonth: "Back to this month",
     previousYear: "Previous year",
     nextYear: "Next year",
     monthClosed: "closed",
@@ -1964,7 +1939,6 @@ export const en = {
     save: "Save",
     loading: "Loading",
     add: "Add",
-    change: "Change",
     remove: "Remove",
     cancel: "Cancel",
     delete: "Delete",
@@ -1991,6 +1965,7 @@ export const en = {
     date: "Date",
     pickADate: "Pick a date",
     setUp: "Set up",
+    currencies: { EUR: "Euro (€)", USD: "US dollar ($)" },
     usePassword: "Use password",
     browserNotifications: "Browser notifications",
     /**
@@ -2000,34 +1975,6 @@ export const en = {
      */
     showAmounts: "Show amounts",
     hideAmounts: "Hide amounts",
-  },
-
-  /**
-   * The design the app is read in (`packages/core/src/designs.ts`), from the
-   * profile's « Apparence » section on both apps. The names are the designs'
-   * own and are not translated.
-   */
-  design: {
-    section: "Appearance",
-    settingLabel: "Design",
-    footer:
-      "Changes colours and type only. The logo and every screen stay the same.",
-    nuit: {
-      name: "Nuit",
-      hint: "Dark, lit from behind. The original.",
-    },
-    papier: {
-      name: "Papier",
-      hint: "Light, like a ledger on paper.",
-    },
-    bento: {
-      name: "Bento",
-      hint: "Light, white tiles and round corners.",
-    },
-    console: {
-      name: "Console",
-      hint: "Black, figures in a fixed-width face.",
-    },
   },
 
   /** Updating the APK from inside the app (`apps/mobile/src/lib/apk-update.ts`). */
@@ -2040,8 +1987,10 @@ export const en = {
     downloading: "Downloading…",
     downloadingPercent: "Downloading… {percent} %",
     install: "Install",
-    installHint: "Android asks you to confirm the update — the first time, also to allow Pluclair to install apps.",
-    failed: "The download did not finish. You can get it from the site instead.",
+    installHint:
+      "Android asks you to confirm the update — the first time, also to allow Pluclair to install apps.",
+    failed:
+      "The download did not finish. You can get it from the site instead.",
     fromSite: "Download from the site",
   },
 
@@ -2586,12 +2535,12 @@ export const en = {
     },
     dca: {
       title: "{name}: did it go through?",
-      body: "The {amount} purchase planned for {date} is waiting for your answer on Overview.",
+      body: "The {amount} purchase planned for {date} is waiting for your answer on Month.",
       titleSeveral: {
         one: "{count} purchase to confirm",
         other: "{count} purchases to confirm",
       },
-      bodySeveral: "{names}: say on Overview whether they went through.",
+      bodySeveral: "{names}: say on Month whether they went through.",
     },
     bigCharge: {
       title: "Tomorrow: {name}",
@@ -3590,7 +3539,7 @@ export const en = {
       other: "Longest run: {count} months",
     },
     categoryChangeCaption: "{name}, against {previous}",
-    categoryShareCaption: "{name}, of your spending",
+    categoryShareCaption: "of your spending, on {name}",
     milestonesCaption: {
       one: "milestone reached",
       other: "milestones reached",
@@ -3630,9 +3579,7 @@ export const en = {
     onAccount: "On your account",
     expectedEnd: "Expected at month end",
     startedWith: "Started with",
-    endedWith: "Ended with",
     expectedStart: "Expected to start with",
-    netSoFar: "This month so far",
     netByEnd: "By month end",
     netMonth: "This month",
     netCaption: "What came in, minus what went out.",
@@ -3662,8 +3609,6 @@ export const en = {
     spentMore: "{amount} more than {month}",
     spentSame: "Level with {month}",
     stillToCome: "Still to come",
-    plannedThisMonth: "Planned this month",
-    nothingToCome: "Nothing else planned this month.",
     moreToCome: { one: "+{count} more", other: "+{count} more" },
     seeInLedger: "See in the Ledger",
     whereItWent: "Where it went",
@@ -3789,10 +3734,7 @@ export const en = {
    * how old the figures are beside them.
    */
   refresh: {
-    reloadEverything: "Reload everything",
     askingBank: "Asking your bank…",
-    lastChecked: "Refresh — last checked {age}",
-    askBank: "Ask your bank for anything new",
     unreachable: "Could not reach your bank just now.",
     coolingDown: "Your bank was asked moments ago — try again in {seconds}s.",
     allowanceSpent:
@@ -3838,7 +3780,8 @@ export const en = {
     signUpClosed: "Sign-ups are closed for now.",
     signUpFailed:
       "Signing up did not go through on our side. Try again in a few minutes, or continue with Google.",
-    resendTooSoon: "One was just sent. Wait a minute before asking for another.",
+    resendTooSoon:
+      "One was just sent. Wait a minute before asking for another.",
     resendFailed: "It could not be sent again. Try again in a moment.",
     alreadyThere: "That is already saved.",
     stillInUse: "It is still used elsewhere, so nothing was deleted.",

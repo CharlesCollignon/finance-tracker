@@ -20,7 +20,7 @@ import {
   dismissSetupStep,
   saveBalanceReadingAction,
 } from "@/lib/actions/setup";
-import { GLASS_CARD } from "@/lib/glass";
+import { CARD_GROUND } from "@/lib/surface";
 import { cn } from "@/lib/utils";
 import { useLocale, useT } from "@/lib/locale-context";
 
@@ -76,7 +76,7 @@ export function SetupCard({
   if (step === "bank") {
     return (
       <section
-        className={cn(GLASS_CARD, "flex flex-col gap-3 rounded-card p-card")}
+        className={cn(CARD_GROUND, "flex flex-col gap-3 rounded-card p-card")}
       >
         <ConnectBankInvite surface="bearing" variant="card" />
         <div className="self-start">{laterButton}</div>
@@ -113,7 +113,7 @@ export function SetupCard({
 
   return (
     <section
-      className={cn(GLASS_CARD, "flex flex-col gap-3 rounded-card p-card")}
+      className={cn(CARD_GROUND, "flex flex-col gap-3 rounded-card p-card")}
     >
       <div>
         <h2 className="text-base font-semibold">{copy.title}</h2>
@@ -164,7 +164,7 @@ function BalanceStep({ laterButton }: { laterButton: ReactNode }) {
 
   return (
     <section
-      className={cn(GLASS_CARD, "flex flex-col gap-3 rounded-card p-card")}
+      className={cn(CARD_GROUND, "flex flex-col gap-3 rounded-card p-card")}
     >
       <div>
         <h2 className="text-base font-semibold">

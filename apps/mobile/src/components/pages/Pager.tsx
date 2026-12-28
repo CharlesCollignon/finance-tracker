@@ -19,7 +19,6 @@ import { scheduleOnRN } from "react-native-worklets";
 
 import { PagerGesture, type PageFrame } from "@/components/pages/PagerContext";
 import { PageOrb } from "@/components/pages/PageOrb";
-import { hapticSelection } from "@/lib/haptics";
 import { PAGES, usePages } from "@/providers/PagesProvider";
 import { DOCK_HEIGHT } from "@/theme/chrome";
 import { PHONE_PALETTE } from "@finance/core/phone-palettes";
@@ -97,12 +96,6 @@ export function Pager({ pages }: { pages: readonly ComponentType<PageProps>[] })
   }, [focused, current, goTo]);
 
   const turn = useMemo(() => {
-    const land = (index: number, changed: boolean) => {
-      if (changed) {
-        void hapticSelection();
-      }
-      landed(index);
-    };
     return Gesture.Pan()
       .activeOffsetX([-14, 14])
       .failOffsetY([-14, 14])
@@ -126,7 +119,7 @@ export function Pager({ pages }: { pages: readonly ComponentType<PageProps>[] })
           Math.max(0, Math.min(start + 1, Math.max(start - 1, aim))),
         );
         position.set(settleTo(next, reduce));
-        scheduleOnRN(land, next, next !== start);
+        scheduleOnRN(landed, next);
       });
   }, [from, landed, last, position, reduce, width]);
 

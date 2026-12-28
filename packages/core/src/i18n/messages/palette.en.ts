@@ -11,7 +11,7 @@ export const paletteEn = {
   addCharge: "Add a recurring entry",
   ask: "Ask a question",
   ledgerMonth: "Ledger · {month}",
-  bearingMonth: "Overview · {month}",
+  bearingMonth: "Month · {month}",
   shop: "{name} · Journal",
   charge: "{name} · Recurring",
   category: "{name} · By category",

@@ -94,7 +94,7 @@ export function AskMarkdown({
             return (
               <div
                 key={index}
-                className="overflow-x-auto rounded-control border border-border"
+                className="overflow-x-auto rounded-control bg-muted/50"
               >
                 <table className="w-full border-collapse text-sm">
                   <thead className="bg-muted/60">
@@ -112,7 +112,7 @@ export function AskMarkdown({
                       ))}
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-border">
+                  <tbody>
                     {block.rows.map((row, at) => (
                       <tr key={at}>
                         {row.map((cell, column) => (
@@ -136,14 +136,14 @@ export function AskMarkdown({
             return (
               <blockquote
                 key={index}
-                className="border-l-2 border-border pl-3 text-muted-foreground"
+                className="border-l-2 border-hairline-strong pl-3 text-muted-foreground"
               >
                 <Inline nodes={block.inline} />
                 {tail}
               </blockquote>
             );
           case "rule":
-            return <hr key={index} className="border-border" />;
+            return <hr key={index} />;
         }
       })}
       {/* After a table or a rule, the caret has no words to follow. */}

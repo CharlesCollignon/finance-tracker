@@ -10,10 +10,10 @@ import type { Surface } from "@finance/core/phone-palettes";
 import { AnimatedAmount } from "@/components/AnimatedAmount";
 import { PrivateAmount } from "@/components/PrivateAmount";
 import { Text } from "@/components/ui/Text";
-import { hapticLight } from "@/lib/haptics";
 import { useT } from "@/providers/LocaleProvider";
 import { usePrivacy } from "@/providers/PrivacyProvider";
 import {
+  figureInset,
   figureSize,
   figureStyle,
   PAGE,
@@ -21,7 +21,11 @@ import {
 
 /** How far the figure shrinks, and how far up it goes, as the sheet rises. */
 const SHRINK = 0.45;
-const RISE = 40;
+/** Up to where its middle is that of the row the orb is in. */
+const RISE =
+  PAGE.figureTop +
+  (PAGE.figureHeight * (1 - SHRINK)) / 2 -
+  (PAGE.titleTop + PAGE.titleHeight / 2);
 
 /**
  * A page at rest: its name, one figure as large as the screen takes, a line
@@ -105,7 +109,7 @@ export function PageFace({
         style={[
           {
             position: "absolute",
-            left: PAGE.gutter,
+            left: PAGE.gutter + figureInset(size),
             top: top + PAGE.figureTop,
             height: PAGE.figureHeight,
             justifyContent: "center",
@@ -120,10 +124,7 @@ export function PageFace({
             accessibilityHint={
               hidden ? t("common.showAmounts") : t("common.hideAmounts")
             }
-            onPress={() => {
-              void hapticLight();
-              toggle();
-            }}
+            onPress={() => toggle()}
           >
             {reading === null || reading === undefined ? (
               <AnimatedAmount
@@ -131,9 +132,14 @@ export function PageFace({
                 format={format}
                 style={style}
                 numberOfLines={1}
+                maxFontSizeMultiplier={1}
               />
             ) : (
-              <PrivateAmount style={style} numberOfLines={1}>
+              <PrivateAmount
+                style={style}
+                numberOfLines={1}
+                maxFontSizeMultiplier={1}
+              >
                 {format(reading)}
               </PrivateAmount>
             )}
@@ -198,9 +204,11 @@ export function PageTitle({
     <Text
       accessibilityRole={onPress ? undefined : "header"}
       numberOfLines={1}
+      adjustsFontSizeToFit
+      minimumFontScale={0.75}
       maxFontSizeMultiplier={1.2}
       className="shrink font-semibold"
-      style={{ fontSize: 19, color: ink }}
+      style={{ fontSize: 20, color: ink }}
     >
       {label}
     </Text>
@@ -214,10 +222,7 @@ export function PageTitle({
       accessibilityLabel={label}
       accessibilityHint={hint}
       hitSlop={8}
-      onPress={() => {
-        void hapticLight();
-        onPress();
-      }}
+      onPress={() => onPress()}
       className="h-11 shrink justify-center"
     >
       {text}

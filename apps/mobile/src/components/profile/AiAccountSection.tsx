@@ -1,6 +1,5 @@
 import { useState } from "react";
-import { Pressable, View } from "react-native";
-import { Ionicons } from "@expo/vector-icons";
+import { View } from "react-native";
 
 import {
   AI_MODELS,
@@ -10,11 +9,16 @@ import {
 import { aiBrandOf } from "@finance/core/ai-brands";
 import { formatCurrency } from "@finance/core/constants";
 import { resolveMessage } from "@finance/core/i18n/t";
+import { PHONE_PALETTE } from "@finance/core/phone-palettes";
 
 import { AiMark } from "@/components/AiMark";
 import { AiSetupSteps } from "@/components/ConnectAiInvite";
-import { Button } from "@/components/ui/Button";
-import { ListRow, ListSection } from "@/components/ui/ListRow";
+import { PageRow } from "@/components/pages/parts";
+import { EntrySheet, SaveButton } from "@/components/sheet/EntrySheet";
+import { ChoiceRow } from "@/components/ui/ChoiceRow";
+import { ConfirmSheet } from "@/components/ui/ConfirmSheet";
+import { Section } from "@/components/ui/Section";
+import { TileRow } from "@/components/ui/TileRow";
 import { Text } from "@/components/ui/Text";
 import { useRefreshable } from "@/hooks/useRefreshable";
 import {
@@ -22,38 +26,34 @@ import {
   getAiCredit,
   OUTCOME_MESSAGES,
 } from "@/lib/ai-account";
-import { cn } from "@/lib/cn";
 import { chooseAiModel, disconnectAiAccount } from "@/lib/mutations";
 import { getAiConnection } from "@/lib/queries";
 import { useLocaleContext } from "@/providers/LocaleProvider";
 import { useToast } from "@/providers/ToastProvider";
-import { useThemeColors } from "@/theme/useThemeColors";
-import { ICON } from "@/theme/tokens";
 
-/** The rows of this section that open an editor under them. */
+/** The rows of this section that open a sheet. */
 export type AiAccountRow = "aiConnect" | "aiModel" | "aiDisconnect";
 
 /**
  * The user's own AI account (docs/plans/AI_ACCOUNT_PLAN.md, Phase 3), as on
- * the web's Profile: not connected, one row and the consent under it;
+ * the web's Profile: not connected, one row and the consent behind it;
  * connected, the model, what the key has spent, and the way out. OpenRouter
  * opens in a browser session and hands back to the app by its link.
  */
 export function AiAccountSection({
   userId,
   open,
-  onToggle,
+  onOpen,
   onClose,
 }: {
   userId: string;
-  /** The Profile's open row: one at a time, across every section. */
+  /** The Profile's open sheet: one at a time, across every section. */
   open: string | null;
-  onToggle: (row: AiAccountRow) => void;
+  onOpen: (row: AiAccountRow) => void;
   onClose: () => void;
 }) {
   const { locale, t } = useLocaleContext();
   const { toast } = useToast();
-  const colors = useThemeColors();
   const [pending, setPending] = useState(false);
 
   const { data: model, loading } = useRefreshable(
@@ -124,157 +124,140 @@ export function AiAccountSection({
     return null;
   }
 
-  const consent =
-    open === "aiConnect" ? (
-      <View className="gap-3">
-        <AiSetupSteps />
-        <Text>{t("aiAccount.consentWhat")}</Text>
-        <Text variant="micro">{t("aiAccount.consentSent")}</Text>
-        <Text variant="micro">{t("aiAccount.consentWhere")}</Text>
-        <Button
-          label={pending ? t("aiAccount.continuing") : t("aiAccount.continue")}
-          disabled={pending}
-          onPress={() => void connect()}
-        />
-        <Button
-          label={t("common.cancel")}
-          variant="ghost"
-          disabled={pending}
-          onPress={onClose}
-        />
-      </View>
-    ) : null;
-
-  if (!connected) {
-    return (
-      <ListSection
-        title={t("aiAccount.section")}
-        footer={t("aiAccount.footer")}
-      >
-        <ListRow
-          icon="sparkles-outline"
-          label={t("aiAccount.connect")}
-          hint={t("aiAccount.connectHint")}
-          onPress={() => onToggle("aiConnect")}
-          expanded={consent}
-        />
-      </ListSection>
-    );
-  }
-
-  const dollars = (amount: number) => formatCurrency(amount, "USD", locale);
   const refused = credit?.state === "refused";
+  const sheet = connected && open === "aiConnect" && !refused ? null : open;
+  const dollars = (amount: number) => formatCurrency(amount, "USD", locale);
 
   return (
-    <ListSection
+    <Section
       title={t("aiAccount.section")}
-      footer={t("aiAccount.footerConnected")}
+      detail={t(connected ? "aiAccount.footerConnected" : "aiAccount.footer")}
     >
-      <ListRow
-        icon="sparkles-outline"
-        label={t("aiAccount.model")}
-        value={open === "aiModel" ? undefined : model.name}
-        valueMark={<ModelMark model={model} />}
-        onPress={() => onToggle("aiModel")}
-        expanded={
-          open === "aiModel" ? (
-            <View accessibilityRole="radiogroup">
-              {AI_MODELS.map((option) => {
-                const chosen = option.id === model.id;
-                return (
-                  <Pressable
-                    key={option.id}
-                    accessibilityRole="radio"
-                    accessibilityState={{ checked: chosen }}
-                    disabled={pending}
-                    onPress={() => void choose(option)}
-                    className="min-h-12 flex-row items-center justify-between gap-3 py-2.5"
-                  >
-                    <ModelMark model={option} />
-                    <Text className={cn("flex-1", chosen && "font-semibold")}>
-                      {option.name}
-                    </Text>
-                    <Ionicons
-                      name={chosen ? "radio-button-on" : "radio-button-off"}
-                      size={ICON.md}
-                      color={
-                        chosen ? colors.foreground : colors.mutedForeground
-                      }
-                    />
-                  </Pressable>
-                );
-              })}
-            </View>
-          ) : null
-        }
-      />
-      {/* A key OpenRouter refuses writes nothing, so that row is the way
-          back in: the consent again, and a new key on the same model. */}
-      <ListRow
-        icon="wallet-outline"
-        {...creditRow(credit, dollars, t)}
-        destructive={refused}
-        onPress={refused ? () => onToggle("aiConnect") : undefined}
-        expanded={refused ? consent : null}
-      />
-      <ListRow
-        icon="unlink-outline"
-        label={t("aiAccount.disconnect")}
-        destructive
-        onPress={() => onToggle("aiDisconnect")}
-        expanded={
-          open === "aiDisconnect" ? (
+      {connected ? (
+        <View className="gap-2">
+          <TileRow
+            name={t("aiAccount.model")}
+            value={model.name}
+            leading={<ModelMark model={model} />}
+            onPress={() => onOpen("aiModel")}
+          />
+          {/* A key OpenRouter refuses writes nothing, so that row is the way
+              back in: the consent again, and a new key on the same model. */}
+          {refused ? (
+            <TileRow
+              name={t("aiAccount.keyRefused")}
+              details={[t("aiAccount.keyRefusedHint")]}
+              onPress={() => onOpen("aiConnect")}
+            />
+          ) : (
+            <CreditRow credit={credit} dollars={dollars} />
+          )}
+          <TileRow
+            name={t("aiAccount.disconnect")}
+            onPress={() => onOpen("aiDisconnect")}
+          />
+        </View>
+      ) : (
+        <TileRow
+          name={t("aiAccount.connect")}
+          details={[t("aiAccount.connectHint")]}
+          onPress={() => onOpen("aiConnect")}
+        />
+      )}
+
+      {sheet === "aiConnect" ? (
+        <EntrySheet
+          title={t("aiAccount.connect")}
+          closeLabel={t("common.close")}
+          onClose={onClose}
+          footer={
+            <SaveButton
+              label={
+                pending ? t("aiAccount.continuing") : t("aiAccount.continue")
+              }
+              disabled={pending}
+              onPress={() => void connect()}
+            />
+          }
+        >
+          <View className="gap-6 pb-2 pt-1">
+            <AiSetupSteps />
             <View className="gap-3">
-              <Text variant="micro">{t("aiAccount.disconnectBlurb")}</Text>
-              <Button
-                label={t("aiAccount.disconnect")}
-                variant="secondary"
-                disabled={pending}
-                onPress={() => void disconnect()}
-              />
+              <Text>{t("aiAccount.consentWhat")}</Text>
+              <Text variant="muted">{t("aiAccount.consentSent")}</Text>
+              <Text variant="muted">{t("aiAccount.consentWhere")}</Text>
             </View>
-          ) : null
-        }
+          </View>
+        </EntrySheet>
+      ) : null}
+
+      {connected && sheet === "aiModel" ? (
+        <EntrySheet
+          title={t("aiAccount.model")}
+          closeLabel={t("common.close")}
+          onClose={onClose}
+        >
+          <View accessibilityRole="radiogroup" className="gap-2 pb-2 pt-1">
+            {AI_MODELS.map((option) => (
+              <ChoiceRow
+                key={option.id}
+                label={option.name}
+                mark={<ModelMark model={option} />}
+                selected={option.id === model.id}
+                disabled={pending}
+                onPress={() => void choose(option)}
+              />
+            ))}
+          </View>
+        </EntrySheet>
+      ) : null}
+
+      <ConfirmSheet
+        open={connected && sheet === "aiDisconnect"}
+        title={t("aiAccount.disconnect")}
+        message={t("aiAccount.disconnectBlurb")}
+        confirmLabel={t("aiAccount.disconnect")}
+        pending={pending}
+        onConfirm={() => void disconnect()}
+        onCancel={onClose}
       />
-    </ListSection>
+    </Section>
   );
 }
 
 /** A model's maker, as its mark in its own colour. */
 function ModelMark({ model }: { model: AiModel }) {
   const brand = aiBrandOf(model.id);
-  return brand ? <AiMark brand={brand} /> : null;
+  return brand ? <AiMark brand={brand} size={20} /> : null;
 }
 
-/** The credit row's words: spent this month, and what the limit leaves. */
-function creditRow(
-  credit: AiCreditState | null,
-  dollars: (amount: number) => string,
-  t: ReturnType<typeof useLocaleContext>["t"],
-): { label: string; hint?: string; value?: string } {
-  if (credit?.state === "refused") {
-    return {
-      label: t("aiAccount.keyRefused"),
-      hint: t("aiAccount.keyRefusedHint"),
-    };
-  }
-  if (credit?.state === "ok") {
-    const { usageMonthly, limit, limitRemaining } = credit.credit;
-    return {
-      label: t("aiAccount.credit"),
-      hint:
-        limit !== null && limitRemaining !== null
-          ? t("aiAccount.creditLeft", {
-              left: dollars(limitRemaining),
-              limit: dollars(limit),
-            })
-          : t("aiAccount.creditNoLimit"),
-      value: dollars(usageMonthly),
-    };
-  }
-  return {
-    label: t("aiAccount.credit"),
-    hint: credit ? t("aiAccount.creditUnknown") : undefined,
-    value: credit ? "—" : "…",
-  };
+/** What the key has spent this month, and what its limit leaves. */
+function CreditRow({
+  credit,
+  dollars,
+}: {
+  credit: AiCreditState | null;
+  dollars: (amount: number) => string;
+}) {
+  const { t } = useLocaleContext();
+  const read = credit?.state === "ok" ? credit.credit : null;
+  return (
+    <PageRow
+      surface={PHONE_PALETTE.sheet}
+      name={t("aiAccount.credit")}
+      detail={
+        read
+          ? read.limit !== null && read.limitRemaining !== null
+            ? t("aiAccount.creditLeft", {
+                left: dollars(read.limitRemaining),
+                limit: dollars(read.limit),
+              })
+            : t("aiAccount.creditNoLimit")
+          : credit
+            ? t("aiAccount.creditUnknown")
+            : null
+      }
+      value={read ? dollars(read.usageMonthly) : credit ? "—" : "…"}
+    />
+  );
 }

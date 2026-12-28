@@ -8,7 +8,7 @@ const badgeVariants = cva(
     variants: {
       variant: {
         default: "bg-muted text-muted-foreground",
-        outline: "border border-border text-foreground",
+        outline: "text-foreground bg-muted/60",
         solid: "bg-foreground text-background",
         // The raised surface with full-strength ink, where `default` takes
         // the same ground with muted ink. The two steps of emphasis a badge

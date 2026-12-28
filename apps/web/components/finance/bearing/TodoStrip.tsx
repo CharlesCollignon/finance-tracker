@@ -9,8 +9,8 @@ import {
   ListChecks,
 } from "@phosphor-icons/react";
 import type { AttentionItem } from "@finance/core/attention";
-import { formatShortDate } from "@finance/core/constants";
-import { GLASS_CARD } from "@/lib/glass";
+import { formatFullDate } from "@finance/core/constants";
+import { CARD_GROUND } from "@/lib/surface";
 import { ICON } from "@/lib/icon-scale";
 import { MICRO } from "@/lib/type-scale";
 import { useLocale, useT } from "@/lib/locale-context";
@@ -54,7 +54,7 @@ export function TodoStrip({
   return (
     <section
       aria-label={t("month.todo")}
-      className={cn(GLASS_CARD, "rounded-card px-card py-3", className)}
+      className={cn(CARD_GROUND, "rounded-card px-card py-3", className)}
     >
       <header className="mb-1 flex items-center gap-2">
         <ListChecks
@@ -79,9 +79,7 @@ export function TodoStrip({
         {shown.map((item) => {
           const vars = {
             ...item.params,
-            ...(item.date
-              ? { date: formatShortDate(item.date, locale) }
-              : {}),
+            ...(item.date ? { date: formatFullDate(item.date, locale) } : {}),
           };
           return (
             <li key={item.id}>

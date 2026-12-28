@@ -22,12 +22,7 @@ export function EmptyState({
   children,
 }: EmptyStateProps) {
   return (
-    <div
-      className={cn(
-        "rounded-card border border-border bg-card p-card",
-        className,
-      )}
-    >
+    <div className={cn("rounded-card bg-card p-card", className)}>
       <p className="font-head text-base">{title}</p>
       <p className="mt-2 text-sm text-muted-foreground">{description}</p>
       {children && <div className="mt-4">{children}</div>}

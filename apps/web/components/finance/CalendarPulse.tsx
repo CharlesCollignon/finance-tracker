@@ -68,7 +68,7 @@ export function CalendarPulse({
     .join(" · ");
 
   return (
-    <section className="flex w-full min-w-0 flex-col gap-5 border-b border-border/40 pb-6">
+    <section className="flex w-full min-w-0 flex-col gap-5 pb-6">
       <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
         <div className="min-w-0">
           <h2 className="font-head text-lg first-letter:uppercase">{label}</h2>
@@ -87,7 +87,7 @@ export function CalendarPulse({
           }
           className={cn(
             FIGURE,
-            totals.net < 0 ? "text-destructive" : "text-success",
+            totals.net < 0 ? "text-foreground" : "text-success",
           )}
         />
       </div>
@@ -131,8 +131,8 @@ export function CalendarPulse({
                       )
                     : day.outflow > 0
                       ? lit
-                        ? "bg-destructive"
-                        : "bg-destructive/40"
+                        ? "bg-primary"
+                        : "bg-primary/45"
                       : cn(
                           "border border-b-0 border-dashed bg-transparent",
                           lit

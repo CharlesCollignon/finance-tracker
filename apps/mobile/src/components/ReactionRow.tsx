@@ -1,13 +1,14 @@
-import { useState } from "react";
-import { Pressable, View } from "react-native";
+import { useState, type ReactNode } from "react";
+import { View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import Animated, { ZoomIn } from "react-native-reanimated";
 
 import type { ReactionKind, ReactionTally } from "@finance/core/reactions";
 
+import { Press } from "@/components/ui/Press";
 import { Text } from "@/components/ui/Text";
 import { cn } from "@/lib/cn";
-import { hapticLight } from "@/lib/haptics";
+import { ICON } from "@/theme/tokens";
 import { useThemeColors } from "@/theme/useThemeColors";
 
 const REACTION_ICONS: Record<
@@ -24,8 +25,8 @@ const REACTION_ICONS: Record<
 /**
  * « J'adore », « Utile », « Enfin ! » under a change, « J'attends ça » on
  * « Bientôt », « Utile » and « Merci » in Entraide, as on the site: the mark
- * pops filled as soon as it is pressed, with a light haptic, and goes back
- * if the write is refused. Ink, not gold: a reaction is not a decision.
+ * pops filled as soon as it is pressed, and goes back if the write is
+ * refused. Ink, not gold: a reaction is not a decision.
  */
 export function ReactionRow<K extends ReactionKind>({
   kinds,
@@ -34,6 +35,7 @@ export function ReactionRow<K extends ReactionKind>({
   onReact,
   failedText,
   vote = false,
+  after = null,
 }: {
   kinds: readonly K[];
   labels: Record<K, string>;
@@ -43,26 +45,27 @@ export function ReactionRow<K extends ReactionKind>({
   failedText: string;
   /** A vote names itself beside its mark. */
   vote?: boolean;
+  /** At the end of the row: what else can be done with what is marked. */
+  after?: ReactNode;
 }) {
   const colors = useThemeColors();
   const [pops, setPops] = useState<Partial<Record<ReactionKind, number>>>({});
   const [failed, setFailed] = useState(false);
 
   return (
-    <View className="gap-1 pt-3">
-      <View className="flex-row flex-wrap gap-1.5">
+    <View className="gap-1.5 pt-3">
+      <View className="flex-row flex-wrap items-center gap-2">
         {kinds.map((kind) => {
           const mine = tally.mine.includes(kind);
           const count = tally.counts[kind] ?? 0;
           const [filled, outline] = REACTION_ICONS[kind];
           return (
-            <Pressable
+            <Press
               key={kind}
               accessibilityRole="button"
               accessibilityState={{ selected: mine }}
               accessibilityLabel={`${labels[kind]}${count > 0 ? ` (${count})` : ""}`}
               onPress={() => {
-                void hapticLight();
                 setFailed(false);
                 if (!mine) {
                   setPops((current) => ({
@@ -73,7 +76,7 @@ export function ReactionRow<K extends ReactionKind>({
                 void onReact(kind).then(({ ok }) => setFailed(!ok));
               }}
               className={cn(
-                "min-h-11 flex-row items-center gap-1.5 rounded-full px-3",
+                "min-h-11 min-w-11 flex-row items-center justify-center gap-2 rounded-full px-3.5",
                 mine ? "bg-foreground/20" : "bg-well",
               )}
             >
@@ -83,11 +86,13 @@ export function ReactionRow<K extends ReactionKind>({
               >
                 <Ionicons
                   name={mine ? filled : outline}
-                  size={15}
+                  size={ICON.md}
                   color={mine ? colors.foreground : colors.mutedForeground}
                 />
               </Animated.View>
-              {vote ? <Text className="text-sm">{labels[kind]}</Text> : null}
+              {vote ? (
+                <Text className="font-medium">{labels[kind]}</Text>
+              ) : null}
               {count > 0 ? (
                 <Text
                   className={cn(
@@ -99,12 +104,13 @@ export function ReactionRow<K extends ReactionKind>({
                   {count}
                 </Text>
               ) : null}
-            </Pressable>
+            </Press>
           );
         })}
+        {after}
       </View>
       {failed ? (
-        <Text variant="muted" className="text-xs">
+        <Text variant="muted" accessibilityRole="alert">
           {failedText}
         </Text>
       ) : null}

@@ -76,7 +76,7 @@ _En français_ : compte bancaire (« Courant », « Épargne », « Commun », �
 One account a bank connection reads — a current account, a Livret, a joint
 account, a card — and what it is to the user, said once and nothing brought
 in before. _Courant_: its movements fill the ledger, and its balance is the
-money to spend, on Le point and in a month close. _Épargne_: its balance is
+money to spend, on Mois and in a month close. _Épargne_: its balance is
 a savings account's on Placements, and its movements stay out, since the
 transfer that fed it was recorded on the current account. _Ne pas suivre_:
 nothing brought in and nothing counted. _Commun_, for someone in a shared
@@ -88,7 +88,7 @@ Livret is savings, kept on the current account's side. A current account
 followed later gets its whole history, and the month it starts counting, a
 close adds what it held at the last close rather than calling it kept. Once
 two are current, the ledger says which one each row came from and can be
-read one at a time, and Le point's balance opens onto each.
+read one at a time, and Mois' balance opens onto each.
 _Avoid_: wallet (an investment account), connection (that is the file)
 
 **Consent renewal**:
@@ -201,7 +201,7 @@ _Avoid_: overdue, late, pending
 _En français_ : achat à confirmer (« Cet achat est-il passé ? »)
 With a bank feeding the ledger, a purchase inside a wallet whose day has come
 and that nothing records yet. The bank is the record there, but it never sees
-money move inside the broker, so Le point asks for ten days from its day: yes
+money move inside the broker, so Mois asks for ten days from its day: yes
 writes it on its day, linked to its template, which grows its position; no
 skips it; no answer writes nothing (`purchasesToConfirm`). « Un autre jour »
 is the yes for one the broker turned down for want of cash and the user
@@ -282,7 +282,7 @@ The day a transaction's money actually moved, when it is not the day the
 transaction counts for (`cash_on`, set only then). Every month view,
 summary and read goes by the day a row counts for; only what pairs the
 ledger with a balance the bank reported reads the cash date — the month
-close, the balance curve on Le point, and the unrecorded spending so far —
+close, the balance curve on Mois, and the unrecorded spending so far —
 because the account received or paid it on its own day. A row that has one
 says so: "Reçu le 22 sept." for money in, "Payé le 22 sept." for money out.
 _Avoid_: value date, booking date, real date
@@ -579,7 +579,7 @@ the forecast and « C'est arrivé ? » read it, but never an item to manage —
 the first tick makes it (or takes over their own « Virement vers le
 courtier »), the last untick pauses it (`followPurchases`). Due on the 1st,
 for the month it opens; sent a few days either side, it still counts.
-Le point's DCA card says it from five days before the 1st, or from the day
+Mois' DCA card says it from five days before the 1st, or from the day
 the salary it is sent from comes in, if sooner (`dcaMonth`). A push says it
 that day (« Salaire arrivé ») and two days before the 1st, each once.
 _Avoid_: DCA budget, top-up, funding estimate
@@ -725,6 +725,15 @@ savings and investments only — so buying a home, or a new market reading,
 never passes one.
 _Avoid_: wealth, net assets, fortune
 
+**Wealth over the months**:
+_En français_ : le patrimoine au fil des mois
+What savings, property and investments were worth at the end of each past
+month, worked back from today's figures: an estimate, never a record. Each
+starts at its first dated fact, before which it is not known rather than
+nothing. The current account is left out, since its past balances are not
+kept.
+_Avoid_: performance, evolution, track record
+
 **Rent**:
 _En français_ : loyer
 What a tenant pays for a let property, as it reaches the user's account:
@@ -843,13 +852,14 @@ _Avoid_: menu, navbar
 
 **Month in detail**:
 _En français_ : Le mois en détail
-The phone's screen behind Mois with the cards that explain the month: what
-was spent, where it went, the close, the recap. It is the web's Bearing.
+The cards that explain the month: what was spent, where it went, the close,
+the recap. A screen behind Mois on the phone, and the lower part of the page
+Mois on the web.
 
 ### Where it all stands
 
 **Bearing**:
-_En français_ : Le point (l'onglet)
+_En français_ : la page Mois (« Le point » until December 2026)
 Where one month stands: what is on the account, where the month ends, and
 what it went on. The month in progress by default, switched with the same
 control as the Ledger; a month that has ended tells what it did, one ahead
@@ -892,7 +902,7 @@ _Avoid_: drawer, expander, detail view
 
 **Month trust**:
 _En français_ : fiabilité du mois (« Fiabilité du mois », la carte)
-What the month's figures rest on, said as four facts on Le point: how far
+What the month's figures rest on, said as four facts on Mois: how far
 the bank's or a statement's lines reach into the month, the occurrences
 arrived and still awaited, what waits in the review inbox, and the month
 close and what it found. Each is a measurement with a message key
@@ -904,7 +914,7 @@ _Avoid_: score, health, confidence, status
 _En français_ : palette (Cmd+K, sur l'ordinateur)
 What Cmd+K opens on the web: the add, a question and every page first,
 then what the words typed name — an amount to add, a month to open in the
-Journal or on Le point, a shop, a category, a recurring template
+Journal or on Mois, a shop, a category, a recurring template
 (`palette.ts`). The arrows choose, Enter opens. The phone has its search
 and its « + » instead.
 _Avoid_: command bar, launcher, spotlight, omnibox
@@ -921,7 +931,7 @@ _Avoid_: report, export (that is the CSV), summary
 
 **To-do strip**:
 _En français_ : « À faire » (la bande)
-Everything waiting for the reader, in one strip under Le point's month
+Everything waiting for the reader, in one strip under Mois' month
 picker, with its count: a swallowed row, a bank feed that stopped, the
 close, « C'est arrivé ? », a purchase to confirm, the review inbox, accounts
 awaiting a role, last month's statement, a consent to renew, a repeat
@@ -967,7 +977,7 @@ _Avoid_: household, family, group, joint account (that is the bank account)
 
 **Owner on screen**:
 _En français_ : « Moi · Commun »
-Whose money the shared screens show — Le point, the Journal, Récurrents, the
+Whose money the shared screens show — Mois, the Journal, Récurrents, the
 close, the review, the categories — chosen with the switch at their top. The
 person's own under « Moi », the space's under « Commun ». The plan, the
 wallets and the profile are always the person's.
@@ -995,7 +1005,7 @@ What each partner put into the joint account over a span — their own
 « Versement au compte commun » rows, the one sum of theirs the space may
 read (`space_contributions`, migration 078) — against their part of what
 the space spent; and the one line it adds up to: what the partner behind
-would put into the account to be level with the split. On Le point under
+would put into the account to be level with the split. On Mois under
 « Commun » for the month, in the profile's space section since the space
 began. A fact, never a payment between the two (`space-balance.ts`).
 _Avoid_: settle up, who owes whom, debt, IOU

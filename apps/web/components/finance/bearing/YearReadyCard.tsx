@@ -5,7 +5,7 @@ import { useState, useTransition } from "react";
 import { Sparkle } from "@phosphor-icons/react";
 import { Button, buttonVariants } from "@/components/ui/Button";
 import { dismissYearReview } from "@/lib/actions/year-review";
-import { GLASS_CARD } from "@/lib/glass";
+import { CARD_GROUND } from "@/lib/surface";
 import { ICON } from "@/lib/icon-scale";
 import { cn } from "@/lib/utils";
 import { useT } from "@/lib/locale-context";
@@ -24,7 +24,7 @@ export function YearReadyCard({ year }: { year: number }) {
   return (
     <section
       className={cn(
-        GLASS_CARD,
+        CARD_GROUND,
         "flex flex-col gap-3 rounded-card p-card sm:flex-row sm:items-center sm:justify-between",
       )}
     >

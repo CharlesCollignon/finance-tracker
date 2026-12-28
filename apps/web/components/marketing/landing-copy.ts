@@ -193,12 +193,6 @@ export const landingCopy = {
         link: "",
       },
       {
-        id: "designs",
-        title: "Four designs",
-        body: "Nuit, Papier, Bento or Console: Pluclair’s look is chosen in Profile, and follows you from the desktop to the phone.",
-        link: "",
-      },
-      {
         id: "rhythms",
         title: "Every rhythm",
         body: "Every quarter, some months only, in several goes, or an amount that varies: a recurring entry follows the real rhythm of the spending.",

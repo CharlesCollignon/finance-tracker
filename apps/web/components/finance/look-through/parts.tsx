@@ -60,7 +60,7 @@ export function Uncovered({
   }
 
   return (
-    <div className="mt-4 flex flex-col gap-2 border-t border-border pt-3">
+    <div className="mt-4 flex flex-col gap-2 pt-3">
       <h3 className="flex items-center gap-1.5 text-sm font-semibold">
         {icon ? (
           <span aria-hidden="true" className="shrink-0 text-muted-foreground">

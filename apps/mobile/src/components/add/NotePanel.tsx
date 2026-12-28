@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import { Pressable, ScrollView, View } from "react-native";
+import { ScrollView, View } from "react-native";
 
 import {
   lookupMerchant,
@@ -11,9 +11,11 @@ import type { Category } from "@finance/core/types/database";
 
 import { CategoryGlyph } from "@/components/CategoryIcon";
 import { Input } from "@/components/ui/Input";
+import { Press } from "@/components/ui/Press";
 import { Text } from "@/components/ui/Text";
 import { useFormatCurrency } from "@/providers/CurrencyProvider";
 import { useT } from "@/providers/LocaleProvider";
+import { ICON } from "@/theme/tokens";
 import { useThemeColors } from "@/theme/useThemeColors";
 
 /** Enough to choose from without pushing the field off a small screen. */
@@ -76,23 +78,23 @@ export function NotePanel({
         accessibilityLabel={label}
         returnKeyType="done"
         onSubmitEditing={onSubmit}
-        tone="sheet"
       />
 
       {value.trim() === "" && suggestions.length > 0 ? (
-        <Text variant="muted" className="mt-3 text-xs">
+        <Text variant="muted" className="mt-3">
           {t("entry.knownShopHint")}
         </Text>
       ) : null}
       {value.trim() !== "" && !known && suggestions.length === 0 ? (
-        <Text variant="muted" className="mt-3 text-xs">
+        <Text variant="muted" className="mt-3">
           {t("entry.newShop")}
         </Text>
       ) : null}
 
       <View className="mt-1">
-        {suggestions.map((rule, index) => (
-          <Pressable
+        {suggestions.map((rule) => (
+          <Press
+            feel="row"
             key={rule.key}
             accessibilityRole="button"
             accessibilityLabel={t("formPickers.useSuggestion", {
@@ -100,31 +102,27 @@ export function NotePanel({
               category: rule.categoryName,
             })}
             onPress={() => onPick(rule)}
-            className={
-              index === 0
-                ? "min-h-14 flex-row items-center gap-3 py-2 active:opacity-70"
-                : "min-h-14 flex-row items-center gap-3 py-2 active:opacity-70"
-            }
+            className="min-h-[60px] flex-row items-center gap-3.5 py-2"
           >
-            <View className="h-9 w-9 items-center justify-center rounded-xl bg-foreground/5">
+            <View className="h-11 w-11 items-center justify-center rounded-full bg-well">
               <CategoryGlyph
                 icon={iconOf(rule.categoryId)}
                 color={colors.foreground}
-                size={18}
+                size={ICON.lg}
               />
             </View>
-            <View className="flex-1">
-              <Text numberOfLines={1} className="font-medium">
+            <View className="min-w-0 flex-1 gap-0.5">
+              <Text numberOfLines={2} className="font-medium">
                 {rule.label}
               </Text>
-              <Text variant="muted" className="text-xs" numberOfLines={1}>
+              <Text variant="muted">
                 {t("entry.lastTime", { category: rule.categoryName })}
               </Text>
             </View>
-            <Text variant="amount" className="text-sm text-muted-foreground">
+            <Text variant="amount" className="text-muted-foreground">
               {formatEuro(rule.lastAmount)}
             </Text>
-          </Pressable>
+          </Press>
         ))}
       </View>
     </ScrollView>

@@ -1,10 +1,12 @@
 import { useState } from "react";
-import { Pressable, View } from "react-native";
+import { View } from "react-native";
 import Animated from "react-native-reanimated";
 
 import { resolveMessage } from "@finance/core/i18n/t";
 
 import { percent, SplitEditor } from "@/components/space/SplitEditor";
+import { Button } from "@/components/ui/Button";
+import { Section } from "@/components/ui/Section";
 import { Text } from "@/components/ui/Text";
 import { setPropertyShare } from "@/lib/properties";
 import { useT } from "@/providers/LocaleProvider";
@@ -18,6 +20,11 @@ export interface JointDeedView {
   mine: number;
   selfName: string;
   partnerName: string;
+}
+
+/** A disc as large as the part it stands for, with room for its initial. */
+function discSize(part: number): number {
+  return Math.round(36 + part * 20);
 }
 
 /**
@@ -56,62 +63,60 @@ export function JointDeed({
     { name: deed.selfName, part: deed.mine, mine: true },
     { name: deed.partnerName, part: 1 - deed.mine, mine: false },
   ];
+  const widest = Math.max(...people.map((person) => discSize(person.part)));
 
   return (
-    <View className="gap-3 rounded-control bg-well p-4">
-      <View className="flex-row items-center justify-between gap-3">
-        <Text className="text-sm font-medium">{t("property.deedRow")}</Text>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityState={{ expanded: open }}
-          hitSlop={8}
+    <Section
+      title={t("property.deedRow")}
+      action={
+        <Button
+          label={t(open ? "common.close" : "property.deedEdit")}
+          variant="secondary"
+          size="sm"
           onPress={() => setOpen((current) => !current)}
-          className="rounded-full px-2 py-1"
-        >
-          <Text variant="muted" className="text-xs font-medium">
-            {t("property.deedEdit")}
-          </Text>
-        </Pressable>
-      </View>
-      <View className="flex-row flex-wrap items-center gap-4">
+        />
+      }
+    >
+      <View className="flex-row flex-wrap items-center gap-x-8 gap-y-3">
         {people.map((person, index) => {
-          const size = Math.round(28 + person.part * 16);
+          const size = discSize(person.part);
           return (
             <Animated.View
               key={`${index}-${person.name}`}
               entering={FADE_IN}
-              className="flex-row items-center gap-2"
+              className="flex-row items-center gap-3"
             >
+              {/* As wide for both: the names stay in one column. */}
               <View
                 importantForAccessibility="no"
-                style={{
-                  width: size,
-                  height: size,
-                  borderRadius: size / 2,
-                  alignItems: "center",
-                  justifyContent: "center",
-                  backgroundColor: person.mine
-                    ? colors.foreground
-                    : colors.muted,
-                }}
+                style={{ width: widest, alignItems: "center" }}
               >
-                <Text
-                  className="font-sans text-sm font-semibold"
+                <View
                   style={{
-                    color: person.mine ? colors.background : colors.foreground,
+                    width: size,
+                    height: size,
+                    borderRadius: size / 2,
+                    alignItems: "center",
+                    justifyContent: "center",
+                    backgroundColor: person.mine
+                      ? colors.foreground
+                      : colors.muted,
                   }}
                 >
-                  {(person.name.trim()[0] ?? "?").toUpperCase()}
-                </Text>
+                  <Text
+                    className="font-sans text-sm font-semibold"
+                    style={{
+                      color: person.mine ? colors.background : colors.foreground,
+                    }}
+                  >
+                    {(person.name.trim()[0] ?? "?").toUpperCase()}
+                  </Text>
+                </View>
               </View>
-              <Text className="text-sm">
-                <Text className="text-sm font-medium">
-                  {percent(person.part)}
-                </Text>{" "}
-                <Text variant="muted" className="text-sm">
-                  {person.name}
-                </Text>
-              </Text>
+              <View>
+                <Text className="font-semibold">{percent(person.part)}</Text>
+                <Text variant="muted">{person.name}</Text>
+              </View>
             </Animated.View>
           );
         })}
@@ -127,6 +132,6 @@ export function JointDeed({
           />
         </Animated.View>
       ) : null}
-    </View>
+    </Section>
   );
 }

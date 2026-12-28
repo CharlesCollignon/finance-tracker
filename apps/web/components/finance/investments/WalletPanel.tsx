@@ -108,7 +108,7 @@ export function WalletPanel({
       className="w-full"
       innerClassName="flex w-full min-w-0 max-w-full flex-col gap-6 p-5 md:p-6"
     >
-      <div className="flex min-w-0 flex-col items-center gap-3 text-center">
+      <div className="min-w-0">
         <div className="grid w-full min-w-0 max-w-md grid-cols-3 gap-2 sm:gap-4">
           <Metric
             label={t("wallets.value")}
@@ -204,7 +204,7 @@ export function WalletPanel({
       {/* What happened inside the account — a sale, a dividend, a fee —
           typed or read off the broker's export; the Analyse tab adds
           them up by year. */}
-      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border pt-4">
+      <div className="flex flex-wrap items-center justify-between gap-2 pt-4">
         <Button size="sm" variant="outline" onClick={() => setEventsOpen(true)}>
           <ListBullets size={ICON.md} weight="light" className="mr-1" />
           {t("events.open")}

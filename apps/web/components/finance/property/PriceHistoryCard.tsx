@@ -73,7 +73,7 @@ export function PriceHistoryCard({ history }: { history: PriceHistory }) {
         </div>
       </div>
 
-      <dl className="grid min-w-0 gap-x-6 gap-y-3 border-t border-border pt-4 sm:grid-cols-2 lg:grid-cols-4">
+      <dl className="grid min-w-0 gap-x-6 gap-y-3 pt-4 sm:grid-cols-2 lg:grid-cols-4">
         <Figure
           label={t("property.historyPaid")}
           value={format(history.paid)}

@@ -2,7 +2,6 @@ import { View } from "react-native";
 import { bankAttentionItems, sortAttention } from "@finance/core/attention";
 import { awaitingRole } from "@finance/core/bank-accounts";
 import { nextSetupStep } from "@finance/core/setup-steps";
-import type { ReactNode } from "react";
 
 import { ArrivedCharges } from "@/components/ArrivedCharges";
 import { PurchasesToConfirm } from "@/components/PurchasesToConfirm";
@@ -17,6 +16,9 @@ import type { HomeMonth } from "@/lib/home-data";
 import { getBankAccounts, getCards } from "@/lib/queries";
 import { useAuth } from "@/providers/AuthProvider";
 import { PAGE } from "@/theme/pages";
+
+/** Said on this sheet already, further down or at its head. */
+const HERE = new Set(["arrived", "purchases", "inbox"]);
 
 /**
  * What the month waits on the reader for, at the head of its sheet: a newer
@@ -57,7 +59,7 @@ export function MonthAsks({ data }: { data: HomeMonth | null }) {
           awaitingAccounts: waiting?.accounts ?? 0,
           awaitingCards: waiting?.cards ?? 0,
         }),
-      ])
+      ]).filter((item) => !HERE.has(item.id))
     : [];
   const step = data?.setup
     ? nextSetupStep({
@@ -66,20 +68,17 @@ export function MonthAsks({ data }: { data: HomeMonth | null }) {
       })
     : null;
 
+  // Each brings its own room above it: with nothing to ask, nothing is left.
   return (
-    <View style={{ paddingHorizontal: PAGE.gutter, gap: 12 }}>
+    <View style={{ paddingHorizontal: PAGE.gutter }}>
       <NewVersionBanner />
-      {todo.length > 0 ? <TodoStrip items={todo} /> : null}
       {data?.arrived ? (
-        <Ask>
-          <ArrivedCharges proposals={data.arrived.proposals} />
-        </Ask>
+        <ArrivedCharges proposals={data.arrived.proposals} />
       ) : null}
       {data && data.purchases.length > 0 ? (
-        <Ask>
-          <PurchasesToConfirm purchases={data.purchases} />
-        </Ask>
+        <PurchasesToConfirm purchases={data.purchases} />
       ) : null}
+      {todo.length > 0 ? <TodoStrip items={todo} /> : null}
       {/* January: the year before, told in a few cards. */}
       {data && data.yearReady !== null && !data.empty ? (
         <YearReadyCard year={data.yearReady} />
@@ -93,8 +92,4 @@ export function MonthAsks({ data }: { data: HomeMonth | null }) {
       ) : null}
     </View>
   );
-}
-
-function Ask({ children }: { children: ReactNode }) {
-  return <View className="rounded-card bg-card p-card">{children}</View>;
 }

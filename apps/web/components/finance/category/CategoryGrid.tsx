@@ -58,10 +58,10 @@ export function CategoryGrid({
         }
         return (
           <section key={type} className="flex flex-col gap-2">
-            <h3 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+            <h3 className="text-sm font-medium text-muted-foreground">
               {t(labelKey)}
             </h3>
-            <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4">
+            <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4 2xl:grid-cols-6">
               {group.map((card) => (
                 <Fragment key={card.history.categoryId}>
                   <CategoryTile

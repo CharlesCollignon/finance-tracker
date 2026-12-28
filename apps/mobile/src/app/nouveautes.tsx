@@ -1,19 +1,18 @@
 import { useEffect, useMemo, useState } from "react";
-import { Pressable, ScrollView, View } from "react-native";
+import { View } from "react-native";
 import { useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import * as WebBrowser from "expo-web-browser";
-import Animated, {
-  useReducedMotion,
-} from "react-native-reanimated";
+import Animated from "react-native-reanimated";
 
 import {
   changelogMonths,
   changeText,
   type ChangeKind,
   type ChangelogEntry,
+  type RoadmapItem,
 } from "@finance/core/changelog";
-import { formatDayMonth } from "@finance/core/constants";
+import { capitalised, formatDayMonth } from "@finance/core/constants";
 import { monthLong } from "@finance/core/i18n/calendar-names";
 import {
   CHANGELOG_REACTIONS,
@@ -25,32 +24,31 @@ import {
   type ReactionTally,
 } from "@finance/core/reactions";
 
+import { FADE_IN } from "@/components/motion/fade";
 import { ReactionRow } from "@/components/ReactionRow";
-import { Screen } from "@/components/ui/Screen";
-import { SegmentedControl } from "@/components/ui/SegmentedControl";
+import { Button } from "@/components/ui/Button";
+import { HeadSegments } from "@/components/ui/HeadSegments";
+import { Screen, ScreenList } from "@/components/ui/Screen";
 import { Text } from "@/components/ui/Text";
 import { WEB_APP_URL } from "@/lib/env";
-import { hapticLight } from "@/lib/haptics";
 import {
   markNouveautesSeen,
   useNouveautes,
   useReactions,
 } from "@/lib/nouveautes";
-import { cn } from "@/lib/cn";
 import { useAuth } from "@/providers/AuthProvider";
 import { useLocale, useT } from "@/providers/LocaleProvider";
+import { PAGE } from "@/theme/pages";
 import { ICON } from "@/theme/tokens";
 import { useThemeColors } from "@/theme/useThemeColors";
-import { FADE_IN, LAYOUT } from "@/components/motion/fade";
 
 type KindFilter = "all" | ChangeKind;
 
-/** Each kind's dot, as on the site: green for what arrived, greys after. */
-const KIND_DOT: Record<ChangeKind, string> = {
-  new: "bg-success",
-  better: "bg-foreground/85",
-  fixed: "bg-foreground/50",
-};
+/** A row of the list: a month's name, a change, or something coming. */
+type Row =
+  | { key: string; kind: "month"; title: string }
+  | { key: string; kind: "entry"; entry: ChangelogEntry }
+  | { key: string; kind: "soon"; item: RoadmapItem };
 
 /**
  * « Nouveautés » on the phone: everything that has changed, newest first,
@@ -59,16 +57,14 @@ const KIND_DOT: Record<ChangeKind, string> = {
  * What is new for the account is marked in the status green when the screen
  * opens — frozen then, so it stays marked while it is read — and the
  * account's marker moves to the newest entry, which clears the dot on the
- * account menu here and on the web. The cards fade in, « Plus » opens one
- * where it stands and the ones below move down, and the filter
- * re-deals the list. Under reduced motion everything is in place.
+ * account menu here and on the web. The changes stand on the sheet one under
+ * the other, « Plus » opens one where it stands, and the filter is the
+ * head's.
  */
 export default function NouveautesScreen() {
   const t = useT();
   const locale = useLocale();
   const router = useRouter();
-  const colors = useThemeColors();
-  const reduceMotion = useReducedMotion();
   const { user } = useAuth();
   const userId = user?.id ?? null;
   const { feed, unseen, loaded } = useNouveautes(userId);
@@ -97,128 +93,143 @@ export default function NouveautesScreen() {
   );
   const { tally, say } = useReactions(targets, userId);
 
-  const months = useMemo(
-    () =>
-      changelogMonths(
-        feed.entries.filter((entry) => kind === "all" || entry.kind === kind),
+  const rows = useMemo<Row[]>(() => {
+    const months = changelogMonths(
+      feed.entries.filter((entry) => kind === "all" || entry.kind === kind),
+    );
+    const list: Row[] = months.flatMap((month) => [
+      {
+        key: month.key,
+        kind: "month" as const,
+        title: `${capitalised(monthLong(month.month, locale))} ${month.year}`,
+      },
+      ...month.weeks.flatMap((week) =>
+        week.entries.map((entry) => ({
+          key: entry.id,
+          kind: "entry" as const,
+          entry,
+        })),
       ),
-    [feed.entries, kind],
-  );
+    ]);
+    if (feed.roadmap.length > 0) {
+      list.push({ key: "soon", kind: "month", title: t("nouveautes.soon") });
+      for (const item of feed.roadmap) {
+        list.push({ key: `soon-${item.id}`, kind: "soon", item });
+      }
+    }
+    return list;
+  }, [feed.entries, feed.roadmap, kind, locale, t]);
 
-  const enter = () => (reduceMotion ? undefined : FADE_IN);
-  const layout = reduceMotion ? undefined : LAYOUT;
+  function toggle(id: string) {
+    setOpen((current) => {
+      const next = new Set(current);
+      if (!next.delete(id)) {
+        next.add(id);
+      }
+      return next;
+    });
+  }
+
+  const filters: { value: KindFilter; label: string }[] = [
+    { value: "all", label: t("nouveautes.all") },
+    { value: "new", label: t("nouveautes.kindNew") },
+    { value: "better", label: t("nouveautes.kindBetter") },
+    { value: "fixed", label: t("nouveautes.kindFixed") },
+  ];
 
   return (
     <Screen
       title={t("nouveautes.title")}
       back={{ label: t("nouveautes.back"), onPress: () => router.back() }}
-    >
-      <ScrollView contentContainerClassName="gap-3 px-4 pb-16 pt-4">
-        <SegmentedControl
+      under={
+        <HeadSegments
           label={t("nouveautes.title")}
-          value={kind}
-          onChange={(next) => {
-            void hapticLight();
-            setKind(next);
-          }}
-          segments={[
-            { value: "all", label: t("nouveautes.all") },
-            { value: "new", label: t("nouveautes.kindNew") },
-            { value: "better", label: t("nouveautes.kindBetter") },
-            { value: "fixed", label: t("nouveautes.kindFixed") },
-          ]}
+          segments={filters.map((filter) => ({
+            key: filter.value,
+            label: filter.label,
+            selected: filter.value === kind,
+            onPress: () => setKind(filter.value),
+          }))}
         />
-
-        {/* Keyed by the filter: a new filter deals the list again. */}
-        <View key={kind} className="gap-3">
-          {months.map((month) => (
-            <View key={month.key} className="gap-3">
-              <Animated.View entering={enter()} className="pt-5">
-                <Text variant="title">
-                  {capitalised(monthLong(month.month, locale))} {month.year}
+      }
+    >
+      <ScreenList
+        data={rows}
+        // The filter is in the key: a new one deals the list again.
+        keyExtractor={(row) => `${kind}:${row.key}`}
+        initialNumToRender={8}
+        extraData={[open, tally, fresh]}
+        renderItem={({ item: row, index }) => (
+          <Animated.View
+            entering={FADE_IN}
+            style={{
+              paddingHorizontal: PAGE.gutter,
+              // A month's name stands close to its first change.
+              paddingTop:
+                row.kind === "month"
+                  ? index === 0
+                    ? 0
+                    : 52
+                  : rows[index - 1]?.kind === "month"
+                    ? 16
+                    : 36,
+            }}
+          >
+            {row.kind === "month" ? (
+              <Text accessibilityRole="header" variant="title">
+                {row.title}
+              </Text>
+            ) : row.kind === "entry" ? (
+              <Entry
+                entry={row.entry}
+                fresh={fresh?.has(row.entry.id) ?? false}
+                tally={tally(changelogTarget(row.entry.id))}
+                onReact={(mark) => say(changelogTarget(row.entry.id), mark)}
+                open={open.has(row.entry.id)}
+                onToggle={() => toggle(row.entry.id)}
+              />
+            ) : (
+              <View>
+                <Text className="text-lg font-semibold">
+                  {row.item[locale].title}
                 </Text>
-              </Animated.View>
-              {month.weeks.flatMap((week) =>
-                week.entries.map((entry) => (
-                  <Animated.View
-                    key={entry.id}
-                    entering={enter()}
-                    layout={layout}
-                  >
-                    <EntryCard
-                      entry={entry}
-                      fresh={fresh?.has(entry.id) ?? false}
-                      tally={tally(changelogTarget(entry.id))}
-                      onReact={(kind) => say(changelogTarget(entry.id), kind)}
-                      open={open.has(entry.id)}
-                      onToggle={() => {
-                        void hapticLight();
-                        setOpen((current) => {
-                          const next = new Set(current);
-                          if (!next.delete(entry.id)) {
-                            next.add(entry.id);
-                          }
-                          return next;
-                        });
-                      }}
-                    />
-                  </Animated.View>
-                )),
-              )}
-            </View>
-          ))}
-        </View>
-
-        {feed.roadmap.length > 0 ? (
-          <Animated.View entering={enter()} className="gap-3 pt-8">
-            <Text variant="title">{t("nouveautes.soon")}</Text>
-            {feed.roadmap.map((item) => (
-              <View
-                key={item.id}
-                className="gap-1.5 rounded-card bg-card p-card"
-              >
-                <View className="h-3 w-3 rounded-full bg-foreground/25" />
-                <Text variant="head" className="pt-2">
-                  {item[locale].title}
+                <Text variant="muted" className="pt-1.5 text-base">
+                  {row.item[locale].body}
                 </Text>
-                <Text variant="muted">{item[locale].body}</Text>
                 <ReactionRow
                   kinds={[ROADMAP_VOTE]}
                   labels={reactionLabels(t)}
-                  tally={tally(roadmapTarget(item.id))}
-                  onReact={(kind) => say(roadmapTarget(item.id), kind)}
+                  tally={tally(roadmapTarget(row.item.id))}
+                  onReact={(mark) => say(roadmapTarget(row.item.id), mark)}
                   failedText={t("nouveautes.reactFailed")}
                   vote
                 />
               </View>
-            ))}
+            )}
           </Animated.View>
-        ) : null}
-
-        {WEB_APP_URL ? (
-          <Pressable
-            accessibilityRole="link"
-            onPress={() =>
-              void WebBrowser.openBrowserAsync(`${WEB_APP_URL}/nouveautes`)
-            }
-            className="mt-4 min-h-11 flex-row items-center justify-center gap-2 rounded-full bg-well"
-          >
-            <Text className="text-sm font-medium">
-              {t("nouveautes.onSite")}
-            </Text>
-            <Ionicons
-              name="open-outline"
-              size={ICON.sm}
-              color={colors.mutedForeground}
-            />
-          </Pressable>
-        ) : null}
-      </ScrollView>
+        )}
+        ListFooterComponent={
+          WEB_APP_URL ? (
+            <View style={{ paddingHorizontal: PAGE.gutter, paddingTop: 44 }}>
+              <Button
+                label={t("nouveautes.onSite")}
+                variant="secondary"
+                icon="open-outline"
+                accessibilityRole="link"
+                onPress={() =>
+                  void WebBrowser.openBrowserAsync(`${WEB_APP_URL}/nouveautes`)
+                }
+              />
+            </View>
+          ) : null
+        }
+      />
     </Screen>
   );
 }
 
-function EntryCard({
+/** One change: what kind and when, what it is, and more for whoever asks. */
+function Entry({
   entry,
   fresh,
   tally,
@@ -244,45 +255,32 @@ function EntryCard({
   }[entry.kind];
 
   return (
-    <Pressable
-      accessibilityRole={text.detail ? "button" : undefined}
-      accessibilityState={text.detail ? { expanded: open } : undefined}
-      disabled={!text.detail}
-      onPress={onToggle}
-      className={cn(
-        "overflow-hidden rounded-card p-card",
-        entry.featured ? "bg-secondary" : "bg-card",
-      )}
-    >
+    <View>
       {fresh ? (
-        <View className="absolute bottom-4 left-0 top-4 w-0.5 rounded-full bg-success" />
-      ) : null}
-      <View className="flex-row flex-wrap items-center gap-x-3 gap-y-1">
-        <View className="flex-row items-center gap-1.5">
-          <View className={cn("h-1.5 w-1.5 rounded-full", KIND_DOT[entry.kind])} />
-          <Text className="text-xs font-medium">{kindLabel}</Text>
+        <View className="flex-row items-center gap-2 pb-1">
+          <View className="h-2 w-2 rounded-full bg-success" />
+          <Text className="text-sm font-semibold text-success">
+            {t("nouveautes.fresh")}
+          </Text>
         </View>
+      ) : null}
+      <View className="flex-row items-center gap-2">
+        <Text variant="muted">
+          {`${kindLabel}, ${formatDayMonth(entry.date, locale)}`}
+        </Text>
         {entry.platforms.map((platform) => (
           <Ionicons
             key={platform}
-            name={platform === "web" ? "desktop-outline" : "phone-portrait-outline"}
-            size={13}
+            name={
+              platform === "web" ? "desktop-outline" : "phone-portrait-outline"
+            }
+            size={ICON.xs}
             color={colors.mutedForeground}
           />
         ))}
-        {fresh ? (
-          <Text className="text-xs font-medium text-success">
-            {t("nouveautes.fresh")}
-          </Text>
-        ) : null}
-        <Text variant="muted" className="ml-auto text-xs">
-          {formatDayMonth(entry.date, locale)}
-        </Text>
       </View>
-      <Text variant="head" className="pt-2">
-        {text.title}
-      </Text>
-      <Text variant="muted" className="pt-1">
+      <Text className="pt-1.5 text-lg font-semibold">{text.title}</Text>
+      <Text variant="muted" className="pt-1.5 text-base">
         {text.body}
       </Text>
       {open && text.detail ? (
@@ -290,26 +288,26 @@ function EntryCard({
           <Text className="pt-3">{text.detail}</Text>
         </Animated.View>
       ) : null}
-      {text.detail ? (
-        <View className="flex-row items-center gap-1 pt-3">
-          <Text className="text-sm font-medium">
-            {open ? t("nouveautes.less") : t("nouveautes.more")}
-          </Text>
-          <Ionicons
-            name={open ? "chevron-up" : "chevron-down"}
-            size={ICON.sm}
-            color={colors.foreground}
-          />
-        </View>
-      ) : null}
       <ReactionRow
         kinds={CHANGELOG_REACTIONS}
         labels={reactionLabels(t)}
         tally={tally}
         onReact={onReact}
         failedText={t("nouveautes.reactFailed")}
+        after={
+          text.detail ? (
+            <Button
+              label={open ? t("nouveautes.less") : t("nouveautes.more")}
+              variant="secondary"
+              size="sm"
+              accessibilityLabel={`${open ? t("nouveautes.less") : t("nouveautes.more")}, ${text.title}`}
+              accessibilityState={{ expanded: open }}
+              onPress={onToggle}
+            />
+          ) : null
+        }
       />
-    </Pressable>
+    </View>
   );
 }
 
@@ -323,8 +321,4 @@ function reactionLabels(
     finally: t("nouveautes.reactFinally"),
     want: t("nouveautes.reactWant"),
   };
-}
-
-function capitalised(text: string): string {
-  return text.charAt(0).toUpperCase() + text.slice(1);
 }

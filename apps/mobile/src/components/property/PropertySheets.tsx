@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from "react";
-import { Pressable, View } from "react-native";
+import { View } from "react-native";
 import { useRouter } from "expo-router";
 
 import { formatEuro } from "@finance/core/constants";
@@ -17,9 +17,8 @@ import { propertySchema } from "@finance/core/validations/property";
 import { FadeIn } from "@/components/motion/FadeIn";
 import { Button } from "@/components/ui/Button";
 import { ChipRow } from "@/components/ui/ChipRow";
-import { EntrySheet } from "@/components/sheet/EntrySheet";
+import { EntrySheet, SaveButton } from "@/components/sheet/EntrySheet";
 import { Text } from "@/components/ui/Text";
-import { hapticLight, hapticSuccess, hapticWarning } from "@/lib/haptics";
 import {
   addPropertyWithLoans,
   requestMarketReading,
@@ -51,6 +50,7 @@ function SheetFrame({
   onClose,
   onBack,
   scrollKey,
+  footer,
   children,
 }: {
   open: boolean;
@@ -60,6 +60,8 @@ function SheetFrame({
   onBack?: () => void;
   /** Changing it starts the content again at the top: a new step. */
   scrollKey?: string;
+  /** The one press that goes on, or saves. */
+  footer: ReactNode;
   children: ReactNode;
 }) {
   const t = useT();
@@ -72,8 +74,9 @@ function SheetFrame({
       onBack={onBack}
       backLabel={t("property.back")}
       scrollKey={scrollKey}
+      footer={footer}
     >
-      <View className="gap-5 pb-4 pt-2">{children}</View>
+      <View className="gap-6 pt-1">{children}</View>
     </EntrySheet>
   );
 }
@@ -142,7 +145,6 @@ function AddPropertyFlow({ onClose }: { onClose: () => void }) {
         );
     setErrors(stepErrors);
     if (Object.keys(stepErrors).length > 0) {
-      void hapticWarning();
       return;
     }
     if (step === 2 && !drafts[0].firstPayment && property.purchasedOn) {
@@ -160,7 +162,6 @@ function AddPropertyFlow({ onClose }: { onClose: () => void }) {
           (property.purchasedOn ? aMonthAfter(property.purchasedOn) : ""),
       );
     }
-    void hapticLight();
     setLoanCount(loanCount + 1);
   }
 
@@ -178,7 +179,6 @@ function AddPropertyFlow({ onClose }: { onClose: () => void }) {
       );
       if (Object.keys(loanErrors).length > 0) {
         setErrors(loanErrors);
-        void hapticWarning();
         return;
       }
     }
@@ -197,10 +197,8 @@ function AddPropertyFlow({ onClose }: { onClose: () => void }) {
     setPending(false);
     if (!result.success) {
       setErrors({ form: result.error });
-      void hapticWarning();
       return;
     }
-    void hapticSuccess();
     void requestMarketReading(result.propertyId);
     const name = property.name.trim();
     toast(
@@ -236,13 +234,26 @@ function AddPropertyFlow({ onClose }: { onClose: () => void }) {
           : undefined
       }
       scrollKey={String(step)}
+      footer={
+        <SaveButton
+          label={
+            pending
+              ? t("common.working")
+              : step === 3
+                ? t("property.save")
+                : t("property.next")
+          }
+          disabled={pending}
+          onPress={() => (step === 3 ? void save() : goOn())}
+        />
+      }
     >
       <View className="gap-2">
         <View className="flex-row gap-1.5">
           {([1, 2, 3] as const).map((at) => (
             <View
               key={at}
-              className="h-1 flex-1 rounded-full"
+              className="h-1.5 flex-1 rounded-full"
               style={{
                 backgroundColor: colors.foreground,
                 opacity: at <= step ? 0.7 : 0.12,
@@ -250,13 +261,13 @@ function AddPropertyFlow({ onClose }: { onClose: () => void }) {
             />
           ))}
         </View>
-        <Text variant="muted" className="text-xs">
+        <Text variant="muted">
           {t("property.stepLabel", { step, name: t(STEP_KEYS[step]) })}
         </Text>
       </View>
       {/* Each step arrives rather than appears. */}
       <FadeIn key={step}>
-      <View className="gap-5">
+      <View className="gap-6">
       {step === 1 ? <HomeFields draft={property} error={error} /> : null}
       {step === 2 ? <PurchaseFields draft={property} error={error} /> : null}
       {step === 3 ? (
@@ -274,32 +285,26 @@ function AddPropertyFlow({ onClose }: { onClose: () => void }) {
           </Field>
           {hasLoan ? (
             <>
-              <Text variant="muted" className="text-sm">
-                {t("property.severalLoansHint")}
-              </Text>
+              <Text variant="muted">{t("property.severalLoansHint")}</Text>
               {loans.map((draft, index) => (
                 // The drafts are fixed in number and order, so the index is
                 // the loan's identity here. A loan added later arrives.
                 <FadeIn
                   key={index}
-                  className={index > 0 ? "gap-5 pt-5" : "gap-5"}
+                  className={index > 0 ? "gap-6 pt-6" : "gap-6"}
                 >
                   {loanCount > 1 ? (
                     <View className="flex-row items-center justify-between gap-2">
-                      <Text className="font-semibold">
+                      <Text className="min-w-0 flex-1 text-xl font-semibold">
                         {draft.label.trim() || t("property.loanLabelNth", { n: index + 1 })}
                       </Text>
                       {index > 0 && index === loanCount - 1 ? (
-                        <Pressable
-                          accessibilityRole="button"
-                          hitSlop={8}
+                        <Button
+                          label={t("property.removeThisLoan")}
+                          variant="secondary"
+                          size="sm"
                           onPress={() => setLoanCount(loanCount - 1)}
-                          className="min-h-11 justify-center"
-                        >
-                          <Text variant="muted" className="text-sm underline">
-                            {t("property.removeThisLoan")}
-                          </Text>
-                        </Pressable>
+                        />
                       ) : null}
                     </View>
                   ) : null}
@@ -324,18 +329,6 @@ function AddPropertyFlow({ onClose }: { onClose: () => void }) {
       </View>
       </FadeIn>
       <FormError error={errors.form} />
-      <Button
-        label={
-          pending
-            ? t("common.working")
-            : step === 3
-              ? t("property.save")
-              : t("property.next")
-        }
-        size="lg"
-        disabled={pending}
-        onPress={() => (step === 3 ? void save() : goOn())}
-      />
     </SheetFrame>
   );
 }
@@ -370,7 +363,6 @@ function EditPropertyForm({
     const parsed = propertySchema.safeParse(draft.payload);
     if (!parsed.success) {
       setErrors(errorsByField(parsed.error.issues));
-      void hapticWarning();
       return;
     }
     setErrors({});
@@ -379,10 +371,8 @@ function EditPropertyForm({
     setPending(false);
     if (!result.success) {
       setErrors({ form: result.error });
-      void hapticWarning();
       return;
     }
-    void hapticSuccess();
     // A new place, kind or area is a new reading.
     void requestMarketReading(result.propertyId);
     toast(t("property.saved"));
@@ -390,16 +380,21 @@ function EditPropertyForm({
   }
 
   return (
-    <SheetFrame open title={t("property.editProperty")} onClose={onClose}>
+    <SheetFrame
+      open
+      title={t("property.editProperty")}
+      onClose={onClose}
+      footer={
+        <SaveButton
+          label={t(pending ? "common.working" : "property.saveValue")}
+          disabled={pending}
+          onPress={() => void save()}
+        />
+      }
+    >
       <HomeFields draft={draft} error={(field) => errors[field]} />
       <PurchaseFields draft={draft} error={(field) => errors[field]} />
       <FormError error={errors.form} />
-      <Button
-        label={pending ? t("common.working") : t("property.saveValue")}
-        size="lg"
-        disabled={pending}
-        onPress={() => void save()}
-      />
     </SheetFrame>
   );
 }
@@ -453,7 +448,6 @@ function LoanForm({
   async function save() {
     if (!draft.parsed.success) {
       setErrors(errorsByField(draft.parsed.error.issues));
-      void hapticWarning();
       return;
     }
     setErrors({});
@@ -472,10 +466,8 @@ function LoanForm({
     setPending(false);
     if (!result.success) {
       setErrors({ form: result.error });
-      void hapticWarning();
       return;
     }
-    void hapticSuccess();
     toast(
       loan
         ? t("property.loanSaved")
@@ -491,15 +483,16 @@ function LoanForm({
       open
       title={loan ? t("property.editLoan") : t("property.addLoan")}
       onClose={onClose}
+      footer={
+        <SaveButton
+          label={t(pending ? "common.working" : "property.saveValue")}
+          disabled={pending}
+          onPress={() => void save()}
+        />
+      }
     >
       <LoanFields draft={draft} error={(field) => errors[field]} offerPayment={!loan} />
       <FormError error={errors.form} />
-      <Button
-        label={pending ? t("common.working") : t("property.saveValue")}
-        size="lg"
-        disabled={pending}
-        onPress={() => void save()}
-      />
     </SheetFrame>
   );
 }

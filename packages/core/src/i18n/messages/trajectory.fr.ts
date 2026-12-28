@@ -56,7 +56,7 @@ export const trajectoryFr: typeof trajectoryEn = {
   milestoneWhen: "{month}, au départ médian",
   milestonesReached: "Atteints",
   cushionLabel: "Matelas de sécurité",
-  runLink: "Faire le bilan sur Le point",
+  runLink: "Faire le bilan sur Mois",
 
   accountsTitle: "Vos comptes",
   accountsLead:

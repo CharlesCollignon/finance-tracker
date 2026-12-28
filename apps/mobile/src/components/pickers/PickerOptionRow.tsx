@@ -1,59 +1,50 @@
 import type { ReactNode } from "react";
-import { Pressable } from "react-native";
-import { Ionicons } from "@expo/vector-icons";
 
+import { Press } from "@/components/ui/Press";
 import { Text } from "@/components/ui/Text";
 import { cn } from "@/lib/cn";
-import { hapticSelection } from "@/lib/haptics";
-import { ICON } from "@/theme/tokens";
 import { useThemeColors } from "@/theme/useThemeColors";
 
 /**
- * One choice in a picker sheet. The chosen one sits on the raised ground with
- * a check, as on the web — neither gold, which the app keeps for decisions,
- * nor a border, which would make a grid of options read as a grid of fields.
+ * One choice in a picker sheet: a tile of its own, whole whatever its name's
+ * length, and the ink's own ground once chosen — as an account's tile and a
+ * chip are.
  */
 export function PickerOptionRow({
   label,
   selected,
   onPress,
   leading,
-  className,
 }: {
   label: string;
   selected: boolean;
   onPress: () => void;
-  leading?: ReactNode;
-  className?: string;
+  /** Drawn before the name, in the ink the tile is written in. */
+  leading?: (ink: string) => ReactNode;
 }) {
   const colors = useThemeColors();
 
   return (
-    <Pressable
+    <Press
       accessibilityRole="radio"
       accessibilityState={{ selected }}
       accessibilityLabel={label}
-      onPress={() => {
-        void hapticSelection();
-        onPress();
-      }}
+      onPress={onPress}
       className={cn(
-        "min-h-12 flex-row items-center gap-2 rounded-control px-2.5 py-2",
-        selected ? "bg-muted" : "active:bg-muted/60",
-        className,
+        "min-h-14 flex-1 flex-row items-center gap-2.5 rounded-control px-3.5 py-2.5",
+        selected ? "bg-foreground" : "bg-well",
       )}
     >
-      {leading}
+      {leading?.(selected ? colors.background : colors.foreground)}
       <Text
-        numberOfLines={2}
-        className={cn("min-w-0 flex-1 text-sm", selected && "font-medium")}
+        className={cn(
+          "min-w-0 flex-1 text-[15px] font-medium",
+          selected ? "text-background" : "text-foreground",
+        )}
       >
         {label}
       </Text>
-      {selected ? (
-        <Ionicons name="checkmark" size={ICON.sm} color={colors.foreground} />
-      ) : null}
-    </Pressable>
+    </Press>
   );
 }
 

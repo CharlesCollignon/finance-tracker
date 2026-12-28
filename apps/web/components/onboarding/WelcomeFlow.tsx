@@ -10,7 +10,7 @@ import {
 } from "react";
 import { useRouter } from "next/navigation";
 import { CaretLeft } from "@phosphor-icons/react";
-import { CURRENCY_LABELS, type CurrencyCode } from "@finance/core/constants";
+import { CURRENCIES } from "@finance/core/constants";
 import {
   monthLabels,
   MONTH_STEPS,
@@ -37,7 +37,6 @@ import { cn } from "@/lib/utils";
 import { ICON } from "@/lib/icon-scale";
 import { useLocale, useT } from "@/lib/locale-context";
 
-const CURRENCIES: CurrencyCode[] = ["EUR", "USD"];
 
 type Step = "currency" | "income" | "recurring" | "bank" | "ai";
 
@@ -440,10 +439,10 @@ export function WelcomeFlow({
                     "flex-1 rounded-control border px-4 py-3 text-sm font-semibold",
                     currency === code
                       ? "border-foreground bg-secondary text-foreground"
-                      : "border-border hover:bg-muted",
+                      : "border-transparent hover:bg-muted bg-muted/60",
                   )}
                 >
-                  {CURRENCY_LABELS[code]}
+                  {t(`common.currencies.${code}`)}
                 </button>
               ))}
             </div>
@@ -739,7 +738,7 @@ function CategoryChips({
             "flex min-h-10 items-center gap-2 rounded-full border px-3 text-sm",
             selected === category.id
               ? "border-foreground bg-secondary font-medium text-foreground"
-              : "border-border hover:bg-muted",
+              : "border-transparent hover:bg-muted bg-muted/60",
           )}
         >
           <CategoryIcon icon={category.icon} className="h-4 w-4" />

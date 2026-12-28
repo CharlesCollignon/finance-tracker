@@ -19,7 +19,7 @@ export function DemoBanner() {
       role="note"
       className={cn(
         "mx-auto mb-1 mt-3 flex w-fit max-w-[calc(100%-2rem)] flex-wrap items-center justify-center gap-x-3 gap-y-1",
-        "rounded-full border border-border bg-background/95 px-4 py-2 text-center text-sm backdrop-blur-xl",
+        "rounded-full bg-secondary px-4 py-2 text-center text-sm",
         "md:mt-0",
       )}
     >

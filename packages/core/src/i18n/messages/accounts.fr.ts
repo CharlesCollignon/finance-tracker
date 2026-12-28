@@ -34,7 +34,7 @@ export const accountsFr: typeof accountsEn = {
 
   yourAccounts: "Vos comptes",
   reorderHint: "Faites glisser pour changer l'ordre (ou Alt + flèches)",
-  movedTo: "{name} : place {position} sur {count}",
+  movedTo: "{name}\u00A0: place {position} sur {count}",
   reorderHintPhone: "Restez appuyé puis faites glisser pour changer l'ordre",
   moveEarlier: "Avancer d'une place",
   moveLater: "Reculer d'une place",

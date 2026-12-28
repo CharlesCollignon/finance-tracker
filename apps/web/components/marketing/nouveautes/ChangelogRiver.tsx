@@ -18,6 +18,7 @@ import {
   useScroll,
 } from "motion/react";
 import { CaretDown } from "@phosphor-icons/react";
+import { capitalised } from "@finance/core/constants";
 import {
   changelogMonths,
   entriesSince,
@@ -591,10 +592,6 @@ function MonthMarker({
       </p>
     </div>
   );
-}
-
-function capitalised(text: string): string {
-  return text.charAt(0).toUpperCase() + text.slice(1);
 }
 
 function monthTitle(month: ChangelogMonth<RiverEntry>, locale: Locale) {

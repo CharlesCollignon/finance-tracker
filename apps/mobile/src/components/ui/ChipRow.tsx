@@ -1,8 +1,8 @@
-import { Pressable, ScrollView, View } from "react-native";
+import { View } from "react-native";
 
+import { Press } from "@/components/ui/Press";
 import { Text } from "@/components/ui/Text";
 import { cn } from "@/lib/cn";
-import { hapticSelection } from "@/lib/haptics";
 
 export interface ChipOption<T extends string> {
   value: T;
@@ -19,12 +19,12 @@ interface ChipRowProps<T extends string> {
 }
 
 /**
- * One line of filter chips that scrolls sideways, as on the web.
+ * One choice among a few, as chips that go on to the next line.
  *
- * The rows these replace wrapped onto a second and third line, so a screen
- * with three filters spent a quarter of its height on them before the first
- * entry. Selected is the foreground fill, never gold: the web keeps its accent
- * for the one thing on a page that wants a decision.
+ * They ran along one line that scrolled sideways until December 2026: the
+ * last ones were cut or out of sight, and a finger along them turned the
+ * page. All of them are in view now. Where they would take four lines or
+ * more, they belong in a sheet, not on a screen.
  */
 export function ChipRow<T extends string>({
   options,
@@ -34,47 +34,40 @@ export function ChipRow<T extends string>({
   className,
 }: ChipRowProps<T>) {
   return (
-    <View accessibilityRole="radiogroup" accessibilityLabel={label}>
-      <ScrollView
-        horizontal
-        showsHorizontalScrollIndicator={false}
-        keyboardShouldPersistTaps="handled"
-        className={className}
-        contentContainerClassName="gap-1.5"
-      >
-        {options.map((option) => {
-          const selected = option.value === value;
-          return (
-            <Pressable
-              key={option.value}
-              accessibilityRole="radio"
-              accessibilityState={{ selected }}
-              accessibilityLabel={option.label}
-              hitSlop={{ top: 4, bottom: 4 }}
-              onPress={() => {
-                if (!selected) {
-                  void hapticSelection();
-                  onChange(option.value);
-                }
-              }}
+    <View
+      accessibilityRole="radiogroup"
+      accessibilityLabel={label}
+      className={cn("flex-row flex-wrap gap-2", className)}
+    >
+      {options.map((option) => {
+        const selected = option.value === value;
+        return (
+          <Press
+            key={option.value}
+            accessibilityRole="radio"
+            accessibilityState={{ selected }}
+            accessibilityLabel={option.label}
+            onPress={() => {
+              if (!selected) {
+                onChange(option.value);
+              }
+            }}
+            className={cn(
+              "min-h-11 max-w-full justify-center rounded-full px-4 py-2",
+              selected ? "bg-foreground" : "bg-well",
+            )}
+          >
+            <Text
               className={cn(
-                "h-10 justify-center rounded-full px-4",
-                selected ? "bg-foreground" : "bg-well",
+                "text-sm font-medium",
+                selected ? "text-background" : "text-foreground",
               )}
             >
-              <Text
-                numberOfLines={1}
-                className={cn(
-                  "text-sm font-medium",
-                  selected ? "text-background" : "text-muted-foreground",
-                )}
-              >
-                {option.label}
-              </Text>
-            </Pressable>
-          );
-        })}
-      </ScrollView>
+              {option.label}
+            </Text>
+          </Press>
+        );
+      })}
     </View>
   );
 }

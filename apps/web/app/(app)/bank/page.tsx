@@ -61,7 +61,7 @@ export default async function BankPage({ searchParams }: BankPageProps) {
   return (
     <>
       <PageHeader titleKey="pages.bank" />
-      <PageContainer className="mx-auto w-full max-w-3xl">
+      <PageContainer className="max-w-4xl">
         <BankView
           available={offered}
           connection={connection}

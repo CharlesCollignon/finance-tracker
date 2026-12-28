@@ -7,7 +7,6 @@ import Animated, {
 } from "react-native-reanimated";
 
 import { RowsProvider } from "@/components/pages/SwipeRow";
-import { hapticLight } from "@/lib/haptics";
 import { useT } from "@/providers/LocaleProvider";
 import { PHONE_PALETTE } from "@finance/core/phone-palettes";
 import { PAGE } from "@/theme/pages";
@@ -102,10 +101,7 @@ export function Handle({
       accessibilityLabel={label}
       accessibilityState={{ expanded: raised }}
       hitSlop={{ top: 8, bottom: 6 }}
-      onPress={() => {
-        void hapticLight();
-        onPress();
-      }}
+      onPress={() => onPress()}
       style={{ height: HANDLE_HEIGHT, alignItems: "center", paddingTop: 12 }}
     >
       <View

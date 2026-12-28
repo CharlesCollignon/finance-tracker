@@ -1,226 +1,166 @@
-import { useState, type ComponentProps } from "react";
-import { Pressable, RefreshControl, ScrollView, View } from "react-native";
+import { useState } from "react";
 import { useRouter } from "expo-router";
-import { Ionicons } from "@expo/vector-icons";
 
 import { formatPercentLabel, todayIsoLocal } from "@finance/core/constants";
+import { PHONE_PALETTE } from "@finance/core/phone-palettes";
 import {
   propertyPosition,
   valueSourceLine,
   type PropertyPosition,
 } from "@finance/core/property";
 import { ownership } from "@finance/core/property-progress";
-import type { Key } from "@finance/core/i18n/t";
-import type { Property } from "@finance/core/types/database";
 
-import { PROPERTY_KIND_KEYS, PROPERTY_USAGE_KEYS } from "@/components/property/fields";
-import { OwnershipBar } from "@/components/property/ProgressBars";
+import { ShareBar } from "@/components/pages/parts";
+import { usePlanMoney } from "@/components/plan/format";
+import {
+  PROPERTY_KIND_KEYS,
+  PROPERTY_USAGE_KEYS,
+} from "@/components/property/fields";
 import { AddPropertySheet } from "@/components/property/PropertySheets";
-import { FadeIn } from "@/components/motion/FadeIn";
-import { PrivateAmount } from "@/components/PrivateAmount";
 import { ScreenError } from "@/components/ScreenError";
-import { StatHero } from "@/components/StatHero";
 import { Button } from "@/components/ui/Button";
-import { Card } from "@/components/ui/Card";
 import { EmptyState } from "@/components/ui/EmptyState";
-import { Screen } from "@/components/ui/Screen";
+import { Screen, ScreenBody } from "@/components/ui/Screen";
+import { Bleed } from "@/components/ui/Section";
 import { ScreenSkeleton } from "@/components/ui/Skeleton";
-import { Text } from "@/components/ui/Text";
 import { useRefreshable } from "@/hooks/useRefreshable";
-import { hapticLight } from "@/lib/haptics";
 import { getProperties } from "@/lib/properties";
-import { useOwner } from "@/providers/OwnerProvider";
-import { useFormatCurrency } from "@/providers/CurrencyProvider";
 import { useLocale, useT } from "@/providers/LocaleProvider";
-import { useTabBarClearance } from "@/theme/chrome";
-import { ICON } from "@/theme/tokens";
-import { useThemeColors } from "@/theme/useThemeColors";
-
-/** What an empty tab says it will show, in three lines. */
-const EMPTY_PROMISES: readonly {
-  icon: ComponentProps<typeof Ionicons>["name"];
-  key: Key;
-}[] = [
-  { icon: "trending-up", key: "property.emptyValue" },
-  { icon: "pie-chart", key: "property.emptyYours" },
-  { icon: "layers", key: "property.emptyLoans" },
-];
+import { useOwner } from "@/providers/OwnerProvider";
 
 /**
  * Immobilier: what the user's properties are worth to them once the loans
- * are counted, one card each, and the way to add one. The web's `/property`,
- * read the same way through `@finance/data` and core.
+ * are counted, one bar each, filled as far as it is theirs, and the way to
+ * add one. The web's `/property`, read the same way through `@finance/data`
+ * and core.
  */
 export default function PropertyScreen() {
   const t = useT();
+  const locale = useLocale();
   const router = useRouter();
-  const format = useFormatCurrency();
-  const tabBarClearance = useTabBarClearance();
-  const colors = useThemeColors();
+  const { whole, shown, hidden } = usePlanMoney();
   // The person's homes, or their space's under « Commun ».
   const { ownerId } = useOwner();
   const [adding, setAdding] = useState(false);
-  const { data, loading, refreshing, onRefreshAll, onRefresh, error } = useRefreshable(
-    async () => (ownerId ? getProperties(ownerId) : null),
-    [ownerId],
-    { reads: ["properties", "templates"] },
-  );
+  const { data, loading, refreshing, onRefreshAll, onRefresh, error } =
+    useRefreshable(
+      async () => (ownerId ? getProperties(ownerId) : null),
+      [ownerId],
+      { reads: ["properties", "templates"] },
+    );
 
   const today = todayIsoLocal();
   const items = (data?.properties ?? []).map(({ property, loans, market }) => ({
     property,
-    loanCount: loans.length,
     position: propertyPosition(property, loans, today, market),
   }));
   const sum = (pick: (position: PropertyPosition) => number) =>
-    Math.round(items.reduce((total, item) => total + pick(item.position), 0) * 100) /
-    100;
+    items.reduce((total, item) => total + pick(item.position), 0);
+  const owed = sum((position) => position.owed);
 
   return (
-    <Screen title={t("nav.property")} inset="scroll" shared>
-      {loading && !data ? (
-        <ScreenSkeleton rows={2} />
-      ) : error ? (
-        <ScreenError message={error} onRetry={onRefresh} />
-      ) : (
-        <ScrollView
-          refreshControl={
-            <RefreshControl refreshing={refreshing} onRefresh={onRefreshAll} />
-          }
-          contentContainerClassName="gap-5 pt-2"
-          contentContainerStyle={{ paddingBottom: tabBarClearance }}
-        >
-          {items.length === 0 ? (
-            <EmptyState
-              title={t("property.emptyTitle")}
-              description={t("property.emptyBody")}
-            >
-              <View className="mb-4 gap-2.5">
-                {EMPTY_PROMISES.map(({ icon, key }) => (
-                  <View key={key} className="flex-row items-center gap-2.5">
-                    <View
-                      className="h-7 w-7 items-center justify-center rounded-full"
-                      style={{ backgroundColor: colors.muted }}
-                    >
-                      <Ionicons name={icon} size={ICON.sm} color={colors.foreground} />
-                    </View>
-                    <Text className="min-w-0 flex-1 text-sm">{t(key)}</Text>
-                  </View>
-                ))}
-              </View>
-              <Button label={t("property.add")} onPress={() => setAdding(true)} />
-            </EmptyState>
-          ) : (
-            <>
-              <StatHero
-                label={t("property.totalLabel")}
-                amount={format(sum((position) => position.netValue))}
-                animateValue={sum((position) => position.netValue)}
-                format={format}
-                subtitle={
-                  <PrivateAmount className="text-sm text-muted-foreground">
-                    {t("property.worthLine", {
-                      value: format(sum((position) => position.value)),
-                      owed: format(sum((position) => position.owed)),
-                    })}
-                  </PrivateAmount>
-                }
-              />
-              {items.map((item) => (
-                <FadeIn key={item.property.id}>
-                  <PropertyCard
-                    property={item.property}
-                    position={item.position}
-                    loanCount={item.loanCount}
-                    onPress={() => {
-                      void hapticLight();
-                      router.push(`/property/${item.property.id}`);
-                    }}
+    <Screen
+      title={t("nav.property")}
+      tone="property"
+      shared
+      figure={
+        data && items.length === 0
+          ? undefined
+          : {
+              value: data ? sum((position) => position.netValue) : null,
+              format: whole,
+              line: !data
+                ? undefined
+                : owed > 0
+                  ? t("mix.netOf", {
+                      value: shown(sum((position) => position.value)),
+                      owed: shown(owed),
+                    })
+                  : t("mix.netFree"),
+            }
+      }
+    >
+      <ScreenBody gap={24} refresh={{ refreshing, onRefresh: onRefreshAll }}>
+        {loading && !data ? (
+          <ScreenSkeleton rows={2} />
+        ) : error ? (
+          <ScreenError message={error} onRetry={onRefresh} />
+        ) : items.length === 0 ? (
+          <EmptyState
+            title={t("property.emptyTitle")}
+            description={t("property.emptyBody")}
+          >
+            <Button
+              label={t("property.add")}
+              size="lg"
+              onPress={() => setAdding(true)}
+            />
+          </EmptyState>
+        ) : (
+          <>
+            <Bleed style={{ marginBottom: -10 }}>
+              {items.map(({ property, position }) => {
+                const own = ownership(position);
+                const details = [
+                  [
+                    t(PROPERTY_KIND_KEYS[property.kind]),
+                    t(PROPERTY_USAGE_KEYS[property.usage]).toLocaleLowerCase(
+                      locale,
+                    ),
+                    property.postcode,
+                  ]
+                    .filter(Boolean)
+                    .join(", "),
+                  own.owed <= 0
+                    ? t("property.ownershipAll")
+                    : own.yours <= 0
+                      ? t("property.ownershipUnder")
+                      : t("property.ownershipYours", {
+                          share: formatPercentLabel(
+                            Math.round(own.share * 1000) / 10,
+                            locale,
+                          ),
+                        }),
+                  valueSourceLine(position.estimate.source, locale, "short"),
+                  ...(property.ownership_share < 1
+                    ? [
+                        t("property.shareLine", {
+                          share: formatPercentLabel(
+                            property.ownership_share * 100,
+                            locale,
+                          ),
+                        }),
+                      ]
+                    : []),
+                ];
+                return (
+                  <ShareBar
+                    key={property.id}
+                    surface={PHONE_PALETTE.sheet}
+                    share={own.share}
+                    name={property.name}
+                    amount={whole(position.netValue)}
+                    details={
+                      // How much of it is one's own says as much as the
+                      // amounts do.
+                      hidden ? [details[0]!, details[2]!] : details
+                    }
+                    label={`${property.name}. ${details[0]}`}
+                    onPress={() => router.push(`/property/${property.id}`)}
                   />
-                </FadeIn>
-              ))}
-              <Button
-                label={t("property.add")}
-                variant="secondary"
-                onPress={() => setAdding(true)}
-              />
-            </>
-          )}
-        </ScrollView>
-      )}
+                );
+              })}
+            </Bleed>
+            <Button
+              label={t("property.add")}
+              variant="secondary"
+              size="lg"
+              onPress={() => setAdding(true)}
+            />
+          </>
+        )}
+      </ScreenBody>
       <AddPropertySheet open={adding} onClose={() => setAdding(false)} />
     </Screen>
-  );
-}
-
-function PropertyCard({
-  property,
-  position,
-  loanCount,
-  onPress,
-}: {
-  property: Property;
-  position: PropertyPosition;
-  loanCount: number;
-  onPress: () => void;
-}) {
-  const t = useT();
-  const locale = useLocale();
-  const format = useFormatCurrency();
-  const source = position.estimate.source;
-
-  return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={property.name}
-      onPress={onPress}
-      // A press answers by giving a little, and comes back.
-      style={({ pressed }) => ({ transform: [{ scale: pressed ? 0.985 : 1 }] })}
-    >
-      <Card className="gap-3">
-        <View className="gap-0.5">
-          <Text numberOfLines={1} className="font-semibold" style={{ fontSize: 17 }}>
-            {property.name}
-          </Text>
-          <Text variant="muted" numberOfLines={1} className="text-xs">
-            {[
-              t(PROPERTY_KIND_KEYS[property.kind]),
-              t(PROPERTY_USAGE_KEYS[property.usage]),
-              property.postcode,
-            ]
-              .filter(Boolean)
-              .join(" · ")}
-          </Text>
-        </View>
-        <View className="gap-1">
-          <Text variant="muted" className="text-xs">
-            {t("property.netValue")}
-          </Text>
-          <PrivateAmount className="text-2xl font-semibold">
-            {format(position.netValue)}
-          </PrivateAmount>
-          <PrivateAmount className="text-sm text-muted-foreground">
-            {t("property.worthLine", {
-              value: format(position.value),
-              owed: format(position.owed),
-            })}
-          </PrivateAmount>
-        </View>
-        <OwnershipBar ownership={ownership(position)} />
-        <Text variant="muted" className="text-xs">
-          {[
-            valueSourceLine(source, locale, "short"),
-            property.ownership_share < 1
-              ? t("property.shareLine", {
-                  share: formatPercentLabel(property.ownership_share * 100, locale),
-                })
-              : null,
-            loanCount > 0 ? t("property.loans", { count: loanCount }) : null,
-          ]
-            .filter(Boolean)
-            .join(" · ")}
-        </Text>
-      </Card>
-    </Pressable>
   );
 }

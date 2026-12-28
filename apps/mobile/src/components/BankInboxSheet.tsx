@@ -1,11 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import {
-  ActivityIndicator,
-  Modal,
-  Pressable,
-  ScrollView,
-  View,
-} from "react-native";
+import { ActivityIndicator, View } from "react-native";
 import { categoriesFor } from "@finance/core/categories";
 import { Ionicons } from "@expo/vector-icons";
 import Animated, {
@@ -25,13 +19,12 @@ import type { BankMerchantIndex } from "@finance/core/bank-merchant";
 import { suggestRuleWords } from "@finance/core/filing-rules";
 import type { Category } from "@finance/core/types/database";
 
-import { ReviewCategoryChooser } from "@/components/review/ReviewCategoryChooser";
+import { useCategoryChoices } from "@/components/pickers/useCategoryChoices";
 import { ReviewGroupCard } from "@/components/review/ReviewGroupCard";
 import { RecentlyDecided } from "@/components/review/RecentlyDecided";
 import { useTweenedCount } from "@/components/review/useTweenedCount";
+import { EntrySheet } from "@/components/sheet/EntrySheet";
 import { Button } from "@/components/ui/Button";
-import { SheetPanel } from "@/components/ui/SheetDrag";
-import { SheetGrabber } from "@/components/ui/SheetGrabber";
 import { Text } from "@/components/ui/Text";
 import {
   fileFeedGroup,
@@ -39,7 +32,6 @@ import {
   reopenFeedGroup,
   type GroupDecision,
 } from "@/lib/bank-connect";
-import { hapticLight, hapticSuccess } from "@/lib/haptics";
 import { getBankMerchantIndex, type PendingFeedRow } from "@/lib/queries";
 import {
   fetchWholeStatement,
@@ -109,7 +101,7 @@ function withoutHidden(
  * card at a time; a list shows how much there is, lets the obvious ones go in
  * any order, and leaves the hard one for last without a "later" button. The
  * category list fills the sheet while one is being chosen
- * (`ReviewCategoryChooser`) rather than giving every card its own dropdown.
+ * (`useCategoryChoices`) rather than giving every card its own dropdown.
  *
  * Below, what was decided recently, read from the database
  * (`RecentlyDecided`), so a decision can still be taken back after the sheet
@@ -249,7 +241,6 @@ export function BankInboxSheet({
     ids: string[],
     work: () => Promise<GroupDecision | { error: string }>,
     describe: (decision: GroupDecision) => string,
-    good: boolean,
   ) {
     hide(ids);
     void (async () => {
@@ -259,7 +250,6 @@ export function BankInboxSheet({
         toast(result.error, "error");
         return;
       }
-      void (good ? hapticSuccess() : hapticLight());
       toast(describe(result), "success");
       settled();
     })();
@@ -281,7 +271,7 @@ export function BankInboxSheet({
           : null,
       ]
         .filter((part): part is string => part !== null)
-        .join(" · ") || t("inbox.done")
+        .join(", ") || t("inbox.done")
     );
   }
 
@@ -308,7 +298,6 @@ export function BankInboxSheet({
         return result;
       },
       (decision) => filedSummary(decision, categoryId),
-      true,
     );
   }
 
@@ -317,7 +306,6 @@ export function BankInboxSheet({
       ids,
       () => leaveOutFeedGroup(ids),
       (decision) => t("inboxGroups.leftOut", { count: decision.ignored }),
-      false,
     );
   }
 
@@ -363,7 +351,6 @@ export function BankInboxSheet({
         toast(result.error, "error");
         return;
       }
-      void hapticSuccess();
       toast(t("actions.moved"), "success");
       settled();
     })();
@@ -412,51 +399,52 @@ export function BankInboxSheet({
         ? (choosing.group.categoryId ?? "")
         : "";
 
+  // Money in goes to income, a refund or savings coming back; money out
+  // anywhere but income (`categoriesFor`).
+  const direction =
+    choosing?.kind === "decided"
+      ? choosing.group.direction
+      : (visible.find((group) => group.key === choosing?.key)?.direction ??
+        "out");
+  const categoryChoices = useCategoryChoices({
+    categories: categoriesFor(direction, categories),
+    value: chooserValue,
+    recentIds: recentCategoryIds,
+    onChoose: (categoryId) => {
+      pick(categoryId);
+      categoryChoices.reset();
+    },
+    initialType: direction === "in" ? "income" : "expense",
+  });
+
+  function stopChoosing() {
+    setChoosing(null);
+    categoryChoices.reset();
+  }
+
   const body = !groups ? (
     <View className="items-center py-10">
       <ActivityIndicator color={colors.mutedForeground} />
     </View>
   ) : choosing ? (
-    <ReviewCategoryChooser
-      title={choosing.kind === "pending" ? choosing.title : choosing.group.name}
-      // Money in goes to income, a refund or savings coming back; money
-      // out anywhere but income (`categoriesFor`).
-      categories={categoriesFor(
-        choosing.kind === "pending"
-          ? (visible.find((group) => group.key === choosing.key)?.direction ??
-              "out")
-          : choosing.group.direction,
-        categories,
-      )}
-      recentCategoryIds={recentCategoryIds}
-      value={chooserValue}
-      onPick={pick}
-      onBack={() => setChoosing(null)}
-    />
+    categoryChoices.body
   ) : (
-    <View className="gap-5">
+    <View className="gap-8">
       <View className="gap-2">
-        <Text variant="label">
-          {visible.length > 0
-            ? t("inbox.needsCategory")
-            : t("inbox.nothingWaiting")}
-        </Text>
         {visible.length > 0 ? (
           <>
             <Text
               accessibilityLabel={`${t("inboxGroups.groups", {
                 count: visible.length,
-              })} · ${t("inboxGroups.entries", { count: remaining })}`}
-              className="font-sans tabular-nums text-sm font-medium"
+              })}, ${t("inboxGroups.entries", { count: remaining })}`}
+              className="font-medium tabular-nums"
             >
-              {`${t("inboxGroups.groups", { count: shownGroups })} · ${t(
+              {`${t("inboxGroups.groups", { count: shownGroups })}, ${t(
                 "inboxGroups.entries",
                 { count: shownEntries },
               )}`}
             </Text>
-            <Text variant="muted" className="text-sm">
-              {t("inbox.taughtIt")}
-            </Text>
+            <Text variant="muted">{t("inbox.taughtIt")}</Text>
           </>
         ) : answered ? (
           // The moment: the pile is gone, and what that taught the app.
@@ -470,25 +458,27 @@ export function BankInboxSheet({
                 size={ICON.md}
                 color={colors.primary}
               />
-              <Text className="text-sm font-medium">
+              <Text className="font-medium">
                 {t("inboxGroups.allFiled")}
               </Text>
             </View>
             {taught.size > 0 ? (
-              <Text variant="muted" className="text-sm">
+              <Text variant="muted">
                 {t("inboxGroups.taught", { count: taught.size })}
               </Text>
             ) : null}
           </Animated.View>
-        ) : null}
+        ) : (
+          <Text variant="muted" className="text-base">
+            {t("inbox.nothingWaiting")}
+          </Text>
+        )}
         {/* The whole statement rather than the recent window: a different
             job from the header's refresh, and worth its own button. */}
         {backfill ? (
           <Button
             label={fetching ? t("inbox.fetching") : t("inbox.fetchEverything")}
             variant="secondary"
-            size="sm"
-            icon="cloud-download-outline"
             className="self-start"
             disabled={fetching}
             onPress={fetchEverything}
@@ -561,56 +551,36 @@ export function BankInboxSheet({
         onChangeCategory={(group) => setChoosing({ kind: "decided", group })}
         onUndo={undo}
       />
-
-      <Button label={t("inbox.done")} variant="secondary" onPress={close} />
     </View>
   );
 
   return (
-    <Modal
+    <EntrySheet
       visible={open}
-      transparent
-      animationType="fade"
-      statusBarTranslucent
-      onRequestClose={() => (choosing ? setChoosing(null) : close())}
-    >
-      <View className="flex-1 justify-end bg-black/50">
-        <Pressable
-          accessibilityLabel={t("inbox.close")}
-          className="flex-1"
-          onPress={close}
-        />
-        <SheetPanel
-          onClose={close}
-          className="max-h-[90%] rounded-t-sheet bg-card px-card pt-3"
-        >
-          <SheetGrabber />
-          <View className="mb-3 flex-row items-center justify-between gap-3">
-            <Text
-              accessibilityRole="header"
-              className="min-w-0 flex-1 font-semibold"
-              style={{ fontSize: 18 }}
-            >
-              {t("inbox.fromYourBank")}
+      title={
+        choosing ? t("inboxGroups.whichCategory") : t("inbox.fromYourBank")
+      }
+      closeLabel={t("inbox.close")}
+      onClose={close}
+      onBack={choosing ? stopChoosing : undefined}
+      backLabel={t("reviewScreens.back")}
+      // The same height whether it lists the shops or the categories.
+      tall
+      scrollKey={choosing ? "choosing" : "groups"}
+      header={
+        choosing ? (
+          <>
+            <Text variant="muted">
+              {choosing.kind === "pending"
+                ? choosing.title
+                : choosing.group.name}
             </Text>
-            <Pressable
-              onPress={close}
-              accessibilityRole="button"
-              accessibilityLabel={t("inbox.close")}
-              className="min-h-11 justify-center px-2"
-            >
-              <Text variant="muted">{t("inbox.close")}</Text>
-            </Pressable>
-          </View>
-          <ScrollView
-            keyboardShouldPersistTaps="handled"
-            showsVerticalScrollIndicator={false}
-            contentContainerClassName="pb-10"
-          >
-            {body}
-          </ScrollView>
-        </SheetPanel>
-      </View>
-    </Modal>
+            {categoryChoices.header}
+          </>
+        ) : undefined
+      }
+    >
+      {body}
+    </EntrySheet>
   );
 }

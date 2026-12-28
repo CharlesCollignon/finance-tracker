@@ -135,7 +135,7 @@ export function PartsEditor({
   }
 
   return (
-    <div className="flex flex-col gap-3 rounded-control border border-border p-3">
+    <div className="flex flex-col gap-3 rounded-control p-3 bg-muted/50">
       <p className="text-sm font-medium">{t("transaction.splitTitle")}</p>
       <p className="text-xs text-muted-foreground">{t("transaction.splitHint")}</p>
       <ul className="flex flex-col gap-2">

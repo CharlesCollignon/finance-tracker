@@ -235,7 +235,7 @@ function AddPropertyForm({ onDone }: { onDone: () => void }) {
                     aria-label={draft.label || t("property.loanLabelDefault")}
                     className={cn(
                       "flex flex-col gap-5",
-                      index > 0 && "fade-in border-t border-border pt-5",
+                      index > 0 && "fade-in pt-5",
                     )}
                   >
                     {loanCount > 1 ? (
@@ -281,7 +281,7 @@ function AddPropertyForm({ onDone }: { onDone: () => void }) {
         ) : null}
       </div>
 
-      <div className="flex items-center justify-between gap-2 border-t border-border pt-4">
+      <div className="flex items-center justify-between gap-2 pt-4">
         {step > 1 ? (
           <Button
             type="button"

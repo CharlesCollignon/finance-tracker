@@ -46,7 +46,7 @@ export async function LocaleSuggestion() {
       // Not `role="alert"`: this interrupts nothing and is not urgent. It is
       // a region a reader can come to, and it is labelled by its own question.
       aria-label={offer("locale.suggest.title")}
-      className="flex flex-wrap items-center justify-between gap-3 border-b border-border bg-muted/40 px-4 py-2.5"
+      className="flex flex-wrap items-center justify-between gap-3 bg-muted/40 px-4 py-2.5"
     >
       <p className={cn(MICRO, "text-muted-foreground")}>
         <span className="font-medium text-foreground">
