@@ -1,34 +1,24 @@
 "use client";
 
 import { useRef } from "react";
-import {
-  m,
-  useReducedMotion,
-  useScroll,
-  useTransform,
-  type MotionValue,
-} from "motion/react";
-import { Orb } from "@/components/brand/Orb";
+import { m, useReducedMotion, useScroll, useTransform } from "motion/react";
 import type { AboutCopy } from "@/components/marketing/about-copy";
-import { FadeUp, RiseWords } from "@/components/marketing/LandingReveal";
-import { cn } from "@/lib/utils";
+import { Band } from "@/components/marketing/kit/Band";
+import { FadeUp, RiseWords } from "@/components/marketing/kit/reveal";
 
 type Stop = AboutCopy["run"]["items"][number];
 
 /**
  * Where the line is drawn to, and where a stop lights: the same height on
- * the screen, so the tip of the line and the dot it reaches agree.
+ * the screen, so the end of the line and the day it reaches agree.
  */
-const READ_AT = "55%";
+const READ_AT = "60%";
 
 /**
- * The run from the first line of code to the beta, as a line the scroll
- * draws down the page. Each stop's dot fills in gold as the line reaches it
- * — gold meaning done, as a milestone passed is in Plan — and the last stop,
- * today, is the orb. On a phone the line runs down the left; from the
- * tablet up it runs down the middle, the stops either side of it in turn.
- *
- * Under reduced motion the line is drawn and every stop is lit.
+ * The run from the first line of code to today, as a line the scroll draws
+ * down the page, its days large on one side and what happened on the other.
+ * A day lights as the line reaches it. Under reduced motion the line is
+ * drawn and every day is lit.
  */
 export function Run({ copy }: { copy: AboutCopy["run"] }) {
   const ref = useRef<HTMLOListElement>(null);
@@ -40,119 +30,68 @@ export function Run({ copy }: { copy: AboutCopy["run"] }) {
   const drawn = useTransform(scrollYProgress, [0, 1], still ? [1, 1] : [0, 1]);
 
   return (
-    <section className="relative px-6 py-24 md:py-36">
-      <div className="mx-auto max-w-6xl">
-        <div className="max-w-3xl">
-          <RiseWords
-            text={copy.heading}
-            className="marketing-display text-display-section"
-          />
-          <FadeUp delay={0.1}>
-            <p className="mt-6 max-w-xl text-base leading-relaxed text-marketing-muted">
-              {copy.note}
-            </p>
-          </FadeUp>
-        </div>
+    <Band ground="investments">
+      <div className="site-in">
+        <RiseWords
+          text={copy.heading}
+          className="site-big max-w-[70rem] text-site-head"
+        />
+        <FadeUp delay={0.1}>
+          <p className="site-lead mt-6 max-w-[38rem]">{copy.note}</p>
+        </FadeUp>
 
-        <ol ref={ref} className="relative mt-16 md:mt-24">
+        <ol
+          ref={ref}
+          className="relative mt-14 flex flex-col gap-10 wide:mt-20 wide:gap-14"
+        >
           <span
             aria-hidden
-            className="absolute bottom-0 left-[7px] top-0 w-px bg-white/10 md:left-1/2"
-          />
-          <m.span
-            aria-hidden
-            className="absolute bottom-0 left-[7px] top-0 w-px origin-top bg-gradient-to-b from-white/50 via-white/40 to-primary md:left-1/2"
-            style={{ scaleY: drawn }}
-          />
-          {copy.items.map((stop, index) => (
-            <Stop
-              key={stop.date}
-              stop={stop}
-              side={index % 2 === 0 ? "left" : "right"}
-              last={index === copy.items.length - 1}
-              still={still}
+            className="absolute inset-y-0 left-0 w-1.5 overflow-hidden rounded-full bg-secondary wide:left-[41.6667%]"
+          >
+            <m.span
+              className="absolute inset-0 origin-top rounded-full bg-foreground"
+              style={{ scaleY: drawn }}
             />
+          </span>
+          {copy.items.map((stop) => (
+            <Day key={stop.date} stop={stop} still={still} />
           ))}
         </ol>
       </div>
-    </section>
+    </Band>
   );
 }
 
-function Stop({
-  stop,
-  side,
-  last,
-  still,
-}: {
-  stop: Stop;
-  side: "left" | "right";
-  last: boolean;
-  still: boolean;
-}) {
+function Day({ stop, still }: { stop: Stop; still: boolean }) {
   const ref = useRef<HTMLLIElement>(null);
-  // From the dot's top reaching a little below the reading line to it
-  // reaching the line: lit by the time the line's tip is there.
   const { scrollYProgress } = useScroll({
     target: ref,
-    offset: ["start 62%", `start ${READ_AT}`],
+    offset: ["start 72%", `start ${READ_AT}`],
   });
-  const lit = useTransform(scrollYProgress, [0, 1], still ? [1, 1] : [0, 1]);
+  const opacity = useTransform(
+    scrollYProgress,
+    [0, 1],
+    still ? [1, 1] : [0.3, 1],
+  );
 
   return (
-    <li
-      ref={ref}
-      className="relative grid pb-14 pl-10 last:pb-0 md:grid-cols-2 md:gap-16 md:pb-20 md:pl-0"
-    >
-      <Dot lit={lit} last={last} />
-      <FadeUp
-        className={cn(
-          side === "left" ? "md:col-start-1 md:text-right" : "md:col-start-2",
-        )}
+    <li ref={ref} className="pl-7 wide:pl-0">
+      <m.div
+        style={{ opacity }}
+        className="grid gap-y-2 wide:grid-cols-[41.6667%_minmax(0,1fr)]"
       >
-        <p className="text-xs font-medium uppercase tracking-[0.16em] text-marketing-faint">
+        <p className="site-big text-[2.75rem] leading-[0.95] wide:text-site-sub wide:leading-[0.9]">
           {stop.date}
         </p>
-        <h3 className="mt-2 font-head text-xl text-marketing-ink md:text-2xl">
-          {stop.title}
-        </h3>
-        <p
-          className={cn(
-            "mt-2 max-w-sm text-sm leading-relaxed text-marketing-muted md:text-base",
-            side === "left" && "md:ml-auto",
-          )}
-        >
-          {stop.body}
-        </p>
-      </FadeUp>
+        <div className="wide:pl-10 wide:pt-1">
+          <h3 className="text-xl font-semibold leading-tight wide:text-[1.75rem] wide:leading-tight">
+            {stop.title}
+          </h3>
+          <p className="mt-1.5 max-w-[36rem] text-lg leading-normal wide:text-xl wide:leading-normal">
+            {stop.body}
+          </p>
+        </div>
+      </m.div>
     </li>
-  );
-}
-
-/** A hairline ring that fills in gold once the line has reached it. */
-function Dot({ lit, last }: { lit: MotionValue<number>; last: boolean }) {
-  const scale = useTransform(lit, [0, 1], [0.3, 1]);
-  return (
-    <span
-      aria-hidden
-      className="absolute left-0 top-0.5 grid size-[15px] place-items-center md:left-1/2 md:-translate-x-1/2"
-    >
-      {last ? (
-        <m.span
-          className="grid place-items-center"
-          style={{ opacity: lit, scale }}
-        >
-          <Orb size="22px" tone="mark" />
-        </m.span>
-      ) : (
-        <>
-          <span className="absolute inset-0 rounded-full border border-white/25 bg-[var(--marketing-ground)]" />
-          <m.span
-            className="relative size-[9px] rounded-full bg-primary"
-            style={{ opacity: lit, scale }}
-          />
-        </>
-      )}
-    </span>
   );
 }

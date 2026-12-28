@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { hasOwnAccount } from "@/lib/auth/get-user";
+import { demoAvailable } from "@/lib/demo-env";
 import { FeaturePage } from "@/components/marketing/FeaturePage";
 import { getLocale } from "@/lib/locale";
 import {
@@ -46,5 +47,11 @@ export default async function FeatureRoutePage({ params }: FeatureRouteProps) {
   if (!id) {
     notFound();
   }
-  return <FeaturePage pageId={id} isLoggedIn={await hasOwnAccount()} />;
+  return (
+    <FeaturePage
+      pageId={id}
+      isLoggedIn={await hasOwnAccount()}
+      demo={demoAvailable()}
+    />
+  );
 }

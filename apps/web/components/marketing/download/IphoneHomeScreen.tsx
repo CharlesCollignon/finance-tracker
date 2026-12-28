@@ -2,18 +2,15 @@
 
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
-import {
-  AnimatePresence,
-  m,
-  useInView,
-  useMotionValue,
-  useReducedMotion,
-} from "motion/react";
+import { AnimatePresence, m, useInView, useReducedMotion } from "motion/react";
 import { ArrowCounterClockwise, PlusSquare } from "@phosphor-icons/react";
 import { EASE_STANDARD } from "@finance/core/motion";
+import {
+  CTA_BASE,
+  CTA_QUIET,
+  CTA_SIZES,
+} from "@/components/marketing/cta-classes";
 import type { DownloadCopy } from "@/components/marketing/download-copy";
-import { Phone3D } from "@/components/marketing/landing/Phone3D";
-import { marketingFocus } from "@/components/marketing/marketing-focus";
 import { cn } from "@/lib/utils";
 
 const EASE = [...EASE_STANDARD] as [number, number, number, number];
@@ -31,34 +28,14 @@ const TIMELINE: [Phase, number][] = [
   ["landed", 2100],
 ];
 
-/** Apps already on the screen, muted; Pluclair takes the next free place. */
-const TILES = [
-  "bg-white/[0.12]",
-  "bg-white/[0.07]",
-  "bg-white/[0.1]",
-  "bg-white/[0.06]",
-  "bg-white/[0.08]",
-  "bg-white/[0.11]",
-  "bg-white/[0.06]",
-  "bg-white/[0.09]",
-  "bg-white/[0.07]",
-  "bg-white/[0.1]",
-  "bg-white/[0.12]",
-  "bg-white/[0.06]",
-  "bg-white/[0.09]",
-  "bg-white/[0.07]",
-];
-
-/** Turned a little towards the text beside it, the other way from the hero's. */
-const REST_X = 4;
-const REST_Y = 14;
+/** Apps already on the screen, unnamed; Pluclair takes the next free place. */
+const TILES = 14;
 
 /**
  * The download page's iPhone: what adding Pluclair to the home screen looks
  * like. When it comes into view the Share sheet rises, « Sur l'écran
  * d'accueil » is pressed, the sheet goes and Pluclair's icon springs into
- * the next free place — once, and then it rests, as DESIGN.md asks. « Revoir »
- * plays it again. With reduced motion the icon is simply there.
+ * the next free place, once. « Revoir » plays it again. With reduced motion the icon is simply there.
  *
  * A drawing, not a screenshot: no maker's status bar or app names, as the
  * hero's phone has none.
@@ -73,9 +50,6 @@ export function IphoneHomeScreen({
   const inView = useInView(ref, { once: true, amount: 0.5 });
   const [phase, setPhase] = useState<Phase>("home");
   const [run, setRun] = useState(0);
-  const rotateX = useMotionValue(REST_X);
-  const rotateY = useMotionValue(REST_Y);
-  const y = useMotionValue(0);
 
   useEffect(() => {
     if (!inView || reduced) {
@@ -96,162 +70,131 @@ export function IphoneHomeScreen({
   }
 
   return (
-    <div className="flex flex-col items-center">
-      <div ref={ref} role="img" aria-label={copy.label} className="w-full">
-        <Phone3D
-          rotateX={rotateX}
-          rotateY={rotateY}
-          y={y}
-          className="mx-auto h-[min(62vh,34rem)] w-auto [aspect-ratio:9/19.5]"
+    <div className="ground-investments relative overflow-hidden rounded-[34px] px-6 pt-10 wide:pt-14">
+      <div
+        ref={ref}
+        role="img"
+        aria-label={copy.label}
+        className="ground-sheet mx-auto -mb-10 max-w-80 rounded-[52px] p-2.5"
+      >
+        <div
+          aria-hidden
+          className="relative aspect-[9/17] overflow-hidden rounded-[42px] bg-[#ffcfa6] text-[#1c120b]"
         >
-          <div
-            aria-hidden
-            className="relative size-full bg-[#0b0b14] bg-[radial-gradient(120%_60%_at_15%_0%,rgb(76_64_140/0.45),transparent_65%),radial-gradient(90%_55%_at_100%_100%,rgb(30_76_110/0.4),transparent_70%)]"
-          >
-            <div className="grid grid-cols-4 gap-x-[11%] gap-y-[5.5%] px-[9%] pt-[22%]">
-              {TILES.map((tile, index) => (
-                <AppTile key={index} className={tile} />
-              ))}
-              <div className="relative flex flex-col items-center gap-[0.3rem]">
-                {/* A gold ring as it lands, once, widening as it fades. */}
-                {landed && !reduced ? (
-                  <m.span
-                    key={run}
-                    className="absolute inset-x-0 top-0 aspect-square rounded-[24%] ring-2 ring-primary"
-                    initial={{ opacity: 0, scale: 0.9 }}
-                    animate={{ opacity: [0, 0.9, 0], scale: [0.9, 1.25, 1.6] }}
-                    transition={{ duration: 0.9, delay: 0.45, ease: EASE }}
-                  />
-                ) : null}
-                <m.div
-                  className="relative grid aspect-square w-full place-items-center overflow-hidden rounded-[24%] bg-background ring-1 ring-white/10"
-                  initial={false}
-                  animate={
-                    landed
-                      ? { scale: 1, opacity: 1 }
-                      : { scale: 0.2, opacity: 0 }
-                  }
-                  transition={
-                    landed
-                      ? {
-                          type: "spring",
-                          stiffness: 420,
-                          damping: 15,
-                          delay: reduced ? 0 : 0.3,
-                        }
-                      : { duration: 0 }
-                  }
-                >
-                  <Image
-                    src="/icon-192.png"
-                    alt=""
-                    width={192}
-                    height={192}
-                    className="size-[64%]"
-                  />
-                </m.div>
+          <div className="grid grid-cols-4 gap-x-[9%] gap-y-[1.1rem] px-[8%] pt-[20%]">
+            {Array.from({ length: TILES }, (_, index) => (
+              <AppTile key={index} deep={index % 3 === 1} />
+            ))}
+            <div className="relative flex flex-col items-center gap-1.5">
+              {/* A ring as it lands, once, widening as it fades. */}
+              {landed && !reduced ? (
                 <m.span
-                  className="text-[0.5rem] leading-none text-white/85"
-                  initial={false}
-                  animate={{ opacity: landed ? 1 : 0 }}
-                  transition={{
-                    duration: landed ? 0.4 : 0,
-                    delay: landed && !reduced ? 0.5 : 0,
-                    ease: EASE,
-                  }}
-                >
-                  {copy.appName}
-                </m.span>
-              </div>
-            </div>
-
-            {/* The dock. */}
-            <div className="absolute inset-x-[4.5%] bottom-[2.6%] grid grid-cols-4 gap-x-[11%] rounded-[1.45rem] bg-white/[0.08] px-[5%] py-[4%] backdrop-blur-md">
-              {[
-                "bg-white/[0.12]",
-                "bg-white/[0.09]",
-                "bg-white/[0.11]",
-                "bg-white/[0.08]",
-              ].map((tile, index) => (
-                <span
-                  key={index}
-                  className={cn("aspect-square rounded-[24%]", tile)}
+                  key={run}
+                  className="absolute inset-x-0 top-0 aspect-square rounded-[26%] bg-[#b5480f]"
+                  initial={{ opacity: 0, scale: 0.9 }}
+                  animate={{ opacity: [0, 0.6, 0], scale: [0.9, 1.4, 1.9] }}
+                  transition={{ duration: 0.9, delay: 0.4, ease: EASE }}
                 />
-              ))}
-            </div>
-
-            <AnimatePresence>
-              {shown === "sheet" || shown === "tap" ? (
-                <m.div
-                  key="sheet"
-                  className="absolute inset-x-[2.5%] bottom-[1.5%] rounded-[1.6rem] bg-[#1d1d28]/95 p-[5%] shadow-[0_-20px_60px_rgba(0,0,0,0.55)] ring-1 ring-white/10 backdrop-blur-xl"
-                  initial={{ y: "115%" }}
-                  animate={{ y: "0%" }}
-                  exit={{ y: "115%" }}
-                  transition={{ duration: 0.5, ease: EASE }}
-                >
-                  {/* The page being shared: its icon and two lines. */}
-                  <div className="flex items-center gap-[6%]">
-                    <span className="relative grid aspect-square w-[18%] shrink-0 place-items-center rounded-[24%] bg-background ring-1 ring-white/10">
-                      <Image
-                        src="/icon-192.png"
-                        alt=""
-                        width={192}
-                        height={192}
-                        className="size-[64%]"
-                      />
-                    </span>
-                    <span className="flex flex-1 flex-col gap-[0.3rem]">
-                      <span className="h-[0.35rem] w-3/5 rounded-full bg-white/30" />
-                      <span className="h-[0.3rem] w-2/5 rounded-full bg-white/15" />
-                    </span>
-                  </div>
-                  {/* Who it could go to. */}
-                  <div className="mt-[8%] flex justify-between px-[2%]">
-                    {[0, 1, 2, 3].map((index) => (
-                      <span
-                        key={index}
-                        className="aspect-square w-[17%] rounded-full bg-white/[0.1]"
-                      />
-                    ))}
-                  </div>
-                  {/* What it could do, the one pressed among them. */}
-                  <div className="mt-[8%] overflow-hidden rounded-[0.9rem] bg-white/[0.06]">
-                    <SheetRow />
-                    <m.div
-                      className="relative flex items-center justify-between border-t border-white/[0.06] px-[6%] py-[5.5%]"
-                      animate={{
-                        backgroundColor:
-                          shown === "tap"
-                            ? "rgba(255,255,255,0.14)"
-                            : "rgba(255,255,255,0)",
-                      }}
-                      transition={{ duration: 0.14 }}
-                    >
-                      <span className="text-[0.55rem] font-medium leading-none text-white">
-                        {copy.addToHomeScreen}
-                      </span>
-                      <PlusSquare
-                        size={12}
-                        weight="bold"
-                        className="text-white/90"
-                      />
-                      {shown === "tap" ? (
-                        <m.span
-                          className="absolute right-[5%] top-1/2 size-7 -translate-y-1/2 rounded-full bg-white/40"
-                          initial={{ scale: 0.3, opacity: 0.7 }}
-                          animate={{ scale: 1.8, opacity: 0 }}
-                          transition={{ duration: 0.55, ease: EASE }}
-                        />
-                      ) : null}
-                    </m.div>
-                    <SheetRow />
-                  </div>
-                </m.div>
               ) : null}
-            </AnimatePresence>
+              <m.div
+                className="relative grid aspect-square w-full place-items-center overflow-hidden rounded-[26%] bg-[#171210]"
+                initial={false}
+                animate={
+                  landed ? { scale: 1, opacity: 1 } : { scale: 0.2, opacity: 0 }
+                }
+                transition={
+                  landed
+                    ? {
+                        type: "spring",
+                        stiffness: 420,
+                        damping: 15,
+                        delay: reduced ? 0 : 0.3,
+                      }
+                    : { duration: 0 }
+                }
+              >
+                <Image
+                  src="/icon-192.png"
+                  alt=""
+                  width={192}
+                  height={192}
+                  className="size-[66%]"
+                />
+              </m.div>
+              <m.span
+                className="text-[0.6875rem] font-semibold leading-none"
+                initial={false}
+                animate={{ opacity: landed ? 1 : 0 }}
+                transition={{
+                  duration: landed ? 0.4 : 0,
+                  delay: landed && !reduced ? 0.5 : 0,
+                  ease: EASE,
+                }}
+              >
+                {copy.appName}
+              </m.span>
+            </div>
           </div>
-        </Phone3D>
+
+          <AnimatePresence>
+            {shown === "sheet" || shown === "tap" ? (
+              <m.div
+                key="sheet"
+                className="ground-sheet absolute inset-x-2 bottom-2 rounded-[34px] p-4"
+                initial={{ y: "115%" }}
+                animate={{ y: "0%" }}
+                exit={{ y: "115%" }}
+                transition={{ duration: 0.5, ease: EASE }}
+              >
+                {/* The page being shared: its icon and two lines. */}
+                <div className="flex items-center gap-3">
+                  <span className="grid size-12 shrink-0 place-items-center rounded-[14px] bg-secondary">
+                    <Image
+                      src="/icon-192.png"
+                      alt=""
+                      width={192}
+                      height={192}
+                      className="size-8"
+                    />
+                  </span>
+                  <span className="flex flex-1 flex-col gap-1.5">
+                    <span className="h-2 w-3/5 rounded-full bg-muted-foreground" />
+                    <span className="h-2 w-2/5 rounded-full bg-secondary" />
+                  </span>
+                </div>
+                {/* Who it could go to. */}
+                <div className="mt-4 flex justify-between px-1">
+                  {[0, 1, 2, 3].map((index) => (
+                    <span
+                      key={index}
+                      className="size-11 rounded-full bg-secondary"
+                    />
+                  ))}
+                </div>
+                {/* What it could do, the one pressed among them. */}
+                <div className="mt-4 overflow-hidden rounded-[20px] bg-card">
+                  <SheetRow />
+                  <m.div
+                    className="relative flex min-h-12 items-center justify-between px-4"
+                    initial={false}
+                    animate={{
+                      backgroundColor:
+                        shown === "tap" ? "#fa9f55" : "rgba(250,159,85,0)",
+                      color: shown === "tap" ? "#1c120b" : "#fff7f0",
+                    }}
+                    transition={{ duration: 0.14 }}
+                  >
+                    <span className="text-sm font-semibold leading-none">
+                      {copy.addToHomeScreen}
+                    </span>
+                    <PlusSquare size={20} weight="bold" />
+                  </m.div>
+                  <SheetRow />
+                </div>
+              </m.div>
+            ) : null}
+          </AnimatePresence>
+        </div>
       </div>
       {reduced ? null : (
         <button
@@ -259,11 +202,13 @@ export function IphoneHomeScreen({
           onClick={replay}
           disabled={!landed}
           className={cn(
-            "-mt-2 inline-flex min-h-11 items-center gap-2 rounded-control px-3 text-sm text-marketing-muted transition-[color,opacity] duration-hover hover:text-white disabled:opacity-0",
-            marketingFocus,
+            CTA_BASE,
+            CTA_SIZES.md,
+            CTA_QUIET,
+            "absolute bottom-5 right-5 bg-background transition-opacity duration-hover disabled:opacity-0",
           )}
         >
-          <ArrowCounterClockwise size={14} aria-hidden />
+          <ArrowCounterClockwise size={18} weight="bold" aria-hidden />
           {copy.replay}
         </button>
       )}
@@ -272,11 +217,16 @@ export function IphoneHomeScreen({
 }
 
 /** An app on the home screen: its icon and, under it, its name as a line. */
-function AppTile({ className }: { className: string }) {
+function AppTile({ deep }: { deep: boolean }) {
   return (
-    <div className="flex flex-col items-center gap-[0.3rem]">
-      <span className={cn("aspect-square w-full rounded-[24%]", className)} />
-      <span className="h-[0.3rem] w-3/4 rounded-full bg-white/10" />
+    <div className="flex flex-col items-center gap-1.5">
+      <span
+        className={cn(
+          "aspect-square w-full rounded-[26%]",
+          deep ? "bg-[#fa9f55]" : "bg-[#fff3e6]",
+        )}
+      />
+      <span className="h-1.5 w-3/4 rounded-full bg-[#1c120b]/15" />
     </div>
   );
 }
@@ -284,9 +234,9 @@ function AppTile({ className }: { className: string }) {
 /** One of the sheet's other actions, unread. */
 function SheetRow() {
   return (
-    <div className="flex items-center justify-between border-t border-white/[0.06] px-[6%] py-[5.5%] first:border-t-0">
-      <span className="h-[0.35rem] w-2/5 rounded-full bg-white/20" />
-      <span className="size-[0.6rem] rounded-[0.15rem] bg-white/15" />
+    <div className="flex min-h-10 items-center justify-between px-4">
+      <span className="h-2 w-2/5 rounded-full bg-secondary" />
+      <span className="size-4 rounded-[5px] bg-secondary" />
     </div>
   );
 }

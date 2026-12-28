@@ -25,7 +25,7 @@ export function EntraideText({
   return (
     <div
       className={cn(
-        "flex min-w-0 flex-col gap-3 break-words text-[0.975rem] leading-relaxed text-marketing-muted",
+        "flex min-w-0 flex-col gap-4 break-words text-lg leading-[1.55]",
         className,
       )}
     >
@@ -40,7 +40,7 @@ function Block({ block }: { block: AskBlock }) {
   switch (block.kind) {
     case "heading":
       return (
-        <p className="font-head text-marketing-ink">
+        <p className="text-xl font-semibold leading-tight">
           <Inline nodes={block.inline} />
         </p>
       );
@@ -56,7 +56,7 @@ function Block({ block }: { block: AskBlock }) {
         <List
           start={block.ordered ? block.start : undefined}
           className={cn(
-            "flex flex-col gap-1.5 pl-5 marker:text-marketing-faint",
+            "flex flex-col gap-1.5 pl-6",
             block.ordered ? "list-decimal" : "list-disc",
           )}
         >
@@ -71,11 +71,11 @@ function Block({ block }: { block: AskBlock }) {
     case "table":
       return (
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-sm">
+          <table className="w-full text-left text-base">
             <thead>
-              <tr className="border-b border-white/10 text-marketing-ink">
+              <tr>
                 {block.header.map((cell, index) => (
-                  <th key={index} className="px-2 py-1.5 font-medium">
+                  <th key={index} className="py-2 pr-5 font-semibold">
                     <Inline nodes={cell} />
                   </th>
                 ))}
@@ -83,9 +83,9 @@ function Block({ block }: { block: AskBlock }) {
             </thead>
             <tbody>
               {block.rows.map((row, rowIndex) => (
-                <tr key={rowIndex} className="border-b border-white/5">
+                <tr key={rowIndex}>
                   {row.map((cell, index) => (
-                    <td key={index} className="px-2 py-1.5">
+                    <td key={index} className="py-2 pr-5">
                       <Inline nodes={cell} />
                     </td>
                   ))}
@@ -97,12 +97,12 @@ function Block({ block }: { block: AskBlock }) {
       );
     case "quote":
       return (
-        <blockquote className="border-l-2 border-white/15 pl-4 italic">
+        <blockquote className="rounded-[18px] bg-secondary px-5 py-4">
           <Inline nodes={block.inline} />
         </blockquote>
       );
     case "rule":
-      return <hr className="border-white/10" />;
+      return <hr className="h-3 border-0" />;
   }
 }
 
@@ -121,7 +121,7 @@ function Inline({ nodes }: { nodes: readonly AskInline[] }) {
             );
           case "strong":
             return (
-              <strong key={index} className="font-medium text-marketing-ink">
+              <strong key={index} className="font-semibold">
                 <Inline nodes={node.children} />
               </strong>
             );
@@ -135,7 +135,7 @@ function Inline({ nodes }: { nodes: readonly AskInline[] }) {
             return (
               <code
                 key={index}
-                className="rounded bg-white/[0.06] px-1 py-0.5 font-mono text-[0.85em] text-marketing-ink"
+                className="rounded-md bg-secondary px-1.5 py-0.5 font-mono text-[0.85em]"
               >
                 {node.text}
               </code>
@@ -147,7 +147,7 @@ function Inline({ nodes }: { nodes: readonly AskInline[] }) {
                 href={node.href}
                 target="_blank"
                 rel="ugc nofollow noopener noreferrer"
-                className="text-marketing-ink underline decoration-white/30 underline-offset-4 transition-colors duration-hover hover:decoration-white/80"
+                className="font-semibold underline underline-offset-4 hover:decoration-2"
               >
                 <Inline nodes={node.children} />
               </a>

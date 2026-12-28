@@ -1,21 +1,14 @@
 import { formatMonthLabel } from "@finance/core/constants";
-import {
-  buildCushion,
-  type Cushion,
-  type Envelope,
-  type Milestone,
-} from "@finance/core/future-plan";
+import type { Envelope } from "@finance/core/future-plan";
 import {
   cashFromYearAhead,
   monthlyFromCurrent,
   planAccounts,
 } from "@finance/core/history/plan-accounts";
 import {
-  planMilestones,
   replayTrajectory,
   taxAtHorizon,
 } from "@finance/core/history/plan-figures";
-import { historyReturnFor } from "@finance/core/history/plan-accounts";
 import type { ReplayAccount, ReplayResult } from "@finance/core/history/replay";
 import type { ProjectionPoint } from "@finance/core/projection";
 import {
@@ -26,7 +19,7 @@ import {
 /**
  * The landing sample's Plan, worked out by the app's own rules
  * (`@finance/core/history`): its accounts replayed from every start since
- * 1970, for the Plan mock and the Plan page's demo.
+ * 1970, for the home's Demain band and the Plan page.
  *
  * Apart from `landing-sample.ts`, which keeps no runtime edge to core so a
  * test runner can load it bare; the figures are that file's sample person:
@@ -152,36 +145,4 @@ export function sampleTrajectory(
     today: accounts.reduce((sum, account) => sum + account.value, 0),
     afterTax: result.end.p50 - taxAtHorizon({ result, accounts, envelopes }),
   };
-}
-
-/** One of the sample's accounts as « Vos comptes » lists it. */
-export interface SampleAccountRow {
-  id: string;
-  today: number;
-  monthly: number;
-  /** What its history returned a year; null for the cash and for bitcoin. */
-  annualReturn: number | null;
-}
-
-/** The sample's accounts, the cash first, as « Vos comptes » lists them. */
-export function sampleAccountRows(): SampleAccountRow[] {
-  return sampleTrajectory(1).accounts.map((account) => {
-    const envelope = SAMPLE_ENVELOPES.find((each) => each.id === account.id);
-    return {
-      id: account.id,
-      today: account.value,
-      monthly: account.monthly,
-      annualReturn: envelope ? historyReturnFor(envelope, {}) : null,
-    };
-  });
-}
-
-/** The sample's milestones, dated on the middle start. */
-export function sampleMilestones(): Milestone[] {
-  return planMilestones({ envelopes: SAMPLE_ENVELOPES, wallets: {} });
-}
-
-/** The Livret A against the fixed charges: about three months. */
-export function sampleCushion(): Cushion {
-  return buildCushion(SAMPLE_ENVELOPES[0]!.initial / COMMITTED);
 }

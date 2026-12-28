@@ -7,17 +7,16 @@ export const downloadCopyFr: DownloadCopy = {
       "Pluclair sur votre téléphone, gratuit : l’app Android à télécharger, l’iPhone depuis Safari, comment les installer, et ce qui est nouveau.",
   },
   hero: {
-    eyebrow: "Bêta ouverte · Android et iPhone",
-    titleLines: ["Pluclair,", "dans votre poche."],
-    body: "Le même compte et les mêmes chiffres que sur le site. « Il vous reste » s’affiche sur l’écran d’accueil, avec un + pour noter une dépense.",
-    download: "Télécharger l’APK",
-    web: "Ou commencer sur le web",
-    openApp: "Ouvrir Pluclair sur le web",
+    titleLines: ["Pluclair,", "dans votre", "poche"],
+    body: "Les mêmes comptes, les mêmes chiffres. Trois pages qu’on tourne du doigt, et un café noté avant qu’il refroidisse.",
+    download: "Télécharger pour Android",
+    web: "Commencer sur le web",
+    openApp: "Ouvrir sur le web",
     version: "Version {version}",
     free: "Gratuit, sans store",
     iphoneLink: "Sur iPhone ?",
     iphone: {
-      body: "Le même compte et les mêmes chiffres que sur le site, en plein écran depuis l’écran d’accueil de votre iPhone.",
+      body: "Les mêmes comptes, les mêmes chiffres. Trois pages qu’on tourne du doigt, en plein écran, depuis l’écran d’accueil de votre iPhone.",
       homeScreen: {
         cta: "Installer sur iPhone",
         facts: "Gratuit, depuis Safari, en trois gestes",
@@ -29,18 +28,34 @@ export const downloadCopyFr: DownloadCopy = {
       appStore: { cta: "Télécharger dans l’App Store", facts: "Gratuit" },
     },
   },
+  widget: {
+    heading: "Sans ouvrir l’application",
+    body: "Sur Android, ce qu’il vous reste s’affiche sur l’écran d’accueil, entre la météo et vos photos. Et avec le +, vous notez une dépense en faisant encore la queue.",
+    left: "Il vous reste",
+    until: "jusqu’au {date}, soit {amount} par jour",
+    label:
+      "Le widget de l’écran d’accueil : il vous reste {left} jusqu’au {date}",
+  },
+  install: {
+    heading: "Trois gestes pour l’installer",
+    android: "Android",
+    iphone: "iPhone",
+    steps: [
+      "Ouvrez cette page sur votre téléphone et téléchargez le fichier. C’est lui, l’application.",
+      "Android demande si votre navigateur a le droit d’installer des applications. Dites oui, il ne le redemandera pas.",
+      "Un avertissement parle d’une application inconnue ? C’est normal hors du Play Store : choisissez « Installer quand même », et c’est fini.",
+    ],
+  },
   qr: {
     heading: "Depuis un ordinateur ?",
-    body: "Scannez ce code avec l’appareil photo de votre téléphone Android : le téléchargement commence.",
+    body: "Pointez l’appareil photo de votre téléphone Android sur ce code : le téléchargement part tout seul.",
     label: "QR code du téléchargement",
   },
-  stepsHeading: "Sur Android, en trois gestes",
   iphone: {
-    heading: "Sur iPhone",
     homeScreenOnly:
-      "Pas encore d’app iPhone. En attendant, Pluclair se met sur l’écran d’accueil depuis Safari : il s’ouvre ensuite en plein écran, comme une app, avec votre compte — et ses rappels peuvent arriver en notifications.",
+      "Il n’y a pas encore d’app iPhone. En attendant, Pluclair se pose très bien sur votre écran d’accueil depuis Safari : il s’ouvre en plein écran, comme une app, et ses rappels peuvent arriver en notifications.",
     orHomeScreen:
-      "Ou sans rien installer : Pluclair se met aussi sur l’écran d’accueil depuis Safari, et s’ouvre en plein écran, comme une app.",
+      "Vous préférez ne rien installer ? Pluclair se met aussi sur l’écran d’accueil depuis Safari, et s’ouvre en plein écran, comme une app.",
     testFlight: {
       heading: "La bêta iPhone",
       body: "L’app iPhone, avant l’App Store. Installez TestFlight, l’app d’Apple pour les bêtas, puis rejoignez celle de Pluclair : le bouton ouvre l’invitation.",
@@ -52,14 +67,14 @@ export const downloadCopyFr: DownloadCopy = {
       download: "Télécharger dans l’App Store",
     },
     steps: [
-      "Sur votre iPhone, ouvrez Pluclair dans Safari et connectez-vous — ou créez votre compte.",
-      "Touchez Partager — le carré d’où sort une flèche, parfois sous « ⋯ » — puis « Sur l’écran d’accueil ».",
-      "Touchez « Ajouter ». Pluclair s’ouvre maintenant depuis son icône ; pour les rappels, activez les notifications dans Profil.",
+      "Sur votre iPhone, ouvrez Pluclair dans Safari et connectez-vous, ou créez votre compte.",
+      "Touchez Partager, le carré d’où sort une flèche (parfois rangé sous « ⋯ »), puis « Sur l’écran d’accueil ».",
+      "Touchez « Ajouter », et c’est fait. Pour recevoir les rappels, activez les notifications dans Profil.",
     ],
     open: "Ouvrir Pluclair",
     qr: {
       heading: "Depuis un ordinateur ?",
-      body: "Scannez ce code avec l’appareil photo de l’iPhone : Pluclair s’ouvre dans Safari.",
+      body: "Pointez l’appareil photo de l’iPhone sur ce code : Pluclair s’ouvre dans Safari.",
       label: "QR code pour ouvrir Pluclair sur iPhone",
     },
     screen: {
@@ -71,7 +86,7 @@ export const downloadCopyFr: DownloadCopy = {
     },
   },
   latest: {
-    heading: "Dernières nouveautés sur le téléphone",
+    heading: "Du neuf sur le téléphone",
     all: "Tout ce qui change",
   },
   faq: {
@@ -80,23 +95,23 @@ export const downloadCopyFr: DownloadCopy = {
       {
         question: "Pourquoi pas le Play Store ?",
         answer:
-          "Pluclair est une bêta ouverte, distribuée directement depuis ce site : pas de store entre vous et l’app, et chaque nouvelle version dès qu’elle est prête.",
+          "Parce que Pluclair est encore en bêta ouverte. En la donnant directement ici, chaque nouvelle version vous arrive dès qu’elle est prête, sans store au milieu.",
       },
       {
         question: "Et les mises à jour ?",
         answer:
-          "Quand une nouvelle version sort, l’application vous la propose. Elle s’installe par-dessus l’ancienne, et vos données restent : elles sont sur votre compte, pas dans le téléphone.",
+          "Quand une nouvelle version sort, l’application vous prévient. Elle s’installe par-dessus l’ancienne, et vous ne perdez rien : vos données sont sur votre compte, pas dans le téléphone.",
       },
       {
         question: "Et sur iPhone ?",
         answer:
-          "Pas encore d’app : Pluclair s’utilise dans Safari, avec le même compte.",
+          "Il n’y a pas encore d’app, mais Pluclair s’ouvre dans Safari avec le même compte, et se met sur l’écran d’accueil en trois gestes.",
       },
     ],
   },
   verify: {
     heading: "Vérifier le fichier",
-    body: "Le code de Pluclair est public, et chaque version y est publiée avec son fichier. Son empreinte SHA-256 :",
+    body: "Le code de Pluclair est public, et chaque version y est publiée avec son fichier. Si vous aimez vérifier par vous-même, voici son empreinte SHA-256 :",
     releases: "Voir les versions sur GitHub",
   },
 };

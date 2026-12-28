@@ -10,6 +10,7 @@ export const contentType = OG_CONTENT_TYPE;
 
 export default function Image() {
   return ogCard({
+    ground: "month",
     kicker: copy.meta.title,
     title: copy.hero.titleLines.join(" "),
     subtitle: copy.hero.intro,

@@ -1,4 +1,4 @@
-import { translator } from "@finance/core/i18n/t";
+import { familyOf, FEATURE_GROUND } from "@/components/marketing/kit/grounds";
 import {
   featureIdOfSlug,
   getLandingPage,
@@ -16,14 +16,15 @@ export default async function Image({
 }: {
   params: Promise<{ slug: string }>;
 }) {
+  const { hero, nav } = landingCopyFor("fr");
   const id = featureIdOfSlug((await params).slug);
   if (!id) {
-    const { hero } = landingCopyFor("fr");
-    return ogCard({ kicker: "Pluclair", title: hero.titleLines.join(" ") });
+    return ogCard({ ground: "month", title: hero.titleLines.join(" ") });
   }
   const page = getLandingPage(id, "fr");
   return ogCard({
-    kicker: translator("fr")("common.product"),
+    ground: FEATURE_GROUND[id],
+    kicker: nav.families[familyOf(id).id].title,
     title: page.title,
     subtitle: page.body,
   });

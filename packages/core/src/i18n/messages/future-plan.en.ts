@@ -17,7 +17,6 @@ export const futurePlanEn = {
   cushionNoFixed:
     "Add your fixed costs in Recurring and your cushion will be measured here.",
   years: { one: "{count} year", other: "{count} years" },
-  today: "Today",
   accountsReset: "Back to my figures",
   fieldInitial: "In it today",
   fieldMonthly: "Each month",
@@ -35,12 +34,6 @@ export const futurePlanEn = {
   taxLivret: "None: the Livret A, LDDS and LEP are tax-free.",
 
   /* The run and the months */
-  runTitle: "Your run",
-  runCount: {
-    one: "{count} month in a row",
-    other: "{count} months in a row",
-  },
-  runRecord: { one: "Best: {count} month", other: "Best: {count} months" },
   runKeep: "Wrap up {month} to keep it going",
   monthsTitle: "Your months",
   monthsBest: "Best month: {month}, {amount} saved",

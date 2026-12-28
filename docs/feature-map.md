@@ -380,8 +380,12 @@ the site.
 - **For machines:** `/llms.txt`, sitemap and robots, JSON-LD
   (`lib/seo/structured-data.ts`).
 - **Code:** `components/marketing/` with copy beside it in
-  `*-copy.ts` / `*-copy.fr.ts`; legal text in `legal-copy*.ts`.
-- **Read more:** `apps/web/PRODUCT.md`; ADR 0011, 0024.
+  `*-copy.ts` / `*-copy.fr.ts`; legal text in `legal-copy*.ts`. What every page
+  is made of is in `kit/`, the home's bands in `home/`, a feature's piece of the
+  app to play with in `feature/demos/`, on the figures of `landing-sample.ts`
+  and `plan-sample.ts`.
+- **Read more:** `apps/web/PRODUCT.md`; `apps/web/DESIGN.md` « The Public
+  Site »; ADR 0011, 0024, 0032.
 
 ### Notifications
 

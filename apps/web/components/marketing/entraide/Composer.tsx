@@ -1,63 +1,60 @@
 "use client";
 
-import { useEffect, useId, useRef, useState, type ReactNode } from "react";
-import Link from "next/link";
+import { useEffect, useId, useRef, useState } from "react";
 import { AnimatePresence, m } from "motion/react";
-import {
-  ArrowRight,
-  ArrowUpRight,
-  BookOpenText,
-  ChatCircle,
-  Eye,
-  PencilSimpleLine,
-  ShieldCheck,
-} from "@phosphor-icons/react";
+import { ArrowRight, ArrowUpRight } from "@phosphor-icons/react";
 import {
   ENTRAIDE_LIMITS,
   handleProblem,
   type PostKind,
 } from "@finance/core/entraide";
-import { maskPersonalData } from "@finance/core/entraide-mask";
-import { publishPost, searchAlreadyAsked } from "@/lib/actions/entraide";
-import type { EntraideCard } from "@/lib/entraide-cards";
 import {
   entraideErrorText,
   type EntraideCopy,
 } from "@finance/core/entraide-copy";
+import { maskPersonalData } from "@finance/core/entraide-mask";
+import { publishPost, searchAlreadyAsked } from "@/lib/actions/entraide";
+import type { EntraideCard } from "@/lib/entraide-cards";
 import { EntraideText } from "@/components/marketing/entraide/EntraideText";
+import {
+  Field,
+  fieldClass,
+  FormButtons,
+  HandleField,
+  MaskNotice,
+  Refusal,
+  Reveal,
+  SignInAsk,
+} from "@/components/marketing/entraide/form";
+import { WordButton } from "@/components/marketing/entraide/WordButton";
+import { Choice } from "@/components/marketing/feature/parts";
 import { marketingFocus } from "@/components/marketing/marketing-focus";
-import { SegmentedPills } from "@/components/marketing/SegmentedPills";
-import { FADE, FADE_HEIGHT, FADE_IN } from "@/components/motion/fade";
+import { FADE, FADE_HEIGHT } from "@/components/motion/fade";
 import { cn } from "@/lib/utils";
-
-/** The pill growing into the editor, and the editor into the card: quick. */
-const MORPH = FADE_IN;
 
 /** How long the title rests before « Déjà demandé ? » looks. */
 const SEARCH_AFTER_MS = 450;
 
-export const fieldClass =
-  "w-full rounded-2xl border border-white/10 bg-white/[0.04] px-4 py-3 text-[0.975rem] text-marketing-ink placeholder:text-marketing-faint transition-colors duration-hover focus:border-white/25 focus:outline-none";
-
 type Matches = Awaited<ReturnType<typeof searchAlreadyAsked>>;
 
+const NOTHING: Matches = { threads: [], guides: [] };
+
 /**
- * « Posez votre question… »: a glass pill that grows, in place, into the
- * editor (one `layoutId`), and, once published, becomes the new card at the
- * top of the list (`onPublished` hands the card that `layoutId`).
+ * « Posez votre question… »: a line to write on, on the page's own colour,
+ * which opens in place into a sheet of pale paper. Once published, the
+ * question goes to the top of the list (`onPublished`).
  *
- * In the editor: question or share; the pseudonym, the first time only;
- * the title, and as it is typed, « Déjà demandé ? » with the threads and
- * guides it may already be; the details, with a preview as it will read;
- * and, before anything goes out, what will be masked. A visitor's press
- * opens the way to sign in, back here after.
+ * On the sheet: question or share; the pseudonym, the first time only; the
+ * title, and as it is typed, « Déjà demandé ? » with the threads and guides
+ * it may already be; the details, with a preview as it will read; and,
+ * before anything goes out, what will be masked. A visitor's press opens the
+ * way to sign in, back here after.
  */
 export function Composer({
   copy,
   signedIn,
   handle,
   loginHref,
-  layoutId,
   guideSlug,
   startOpen = false,
   onPublished,
@@ -67,15 +64,75 @@ export function Composer({
   /** The reader's pseudonym, or null before their first post. */
   handle: string | null;
   loginHref: string;
-  layoutId: string;
   /** The guide the question comes from (`/blog/entraide?guide=…`). */
   guideSlug: string | null;
   startOpen?: boolean;
   onPublished: (card: EntraideCard) => void;
 }) {
-  const words = copy.composer;
   const [open, setOpen] = useState(startOpen && signedIn);
   const [ask, setAsk] = useState(false);
+  return (
+    <div>
+      <AnimatePresence initial={false} mode="wait">
+        {open ? (
+          <m.div key="sheet" className="overflow-clip" {...FADE_HEIGHT}>
+            <Sheet
+              copy={copy}
+              handle={handle}
+              guideSlug={guideSlug}
+              onClose={() => setOpen(false)}
+              onPublished={(card) => {
+                setOpen(false);
+                onPublished(card);
+              }}
+            />
+          </m.div>
+        ) : (
+          <m.div key="line" {...FADE}>
+            <button
+              type="button"
+              aria-expanded={signedIn ? false : ask}
+              onClick={() =>
+                signedIn ? setOpen(true) : setAsk((current) => !current)
+              }
+              className={cn(
+                "ground-wealth group flex h-17 w-full cursor-pointer items-center justify-between gap-4 rounded-full pl-6 pr-2.5 text-left text-xl font-semibold transition-transform duration-press active:scale-[0.99] wide:h-21 wide:pl-9 wide:pr-3.5 wide:text-[1.625rem]",
+                marketingFocus,
+              )}
+            >
+              <span className="min-w-0 truncate">{copy.composer.pill}</span>
+              <span className="flex size-12 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground transition-transform duration-hover group-hover:translate-x-0.5 wide:size-14">
+                <ArrowRight size={24} weight="bold" aria-hidden />
+              </span>
+            </button>
+            <Reveal show={ask}>
+              <div className="px-1 pt-4">
+                <SignInAsk cta={copy.composer.signInCta} href={loginHref}>
+                  {copy.composer.signIn}
+                </SignInAsk>
+              </div>
+            </Reveal>
+          </m.div>
+        )}
+      </AnimatePresence>
+    </div>
+  );
+}
+
+function Sheet({
+  copy,
+  handle,
+  guideSlug,
+  onClose,
+  onPublished,
+}: {
+  copy: EntraideCopy;
+  handle: string | null;
+  guideSlug: string | null;
+  onClose: () => void;
+  onPublished: (card: EntraideCard) => void;
+}) {
+  const words = copy.composer;
   const [kind, setKind] = useState<PostKind>("question");
   const [title, setTitle] = useState("");
   const [body, setBody] = useState("");
@@ -83,14 +140,19 @@ export function Composer({
   const [preview, setPreview] = useState(false);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [matches, setMatches] = useState<Matches>({ threads: [], guides: [] });
+  const [matches, setMatches] = useState<Matches>(NOTHING);
   const titleRef = useRef<HTMLInputElement>(null);
   const ids = useId();
 
+  useEffect(() => {
+    titleRef.current?.focus({ preventScroll: true });
+  }, []);
+
   // « Déjà demandé ? »: once the title has rested, ask what is close to it.
   const query = title.trim();
+  const searching = kind === "question" && query.length >= 12;
   useEffect(() => {
-    if (!open || kind !== "question" || query.length < 12) {
+    if (!searching) {
       return;
     }
     let live = true;
@@ -105,28 +167,15 @@ export function Composer({
       live = false;
       window.clearTimeout(timer);
     };
-  }, [open, kind, query]);
-  const shownMatches =
-    open && kind === "question" && query.length >= 12
-      ? matches
-      : { threads: [], guides: [] };
+  }, [searching, query]);
 
-  const masked = maskPersonalData(`${title}\n${body}`).masked;
-  const handleIssue = handle ? null : handleProblem(newHandle);
   const ready =
     query.length >= ENTRAIDE_LIMITS.titleMin &&
     body.length <= ENTRAIDE_LIMITS.bodyMax &&
-    (handle !== null || handleIssue === null) &&
-    !pending;
-
-  function close() {
-    setOpen(false);
-    setError(null);
-    setPreview(false);
-  }
+    (handle !== null || handleProblem(newHandle) === null);
 
   async function publish() {
-    if (!ready) {
+    if (!ready || pending) {
       return;
     }
     setPending(true);
@@ -143,128 +192,45 @@ export function Composer({
       setError(entraideErrorText(copy, result.error));
       return;
     }
-    setTitle("");
-    setBody("");
-    setPreview(false);
-    setMatches({ threads: [], guides: [] });
-    setOpen(false);
     onPublished(result.card);
   }
 
-  if (!open) {
-    return (
-      <div className="flex flex-col items-start gap-3">
-        <m.button
-          type="button"
-          layoutId={layoutId}
-          transition={MORPH}
-          onClick={() => {
-            if (!signedIn) {
-              setAsk((current) => !current);
-              return;
-            }
-            setOpen(true);
-            window.setTimeout(() => titleRef.current?.focus(), 60);
-          }}
-          className={cn(
-            "glass-flat glass-flat-hover group flex min-h-14 w-full items-center gap-3 rounded-full px-6 text-left text-marketing-muted md:max-w-xl",
-            marketingFocus,
-          )}
-          style={{ borderRadius: 999 }}
-        >
-          <PencilSimpleLine
-            size={18}
-            aria-hidden
-            className="text-marketing-ink"
-          />
-          <span className="flex-1">{words.pill}</span>
-          <ArrowRight
-            size={16}
-            aria-hidden
-            className="transition-transform duration-hover group-hover:translate-x-0.5"
-          />
-        </m.button>
-        <AnimatePresence initial={false}>
-          {ask ? (
-            <Reveal key="ask">
-              <p className="flex flex-wrap items-center gap-x-3 gap-y-1 px-2 text-sm text-marketing-muted">
-                {words.signIn}
-                <Link
-                  href={loginHref}
-                  className={cn(
-                    "group inline-flex min-h-11 items-center gap-1.5 rounded-full px-1 text-marketing-ink",
-                    marketingFocus,
-                  )}
-                >
-                  {words.signInCta}
-                  <ArrowRight size={14} aria-hidden />
-                </Link>
-              </p>
-            </Reveal>
-          ) : null}
-        </AnimatePresence>
-      </div>
-    );
-  }
-
   return (
-    <m.form
-      layoutId={layoutId}
-      transition={MORPH}
-      style={{ borderRadius: 28 }}
+    <form
       onSubmit={(event) => {
         event.preventDefault();
         void publish();
       }}
       onKeyDown={(event) => {
         if (event.key === "Escape" && !pending) {
-          close();
+          onClose();
         }
       }}
-      className="glass-panel flex flex-col gap-5 p-5 md:p-7"
-      aria-labelledby={`${ids}-title-label`}
+      className="ground-wealth flex flex-col gap-6 rounded-[34px] p-5 wide:p-9"
     >
-      <Appear>
-        <SegmentedPills
-          id="entraide-kind"
-          label={words.kindLabel}
-          value={kind}
-          onChange={setKind}
-          options={[
-            { value: "question", label: copy.kinds.question },
-            { value: "share", label: copy.kinds.share },
-          ]}
-        />
-      </Appear>
+      <div
+        role="group"
+        aria-label={words.kindLabel}
+        className="flex flex-wrap gap-2"
+      >
+        <Choice
+          active={kind === "question"}
+          onClick={() => setKind("question")}
+        >
+          {copy.kinds.question}
+        </Choice>
+        <Choice active={kind === "share"} onClick={() => setKind("share")}>
+          {copy.kinds.share}
+        </Choice>
+      </div>
 
       {handle ? null : (
-        <Appear>
-          <Field
-            id={`${ids}-handle`}
-            label={words.handleLabel}
-            hint={
-              newHandle && handleIssue
-                ? words.handleProblems[handleIssue]
-                : words.handleHint
-            }
-            warn={Boolean(newHandle && handleIssue)}
-          >
-            <input
-              id={`${ids}-handle`}
-              value={newHandle}
-              onChange={(event) => setNewHandle(event.target.value)}
-              maxLength={ENTRAIDE_LIMITS.handleMax}
-              autoComplete="nickname"
-              className={cn(fieldClass, "md:max-w-xs")}
-            />
-          </Field>
-        </Appear>
+        <HandleField value={newHandle} onChange={setNewHandle} copy={copy} />
       )}
 
-      <Appear>
+      <div>
         <Field
           id={`${ids}-title`}
-          labelId={`${ids}-title-label`}
           label={kind === "question" ? words.titleQuestion : words.titleShare}
         >
           <input
@@ -274,158 +240,64 @@ export function Composer({
             onChange={(event) => setTitle(event.target.value)}
             maxLength={ENTRAIDE_LIMITS.titleMax}
             placeholder={kind === "question" ? words.titlePlaceholder : ""}
-            className={cn(fieldClass, "font-head text-lg")}
+            className={cn(fieldClass, "text-xl font-semibold")}
           />
         </Field>
-      </Appear>
-
-      <AlreadyAsked matches={shownMatches} copy={copy} />
-
-      <Appear>
-        <Field
-          id={`${ids}-body`}
-          label={words.bodyLabel}
-          hint={words.formatHint}
-          aside={
-            <button
-              type="button"
-              aria-pressed={preview}
-              onClick={() => setPreview((current) => !current)}
-              className={cn(
-                "inline-flex min-h-9 items-center gap-1.5 rounded-full px-3 text-sm transition-colors duration-hover",
-                marketingFocus,
-                preview
-                  ? "bg-white/[0.12] text-marketing-ink"
-                  : "text-marketing-muted hover:text-white",
-              )}
-            >
-              <Eye size={15} aria-hidden />
-              {words.preview}
-            </button>
-          }
-        >
-          {preview ? (
-            <div className="min-h-32 rounded-2xl border border-white/10 bg-white/[0.02] px-4 py-3">
-              <p className="mb-2 font-head text-lg text-marketing-ink">
-                {maskPersonalData(title).text}
-              </p>
-              <EntraideText markdown={maskPersonalData(body).text} />
-            </div>
-          ) : (
-            <textarea
-              id={`${ids}-body`}
-              value={body}
-              onChange={(event) => setBody(event.target.value)}
-              maxLength={ENTRAIDE_LIMITS.bodyMax}
-              rows={6}
-              placeholder={words.bodyPlaceholder}
-              className={cn(fieldClass, "min-h-32 resize-y leading-relaxed")}
-            />
-          )}
-        </Field>
-      </Appear>
-
-      <AnimatePresence initial={false}>
-        {masked.length > 0 ? (
-          <Reveal key="masked">
-            <p
-              role="status"
-              className="flex items-start gap-2 rounded-2xl border border-white/10 bg-white/[0.04] px-4 py-3 text-sm text-marketing-ink"
-            >
-              <ShieldCheck size={18} aria-hidden className="mt-px shrink-0" />
-              {words.masked.replace(
-                "{kinds}",
-                masked.map((kind) => words.maskKinds[kind]).join(", "),
-              )}
-            </p>
-          </Reveal>
-        ) : null}
-        {error ? (
-          <Reveal key="error">
-            <p role="alert" className="px-1 text-sm text-marketing-ink">
-              {error}
-            </p>
-          </Reveal>
-        ) : null}
-      </AnimatePresence>
-
-      <Appear>
-        <div className="flex flex-col-reverse gap-3 md:flex-row md:items-center md:justify-between">
-          <p className="text-xs text-marketing-faint">{words.agree}</p>
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={close}
-              disabled={pending}
-              className={cn(
-                "min-h-11 rounded-full px-4 text-sm text-marketing-muted transition-colors duration-hover hover:text-white",
-                marketingFocus,
-              )}
-            >
-              {words.cancel}
-            </button>
-            <button
-              type="submit"
-              disabled={!ready}
-              className={cn(
-                "min-h-11 rounded-full bg-primary px-5 text-sm font-medium text-primary-foreground transition-opacity duration-hover disabled:opacity-40",
-                marketingFocus,
-              )}
-            >
-              {pending ? words.publishing : words.publish}
-            </button>
-          </div>
-        </div>
-      </Appear>
-    </m.form>
-  );
-}
-
-function Field({
-  id,
-  labelId,
-  label,
-  hint,
-  warn = false,
-  aside,
-  children,
-}: {
-  id: string;
-  labelId?: string;
-  label: string;
-  hint?: string;
-  warn?: boolean;
-  aside?: ReactNode;
-  children: ReactNode;
-}) {
-  return (
-    <div className="flex flex-col gap-2">
-      <div className="flex items-end justify-between gap-3">
-        <label
-          id={labelId}
-          htmlFor={id}
-          className="px-1 text-sm font-medium text-marketing-ink"
-        >
-          {label}
-        </label>
-        {aside}
+        <AlreadyAsked matches={searching ? matches : NOTHING} copy={copy} />
       </div>
-      {children}
-      {hint ? (
-        <p
-          className={cn(
-            "px-1 text-xs",
-            warn ? "text-marketing-ink" : "text-marketing-faint",
-          )}
-        >
-          {hint}
-        </p>
-      ) : null}
-    </div>
+
+      <Field
+        id={`${ids}-body`}
+        label={words.bodyLabel}
+        hint={words.formatHint}
+        aside={
+          <WordButton
+            aria-pressed={preview}
+            onClick={() => setPreview((current) => !current)}
+            className={cn(preview && "text-foreground underline")}
+          >
+            {words.preview}
+          </WordButton>
+        }
+      >
+        {preview ? (
+          <div className="min-h-44 rounded-[22px] bg-card px-5 py-4">
+            <p className="mb-3 text-xl font-semibold leading-tight">
+              {maskPersonalData(title).text}
+            </p>
+            <EntraideText markdown={maskPersonalData(body).text} />
+          </div>
+        ) : (
+          <textarea
+            id={`${ids}-body`}
+            value={body}
+            onChange={(event) => setBody(event.target.value)}
+            maxLength={ENTRAIDE_LIMITS.bodyMax}
+            rows={6}
+            placeholder={words.bodyPlaceholder}
+            className={cn(fieldClass, "min-h-44 resize-y leading-normal")}
+          />
+        )}
+      </Field>
+
+      <MaskNotice text={`${title}\n${body}`} copy={copy} />
+      <Refusal>{error}</Refusal>
+
+      <div className="flex flex-col gap-4">
+        <FormButtons
+          submit={pending ? words.publishing : words.publish}
+          pending={pending}
+          ready={ready}
+          cancel={words.cancel}
+          onCancel={onClose}
+        />
+        <p className="text-base text-muted-foreground">{words.agree}</p>
+      </div>
+    </form>
   );
 }
 
-/** « Déjà demandé ? »: the threads and guides close to the title, sliding in. */
+/** « Déjà demandé ? »: the threads and guides close to the title. */
 function AlreadyAsked({
   matches,
   copy,
@@ -439,66 +311,47 @@ function AlreadyAsked({
       href: guide.href,
       title: guide.title,
       note: copy.composer.guide,
-      Icon: BookOpenText,
     })),
     ...matches.threads.map((thread) => ({
       key: `thread-${thread.id}`,
       href: thread.href,
       title: thread.title,
       note: thread.solved ? copy.list.solved : undefined,
-      Icon: ChatCircle,
     })),
   ];
   return (
-    <AnimatePresence initial={false}>
-      {items.length > 0 ? (
-        <Reveal key="already">
-          <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-3">
-            <p className="px-2 pb-1 text-[11px] font-medium uppercase tracking-[0.16em] text-marketing-faint">
-              {copy.composer.already}
-            </p>
-            <ul className="flex flex-col">
-              {items.map((item) => (
-                <m.li key={item.key} {...FADE}>
-                  <a
-                    href={item.href}
-                    target="_blank"
-                    rel="noopener"
-                    className={cn(
-                      "group flex min-h-11 items-center gap-3 rounded-xl px-2 text-sm text-marketing-muted transition-colors duration-hover hover:bg-white/[0.05] hover:text-white",
-                      marketingFocus,
-                    )}
-                  >
-                    <item.Icon size={16} aria-hidden className="shrink-0" />
-                    <span className="min-w-0 flex-1 truncate">
-                      {item.title}
-                    </span>
-                    {item.note ? (
-                      <span className="shrink-0 text-xs text-marketing-faint">
-                        {item.note}
-                      </span>
-                    ) : null}
-                    <ArrowUpRight size={14} aria-hidden className="shrink-0" />
-                  </a>
-                </m.li>
-              ))}
-            </ul>
-          </div>
-        </Reveal>
-      ) : null}
-    </AnimatePresence>
-  );
-}
-
-/** The editor's parts, fading in as the glass grows. */
-function Appear({ children }: { children: ReactNode }) {
-  return <m.div {...FADE}>{children}</m.div>;
-}
-
-function Reveal({ children }: { children: ReactNode }) {
-  return (
-    <m.div className="overflow-hidden" {...FADE_HEIGHT}>
-      {children}
-    </m.div>
+    <Reveal show={items.length > 0}>
+      <div className="ground-ahead mt-2 rounded-[22px] px-5 pb-3 pt-4">
+        <p className="text-lg font-semibold">{copy.composer.already}</p>
+        <ul className="mt-1 flex flex-col">
+          {items.map((item) => (
+            <m.li key={item.key} {...FADE}>
+              <a
+                href={item.href}
+                target="_blank"
+                rel="noopener"
+                className={cn(
+                  "flex min-h-12 items-center gap-4 rounded-lg text-lg underline-offset-4 hover:underline",
+                  marketingFocus,
+                )}
+              >
+                <span className="min-w-0 flex-1 truncate">{item.title}</span>
+                {item.note ? (
+                  <span className="shrink-0 text-base text-muted-foreground">
+                    {item.note}
+                  </span>
+                ) : null}
+                <ArrowUpRight
+                  size={20}
+                  weight="bold"
+                  aria-hidden
+                  className="shrink-0"
+                />
+              </a>
+            </m.li>
+          ))}
+        </ul>
+      </div>
+    </Reveal>
   );
 }

@@ -1,21 +1,10 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useId, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import {
-  AnimatePresence,
-  LayoutGroup,
-  LazyMotion,
-  m,
-  MotionConfig,
-} from "motion/react";
-import {
-  ArrowLeft,
-  ArrowRight,
-  BookOpenText,
-  ShieldCheck,
-} from "@phosphor-icons/react";
+import { AnimatePresence, m } from "motion/react";
+import type { ActionResult } from "@finance/core/action-result";
 import {
   ENTRAIDE_HREF,
   ENTRAIDE_LIMITS,
@@ -23,8 +12,10 @@ import {
   type EntraideDecision,
   type PostKind,
 } from "@finance/core/entraide";
-import { maskPersonalData } from "@finance/core/entraide-mask";
-import { EASE_STANDARD } from "@finance/core/motion";
+import {
+  entraideErrorText,
+  type EntraideCopy,
+} from "@finance/core/entraide-copy";
 import {
   ENTRAIDE_REACTIONS,
   NO_TALLY,
@@ -41,28 +32,32 @@ import {
   setSolved,
 } from "@/lib/actions/entraide";
 import {
-  entraideErrorText,
-  type EntraideCopy,
-} from "@finance/core/entraide-copy";
+  CTA_BASE,
+  CTA_SIZES,
+  CTA_SOLID,
+} from "@/components/marketing/cta-classes";
 import { AuthorLine } from "@/components/marketing/entraide/AuthorLine";
 import { DecisionNotice } from "@/components/marketing/entraide/DecisionNotice";
-import { fieldClass } from "@/components/marketing/entraide/Composer";
 import { EntraideText } from "@/components/marketing/entraide/EntraideText";
+import {
+  Field,
+  fieldClass,
+  FormButtons,
+  HandleField,
+  MaskNotice,
+  Refusal,
+} from "@/components/marketing/entraide/form";
+import { keptTogether } from "@/components/marketing/entraide/kept-together";
 import { ReportButton } from "@/components/marketing/entraide/ReportButton";
+import { SolvedMark } from "@/components/marketing/entraide/SolvedMark";
+import { WordButton } from "@/components/marketing/entraide/WordButton";
+import { Band } from "@/components/marketing/kit/Band";
+import { FadeUp } from "@/components/marketing/kit/reveal";
 import { marketingFocus } from "@/components/marketing/marketing-focus";
 import { countLabel } from "@/components/marketing/nouveautes-copy";
 import { Reactions } from "@/components/marketing/nouveautes/Reactions";
-import { FADE, FADE_HEIGHT, FADE_IN } from "@/components/motion/fade";
+import { FADE } from "@/components/motion/fade";
 import { cn } from "@/lib/utils";
-
-/** Motion's layout engine, fetched after the page — see `lib/motion-features`. */
-const loadMotionFeatures = () =>
-  import("@/lib/motion-features").then((mod) => mod.default);
-
-const EASE = [...EASE_STANDARD] as [number, number, number, number];
-
-/** An answer moving to sit under the question: quick, as a fade is. */
-const SETTLE = FADE_IN;
 
 export interface ThreadReplyData {
   id: number;
@@ -94,12 +89,12 @@ export interface ThreadData {
 }
 
 /**
- * A thread, read and answered. The question (or share) and its reactions;
- * the author's own « Modifier », « Supprimer »; then the answers, oldest
- * first — the one the asker marked « Résolu » lifted up under the question,
- * its check drawing itself and the mark in gold, a moment rather than a
- * figure. New answers fade in. Every change shows at once and
- * is sent after; a refusal puts it back and says why.
+ * A thread, read and answered, in two bands. The question (or the share) on
+ * the page's colour, with its reactions and the author's own « Modifier »,
+ * « Supprimer ». Then the answers on the dark, oldest first — the one the
+ * asker marked « Résolu » first of all, in orange, its check drawing itself —
+ * and the sheet to answer on. Every change shows at once and is sent after;
+ * a refusal puts it back and says why.
  */
 export function ThreadView({
   thread,
@@ -131,8 +126,10 @@ export function ThreadView({
     setSolvedId(thread.solvedReplyId);
   }
   const canSolve = thread.isMine && thread.kind === "question" && !thread.gone;
-  const solved = thread.replies.find((reply) => reply.id === solvedId) ?? null;
-  const others = thread.replies.filter((reply) => reply.id !== solvedId);
+  const ordered = [
+    ...thread.replies.filter((reply) => reply.id === solvedId),
+    ...thread.replies.filter((reply) => reply.id !== solvedId),
+  ];
   const count = thread.replies.filter((reply) => !reply.gone).length;
 
   async function toggleSolved(replyId: number) {
@@ -149,355 +146,266 @@ export function ThreadView({
     router.refresh();
   }
 
-  const noticeFor = (target: string, hidden: boolean) =>
-    hidden ? <DecisionNotice decision={decisions[target]} copy={copy} /> : null;
-  const reportFor = (target: string, mine: boolean, shown: boolean) =>
-    mine || !shown ? null : (
-      <ReportButton
+  /** What stands under a message, whoever wrote it. */
+  const partsOf = (
+    target: string,
+    message: Pick<ThreadReplyData, "isMine" | "hidden" | "gone">,
+  ): MessageParts => ({
+    notice: message.hidden ? (
+      <DecisionNotice decision={decisions[target]} copy={copy} />
+    ) : null,
+    reactions: (
+      <Reactions
         target={target}
-        copy={copy}
+        kinds={ENTRAIDE_REACTIONS}
+        initial={tallies[target] ?? NO_TALLY}
+        copy={copy.reactions}
         signedIn={signedIn}
         loginHref={loginHref}
-        reported={reported.includes(target)}
       />
-    );
-
-  const reactionsFor = (target: string) => (
-    <Reactions
-      target={target}
-      kinds={ENTRAIDE_REACTIONS}
-      initial={tallies[target] ?? NO_TALLY}
-      copy={copy.reactions}
-      signedIn={signedIn}
-      loginHref={loginHref}
-    />
-  );
+    ),
+    report:
+      message.isMine || message.hidden || message.gone ? null : (
+        <ReportButton
+          target={target}
+          copy={copy}
+          signedIn={signedIn}
+          loginHref={loginHref}
+          reported={reported.includes(target)}
+        />
+      ),
+  });
 
   return (
-    <LazyMotion features={loadMotionFeatures} strict>
-      <MotionConfig reducedMotion="user">
-        <article className="mx-auto flex max-w-3xl flex-col gap-10">
-          <Link
-            href={ENTRAIDE_HREF}
-            className={cn(
-              "group inline-flex min-h-11 items-center gap-2 self-start rounded-full text-sm text-marketing-muted transition-colors duration-hover hover:text-white",
-              marketingFocus,
-            )}
-          >
-            <ArrowLeft
-              size={14}
-              aria-hidden
-              className="transition-transform duration-hover group-hover:-translate-x-0.5"
-            />
-            {copy.thread.back}
-          </Link>
+    <>
+      <Band ground={thread.kind === "question" ? "month" : "ahead"} first>
+        <Post
+          thread={thread}
+          solved={solvedId !== null}
+          copy={copy}
+          parts={partsOf(postTarget(thread.id), thread)}
+        />
+      </Band>
 
-          <PostBlock
-            thread={thread}
-            solved={solvedId !== null}
-            copy={copy}
-            reactions={reactionsFor(postTarget(thread.id))}
-            notice={noticeFor(postTarget(thread.id), thread.hidden)}
-            report={reportFor(
-              postTarget(thread.id),
-              thread.isMine,
-              !thread.hidden && !thread.gone,
-            )}
-          />
+      <Band ground="sheet" last>
+        <section
+          className="site-in grid gap-x-16 gap-y-10 wide:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] wide:items-start"
+          aria-labelledby="answers"
+        >
+          <div className="wide:sticky wide:top-32">
+            <h2 id="answers" className="site-big text-site-sub">
+              {count > 0
+                ? countLabel(copy.thread.answers, count)
+                : copy.list.noReply}
+            </h2>
+            <p className="mt-5 max-w-[26rem] text-lg leading-normal text-muted-foreground">
+              {count > 0 ? copy.thread.views : copy.thread.noAnswers}
+            </p>
+          </div>
 
-          <p className="text-sm text-marketing-faint">{copy.thread.views}</p>
-
-          <LayoutGroup>
-            <section className="flex flex-col gap-4" aria-labelledby="answers">
-              <h2 id="answers" className="font-head text-xl text-marketing-ink">
-                {count > 0
-                  ? countLabel(copy.thread.answers, count)
-                  : copy.thread.noAnswers}
-              </h2>
-
-              {failed ? (
-                <p role="alert" className="text-sm text-marketing-ink">
-                  {failed}
-                </p>
-              ) : null}
-
-              <AnimatePresence initial={false}>
-                {solved ? (
-                  <m.div
-                    key="solved"
-                    {...FADE}
-                    className="rounded-[1.75rem] border border-primary/40 bg-primary/[0.06] p-1"
-                  >
-                    <p className="flex items-center gap-2 px-4 pb-1 pt-3 text-[11px] font-medium uppercase tracking-[0.16em] text-primary">
-                      <DrawnCheck />
-                      {copy.thread.solvedAnswer}
-                    </p>
-                    <ReplyItem
-                      reply={solved}
-                      copy={copy}
-                      isSolved
-                      canSolve={canSolve}
-                      onSolve={() => void toggleSolved(solved.id)}
-                      reactions={reactionsFor(replyTarget(solved.id))}
-                      notice={noticeFor(replyTarget(solved.id), solved.hidden)}
-                      report={reportFor(
-                        replyTarget(solved.id),
-                        solved.isMine,
-                        !solved.hidden && !solved.gone,
-                      )}
-                    />
-                  </m.div>
-                ) : null}
-              </AnimatePresence>
-
-              <ul className="flex flex-col gap-3">
-                <AnimatePresence initial={false}>
-                  {others.map((reply) => (
-                    <m.li key={reply.id} layout {...FADE}>
-                      <ReplyItem
+          <div className="min-w-0">
+            <Refusal>{failed}</Refusal>
+            {ordered.length > 0 ? (
+              <ul className="flex flex-col gap-1.5">
+                <AnimatePresence initial={false} mode="popLayout">
+                  {ordered.map((reply) => (
+                    // Lifted to the top, an answer fades out where it was
+                    // and in where it goes.
+                    <m.li
+                      key={`${reply.id}-${reply.id === solvedId}`}
+                      {...FADE}
+                    >
+                      <Reply
                         reply={reply}
                         copy={copy}
-                        isSolved={false}
+                        isSolved={reply.id === solvedId}
                         canSolve={canSolve && !reply.gone && !reply.hidden}
                         onSolve={() => void toggleSolved(reply.id)}
-                        reactions={reactionsFor(replyTarget(reply.id))}
-                        notice={noticeFor(replyTarget(reply.id), reply.hidden)}
-                        report={reportFor(
-                          replyTarget(reply.id),
-                          reply.isMine,
-                          !reply.hidden && !reply.gone,
-                        )}
+                        parts={partsOf(replyTarget(reply.id), reply)}
                       />
                     </m.li>
                   ))}
                 </AnimatePresence>
               </ul>
-            </section>
-          </LayoutGroup>
+            ) : null}
 
-          {thread.hidden || (thread.gone && thread.isMine) ? null : (
-            <ReplyComposer
-              postId={thread.id}
-              copy={copy}
-              signedIn={signedIn}
-              handle={handle}
-              loginHref={loginHref}
-              onSent={() => router.refresh()}
-            />
-          )}
-        </article>
-      </MotionConfig>
-    </LazyMotion>
+            {thread.hidden || (thread.gone && thread.isMine) ? null : (
+              <div className={cn(ordered.length > 0 && "mt-10")}>
+                <ReplyComposer
+                  postId={thread.id}
+                  copy={copy}
+                  signedIn={signedIn}
+                  handle={handle}
+                  loginHref={loginHref}
+                  onSent={() => router.refresh()}
+                />
+              </div>
+            )}
+          </div>
+        </section>
+      </Band>
+    </>
   );
 }
 
-function PostBlock({
+interface MessageParts {
+  notice: ReactNode;
+  reactions: ReactNode;
+  report: ReactNode;
+}
+
+function Post({
   thread,
   solved,
   copy,
-  reactions,
-  notice,
-  report,
+  parts,
 }: {
   thread: ThreadData;
   solved: boolean;
   copy: EntraideCopy;
-  reactions: ReactNode;
-  notice: ReactNode;
-  report: ReactNode;
+  parts: MessageParts;
 }) {
   const router = useRouter();
   const [editing, setEditing] = useState(false);
-  const [title, setTitle] = useState(thread.title);
-  const [body, setBody] = useState(thread.body);
-  const [error, setError] = useState<string | null>(null);
-  const [pending, setPending] = useState(false);
-
-  async function save() {
-    setPending(true);
-    setError(null);
-    const result = await editPost(thread.id, { title, body });
-    setPending(false);
-    if (!result.success) {
-      setError(entraideErrorText(copy, result.error));
-      return;
-    }
-    setEditing(false);
-    router.refresh();
-  }
 
   return (
-    <header className="flex flex-col gap-4">
-      <p className="flex flex-wrap items-center gap-2 text-[11px] font-medium uppercase tracking-[0.16em] text-marketing-faint">
-        <span>{copy.kinds[thread.kind]}</span>
-        <AnimatePresence initial={false}>
-          {solved ? (
-            <m.span
-              key="solved"
-              initial={{ opacity: 0, scale: 0.8 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.8 }}
-              transition={{ type: "spring", stiffness: 520, damping: 22 }}
-              className="inline-flex items-center gap-1 text-primary"
-            >
-              <DrawnCheck />
-              {copy.list.solved}
-            </m.span>
-          ) : null}
-        </AnimatePresence>
-      </p>
+    <article className="site-in pt-8">
+      <Link
+        href={ENTRAIDE_HREF}
+        className={cn(
+          "inline-flex min-h-11 items-center rounded-lg text-xl font-semibold underline-offset-[5px] hover:underline",
+          marketingFocus,
+        )}
+      >
+        {copy.thread.back}
+      </Link>
+      <FadeUp trigger="mount" delay={0.1}>
+        <h1 className="site-big -ml-[0.02em] mt-2 max-w-[80rem] text-balance break-words text-[clamp(3rem,8.6vw,8.5rem)] leading-[0.94]">
+          {thread.gone ? copy.list.gone : keptTogether(thread.title)}
+        </h1>
+      </FadeUp>
 
-      {notice}
-
-      {editing ? (
-        <form
-          className="flex flex-col gap-3"
-          onSubmit={(event) => {
-            event.preventDefault();
-            void save();
-          }}
-        >
-          <input
-            value={title}
-            onChange={(event) => setTitle(event.target.value)}
-            maxLength={ENTRAIDE_LIMITS.titleMax}
-            aria-label={copy.composer.titleQuestion}
-            className={cn(fieldClass, "font-head text-lg")}
-          />
-          <textarea
-            value={body}
-            onChange={(event) => setBody(event.target.value)}
-            maxLength={ENTRAIDE_LIMITS.bodyMax}
-            rows={6}
-            aria-label={copy.composer.bodyLabel}
-            className={cn(fieldClass, "min-h-32 resize-y leading-relaxed")}
-          />
-          <MaskNotice text={`${title}\n${body}`} copy={copy} />
-          {error ? (
-            <p role="alert" className="text-sm text-marketing-ink">
-              {error}
-            </p>
-          ) : null}
-          <FormButtons
-            copy={copy}
-            pending={pending}
-            ready={title.trim().length >= ENTRAIDE_LIMITS.titleMin}
-            submit={copy.thread.save}
-            onCancel={() => {
-              setEditing(false);
-              setTitle(thread.title);
-              setBody(thread.body);
-            }}
-          />
-        </form>
-      ) : (
-        <>
-          <h1
-            className={cn(
-              "marketing-display text-display-sub",
-              thread.gone && "italic text-marketing-faint",
-            )}
-          >
-            {thread.gone ? copy.list.gone : thread.title}
-          </h1>
+      <div className="mt-9 grid gap-x-16 gap-y-8 wide:mt-14 wide:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] wide:items-start">
+        <FadeUp trigger="mount" delay={0.3}>
           <AuthorLine
             handle={thread.handle}
             isPluclair={thread.isPluclair}
             when={thread.when}
             edited={thread.edited ? copy.list.edited : undefined}
             pluclairLabel={copy.list.pluclair}
+            className="text-xl"
           />
-          {!thread.gone && thread.body ? (
-            <EntraideText markdown={thread.body} className="text-base" />
+          <AnimatePresence initial={false}>
+            {solved ? (
+              <m.p
+                key="solved"
+                className="mt-2 text-xl font-semibold"
+                {...FADE}
+              >
+                <SolvedMark>{copy.list.solved}</SolvedMark>
+              </m.p>
+            ) : null}
+          </AnimatePresence>
+          {thread.guide ? (
+            <p className="mt-5 max-w-[26rem] text-lg leading-snug">
+              {copy.thread.aboutGuide}{" "}
+              <Link
+                href={thread.guide.href}
+                className={cn(
+                  "rounded-lg font-semibold underline underline-offset-4 hover:decoration-2",
+                  marketingFocus,
+                )}
+              >
+                {thread.guide.title}
+              </Link>
+            </p>
           ) : null}
-        </>
-      )}
+        </FadeUp>
 
-      {thread.guide ? (
-        <Link
-          href={thread.guide.href}
-          className={cn(
-            "group inline-flex min-h-11 items-center gap-2 self-start rounded-full text-sm text-marketing-muted transition-colors duration-hover hover:text-white",
-            marketingFocus,
-          )}
+        <FadeUp
+          trigger="mount"
+          delay={0.4}
+          className="flex min-w-0 max-w-[46.25rem] flex-col gap-7"
         >
-          <BookOpenText size={16} aria-hidden />
-          {copy.thread.aboutGuide} · {thread.guide.title}
-        </Link>
-      ) : null}
-
-      {thread.gone || editing ? null : (
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          {reactions}
-          {thread.isMine && !thread.hidden ? (
-            <OwnActions
+          {parts.notice}
+          {editing ? (
+            <EditForm
+              title={thread.title}
+              body={thread.body}
+              titleLabel={
+                thread.kind === "question"
+                  ? copy.composer.titleQuestion
+                  : copy.composer.titleShare
+              }
+              bodyLabel={copy.composer.bodyLabel}
               copy={copy}
-              onEdit={() => setEditing(true)}
-              onDelete={async () => {
-                const result = await deletePost(thread.id);
-                if (result.success) {
+              onSave={(title, body) => editPost(thread.id, { title, body })}
+              onDone={(saved) => {
+                setEditing(false);
+                if (saved) {
                   router.refresh();
                 }
-                return result.success
-                  ? null
-                  : entraideErrorText(copy, result.error);
               }}
             />
-          ) : null}
-        </div>
-      )}
-      {editing ? null : report}
-    </header>
+          ) : (
+            <>
+              {!thread.gone && thread.body ? (
+                <EntraideText
+                  markdown={thread.body}
+                  className="wide:text-xl wide:leading-[1.55]"
+                />
+              ) : null}
+              {thread.gone ? null : (
+                <Actions>
+                  {parts.reactions}
+                  {thread.isMine && !thread.hidden ? (
+                    <OwnActions
+                      copy={copy}
+                      onEdit={() => setEditing(true)}
+                      onDelete={() => deletePost(thread.id)}
+                    />
+                  ) : null}
+                  {parts.report}
+                </Actions>
+              )}
+            </>
+          )}
+        </FadeUp>
+      </div>
+    </article>
   );
 }
 
-function ReplyItem({
+function Reply({
   reply,
   copy,
   isSolved,
   canSolve,
   onSolve,
-  reactions,
-  notice,
-  report,
+  parts,
 }: {
   reply: ThreadReplyData;
   copy: EntraideCopy;
   isSolved: boolean;
   canSolve: boolean;
   onSolve: () => void;
-  reactions: ReactNode;
-  notice: ReactNode;
-  report: ReactNode;
+  parts: MessageParts;
 }) {
   const router = useRouter();
   const [editing, setEditing] = useState(false);
-  const [body, setBody] = useState(reply.body);
-  const [error, setError] = useState<string | null>(null);
-  const [pending, setPending] = useState(false);
-
-  async function save() {
-    setPending(true);
-    setError(null);
-    const result = await editReply(reply.id, body);
-    setPending(false);
-    if (!result.success) {
-      setError(entraideErrorText(copy, result.error));
-      return;
-    }
-    setEditing(false);
-    router.refresh();
-  }
 
   return (
-    <m.div
-      layoutId={`entraide-reply-${reply.id}`}
-      transition={SETTLE}
+    <div
       className={cn(
-        "flex flex-col gap-3 rounded-[1.5rem] p-5",
-        isSolved ? "bg-transparent" : "glass-flat",
+        "flex flex-col gap-5 rounded-[26px] p-5 wide:p-8",
+        isSolved ? "ground-month" : "bg-card",
       )}
     >
+      {isSolved ? (
+        <p className="site-big text-[2rem] leading-none wide:text-[2.5rem]">
+          <SolvedMark>{copy.thread.solvedAnswer}</SolvedMark>
+        </p>
+      ) : null}
       <AuthorLine
         handle={reply.handle}
         isPluclair={reply.isPluclair}
@@ -505,85 +413,139 @@ function ReplyItem({
         edited={reply.edited ? copy.list.edited : undefined}
         pluclairLabel={copy.list.pluclair}
       />
-      {notice}
+      {parts.notice}
       {reply.gone ? (
-        <p className="italic text-marketing-faint">{copy.list.gone}</p>
+        <p className="text-lg text-muted-foreground">{copy.list.gone}</p>
       ) : editing ? (
-        <form
-          className="flex flex-col gap-3"
-          onSubmit={(event) => {
-            event.preventDefault();
-            void save();
+        <EditForm
+          body={reply.body}
+          bodyLabel={copy.thread.replyLabel}
+          copy={copy}
+          onSave={(_, body) => editReply(reply.id, body)}
+          onDone={(saved) => {
+            setEditing(false);
+            if (saved) {
+              router.refresh();
+            }
           }}
-        >
-          <textarea
-            value={body}
-            onChange={(event) => setBody(event.target.value)}
-            maxLength={ENTRAIDE_LIMITS.replyMax}
-            rows={4}
-            aria-label={copy.thread.replyLabel}
-            className={cn(fieldClass, "resize-y leading-relaxed")}
-          />
-          <MaskNotice text={body} copy={copy} />
-          {error ? (
-            <p role="alert" className="text-sm text-marketing-ink">
-              {error}
-            </p>
-          ) : null}
-          <FormButtons
-            copy={copy}
-            pending={pending}
-            ready={body.trim().length >= ENTRAIDE_LIMITS.replyMin}
-            submit={copy.thread.save}
-            onCancel={() => {
-              setEditing(false);
-              setBody(reply.body);
-            }}
-          />
-        </form>
+        />
       ) : (
-        <EntraideText markdown={reply.body} />
-      )}
-      {reply.gone || editing ? null : (
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          {reactions}
-          <div className="flex flex-wrap items-center gap-1">
+        <>
+          <EntraideText markdown={reply.body} />
+          <Actions>
+            {parts.reactions}
             {canSolve ? (
-              <button
-                type="button"
-                onClick={onSolve}
-                aria-pressed={isSolved}
-                className={cn(
-                  "inline-flex min-h-11 items-center gap-1.5 rounded-full px-3 text-sm transition-colors duration-hover",
-                  marketingFocus,
-                  isSolved
-                    ? "text-primary"
-                    : "text-marketing-muted hover:text-white",
-                )}
-              >
+              <WordButton aria-pressed={isSolved} onClick={onSolve}>
                 {isSolved ? copy.thread.unmarkSolved : copy.thread.markSolved}
-              </button>
+              </WordButton>
             ) : null}
             {reply.isMine && !reply.hidden ? (
               <OwnActions
                 copy={copy}
                 onEdit={() => setEditing(true)}
-                onDelete={async () => {
-                  const result = await deleteReply(reply.id);
-                  if (result.success) {
-                    router.refresh();
-                  }
-                  return result.success
-                    ? null
-                    : entraideErrorText(copy, result.error);
-                }}
+                onDelete={() => deleteReply(reply.id)}
               />
             ) : null}
-          </div>
-        </div>
+            {parts.report}
+          </Actions>
+        </>
       )}
-      {editing ? null : report}
-    </m.div>
+    </div>
+  );
+}
+
+/** What can be done with a message: what one says of it, then the rest. */
+function Actions({ children }: { children: ReactNode }) {
+  return (
+    <div className="flex flex-wrap items-center gap-x-6 gap-y-2 *:first:mr-auto">
+      {children}
+    </div>
+  );
+}
+
+/** A message put back on its sheet: its title, when it has one, and its text. */
+function EditForm({
+  title,
+  titleLabel,
+  body,
+  bodyLabel,
+  copy,
+  onSave,
+  onDone,
+}: {
+  /** Undefined for an answer, which has none. */
+  title?: string;
+  titleLabel?: string;
+  body: string;
+  bodyLabel: string;
+  copy: EntraideCopy;
+  onSave: (title: string, body: string) => Promise<ActionResult>;
+  onDone: (saved: boolean) => void;
+}) {
+  const [newTitle, setNewTitle] = useState(title ?? "");
+  const [newBody, setNewBody] = useState(body);
+  const [error, setError] = useState<string | null>(null);
+  const [pending, setPending] = useState(false);
+  const ids = useId();
+  const titled = title !== undefined;
+
+  async function save() {
+    setPending(true);
+    setError(null);
+    const result = await onSave(newTitle, newBody);
+    setPending(false);
+    if (!result.success) {
+      setError(entraideErrorText(copy, result.error));
+      return;
+    }
+    onDone(true);
+  }
+
+  return (
+    <form
+      className="flex flex-col gap-5"
+      onSubmit={(event) => {
+        event.preventDefault();
+        void save();
+      }}
+    >
+      {titled ? (
+        <Field id={`${ids}-title`} label={titleLabel ?? ""}>
+          <input
+            id={`${ids}-title`}
+            value={newTitle}
+            onChange={(event) => setNewTitle(event.target.value)}
+            maxLength={ENTRAIDE_LIMITS.titleMax}
+            className={cn(fieldClass, "text-xl font-semibold")}
+          />
+        </Field>
+      ) : null}
+      <Field id={`${ids}-body`} label={bodyLabel}>
+        <textarea
+          id={`${ids}-body`}
+          value={newBody}
+          onChange={(event) => setNewBody(event.target.value)}
+          maxLength={
+            titled ? ENTRAIDE_LIMITS.bodyMax : ENTRAIDE_LIMITS.replyMax
+          }
+          rows={titled ? 6 : 4}
+          className={cn(fieldClass, "resize-y leading-normal")}
+        />
+      </Field>
+      <MaskNotice text={`${newTitle}\n${newBody}`} copy={copy} />
+      <Refusal>{error}</Refusal>
+      <FormButtons
+        submit={pending ? copy.thread.saving : copy.thread.save}
+        pending={pending}
+        ready={
+          titled
+            ? newTitle.trim().length >= ENTRAIDE_LIMITS.titleMin
+            : newBody.trim().length >= ENTRAIDE_LIMITS.replyMin
+        }
+        cancel={copy.thread.cancel}
+        onCancel={() => onDone(false)}
+      />
+    </form>
   );
 }
 
@@ -595,50 +557,47 @@ function OwnActions({
 }: {
   copy: EntraideCopy;
   onEdit: () => void;
-  onDelete: () => Promise<string | null>;
+  onDelete: () => Promise<ActionResult>;
 }) {
+  const router = useRouter();
   const [confirming, setConfirming] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const button = cn(
-    "inline-flex min-h-11 items-center rounded-full px-3 text-sm text-marketing-muted transition-colors duration-hover hover:text-white",
-    marketingFocus,
-  );
+
+  async function remove() {
+    const result = await onDelete();
+    if (!result.success) {
+      setError(entraideErrorText(copy, result.error));
+      return;
+    }
+    router.refresh();
+  }
+
   if (confirming) {
     return (
-      <p className="flex flex-wrap items-center gap-2 text-sm text-marketing-ink">
-        <span>{error ?? copy.thread.confirmDelete}</span>
-        <button
-          type="button"
-          className={button}
-          onClick={async () => setError(await onDelete())}
-        >
+      <div className="flex flex-wrap items-center gap-x-5 gap-y-1">
+        <p className="text-lg font-semibold leading-snug" role="alert">
+          {error ?? copy.thread.confirmDelete}
+        </p>
+        <WordButton className="text-foreground" onClick={() => void remove()}>
           {copy.thread.delete}
-        </button>
-        <button
-          type="button"
-          className={button}
+        </WordButton>
+        <WordButton
           onClick={() => {
             setConfirming(false);
             setError(null);
           }}
         >
           {copy.thread.cancel}
-        </button>
-      </p>
+        </WordButton>
+      </div>
     );
   }
   return (
-    <div className="flex items-center gap-1">
-      <button type="button" className={button} onClick={onEdit}>
-        {copy.thread.edit}
-      </button>
-      <button
-        type="button"
-        className={button}
-        onClick={() => setConfirming(true)}
-      >
+    <div className="flex items-center gap-5">
+      <WordButton onClick={onEdit}>{copy.thread.edit}</WordButton>
+      <WordButton onClick={() => setConfirming(true)}>
         {copy.thread.delete}
-      </button>
+      </WordButton>
     </div>
   );
 }
@@ -662,33 +621,31 @@ function ReplyComposer({
   const [newHandle, setNewHandle] = useState("");
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const id = useId();
 
   if (!signedIn) {
     return (
-      <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-marketing-muted">
-        {copy.thread.signIn}
+      <div className="ground-ahead flex flex-col items-start gap-6 rounded-[34px] p-6 wide:p-9">
+        <p className="site-big text-[2.5rem] leading-none wide:text-[3.5rem]">
+          {copy.thread.signIn}
+        </p>
         <Link
           href={loginHref}
-          className={cn(
-            "inline-flex min-h-11 items-center gap-1.5 rounded-full px-1 text-marketing-ink",
-            marketingFocus,
-          )}
+          prefetch={false}
+          className={cn(CTA_BASE, CTA_SIZES.lg, CTA_SOLID)}
         >
           {copy.composer.signInCta}
-          <ArrowRight size={14} aria-hidden />
         </Link>
-      </p>
+      </div>
     );
   }
 
-  const handleIssue = handle ? null : handleProblem(newHandle);
   const ready =
     body.trim().length >= ENTRAIDE_LIMITS.replyMin &&
-    (handle !== null || handleIssue === null) &&
-    !pending;
+    (handle !== null || handleProblem(newHandle) === null);
 
   async function send() {
-    if (!ready) {
+    if (!ready || pending) {
       return;
     }
     setPending(true);
@@ -709,165 +666,42 @@ function ReplyComposer({
 
   return (
     <form
-      className="glass-panel flex flex-col gap-4 rounded-[1.75rem] p-5 md:p-6"
+      className="ground-ahead flex flex-col gap-6 rounded-[34px] p-5 wide:p-9"
       onSubmit={(event) => {
         event.preventDefault();
         void send();
       }}
     >
+      <label
+        htmlFor={id}
+        className="site-big text-[2.5rem] leading-none wide:text-[3.5rem]"
+      >
+        {copy.thread.replyLabel}
+      </label>
       {handle ? null : (
-        <label className="flex flex-col gap-2">
-          <span className="px-1 text-sm font-medium text-marketing-ink">
-            {copy.composer.handleLabel}
-          </span>
-          <input
-            value={newHandle}
-            onChange={(event) => setNewHandle(event.target.value)}
-            maxLength={ENTRAIDE_LIMITS.handleMax}
-            autoComplete="nickname"
-            className={cn(fieldClass, "md:max-w-xs")}
-          />
-          <span
-            className={cn(
-              "px-1 text-xs",
-              newHandle && handleIssue
-                ? "text-marketing-ink"
-                : "text-marketing-faint",
-            )}
-          >
-            {newHandle && handleIssue
-              ? copy.composer.handleProblems[handleIssue]
-              : copy.composer.handleHint}
-          </span>
-        </label>
+        <HandleField value={newHandle} onChange={setNewHandle} copy={copy} />
       )}
-      <label className="flex flex-col gap-2">
-        <span className="px-1 text-sm font-medium text-marketing-ink">
-          {copy.thread.replyLabel}
-        </span>
+      <div className="flex flex-col gap-2">
         <textarea
+          id={id}
           value={body}
           onChange={(event) => setBody(event.target.value)}
           maxLength={ENTRAIDE_LIMITS.replyMax}
-          rows={4}
+          rows={5}
           placeholder={copy.thread.replyPlaceholder}
-          className={cn(fieldClass, "resize-y leading-relaxed")}
+          className={cn(fieldClass, "resize-y leading-normal")}
         />
-        <span className="px-1 text-xs text-marketing-faint">
+        <p className="text-base text-muted-foreground">
           {copy.composer.formatHint}
-        </span>
-      </label>
-      <MaskNotice text={body} copy={copy} />
-      {error ? (
-        <p role="alert" className="text-sm text-marketing-ink">
-          {error}
         </p>
-      ) : null}
-      <div className="flex justify-end">
-        <button
-          type="submit"
-          disabled={!ready}
-          className={cn(
-            "min-h-11 rounded-full bg-primary px-5 text-sm font-medium text-primary-foreground transition-opacity duration-hover disabled:opacity-40",
-            marketingFocus,
-          )}
-        >
-          {pending ? copy.thread.replying : copy.thread.reply}
-        </button>
       </div>
+      <MaskNotice text={body} copy={copy} />
+      <Refusal>{error}</Refusal>
+      <FormButtons
+        submit={pending ? copy.thread.replying : copy.thread.reply}
+        pending={pending}
+        ready={ready}
+      />
     </form>
-  );
-}
-
-/** What will be masked, said before anything goes out. */
-function MaskNotice({ text, copy }: { text: string; copy: EntraideCopy }) {
-  const masked = maskPersonalData(text).masked;
-  return (
-    <AnimatePresence initial={false}>
-      {masked.length > 0 ? (
-        <m.p
-          key="masked"
-          role="status"
-          {...FADE_HEIGHT}
-          className="flex items-start gap-2 overflow-hidden text-sm text-marketing-ink"
-        >
-          <ShieldCheck size={18} aria-hidden className="mt-px shrink-0" />
-          {copy.composer.masked.replace(
-            "{kinds}",
-            masked.map((kind) => copy.composer.maskKinds[kind]).join(", "),
-          )}
-        </m.p>
-      ) : null}
-    </AnimatePresence>
-  );
-}
-
-function FormButtons({
-  copy,
-  pending,
-  ready,
-  submit,
-  onCancel,
-}: {
-  copy: EntraideCopy;
-  pending: boolean;
-  ready: boolean;
-  submit: string;
-  onCancel: () => void;
-}) {
-  return (
-    <div className="flex items-center justify-end gap-2">
-      <button
-        type="button"
-        onClick={onCancel}
-        disabled={pending}
-        className={cn(
-          "min-h-11 rounded-full px-4 text-sm text-marketing-muted transition-colors duration-hover hover:text-white",
-          marketingFocus,
-        )}
-      >
-        {copy.thread.cancel}
-      </button>
-      <button
-        type="submit"
-        disabled={!ready || pending}
-        className={cn(
-          "min-h-11 rounded-full bg-primary px-5 text-sm font-medium text-primary-foreground transition-opacity duration-hover disabled:opacity-40",
-          marketingFocus,
-        )}
-      >
-        {submit}
-      </button>
-    </div>
-  );
-}
-
-/** A check in a ring that draws itself: « Résolu », as it happens. */
-function DrawnCheck() {
-  return (
-    <svg viewBox="0 0 16 16" className="size-3.5" aria-hidden>
-      <m.circle
-        cx="8"
-        cy="8"
-        r="7"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.5"
-        initial={{ pathLength: 0 }}
-        animate={{ pathLength: 1 }}
-        transition={{ duration: 0.4, ease: EASE }}
-      />
-      <m.path
-        d="M4.8 8.3 7 10.4l4.2-4.6"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.6"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        initial={{ pathLength: 0 }}
-        animate={{ pathLength: 1 }}
-        transition={{ duration: 0.3, ease: EASE, delay: 0.3 }}
-      />
-    </svg>
   );
 }

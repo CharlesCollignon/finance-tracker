@@ -4,37 +4,30 @@ import { blogCopyFr } from "@/components/marketing/blog-copy.fr";
 
 /**
  * The words around « Le blog »: its index, a guide's frame, and the door to
- * Entraide while it is still coming. The guides themselves are in
+ * Entraide. The guides themselves are in
  * `content/guides/`, in French. `{minutes}` and `{date}` are filled in where
  * the words are used.
  */
 export interface BlogCopy {
   meta: { title: string; description: string };
-  hero: { titleLines: string[]; intro: string };
-  featured: string;
+  /** Under the page's name. */
+  intro: string;
   rubriques: Record<GuideRubrique, string>;
   minutes: string;
   updated: string;
   frenchOnly: string;
   toc: string;
-  allGuides: string;
   next: string;
   disclaimer: string;
-  /** Under a guide's cover: « Photo : <name> sur <Unsplash> ». */
-  photo: { by: string; on: string };
   question: {
     heading: string;
+    /** Under the guides: Entraide, in a sentence. */
     body: string;
-    write: string;
-    ask: string;
-    askDetail: string;
-  };
-  entraide: {
-    title: string;
-    body: string;
-    soon: string;
-    open: string;
     enter: string;
+    /** Under one guide. */
+    unclear: string;
+    ask: string;
+    write: string;
   };
 }
 
@@ -44,35 +37,24 @@ export const blogCopy: BlogCopy = {
     description:
       "Practical guides to understand your money in France: the reading day, the month's close, the PEA, CTO, assurance-vie and PER.",
   },
-  hero: {
-    titleLines: ["The blog"],
-    intro:
-      "Practical guides to understand your money, without advice — and soon, a place to help one another.",
-  },
-  featured: "Featured",
+  intro:
+    "What goes on in your accounts, told the way you would tell a friend. Nobody here will say what to buy.",
   rubriques: { mois: "Your month", placements: "Your investments" },
-  minutes: "{minutes} min read",
-  updated: "Updated {date}",
-  frenchOnly: "This guide is written in French only.",
+  minutes: "{minutes} min",
+  updated: "updated {date}.",
+  frenchOnly: "Written in French only.",
   toc: "In this guide",
-  allGuides: "All guides",
   next: "Next guide",
   disclaimer:
-    "This guide explains how things work; it does not tell you what to do.",
-  photo: { by: "Photo:", on: "on" },
+    "This guide tells you how things work. What you do with them is up to you.",
   question: {
     heading: "A question?",
-    body: "If something here is unclear, or wrong, write to us: guides get better that way.",
-    write: "Write to us",
-    ask: "Ask it in Entraide",
-    askDetail: "People who use Pluclair answer there.",
-  },
-  entraide: {
-    title: "Entraide",
-    body: "Ask your questions to other people who use Pluclair, and answer theirs.",
-    soon: "Coming soon",
-    open: "Open",
+    body: "Someone has probably been there before you. In Entraide, people who use Pluclair answer one another.",
     enter: "Go to Entraide",
+    unclear:
+      "Something unclear, or not quite right? Tell us: that is how the guides get better.",
+    ask: "Ask in Entraide",
+    write: "Write to us",
   },
 };
 

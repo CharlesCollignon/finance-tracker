@@ -12,20 +12,17 @@ export const nouveautesCopyFr: NouveautesCopy = {
       "Ce qui change dans Pluclair, semaine après semaine, sur le web et sur le téléphone.",
   },
   hero: {
-    titleLines: ["Nouveautés"],
+    title: "Nouveautés",
     intro:
-      "Ce qui change dans Pluclair, semaine après semaine — sur le web et sur le téléphone. Tout ce qui est ici est déjà en ligne.",
+      "Pluclair bouge presque toutes les semaines, sur le web et sur le téléphone. Voici quoi, du plus récent au plus ancien. Tout ce qui est dans cette liste marche déjà.",
     updatedToday: "Mis à jour aujourd’hui",
     updatedYesterday: "Mis à jour hier",
     updatedDaysAgo: "Mis à jour il y a {days} jours",
-    entries: "nouveautés listées",
-    commits: "modifications du code",
-    since: "depuis le {date}",
+    since: "nouveautés depuis le {date}",
   },
   pulse: {
-    caption: "Une barre par semaine, depuis la première ligne de code",
-    week: "Semaine du {date}",
-    none: "Rien de nouveau",
+    one: "nouveauté, semaine du {date}",
+    many: "nouveautés, semaine du {date}",
   },
   filters: {
     label: "Afficher",
@@ -42,10 +39,8 @@ export const nouveautesCopyFr: NouveautesCopy = {
   },
   river: {
     label: "Les nouveautés, des plus récentes aux plus anciennes",
-    monthCount: { one: "1 nouveauté", many: "{count} nouveautés" },
-    fixes: { one: "1 correction", many: "{count} corrections" },
-    empty: "Rien dans ce filtre pour l’instant.",
-    reset: "Tout afficher",
+    empty: "Rien par ici pour l’instant. Essayez un autre choix.",
+    rest: "Tout ce qui précède",
   },
   reactions: {
     label: "Réagir",
@@ -53,27 +48,24 @@ export const nouveautesCopyFr: NouveautesCopy = {
     useful: "Utile",
     finally: "Enfin !",
     want: "J’attends ça",
-    signIn: "Connectez-vous pour réagir",
+    signIn: "Il faut un compte pour réagir.",
     signInCta: "Se connecter",
-    failed: "Pas enregistré. Réessayez.",
+    failed: "Ça n’est pas passé. Réessayez.",
   },
   entry: {
-    more: "Plus",
-    less: "Moins",
+    where: { web: "web", phone: "téléphone", both: "web et téléphone" },
     featurePage: "Voir la page",
     copyLink: "Copier le lien de cette nouveauté",
     copied: "Lien copié",
   },
   soon: {
     heading: "Bientôt",
-    intro: "En préparation, pas encore ouvert.",
+    intro:
+      "On y travaille. Ce n’est pas encore ouvert, mais vous pouvez dire ce que vous attendez le plus.",
   },
   follow: {
-    heading: "Suivre",
+    body: "Envie de voir comment c’est fait ? Les {commits} modifications du code se lisent ligne à ligne.",
     rss: "Flux RSS",
-    rssDetail: "Chaque nouveauté, dans votre lecteur de flux",
     source: "Le code, sur GitHub",
-    sourceDetail: "Chaque modification, lisible ligne à ligne",
   },
-  landing: { label: "Nouveau" },
 };

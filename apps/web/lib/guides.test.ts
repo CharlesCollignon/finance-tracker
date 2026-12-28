@@ -24,6 +24,9 @@ describe("the guides", () => {
       expect(source).toMatch(/^export const metadata = \{/);
       for (const field of [
         "title",
+        "heading",
+        "figure",
+        "ground",
         "description",
         "rubrique",
         "published",

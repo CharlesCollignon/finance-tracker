@@ -68,7 +68,7 @@ export const entraideRulesCopyFr: EntraideRulesCopy = {
         id: "moderation",
         heading: "Comment fonctionne la modération",
         body: [
-          "Pluclair ne lit pas les messages avant qu'ils paraissent. Tout membre peut signaler une question ou une réponse qui enfreint ces règles ou la loi (« Signaler »), en disant pourquoi ; la personne signalée ne sait jamais qui l'a signalée. L'éditeur examine chaque signalement, et peut masquer un message, le rétablir, ou interdire à un pseudonyme de publier{N}; qui a signalé apprend ce qui a été décidé.",
+          "Pluclair ne lit pas les messages avant qu'ils paraissent. Tout membre peut signaler une question ou une réponse qui enfreint ces règles ou la loi (« Signaler »), en disant pourquoi ; la personne signalée ne sait jamais qui l'a signalée. L'éditeur examine chaque signalement, et peut masquer un message, le rétablir, ou interdire à un pseudonyme de publier ; qui a signalé apprend ce qui a été décidé.",
           "Quand trois membres différents signalent le même message, il est masqué automatiquement jusqu'à ce que l'éditeur l'ait examiné. Masquer est la mesure habituelle : un message masqué est conservé, pas effacé, pour que la décision puisse être réexaminée. Un pseudonyme qui enfreint les règles de façon répétée, ou qui publie quelque chose de manifestement illicite, peut être exclu d'Entraide ; le reste du compte n'est pas touché.",
         ],
       },

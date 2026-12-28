@@ -1,37 +1,33 @@
-import type { ReactNode } from "react";
 import Link from "next/link";
 import { headers } from "next/headers";
 import { notFound } from "next/navigation";
-import {
-  AndroidLogo,
-  AppleLogo,
-  ArrowRight,
-  ShieldCheck,
-} from "@phosphor-icons/react/dist/ssr";
+import { AndroidLogo, AppleLogo } from "@phosphor-icons/react/dist/ssr";
 import { renderSVG } from "uqr";
 import { CHANGELOG } from "@finance/core/changelog-entries";
 import type { Locale } from "@finance/core/i18n/locale";
-import { SOURCE_URL, aboutCopyFor } from "@/components/marketing/about-copy";
+import { SOURCE_URL } from "@/components/marketing/about-copy";
 import {
   CTA_BASE,
   CTA_QUIET,
   CTA_SIZES,
   CTA_SOLID,
 } from "@/components/marketing/cta-classes";
-import { DownloadPhone } from "@/components/marketing/download/DownloadPhone";
-import { IphoneHomeScreen } from "@/components/marketing/download/IphoneHomeScreen";
+import { Install } from "@/components/marketing/download/Install";
+import { Widget } from "@/components/marketing/download/Widget";
 import {
   IPHONE_SECTION_ID,
   downloadCopyFor,
-  type DownloadCopy,
 } from "@/components/marketing/download-copy";
+import { sampleAhead } from "@/components/marketing/home/ahead-sample";
+import { Band } from "@/components/marketing/kit/Band";
+import { Foot } from "@/components/marketing/kit/Foot";
+import { PhoneBand } from "@/components/marketing/kit/PhoneBand";
 import {
   FadeUp,
   Questions,
   RiseLines,
   RiseWords,
-} from "@/components/marketing/LandingReveal";
-import { LiveStatus } from "@/components/marketing/LiveStatus";
+} from "@/components/marketing/kit/reveal";
 import { marketingFocus } from "@/components/marketing/marketing-focus";
 import {
   NOUVEAUTES_HREF,
@@ -46,7 +42,6 @@ import {
   latestApkRelease,
   storeLinks,
   type ApkRelease,
-  type IosApp,
 } from "@/lib/store-links";
 import { getSiteUrl } from "@/lib/supabase/env";
 import { cn } from "@/lib/utils";
@@ -58,12 +53,24 @@ const LATEST = 4;
 const IPHONE_OPEN_PATH = "/bearing";
 
 /**
- * Where the Android app is had: the file, a QR code to fetch it from a
- * computer, the three steps a file from outside a store needs, what is new
- * on the phone, and how to check the file is the one published. And the
- * iPhone, which has no file to download: Pluclair on its home screen from
- * Safari, and the iPhone app through `/ios` once it is on TestFlight or the
- * App Store (`iosApp`).
+ * A code to scan. Dark on light, whatever the page: phone cameras read one
+ * best so. The standard four modules of margin, which the card's rounded
+ * corners eat into: with one, they clipped the finder squares and nothing
+ * read it.
+ */
+const code = (path: string) =>
+  renderSVG(`${getSiteUrl()}${path}`, {
+    border: 4,
+    blackColor: "#1c120b",
+    whiteColor: "#f4f3f2",
+  });
+
+/**
+ * Where the phone's app is had: the file and the app beside it, the steps to
+ * install it on each phone, the widget, what is new on the phone, and what
+ * people ask before they install. The iPhone has no file to download:
+ * Pluclair goes on its home screen from Safari, and its app is had through
+ * `/ios` once it is on TestFlight or the App Store (`iosApp`).
  *
  * Everything about the file — version, size, day, fingerprint — is read from
  * its GitHub release (`latestApkRelease`), so a new APK changes the page by
@@ -72,7 +79,7 @@ const IPHONE_OPEN_PATH = "/bearing";
  * page is not found, and nothing on the site links to it.
  *
  * On an iPhone, told by its User-Agent, the hero offers the iPhone's way in
- * place of an APK it cannot open, and the iPhone's steps come first.
+ * place of an APK it cannot open, and the steps open on the iPhone's.
  */
 export async function DownloadPage({ isLoggedIn }: { isLoggedIn: boolean }) {
   if (!storeLinks().androidApk) {
@@ -82,19 +89,11 @@ export async function DownloadPage({ isLoggedIn }: { isLoggedIn: boolean }) {
   const iphone = isIphone(request.get("user-agent"));
   const ios = iosApp();
   const copy = downloadCopyFor(locale);
-  const steps = aboutCopyFor(locale).beta.steps;
   const release = await latestApkRelease();
   const latest = CHANGELOG.filter((entry) =>
     entry.platforms.includes("phone"),
   ).slice(0, LATEST);
-  // Dark on light, whatever the page: phone cameras read a QR code best so.
-  // The standard four modules of margin, which the card's rounded corners
-  // eat into: with one, they clipped the finder squares and nothing read it.
-  const qr = renderSVG(`${getSiteUrl()}${ANDROID_DOWNLOAD_PATH}`, {
-    border: 4,
-    blackColor: "#0a0a10",
-    whiteColor: "#f4f1ea",
-  });
+  const app = ios ? copy.iphone[ios.kind] : null;
   const web = isLoggedIn
     ? { href: "/bearing", label: copy.hero.openApp }
     : { href: "/signup", label: copy.hero.web };
@@ -111,397 +110,162 @@ export async function DownloadPage({ isLoggedIn }: { isLoggedIn: boolean }) {
         Icon: AndroidLogo,
       };
 
-  const androidSteps = (
-    <section key="android" className="relative px-6 pb-24 md:pb-32">
-      <div className="mx-auto max-w-6xl">
-        <RiseWords
-          text={copy.stepsHeading}
-          className="marketing-display text-display-sub"
-        />
-        <ol className="mt-10 grid gap-4 md:grid-cols-3">
-          {steps.map((step, index) => (
-            <li key={step}>
-              <FadeUp delay={0.1 + index * 0.08} className="h-full">
-                <div className="glass-flat flex h-full flex-col gap-4 rounded-[1.5rem] p-6">
-                  <StepNumber>{index + 1}</StepNumber>
-                  <p className="text-sm leading-relaxed text-marketing-muted">
-                    {step}
-                  </p>
-                </div>
-              </FadeUp>
-            </li>
-          ))}
-        </ol>
-      </div>
-    </section>
-  );
-  const iphoneSteps = (
-    <IphoneSection
-      key="iphone"
-      copy={copy.iphone}
-      ios={ios}
-      onIphone={iphone}
-    />
-  );
+  const plan = sampleAhead().find((horizon) => horizon.years === 10)!;
 
   return (
-    <article className="relative isolate overflow-x-clip">
-      {/* ------------------------------------------------------------ hero */}
-      <section className="relative isolate px-6 pb-20 pt-32 md:pb-28 md:pt-40">
-        <div
-          className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[40rem]"
-          aria-hidden
-        >
-          <div className="marketing-sparks absolute inset-0 opacity-60" />
-        </div>
-        <div className="mx-auto grid max-w-6xl items-center gap-14 md:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] md:gap-16">
-          <div className="min-w-0">
-            <FadeUp trigger="mount" delay={0.1}>
-              <LiveStatus label={copy.hero.eyebrow} />
-            </FadeUp>
-            <RiseLines
-              lines={copy.hero.titleLines}
-              className="marketing-display mt-8 text-display-hero"
-              delay={0.25}
-            />
-            <FadeUp trigger="mount" delay={0.8}>
-              <p className="mt-6 max-w-xl text-[0.975rem] leading-relaxed text-marketing-muted sm:text-lg">
-                {iphone ? copy.hero.iphone.body : copy.hero.body}
-              </p>
-            </FadeUp>
-            <FadeUp trigger="mount" delay={1}>
-              <div className="mt-8 flex flex-wrap items-center gap-3">
-                <a
-                  href={primary.href}
-                  className={cn(
-                    CTA_BASE,
-                    CTA_SIZES.lg,
-                    CTA_SOLID,
-                    "marketing-cta-shine gap-2.5",
-                  )}
-                >
-                  <primary.Icon size={20} weight="fill" aria-hidden />
-                  {primary.label}
-                </a>
-                <Link
-                  href={web.href}
-                  prefetch={false}
-                  className={cn(
-                    CTA_BASE,
-                    CTA_SIZES.lg,
-                    CTA_QUIET,
-                    "group gap-2",
-                  )}
-                >
-                  {web.label}
-                  <ArrowRight
-                    size={16}
-                    aria-hidden
-                    className="transition-transform duration-hover group-hover:translate-x-0.5"
-                  />
-                </Link>
-              </div>
-              <p className="mt-4 text-sm text-marketing-faint">
-                {iphone ? (
-                  iphoneWay.facts
-                ) : (
-                  <>
-                    {fileFacts(release, locale, copy.hero)}
-                    <span aria-hidden> · </span>
-                    <a
-                      href={`#${IPHONE_SECTION_ID}`}
-                      className={cn(
-                        "rounded-control text-marketing-muted underline underline-offset-4 transition-colors duration-hover hover:text-white",
-                        marketingFocus,
-                      )}
-                    >
-                      {copy.hero.iphoneLink}
-                    </a>
-                  </>
-                )}
-              </p>
-            </FadeUp>
-
-            {/* From a computer, the file is no use where it lands: the code
-                takes the download to the phone. Not drawn on a phone. */}
-            <FadeUp trigger="mount" delay={1.2} className="hidden md:block">
-              <div className="glass-flat mt-10 flex max-w-md items-center gap-5 rounded-[1.5rem] p-4">
-                <div
-                  role="img"
-                  aria-label={copy.qr.label}
-                  className="size-28 shrink-0 overflow-hidden rounded-xl [&>svg]:size-full"
-                  dangerouslySetInnerHTML={{ __html: qr }}
-                />
-                <div>
-                  <p className="font-head text-base text-marketing-ink">
-                    {copy.qr.heading}
-                  </p>
-                  <p className="mt-1 text-sm leading-relaxed text-marketing-muted">
-                    {copy.qr.body}
-                  </p>
-                </div>
-              </div>
-            </FadeUp>
+    <>
+      <PhoneBand plan={plan}>
+        <RiseLines
+          lines={copy.hero.titleLines}
+          delay={0.1}
+          className="site-big -ml-[0.03em] text-site-title leading-[0.9] wide:text-site-title-wide wide:leading-[0.9]"
+        />
+        <FadeUp trigger="mount" delay={0.45}>
+          <p className="site-lead mt-8 max-w-[40rem]">
+            {iphone ? copy.hero.iphone.body : copy.hero.body}
+          </p>
+          <div className="mt-8 flex flex-wrap items-center gap-2">
+            <a
+              href={primary.href}
+              className={cn(CTA_BASE, CTA_SIZES.lg, CTA_SOLID)}
+            >
+              <primary.Icon size={24} weight="fill" aria-hidden />
+              {primary.label}
+            </a>
+            {/* Never prefetched: `/signup` ends the demo's session. */}
+            <Link
+              href={web.href}
+              prefetch={false}
+              className={cn(CTA_BASE, CTA_SIZES.lg, CTA_QUIET)}
+            >
+              {web.label}
+            </Link>
           </div>
-
-          <DownloadPhone />
-        </div>
-      </section>
-
-      {/* ---------------------------------------------- steps, each phone */}
-      {iphone ? [iphoneSteps, androidSteps] : [androidSteps, iphoneSteps]}
-
-      {/* ---------------------------------------------------------- latest */}
-      {latest.length > 0 ? (
-        <section className="relative px-6 pb-24 md:pb-32">
-          <div className="mx-auto grid max-w-6xl gap-10 md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] md:gap-14">
-            <div>
-              <RiseWords
-                text={copy.latest.heading}
-                className="marketing-display text-display-sub"
-              />
-              <FadeUp delay={0.1}>
-                <Link
-                  href={NOUVEAUTES_HREF}
+          <p className="mt-5 text-[1.0625rem] text-muted-foreground wide:text-lg">
+            {iphone ? (
+              iphoneWay.facts
+            ) : (
+              <>
+                {fileFacts(release, locale, copy.hero)}{" "}
+                <a
+                  href={`#${IPHONE_SECTION_ID}`}
                   className={cn(
-                    "group mt-6 inline-flex items-center gap-2 rounded-control text-sm text-marketing-muted underline underline-offset-4 transition-colors duration-hover hover:text-white",
+                    "rounded-lg font-semibold text-foreground underline underline-offset-4",
                     marketingFocus,
                   )}
                 >
-                  {copy.latest.all}
-                  <ArrowRight
-                    size={14}
-                    aria-hidden
-                    className="transition-transform duration-hover group-hover:translate-x-0.5"
-                  />
-                </Link>
-              </FadeUp>
+                  {copy.hero.iphoneLink}
+                </a>
+              </>
+            )}
+          </p>
+        </FadeUp>
+      </PhoneBand>
+
+      <Band ground="sheet" id={IPHONE_SECTION_ID}>
+        <Install
+          copy={copy}
+          opensOn={iphone ? "iphone" : "android"}
+          onIphone={iphone}
+          qr={{
+            android: code(ANDROID_DOWNLOAD_PATH),
+            iphone: code(IPHONE_OPEN_PATH),
+          }}
+          app={
+            app && {
+              heading: app.heading,
+              body: app.body,
+              label: "join" in app ? app.join : app.download,
+              href: IOS_DOWNLOAD_PATH,
+            }
+          }
+        />
+      </Band>
+
+      <Band ground="month">
+        <Widget copy={copy.widget} />
+      </Band>
+
+      {latest.length > 0 ? (
+        <Band ground="ahead">
+          <div className="site-in">
+            <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-5">
+              <RiseWords
+                text={copy.latest.heading}
+                className="site-big text-site-head"
+              />
+              <Link
+                href={NOUVEAUTES_HREF}
+                className={cn(CTA_BASE, CTA_SIZES.lg, CTA_QUIET)}
+              >
+                {copy.latest.all}
+              </Link>
             </div>
-            <ul className="divide-y divide-white/10 border-y border-white/10">
+            <ul className="mt-9 grid gap-2 wide:grid-cols-2">
               {latest.map((entry, index) => (
                 <li key={entry.id}>
-                  <FadeUp delay={0.1 + index * 0.06}>
+                  <FadeUp delay={(index % 2) * 0.08} className="h-full">
                     <Link
                       href={nouveautesEntryHref(entry.id)}
                       className={cn(
-                        "group block rounded-control py-5",
+                        "flex h-full flex-col gap-3 rounded-[34px] bg-card p-6.5 transition-[background-color,transform] duration-hover hover:bg-secondary active:scale-[0.99] wide:p-8",
                         marketingFocus,
                       )}
                     >
-                      <p className="flex items-center justify-between gap-4 font-head text-lg text-marketing-ink">
+                      <span className="site-big text-[clamp(1.875rem,2.8vw,2.625rem)] leading-none">
                         {entry[locale].title}
-                        <ArrowRight
-                          size={16}
-                          aria-hidden
-                          className="shrink-0 text-primary transition-transform duration-hover group-hover:translate-x-1"
-                        />
-                      </p>
-                      <p className="mt-2 line-clamp-2 text-sm leading-relaxed text-marketing-muted">
+                      </span>
+                      <span className="line-clamp-3 text-lg font-medium leading-snug">
                         {entry[locale].body}
-                      </p>
+                      </span>
                     </Link>
                   </FadeUp>
                 </li>
               ))}
             </ul>
           </div>
-        </section>
+        </Band>
       ) : null}
 
-      {/* ------------------------------------------------------------- faq */}
-      <section className="relative px-6 pb-28 md:pb-36">
-        <div className="mx-auto grid max-w-6xl gap-10 md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] md:gap-14">
+      <Band ground="wealth">
+        <div className="site-in grid gap-8 wide:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] wide:items-start wide:gap-16">
           <RiseWords
             text={copy.faq.heading}
-            className="marketing-display text-display-sub"
+            className="site-big text-[clamp(4rem,9.6vw,9.375rem)] wide:sticky wide:top-32"
           />
-          <div className="flex flex-col gap-10">
-            <FadeUp delay={0.15}>
+          <div>
+            <FadeUp>
               <Questions items={copy.faq.items} />
             </FadeUp>
             {release?.sha256 ? (
-              <FadeUp delay={0.2}>
-                <div className="glass-flat rounded-[1.5rem] p-6">
-                  <p className="flex items-center gap-2 font-head text-base text-marketing-ink">
-                    <ShieldCheck
-                      size={18}
-                      weight="fill"
-                      aria-hidden
-                      className="text-primary"
-                    />
-                    {copy.verify.heading}
-                  </p>
-                  <p className="mt-2 text-sm leading-relaxed text-marketing-muted">
-                    {copy.verify.body}
-                  </p>
-                  <p className="mt-3 break-all font-mono text-xs leading-relaxed text-marketing-ink/80">
-                    {release.sha256}
-                  </p>
-                  <a
-                    href={`${SOURCE_URL}/releases`}
-                    rel="noopener"
-                    className={cn(
-                      "mt-4 inline-block rounded-control text-sm text-marketing-muted underline underline-offset-4 transition-colors duration-hover hover:text-white",
-                      marketingFocus,
-                    )}
-                  >
-                    {copy.verify.releases}
-                  </a>
-                </div>
+              <FadeUp className="mt-10 px-5 text-lg leading-snug wide:px-7">
+                <h3 className="font-semibold">{copy.verify.heading}</h3>
+                <p className="mt-2 max-w-[44rem]">{copy.verify.body}</p>
+                <p className="mt-3 break-all font-mono text-base">
+                  {release.sha256}
+                </p>
+                <a
+                  href={`${SOURCE_URL}/releases`}
+                  rel="noopener"
+                  className={cn(
+                    "mt-3 inline-block rounded-lg font-semibold underline underline-offset-4",
+                    marketingFocus,
+                  )}
+                >
+                  {copy.verify.releases}
+                </a>
               </FadeUp>
             ) : null}
           </div>
         </div>
-      </section>
-    </article>
-  );
-}
-
-/** A step's number, in a ring. */
-function StepNumber({ children }: { children: ReactNode }) {
-  return (
-    <span
-      aria-hidden
-      className="grid size-9 shrink-0 place-items-center rounded-full border border-primary/40 font-head text-sm text-primary tabular-nums"
-    >
-      {children}
-    </span>
+      </Band>
+      <Foot />
+    </>
   );
 }
 
 /**
- * The iPhone: its app through `/ios` when there is one, and the three
- * gestures that put Pluclair on its home screen from Safari — beside a
- * phone that shows them. Read on the iPhone itself, the first gesture is a
- * button; on a computer, a QR code opens Pluclair on the iPhone instead.
- */
-function IphoneSection({
-  copy,
-  ios,
-  onIphone,
-}: {
-  copy: DownloadCopy["iphone"];
-  ios: IosApp | null;
-  onIphone: boolean;
-}) {
-  const app = ios ? copy[ios.kind] : null;
-  const qr = onIphone
-    ? null
-    : renderSVG(`${getSiteUrl()}${IPHONE_OPEN_PATH}`, {
-        border: 4,
-        blackColor: "#0a0a10",
-        whiteColor: "#f4f1ea",
-      });
-  return (
-    <section
-      id={IPHONE_SECTION_ID}
-      className="relative scroll-mt-24 px-6 pb-24 md:pb-32"
-    >
-      <div className="mx-auto grid max-w-6xl items-center gap-14 md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] md:gap-16">
-        <FadeUp className="order-last md:order-first">
-          <IphoneHomeScreen copy={copy.screen} />
-        </FadeUp>
-        <div className="min-w-0">
-          <RiseWords
-            text={copy.heading}
-            className="marketing-display text-display-sub"
-          />
-          {ios && app ? (
-            <FadeUp delay={0.1}>
-              <div className="glass-flat mt-8 max-w-xl rounded-[1.5rem] p-6">
-                <p className="flex items-center gap-2 font-head text-base text-marketing-ink">
-                  <AppleLogo
-                    size={18}
-                    weight="fill"
-                    aria-hidden
-                    className="text-primary"
-                  />
-                  {app.heading}
-                </p>
-                <p className="mt-2 text-sm leading-relaxed text-marketing-muted">
-                  {app.body}
-                </p>
-                <a
-                  href={IOS_DOWNLOAD_PATH}
-                  className={cn(
-                    CTA_BASE,
-                    CTA_SIZES.md,
-                    CTA_SOLID,
-                    "mt-5 gap-2",
-                  )}
-                >
-                  <AppleLogo size={18} weight="fill" aria-hidden />
-                  {"join" in app ? app.join : app.download}
-                </a>
-              </div>
-            </FadeUp>
-          ) : null}
-          <FadeUp delay={0.15}>
-            <p className="mt-6 max-w-xl text-[0.975rem] leading-relaxed text-marketing-muted">
-              {ios ? copy.orHomeScreen : copy.homeScreenOnly}
-            </p>
-          </FadeUp>
-          <ol className="mt-8 flex max-w-xl flex-col gap-5">
-            {copy.steps.map((step, index) => (
-              <li key={step}>
-                <FadeUp delay={0.2 + index * 0.08} className="flex gap-4">
-                  <StepNumber>{index + 1}</StepNumber>
-                  <p className="pt-1.5 text-sm leading-relaxed text-marketing-muted">
-                    {step}
-                  </p>
-                </FadeUp>
-              </li>
-            ))}
-          </ol>
-          {qr ? (
-            // From a computer, a QR code takes Pluclair to the iPhone. Not
-            // drawn on a phone, where it could not be scanned.
-            <FadeUp delay={0.45} className="hidden md:block">
-              <div className="glass-flat mt-10 flex max-w-md items-center gap-5 rounded-[1.5rem] p-4">
-                <div
-                  role="img"
-                  aria-label={copy.qr.label}
-                  className="size-28 shrink-0 overflow-hidden rounded-xl [&>svg]:size-full"
-                  dangerouslySetInnerHTML={{ __html: qr }}
-                />
-                <div>
-                  <p className="font-head text-base text-marketing-ink">
-                    {copy.qr.heading}
-                  </p>
-                  <p className="mt-1 text-sm leading-relaxed text-marketing-muted">
-                    {copy.qr.body}
-                  </p>
-                </div>
-              </div>
-            </FadeUp>
-          ) : (
-            <FadeUp delay={0.45}>
-              <Link
-                href={IPHONE_OPEN_PATH}
-                className={cn(
-                  CTA_BASE,
-                  CTA_SIZES.md,
-                  CTA_QUIET,
-                  "group mt-8 gap-2",
-                )}
-              >
-                {copy.open}
-                <ArrowRight
-                  size={16}
-                  aria-hidden
-                  className="transition-transform duration-hover group-hover:translate-x-0.5"
-                />
-              </Link>
-            </FadeUp>
-          )}
-        </div>
-      </div>
-    </section>
-  );
-}
-
-/**
- * « Version 1.3.0 · 109 Mo · 25 octobre 2026 · Gratuit, sans store », as
+ * « Version 1.12.0, 110 Mo, 28 décembre 2026. Gratuit, sans store. », as
  * much of it as the release says.
  */
 function fileFacts(
@@ -530,6 +294,7 @@ function fileFacts(
       );
     }
   }
-  facts.push(copy.free);
-  return facts.join(" · ");
+  return facts.length > 0
+    ? `${facts.join(", ")}. ${copy.free}.`
+    : `${copy.free}.`;
 }

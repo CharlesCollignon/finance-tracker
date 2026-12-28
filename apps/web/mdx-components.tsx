@@ -12,7 +12,6 @@ import {
   A,
   H2,
   H3,
-  Hr,
   Ol,
   P,
   Strong,
@@ -22,7 +21,7 @@ import { Term } from "@/components/marketing/blog/Term";
 
 /**
  * What a guide's MDX is drawn with (`content/guides/`): its Markdown in the
- * site's own type and greys, and the components a guide may use without
+ * site's own type, and the components a guide may use without
  * importing them. Required by `@next/mdx` with the App Router.
  */
 const components: MDXComponents = {
@@ -33,7 +32,6 @@ const components: MDXComponents = {
   ul: Ul,
   ol: Ol,
   strong: Strong,
-  hr: Hr,
   Aside,
   Calc,
   Envelopes,

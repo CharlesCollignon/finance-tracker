@@ -1,6 +1,7 @@
 import { Children, isValidElement, type ReactNode } from "react";
 import { Orb } from "@/components/brand/Orb";
 import { formatFullDate } from "@finance/core/constants";
+import { marketingFocus } from "@/components/marketing/marketing-focus";
 import { cn } from "@/lib/utils";
 
 /**
@@ -10,19 +11,23 @@ import { cn } from "@/lib/utils";
  * (`mdx-components.tsx`).
  */
 
-/** Numbered steps, each a line with its number in a ring. */
+/** Numbered steps, each beside its number. */
 export function Steps({ children }: { children?: ReactNode }) {
   const steps = Children.toArray(children).filter(isValidElement);
   return (
-    <ol className="my-8 flex flex-col gap-5">
+    <ol className="my-8 grid gap-7">
       {steps.map((step, index) => (
-        <li key={index} className="flex gap-4">
-          <span className="grid size-8 shrink-0 place-items-center rounded-full border border-white/15 font-head text-sm text-marketing-ink tabular-nums">
+        <li
+          key={index}
+          className="grid grid-cols-[3.25rem_minmax(0,1fr)] gap-3 wide:grid-cols-[5rem_minmax(0,1fr)]"
+        >
+          <span
+            aria-hidden
+            className="site-big text-[4rem] leading-[0.8] text-[#b5480f] wide:text-[6rem]"
+          >
             {index + 1}
           </span>
-          <div className="min-w-0 pt-1 text-[1.0625rem] leading-[1.75] text-marketing-ink [&>p]:my-0">
-            {step}
-          </div>
+          <div className="[&_p]:my-0">{step}</div>
         </li>
       ))}
     </ol>
@@ -42,16 +47,12 @@ export function InPluclair({
   children?: ReactNode;
 }) {
   return (
-    <aside className="glass-flat my-8 flex gap-4 rounded-[1.5rem] p-5 md:p-6">
-      <Orb size="1.75rem" tone="mark" className="mt-0.5 shrink-0" />
-      <div className="min-w-0">
-        <p className="text-[11px] font-medium uppercase tracking-[0.16em] text-marketing-faint">
-          Dans Pluclair · {where}
-        </p>
-        <div className="mt-2 text-[1rem] leading-[1.7] text-marketing-ink [&>p]:my-2">
-          {children}
-        </div>
-      </div>
+    <aside className="ground-sheet my-10 rounded-[34px] px-6 pb-7 pt-6 wide:px-9 wide:pb-9 wide:pt-8 [&>p]:mb-0 [&>p]:mt-3">
+      <h3 className="flex items-center gap-3 text-xl font-semibold leading-tight">
+        <Orb size="1.75rem" tone="mark" className="shrink-0" />
+        Dans Pluclair, {where}
+      </h3>
+      {children}
     </aside>
   );
 }
@@ -59,7 +60,7 @@ export function InPluclair({
 /** A note beside the line of the text: what is true, but not the point. */
 export function Aside({ children }: { children?: ReactNode }) {
   return (
-    <aside className="my-6 border-l border-white/15 pl-5 text-[0.975rem] leading-[1.7] text-marketing-muted [&>p]:my-2">
+    <aside className="my-7 rounded-[26px] bg-card px-6 py-5 wide:px-8 wide:py-6 [&>p]:my-0">
       {children}
     </aside>
   );
@@ -76,9 +77,18 @@ export interface EnvelopeRow {
   tax: string;
 }
 
+const COLUMNS = [
+  ["holds", "Ce qu’on y met"],
+  ["ceiling", "Plafond des versements"],
+  ["out", "Quand sortir l’argent"],
+  ["tax", "Sur les gains"],
+] as const;
+
+const GROUNDS = ["month", "ahead", "property", "investments"] as const;
+
 /**
- * The four envelopes side by side: a table on a wide screen, a card each on
- * a phone. The figures are the law's on the day in `checked`.
+ * The four envelopes side by side, a block each, the same questions in the
+ * same order. The figures are the law's on the day in `checked`.
  */
 export function Envelopes({
   rows,
@@ -87,66 +97,29 @@ export function Envelopes({
   rows: EnvelopeRow[];
   checked: string;
 }) {
-  const columns = [
-    ["holds", "Ce qu’on y met"],
-    ["ceiling", "Plafond des versements"],
-    ["out", "Quand sortir l’argent"],
-    ["tax", "Sur les gains"],
-  ] as const;
   return (
     <figure className="my-10">
-      <div className="hidden overflow-hidden rounded-[1.5rem] border border-white/[0.09] md:block">
-        <table className="w-full border-collapse text-left text-sm">
-          <thead>
-            <tr className="bg-white/[0.04] text-marketing-muted">
-              <th className="px-4 py-3 font-medium" />
-              {columns.map(([, label]) => (
-                <th key={label} className="px-4 py-3 font-medium">
-                  {label}
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {rows.map((row) => (
-              <tr
-                key={row.name}
-                className="border-t border-white/[0.07] align-top"
-              >
-                <th className="px-4 py-4 font-head text-base text-marketing-ink">
-                  {row.name}
-                </th>
-                {columns.map(([key]) => (
-                  <td
-                    key={key}
-                    className="px-4 py-4 leading-relaxed text-marketing-ink"
-                  >
-                    {row[key]}
-                  </td>
-                ))}
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-      <ul className="flex flex-col gap-3 md:hidden">
-        {rows.map((row) => (
-          <li key={row.name} className="glass-flat rounded-[1.5rem] p-5">
-            <p className="font-head text-lg text-marketing-ink">{row.name}</p>
-            <dl className="mt-3 flex flex-col gap-3 text-sm">
-              {columns.map(([key, label]) => (
+      <ul className="grid gap-2 sm:grid-cols-2">
+        {rows.map((row, index) => (
+          <li
+            key={row.name}
+            className={`ground-${GROUNDS[index % GROUNDS.length]} rounded-[34px] px-6 pb-7 pt-5 wide:px-7`}
+          >
+            <p className="site-big text-[clamp(2.75rem,4.4vw,3.75rem)] leading-none">
+              {row.name}
+            </p>
+            <dl className="mt-5 flex flex-col gap-4 text-lg leading-snug">
+              {COLUMNS.map(([key, label]) => (
                 <div key={key}>
-                  <dt className="text-marketing-muted">{label}</dt>
-                  <dd className="mt-0.5 leading-relaxed text-marketing-ink">
-                    {row[key]}
-                  </dd>
+                  <dt className="text-base text-muted-foreground">{label}</dt>
+                  <dd className="mt-0.5 font-medium">{row[key]}</dd>
                 </div>
               ))}
             </dl>
           </li>
         ))}
       </ul>
-      <figcaption className="mt-3 text-sm text-marketing-faint">
+      <figcaption className="mt-4 text-[1.0625rem] leading-snug text-muted-foreground">
         Règles en vigueur au {formatFullDate(checked, "fr")} ; elles changent
         avec les lois de finances.
       </figcaption>
@@ -161,11 +134,9 @@ export function Sources({
   items: { label: string; href: string; checked: string }[];
 }) {
   return (
-    <section className="mt-14 border-t border-white/[0.09] pt-6">
-      <h2 className="text-[11px] font-medium uppercase tracking-[0.16em] text-marketing-faint">
-        Sources
-      </h2>
-      <ul className="mt-3 flex flex-col gap-2 text-sm text-marketing-muted">
+    <section className="mt-16">
+      <h2 className="text-xl font-semibold">Sources</h2>
+      <ul className="mt-3 flex flex-col gap-2.5 text-[1.0625rem] leading-snug text-muted-foreground">
         {items.map((item) => (
           <li key={item.href}>
             <a
@@ -173,12 +144,13 @@ export function Sources({
               target="_blank"
               rel="noopener noreferrer"
               className={cn(
-                "text-marketing-ink underline decoration-white/30 underline-offset-4 hover:decoration-white/80",
+                "rounded-lg font-medium text-foreground underline underline-offset-4 hover:decoration-2",
+                marketingFocus,
               )}
             >
               {item.label}
-            </a>{" "}
-            — lu le {formatFullDate(item.checked, "fr")}
+            </a>
+            , lu le {formatFullDate(item.checked, "fr")}
           </li>
         ))}
       </ul>

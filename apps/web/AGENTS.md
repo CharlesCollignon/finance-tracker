@@ -65,15 +65,22 @@ Which page shows what, and which modules and tables each one uses, is in
 - **`cn` drops a `leading-*` written before a text size** (tailwind-merge: a
   size resets it). Put the leading after.
 - **Entry sheets** are built on `components/finance/sheet/entry-sheet.tsx`.
-- **The site and the app don't share backgrounds or motion.** Marketing
-  pages sit inside `.marketing-shell`, which restates the tokens the app
-  changed. A token the app changes or adds must be looked at there too.
+- **The site and the app share grounds, not motion.** A page of the site is a
+  run of `Band`s (`components/marketing/kit/`), each on a `ground-*` class, and
+  has no colour of its own: changing a ground's token changes the site too, so
+  look at both. The app only fades; the site's rises, held section and counts
+  live in `kit/reveal.tsx` and its neighbours, on Motion's `m.*` with
+  `domAnimation` (`MarketingMotion`), so no `layout` or `layoutId`. See « The
+  Public Site » in `DESIGN.md`.
+- **Next to a `Band`, never the same ground**, and the last one is dark or
+  followed by `Foot`. A new page needs its opening ground in
+  `kit/grounds.ts` (`groundOfPath`), or the header flashes another colour.
 - **Legal switches** (`components/marketing/legal-status.ts`) publish legal
   commitments. Only the owner flips them.
-- **The site's French copy (`*-copy.fr.ts`) holds no-break spaces** before
-  « : », « ; » and « ? » (U+00A0), and plain spaces inside guillemets. A
-  search-and-replace typed with ordinary spaces finds nothing: match on a
-  shorter stretch, or write the no-break space explicitly.
+- **The site's French copy (`*-copy.fr.ts`) holds no-break spaces** (U+00A0)
+  before « : », « ; » and « ? » and inside guillemets, though not in its
+  comments. A search-and-replace typed with ordinary spaces finds nothing:
+  match on a shorter stretch, or write the no-break space explicitly.
 - **A stale `.next/types/validator.ts` fails `tsc`** after a route is moved
   or removed. `npx next typegen` (from `apps/web`) rewrites it without a
   build.

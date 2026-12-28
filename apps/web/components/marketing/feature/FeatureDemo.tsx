@@ -1,11 +1,10 @@
 "use client";
 
-import { m } from "motion/react";
 import {
   landingCopyFor,
   type LandingPageId,
 } from "@/components/marketing/landing-copy";
-import { RiseWords } from "@/components/marketing/LandingReveal";
+import { BandHead } from "@/components/marketing/feature/parts";
 import { useLocale } from "@/lib/locale-context";
 import { BearingDemo } from "./demos/BearingDemo";
 import { ChargesDemo } from "./demos/ChargesDemo";
@@ -15,47 +14,38 @@ import { MonthReadDemo } from "./demos/MonthReadDemo";
 import { PlanDemo } from "./demos/PlanDemo";
 import { PropertyDemo } from "./demos/PropertyDemo";
 import { QuestionsDemo } from "./demos/QuestionsDemo";
+import { ShopsDemo } from "./demos/ShopsDemo";
 import { TogetherDemo } from "./demos/TogetherDemo";
 import { WalletsDemo } from "./demos/WalletsDemo";
-import { Stage } from "./demos/parts";
 
 /**
- * A feature page's own hands-on part: its heading rising, a line saying what
- * to do, and the demo on its stage — a different one on every page, each
- * playing the screen's one idea with the landing's sample month.
+ * A feature page's own hands-on part: a phrase, what to try, and the
+ * screen's one idea in the reader's hands, a different one on every page and
+ * always with the sample month's figures.
  */
 export function FeatureDemo({ pageId }: { pageId: LandingPageId }) {
   const { demos } = landingCopyFor(useLocale());
-  const copy = demos[pageId];
+  const { heading, hint } = demos[pageId];
   return (
-    <section className="mx-auto w-full max-w-6xl px-6 py-16 md:py-24">
-      <RiseWords
-        as="h2"
-        trigger="view"
-        text={copy.heading}
-        className="marketing-display text-display-section"
-      />
-      <m.p
-        className="mt-4 max-w-xl text-base text-marketing-muted"
-        initial={{ opacity: 0, y: 10 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true }}
-        transition={{ duration: 0.7, delay: 0.2 }}
-      >
-        {copy.hint}
-      </m.p>
-      <m.div
-        className="mt-10"
-        initial={{ opacity: 0, y: 40, scale: 0.98 }}
-        whileInView={{ opacity: 1, y: 0, scale: 1 }}
-        viewport={{ once: true, amount: 0.25 }}
-        transition={{ duration: 0.9, ease: [0.32, 0.72, 0, 1] }}
-      >
-        <Stage>
-          <Demo pageId={pageId} />
-        </Stage>
-      </m.div>
-    </section>
+    <>
+      <div className="site-in">
+        <BandHead heading={heading} hint={hint} />
+      </div>
+      <Demo pageId={pageId} />
+    </>
+  );
+}
+
+/** The Journal's three views, over the page's own demo of its filing. */
+export function LedgerViews() {
+  const { ledger } = landingCopyFor(useLocale()).demos;
+  return (
+    <>
+      <div className="site-in">
+        <BandHead heading={ledger.views.heading} hint={ledger.views.hint} />
+      </div>
+      <LedgerDemo copy={ledger} />
+    </>
   );
 }
 
@@ -65,7 +55,7 @@ function Demo({ pageId }: { pageId: LandingPageId }) {
     case "bearing":
       return <BearingDemo copy={demos.bearing} />;
     case "ledger":
-      return <LedgerDemo copy={demos.ledger} />;
+      return <ShopsDemo copy={demos.ledger} />;
     case "charges":
       return <ChargesDemo copy={demos.charges} />;
     case "month-close":

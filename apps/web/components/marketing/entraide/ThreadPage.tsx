@@ -1,5 +1,3 @@
-/* Hallmark · genre: atmospheric · macrostructure: Long Document (a question, its answers, a reply) · theme: design.md (Pluclair) · enrichment: none — the words are members' · nav: kept · footer: kept */
-
 import { cache } from "react";
 import { notFound, permanentRedirect } from "next/navigation";
 import { threadHref, type EntraidePost } from "@finance/core/entraide";
@@ -125,7 +123,7 @@ export async function ThreadPage({ id, param }: { id: number; param: string }) {
       : null;
 
   return (
-    <div className="relative isolate overflow-x-clip px-6 pb-24 pt-32 md:pb-32 md:pt-40">
+    <>
       {jsonLd ? <JsonLd data={jsonLd} /> : null}
       <ThreadView
         thread={{
@@ -162,6 +160,6 @@ export async function ThreadPage({ id, param }: { id: number; param: string }) {
         handle={handle}
         loginHref={`/login?next=${encodeURIComponent(href)}`}
       />
-    </div>
+    </>
   );
 }

@@ -17,10 +17,11 @@ export default async function Image({
   const copy = nouveautesCopyFor("fr");
   const entry = CHANGELOG.find((candidate) => candidate.id === id);
   if (!entry) {
-    return ogCard({ kicker: "Pluclair", title: copy.meta.title });
+    return ogCard({ ground: "wealth", title: copy.meta.title });
   }
   return ogCard({
-    kicker: `${copy.filters.kinds[entry.kind]} · ${formatFullDate(entry.date, "fr")}`,
+    ground: "sheet",
+    kicker: `${copy.filters.kinds[entry.kind]}, ${formatFullDate(entry.date, "fr")}`,
     title: entry.fr.title,
     subtitle: entry.fr.body,
   });

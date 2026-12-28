@@ -3,7 +3,8 @@
 - **Date:** 2026-12-28
 - **Status:** Accepted
 - **Supersedes:** [0016](0016-four-designs-own-layouts.md)
-- **See also:** [0029](0029-phone-le-mix.md), [0030](0030-phone-one-look.md)
+- **See also:** [0029](0029-phone-le-mix.md), [0030](0030-phone-one-look.md);
+  [0032](0032-the-site-in-le-mix.md), which later gave the site the same look
 
 ## Context
 
@@ -46,4 +47,3 @@ https://claude.ai/artifact/3cKNqiRDNADqEYgtJJE9X3.
 
 - Bring back a choice of designs or a light theme, unless the owner asks.
 - Drop detail from the desktop to match the phone.
-- Restyle the site from here: the owner wants to look at it separately.

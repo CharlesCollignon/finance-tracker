@@ -1,40 +1,54 @@
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { ImageResponse } from "next/og";
+import type { Ground } from "@/components/marketing/kit/grounds";
+import { widthOf } from "@/components/marketing/kit/widths";
 
 /**
- * The card a shared link to the site shows: the marketing room's ground, a
- * small kicker, the page's title in the site's own type, a line under it,
- * and the orb rising out of the bottom-right corner in its own light — the
- * landing's close, at the size of a link preview.
+ * The card a shared link to the site shows: a band of the site. The page's
+ * own ground, the mark and what the page is at the top, and at the foot its
+ * title, as large as its words allow, with a line under it.
  *
  * Drawn in French whatever the sharer reads in: the crawlers that fetch it
  * carry no language cookie, and the site's first language is French.
  *
- * `next/og` cannot read woff2, so the two weights are static TTFs instanced
- * from `app/fonts/instrument-sans-latin.woff2` (fontTools `varLib.instancer`
- * at wght 400 and 500); the same face as the pages, not a lookalike.
+ * `next/og` cannot read woff2, so the two faces are static TTFs made from
+ * the pages' own files in `app/fonts/` with fontTools: Instrument Sans at
+ * wght 500, and the condensed cut, which is static already.
  */
 
 export const OG_SIZE = { width: 1200, height: 630 };
 export const OG_CONTENT_TYPE = "image/png";
 
-/** The marketing shell's own colours (`.marketing-shell` in globals.css). */
-const GROUND = "#06060a";
-const INK = "#f6f3ed";
-const MUTED = "rgba(255, 255, 255, 0.55)";
-const GOLD = "#fa9842";
+/** The grounds' colours (`ground-*` in globals.css), which it cannot read. */
+const COLOURS: Record<
+  Ground,
+  { background: string; ink: string; muted: string }
+> = {
+  month: { background: "#fa9f55", ink: "#1c120b", muted: "#4c2609" },
+  wealth: { background: "#f4f3f2", ink: "#1c120b", muted: "#5e5049" },
+  ahead: { background: "#ffcfa6", ink: "#1c120b", muted: "#6b4526" },
+  savings: { background: "#ffcfa6", ink: "#1c120b", muted: "#6b4526" },
+  property: { background: "#f6994a", ink: "#1c120b", muted: "#4c2609" },
+  investments: { background: "#b5480f", ink: "#fff7f0", muted: "#ffeadb" },
+  sheet: { background: "#171210", ink: "#fff7f0", muted: "#b5a9a1" },
+};
+
+const MARGIN = 60;
+const LINE_HEIGHT = 0.94;
+/** What the title may take, over a line of text and without one. */
+const ROOM = { over: 310, alone: 420 };
 
 /** A line under the title longer than this is cut at a word, with « … ». */
-const SUBTITLE_MAX = 150;
+const SUBTITLE_MAX = 120;
 
 /**
  * French puts a narrow no-break space before « : », « ? » and « % », which
- * the latin subset has no glyph for; an ordinary no-break space holds the
+ * the text's face has no glyph for; an ordinary no-break space holds the
  * same place (as in the year review's image).
  */
 function drawable(text: string): string {
-  return text.replace(/ /g, " ");
+  return text.replace(/\u202f/g, "\u00a0");
 }
 
 function shortened(text: string): string {
@@ -45,22 +59,48 @@ function shortened(text: string): string {
   return `${cut.slice(0, cut.lastIndexOf(" ")).replace(/[,;:.\s]+$/, "")}…`;
 }
 
+/** The largest size at which the title's lines fit the room they have. */
+function sizeOf(title: string, room: number): number {
+  const across = OG_SIZE.width - 2 * MARGIN;
+  const words = title.split(" ").map((word) => widthOf(`${word} `));
+  for (let size = 300; size > 72; size -= 4) {
+    let lines = 1;
+    let along = 0;
+    for (const word of words) {
+      if (along > 0 && (along + word) * size > across) {
+        lines += 1;
+        along = 0;
+      }
+      along += word;
+    }
+    const widest = Math.max(...words) * size;
+    if (widest <= across && lines * size * LINE_HEIGHT <= room) {
+      return size;
+    }
+  }
+  return 72;
+}
+
 export async function ogCard({
+  ground,
   kicker,
   title,
   subtitle,
 }: {
-  kicker: string;
+  ground: Ground;
+  kicker?: string;
   title: string;
   subtitle?: string;
 }): Promise<ImageResponse> {
-  const [regular, medium, orb] = await Promise.all([
-    readFile(join(process.cwd(), "app", "fonts", "instrument-sans-400.ttf")),
+  const [sans, condensed, orb] = await Promise.all([
     readFile(join(process.cwd(), "app", "fonts", "instrument-sans-500.ttf")),
+    readFile(
+      join(process.cwd(), "app", "fonts", "instrument-sans-condensed-600.ttf"),
+    ),
     readFile(join(process.cwd(), "public", "icon-512.png")),
   ]);
   const orbSrc = `data:image/png;base64,${orb.toString("base64")}`;
-  const titleSize = title.length > 34 ? 76 : 92;
+  const { background, ink, muted } = COLOURS[ground];
 
   return new ImageResponse(
     <div
@@ -68,121 +108,70 @@ export async function ogCard({
         width: "100%",
         height: "100%",
         display: "flex",
-        position: "relative",
-        background: GROUND,
-        color: INK,
+        flexDirection: "column",
+        justifyContent: "space-between",
+        padding: `48px ${MARGIN}px 52px`,
+        background,
+        color: ink,
         fontFamily: "Instrument Sans",
-        overflow: "hidden",
+        fontSize: 34,
       }}
     >
-      {/* The orb, rising out of the corner in its own light. The light is
-          cast by a disc the size of the drawn sphere, which sits inside the
-          icon's transparent margin (about 4% on each side). */}
-      <div
-        style={{
-          position: "absolute",
-          right: -110,
-          bottom: -190,
-          width: 520,
-          height: 520,
-          display: "flex",
-        }}
-      >
-        <div
-          style={{
-            position: "absolute",
-            top: 22,
-            left: 22,
-            width: 476,
-            height: 476,
-            display: "flex",
-            borderRadius: 9999,
-            boxShadow:
-              "0 0 140px 40px rgba(251, 123, 24, 0.30), 0 0 320px 120px rgba(251, 123, 24, 0.10)",
-          }}
-        />
-        {/* eslint-disable-next-line @next/next/no-img-element -- drawn by next/og, not a page */}
-        <img src={orbSrc} alt="" width={520} height={520} />
-      </div>
-
       <div
         style={{
           display: "flex",
-          flexDirection: "column",
+          alignItems: "center",
           justifyContent: "space-between",
-          width: "100%",
-          height: "100%",
-          padding: "72px 80px",
         }}
       >
         <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
           {/* eslint-disable-next-line @next/next/no-img-element -- drawn by next/og, not a page */}
-          <img src={orbSrc} alt="" width={40} height={40} />
-          <div style={{ display: "flex", fontSize: 34, fontWeight: 500 }}>
-            Pluclair
-          </div>
+          <img src={orbSrc} alt="" width={56} height={56} />
+          Pluclair
         </div>
+        {kicker ? (
+          <div style={{ display: "flex", color: muted }}>
+            {drawable(kicker)}
+          </div>
+        ) : null}
+      </div>
 
+      <div style={{ display: "flex", flexDirection: "column", gap: 26 }}>
         <div
           style={{
             display: "flex",
-            flexDirection: "column",
-            maxWidth: 780,
-            gap: 24,
+            fontFamily: "Instrument Sans Condensed",
+            fontSize: sizeOf(title, subtitle ? ROOM.over : ROOM.alone),
+            lineHeight: LINE_HEIGHT,
+            letterSpacing: "-0.02em",
           }}
         >
+          {drawable(title)}
+        </div>
+        {subtitle ? (
           <div
             style={{
               display: "flex",
-              fontSize: 26,
-              color: GOLD,
-              letterSpacing: 1,
-              textTransform: "uppercase",
+              fontSize: 32,
+              lineHeight: 1.3,
+              maxWidth: 960,
             }}
           >
-            {drawable(kicker)}
+            {drawable(shortened(subtitle))}
           </div>
-          <div
-            style={{
-              display: "flex",
-              fontSize: titleSize,
-              fontWeight: 500,
-              lineHeight: 1,
-              letterSpacing: -titleSize * 0.035,
-            }}
-          >
-            {drawable(title)}
-          </div>
-          {subtitle ? (
-            <div
-              style={{
-                display: "flex",
-                fontSize: 30,
-                lineHeight: 1.35,
-                color: MUTED,
-                maxWidth: 700,
-              }}
-            >
-              {drawable(shortened(subtitle))}
-            </div>
-          ) : null}
-        </div>
-
-        <div style={{ display: "flex", fontSize: 24, color: MUTED }}>
-          pluclair.com
-        </div>
+        ) : null}
       </div>
     </div>,
     {
       ...OG_SIZE,
       fonts: [
+        { name: "Instrument Sans", data: sans, weight: 500, style: "normal" },
         {
-          name: "Instrument Sans",
-          data: regular,
-          weight: 400,
+          name: "Instrument Sans Condensed",
+          data: condensed,
+          weight: 600,
           style: "normal",
         },
-        { name: "Instrument Sans", data: medium, weight: 500, style: "normal" },
       ],
     },
   );

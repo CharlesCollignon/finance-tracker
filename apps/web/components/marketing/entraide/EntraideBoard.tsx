@@ -1,40 +1,48 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useRef, useState, useTransition } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
-import {
-  AnimatePresence,
-  LayoutGroup,
-  LazyMotion,
-  MotionConfig,
-} from "motion/react";
+import { AnimatePresence, useReducedMotion } from "motion/react";
 import type { EntraideFilter, EntraideSort } from "@finance/core/entraide";
+import type { EntraideCopy } from "@finance/core/entraide-copy";
 import { loadMorePosts } from "@/lib/actions/entraide";
 import type { EntraideCard } from "@/lib/entraide-cards";
-import type { EntraideCopy } from "@finance/core/entraide-copy";
+import {
+  CTA_BASE,
+  CTA_QUIET,
+  CTA_SIZES,
+} from "@/components/marketing/cta-classes";
 import { Composer } from "@/components/marketing/entraide/Composer";
 import {
   ENTRAIDE_FILTER_PARAM,
   ENTRAIDE_SORT_PARAM,
 } from "@/components/marketing/entraide/params";
-import { PostCard } from "@/components/marketing/entraide/PostCard";
+import { PostRow } from "@/components/marketing/entraide/PostRow";
+import { Choice } from "@/components/marketing/feature/parts";
+import { Band } from "@/components/marketing/kit/Band";
+import { FadeUp, RiseWords } from "@/components/marketing/kit/reveal";
+import { Title } from "@/components/marketing/kit/Title";
 import { marketingFocus } from "@/components/marketing/marketing-focus";
-import { SegmentedPills } from "@/components/marketing/SegmentedPills";
 import { cn } from "@/lib/utils";
-
-/** Motion's layout engine, fetched after the page — see `lib/motion-features`. */
-const loadMotionFeatures = () =>
-  import("@/lib/motion-features").then((mod) => mod.default);
 
 /** A page of the list, as `entraide_list` hands it. */
 const PAGE = 20;
 
+const FILTERS: readonly EntraideFilter[] = [
+  "all",
+  "unanswered",
+  "solved",
+  "shares",
+];
+const SORTS: readonly EntraideSort[] = ["recent", "useful"];
+
 /**
- * Entraide's list and what is done to it: « Posez votre question… » on top,
- * then the four doors and the two orders — kept in the address, so a view
- * can be shared — and the cards, re-dealt when either changes (stayers
- * slide, leavers fade, arrivals rise a beat apart). A published question
- * takes the editor's place at the top of the list.
+ * Entraide in two bands. The first asks: its name, what it is for, and the
+ * line to write a question on. The second is everything asked, on the dark:
+ * the four doors and the two orders — kept in the address, so a view can be
+ * shared — then the list. A published question goes to its top, and the page
+ * goes to it.
  */
 export function EntraideBoard({
   cards,
@@ -44,6 +52,7 @@ export function EntraideBoard({
   signedIn,
   handle,
   loginHref,
+  rulesHref,
   guideSlug,
 }: {
   cards: EntraideCard[];
@@ -53,9 +62,12 @@ export function EntraideBoard({
   signedIn: boolean;
   handle: string | null;
   loginHref: string;
+  rulesHref: string;
   guideSlug: string | null;
 }) {
   const router = useRouter();
+  const still = useReducedMotion() ?? false;
+  const listRef = useRef<HTMLDivElement>(null);
   const [routing, startRouting] = useTransition();
   const [loading, setLoading] = useState(false);
   // What this visit added to the server's page: more of it, and what was
@@ -63,11 +75,8 @@ export function EntraideBoard({
   const view = `${filter}:${sort}`;
   const [shownFor, setShownFor] = useState(view);
   const [more, setMore] = useState<EntraideCard[]>([]);
-  const [fresh, setFresh] = useState<
-    { card: EntraideCard; layoutId: string }[]
-  >([]);
+  const [fresh, setFresh] = useState<EntraideCard[]>([]);
   const [exhausted, setExhausted] = useState(cards.length < PAGE);
-  const [generation, setGeneration] = useState(0);
   const [myHandle, setMyHandle] = useState(handle);
   if (shownFor !== view) {
     setShownFor(view);
@@ -76,8 +85,11 @@ export function EntraideBoard({
     setExhausted(cards.length < PAGE);
   }
 
-  const freshIds = new Set(fresh.map((item) => item.card.id));
-  const listed = [...cards, ...more].filter((card) => !freshIds.has(card.id));
+  const freshIds = new Set(fresh.map((card) => card.id));
+  const listed = [
+    ...fresh,
+    ...[...cards, ...more].filter((card) => !freshIds.has(card.id)),
+  ];
 
   function go(next: { filter?: EntraideFilter; sort?: EntraideSort }) {
     const params = new URLSearchParams();
@@ -107,102 +119,120 @@ export function EntraideBoard({
     ]);
   }
 
-  const composerId = `entraide-composer-${generation}`;
+  function published(card: EntraideCard) {
+    setFresh((current) => [card, ...current]);
+    setMyHandle((current) => current ?? card.handle);
+    router.refresh();
+    // Once the sheet has closed over it.
+    window.setTimeout(() => {
+      listRef.current?.scrollIntoView({ behavior: still ? "auto" : "smooth" });
+    }, 200);
+  }
 
   return (
-    <LazyMotion features={loadMotionFeatures} strict>
-      <MotionConfig reducedMotion="user">
-        <LayoutGroup>
-          <div className="flex flex-col gap-10">
-            <Composer
-              key={composerId}
-              copy={copy}
-              signedIn={signedIn}
-              handle={myHandle}
-              loginHref={loginHref}
-              layoutId={composerId}
-              guideSlug={guideSlug}
-              startOpen={Boolean(guideSlug) && generation === 0}
-              onPublished={(card) => {
-                setFresh((current) => [
-                  { card, layoutId: composerId },
-                  ...current,
-                ]);
-                setMyHandle((current) => current ?? card.handle);
-                setGeneration((current) => current + 1);
-                router.refresh();
-              }}
-            />
-
-            <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-              <SegmentedPills
-                id="entraide-filter"
-                label={copy.filters.label}
-                value={filter}
-                onChange={(value) => go({ filter: value })}
-                options={[
-                  { value: "all", label: copy.filters.all },
-                  { value: "unanswered", label: copy.filters.unanswered },
-                  { value: "solved", label: copy.filters.solved },
-                  { value: "shares", label: copy.filters.shares },
-                ]}
-              />
-              <SegmentedPills
-                id="entraide-sort"
-                label={copy.sorts.label}
-                value={sort}
-                onChange={(value) => go({ sort: value })}
-                options={[
-                  { value: "recent", label: copy.sorts.recent },
-                  { value: "useful", label: copy.sorts.useful },
-                ]}
-              />
-            </div>
-
-            <ul
-              aria-busy={routing}
-              className={cn(
-                "flex flex-col gap-3 transition-opacity duration-300",
-                routing && "opacity-60",
-              )}
-            >
-              <AnimatePresence mode="popLayout" initial={false}>
-                {fresh.map((item) => (
-                  <PostCard
-                    key={`fresh-${item.card.id}`}
-                    card={item.card}
-                    copy={copy}
-                    layoutId={item.layoutId}
-                  />
-                ))}
-                {listed.map((card) => (
-                  <PostCard key={card.id} card={card} copy={copy} />
-                ))}
-              </AnimatePresence>
-            </ul>
-
-            {fresh.length + listed.length === 0 ? (
-              <p className="text-center text-marketing-muted">
-                {filter === "all" ? copy.list.empty : copy.list.emptyFiltered}
-              </p>
-            ) : null}
-
-            {!exhausted && listed.length > 0 ? (
-              <button
-                type="button"
-                onClick={() => void showMore()}
-                disabled={loading}
+    <>
+      <Band ground="month" first>
+        <div className="site-in pt-10">
+          <Title>{copy.hero.title}</Title>
+          <div className="mt-8 grid gap-x-16 gap-y-9 wide:mt-12 wide:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] wide:items-start">
+            <FadeUp trigger="mount" delay={0.4}>
+              <p className="site-lead max-w-[34rem]">{copy.hero.intro}</p>
+              <Link
+                href={rulesHref}
                 className={cn(
-                  "mx-auto min-h-11 rounded-full border border-white/10 px-5 text-sm text-marketing-muted transition-colors duration-hover hover:border-white/20 hover:text-white disabled:opacity-50",
+                  "mt-3 inline-flex min-h-11 items-center rounded-lg text-lg font-semibold underline underline-offset-[5px] hover:decoration-2",
                   marketingFocus,
                 )}
               >
-                {copy.list.more}
-              </button>
-            ) : null}
+                {copy.hero.rules}
+              </Link>
+            </FadeUp>
+            <FadeUp trigger="mount" delay={0.5} className="min-w-0">
+              <Composer
+                copy={copy}
+                signedIn={signedIn}
+                handle={myHandle}
+                loginHref={loginHref}
+                guideSlug={guideSlug}
+                startOpen={Boolean(guideSlug)}
+                onPublished={published}
+              />
+            </FadeUp>
           </div>
-        </LayoutGroup>
-      </MotionConfig>
-    </LazyMotion>
+        </div>
+      </Band>
+
+      <Band ground="sheet" last>
+        <div ref={listRef} className="site-in scroll-mt-28">
+          <RiseWords
+            text={copy.list.heading}
+            className="site-big text-site-sub"
+          />
+          <div className="mt-8 flex flex-wrap justify-between gap-x-10 gap-y-2 wide:mt-10">
+            <div
+              role="group"
+              aria-label={copy.filters.label}
+              className="flex flex-wrap gap-2"
+            >
+              {FILTERS.map((value) => (
+                <Choice
+                  key={value}
+                  active={filter === value}
+                  onClick={() => go({ filter: value })}
+                >
+                  {copy.filters[value]}
+                </Choice>
+              ))}
+            </div>
+            <div
+              role="group"
+              aria-label={copy.sorts.label}
+              className="flex flex-wrap gap-2"
+            >
+              {SORTS.map((value) => (
+                <Choice
+                  key={value}
+                  active={sort === value}
+                  onClick={() => go({ sort: value })}
+                >
+                  {copy.sorts[value]}
+                </Choice>
+              ))}
+            </div>
+          </div>
+
+          {listed.length > 0 ? (
+            <ul
+              aria-busy={routing}
+              className={cn(
+                "mt-6 flex flex-col transition-opacity duration-300 wide:mt-10",
+                routing && "opacity-50",
+              )}
+            >
+              <AnimatePresence initial={false}>
+                {listed.map((card) => (
+                  <PostRow key={card.id} card={card} copy={copy} />
+                ))}
+              </AnimatePresence>
+            </ul>
+          ) : (
+            <p className="site-lead py-16 text-muted-foreground">
+              {filter === "all" ? copy.list.empty : copy.list.emptyFiltered}
+            </p>
+          )}
+
+          {!exhausted && listed.length > 0 ? (
+            <button
+              type="button"
+              onClick={() => void showMore()}
+              disabled={loading}
+              className={cn(CTA_BASE, CTA_SIZES.lg, CTA_QUIET, "mt-6")}
+            >
+              {copy.list.more}
+            </button>
+          ) : null}
+        </div>
+      </Band>
+    </>
   );
 }

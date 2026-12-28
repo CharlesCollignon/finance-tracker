@@ -1,91 +1,94 @@
-/* Hallmark · genre: atmospheric · macrostructure: Split Studio · theme: design.md (Pluclair) · enrichment: per-page demo · nav: kept · footer: kept */
-
-import { LandingBloom } from "@/components/marketing/LandingOrb";
-import { getLocale, getT } from "@/lib/locale";
+import { EnvelopeDeck } from "@/components/marketing/feature/EnvelopeDeck";
 import {
-  adjacentLandingPages,
+  FeatureDemo,
+  LedgerViews,
+} from "@/components/marketing/feature/FeatureDemo";
+import { Neighbours } from "@/components/marketing/feature/Neighbours";
+import { Band } from "@/components/marketing/kit/Band";
+import {
+  familyOf,
+  FEATURE_GROUND,
+  type Ground,
+} from "@/components/marketing/kit/grounds";
+import { FadeUp, RiseWords } from "@/components/marketing/kit/reveal";
+import { Title } from "@/components/marketing/kit/Title";
+import { LandingCtas } from "@/components/marketing/LandingCtas";
+import {
   getLandingPage,
   landingCopyFor,
   type LandingPageId,
 } from "@/components/marketing/landing-copy";
-import { EnvelopeDeck } from "@/components/marketing/feature/EnvelopeDeck";
-import { FeatureDemo } from "@/components/marketing/feature/FeatureDemo";
-import {
-  FeatureHero,
-  type HeroVariant,
-} from "@/components/marketing/feature/FeatureHero";
-import { PageNav } from "@/components/marketing/feature/PageNav";
-import { StepStack } from "@/components/marketing/feature/StepStack";
+import { getLocale } from "@/lib/locale";
 
-interface FeaturePageProps {
+/**
+ * One screen of the app: its name as large as the page is wide, on its own
+ * ground; its one idea to try by hand; the four things to know, said large;
+ * and three other screens to go to. Two have more than one idea: the
+ * Journal, whose three views come first, and Placements, whose envelopes do.
+ */
+export async function FeaturePage({
+  pageId,
+  isLoggedIn,
+  demo,
+}: {
   pageId: LandingPageId;
   isLoggedIn: boolean;
-}
-
-/**
- * How each page opens, alternating along the menu's order so no two
- * neighbours open alike; Questions, made for the phone, opens on one.
- */
-const HERO: Record<LandingPageId, HeroVariant> = {
-  bearing: "tilt",
-  ledger: "stage",
-  charges: "tilt",
-  plan: "stage",
-  wallets: "tilt",
-  property: "stage",
-  "month-close": "tilt",
-  "month-read": "stage",
-  questions: "phone",
-  together: "tilt",
-};
-
-/**
- * One screen of the app, explained and played: it opens on the screen (one
- * of three stagings, `HERO`), then a demo of its one idea to try by hand —
- * different on every page (`feature/demos/`) — then the three things you do
- * on it as cards laid one on another, and the pages either side as cards to
- * lean into.
- */
-export async function FeaturePage({ pageId, isLoggedIn }: FeaturePageProps) {
-  const t = await getT();
+  /** A demo account is configured: « Essayer la démo ». */
+  demo: boolean;
+}) {
   const locale = await getLocale();
   const page = getLandingPage(pageId, locale);
-  const { prev, next } = adjacentLandingPages(pageId, locale);
   const { nav } = landingCopyFor(locale);
+  const ground = FEATURE_GROUND[pageId];
+  // What the steps stand on: the pale page, or the peach where it is the
+  // page's own already.
+  const pale: Ground = ground === "wealth" ? "ahead" : "wealth";
+  const opening = { ledger: LedgerViews, wallets: EnvelopeDeck } as const;
+  const Opening = pageId in opening ? opening[pageId as "ledger"] : null;
 
   return (
-    // overflow-x-clip, not hidden: the bloom reaches past a phone's edge,
-    // and `clip` contains it without making the article a scroll container
-    // — which would also stop the steps from pinning.
-    <article className="relative isolate overflow-x-clip">
-      <div
-        className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[42rem]"
-        aria-hidden
-      >
-        <div className="marketing-sparks absolute inset-0 opacity-70" />
-      </div>
-      <LandingBloom className="left-1/2 top-[16rem] h-[36rem] w-[36rem] -translate-x-1/2 opacity-35" />
+    <>
+      <Band ground={ground} first>
+        <div className="site-in pt-8 wide:pt-12">
+          <p className="site-name">{nav.families[familyOf(pageId).id].title}</p>
+          <Title>{page.title}</Title>
+          <div className="mt-9 grid gap-8 wide:mt-14 wide:grid-cols-2 wide:items-end wide:gap-16">
+            <FadeUp trigger="mount" delay={0.35}>
+              <p className="site-lead">{page.utility}</p>
+            </FadeUp>
+            <FadeUp trigger="mount" delay={0.45}>
+              <LandingCtas isLoggedIn={isLoggedIn} demo={demo} />
+            </FadeUp>
+          </div>
+        </div>
+      </Band>
 
-      <FeatureHero
-        pageId={pageId}
-        variant={HERO[pageId]}
-        title={page.title}
-        utility={page.utility}
-        isLoggedIn={isLoggedIn}
-      />
-      {/* Placements is five envelopes with five sets of rules, and the
-          page shows them before it opens one fund. */}
-      {pageId === "wallets" ? <EnvelopeDeck /> : null}
-      <FeatureDemo pageId={pageId} />
-      <div className="mt-8 md:mt-16">
-        <StepStack steps={page.steps} />
-      </div>
-      <PageNav
-        prev={prev}
-        next={next}
-        labels={{ previous: nav.previous, next: nav.next }}
-        ariaLabel={t("common.nearbyPages")}
-      />
-    </article>
+      <Band ground="sheet">
+        {Opening ? <Opening /> : <FeatureDemo pageId={pageId} />}
+      </Band>
+
+      <Band ground={pale}>
+        <ul className="site-in grid gap-x-16 gap-y-14 wide:grid-cols-2 wide:gap-y-20">
+          {page.steps.map((step) => (
+            <li key={step.title}>
+              <RiseWords text={step.title} className="site-big text-site-sub" />
+              <FadeUp delay={0.15}>
+                <p className="site-lead mt-4 max-w-[38rem]">{step.body}</p>
+              </FadeUp>
+            </li>
+          ))}
+        </ul>
+      </Band>
+
+      {Opening ? (
+        <Band ground="ahead">
+          <FeatureDemo pageId={pageId} />
+        </Band>
+      ) : null}
+
+      <Band ground="sheet" last>
+        <Neighbours pageId={pageId} />
+      </Band>
+    </>
   );
 }
