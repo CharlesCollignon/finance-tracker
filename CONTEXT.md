@@ -959,7 +959,8 @@ trigger on every public table refuses its writes, and the toast says so.
 Its rows are the sample (`demo-sample.ts`), nine months built for the day
 and rebuilt every night by `/api/cron/demo`, so it always reads as this
 month; never counted among the readers. A line above the app says it is
-the demo. Not the landing's mocks, which are drawings of the same figures.
+the demo. Not the pieces of the app one plays with on the site, which are
+on a sample month of their own (`landing-sample.ts`).
 _Avoid_: sandbox, test account, trial
 
 ### Shared space

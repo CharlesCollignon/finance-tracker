@@ -42,6 +42,7 @@ record says « Don't », don't bring it up unless the owner does.
 | [0029](0029-phone-le-mix.md)                  | The phone is three pages, one layout, four sets of colours            | 2026-12-28 |
 | [0030](0030-phone-one-look.md)                | The phone has one look                                                | 2026-12-28 |
 | [0031](0031-web-mirrors-the-phone.md)         | The web app mirrors the phone, with more detail, and has one look     | 2026-12-28 |
+| [0032](0032-the-site-in-le-mix.md)            | The site wears « Le mix » too, and keeps its own motion               | 2026-12-28 |
 
 Older design notes from September 2026 are in `docs/superpowers/`. Each
 feature's build plan, with its own decisions and open points, is in
@@ -167,3 +168,6 @@ What reached `main`, month by month. For the full list of merges:
 - **12-28** — The web app mirrors the phone, with more detail on a desktop, and
   loses its choice of design; the site keeps its look for now
   ([0031](0031-web-mirrors-the-phone.md)).
+- **12-28** — The public site in « Le mix »: coloured bands, the app to play
+  with instead of pictures of it, and its words rewritten
+  ([0032](0032-the-site-in-le-mix.md)).

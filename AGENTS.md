@@ -57,8 +57,10 @@ unless the owner brings them up. The reasons are in `docs/decisions/`.
 - **The logo never changes.**
   ([0016](docs/decisions/0016-four-designs-own-layouts.md))
 - **One look on each app**, the same one: « Le mix », three pages. No choice
-  of design. A desktop shows more detail, not the phone stretched.
-  ([0031](docs/decisions/0031-web-mirrors-the-phone.md))
+  of design. A desktop shows more detail, not the phone stretched. The public
+  site wears it too, with a motion of its own.
+  ([0031](docs/decisions/0031-web-mirrors-the-phone.md),
+  [0032](docs/decisions/0032-the-site-in-le-mix.md))
 - **Arrivals fade.** Things appear and leave with a fast opacity fade (180 ms
   in, 120 ms out). No springs or slides on arrival. Gestures, count-ups and
   moments stay. ([0012](docs/decisions/0012-arrivals-fade.md))

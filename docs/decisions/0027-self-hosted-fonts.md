@@ -10,9 +10,9 @@ Google Fonts sometimes answers with URLs Turbopack splits (a known flake).
 
 ## Decision
 
-Every family (Instrument Sans, Fraunces, IBM Plex Mono, and the designs'
-Bricolage Grotesque and Newsreader) is kept in `apps/web/app/fonts/` with its
-OFL licence, and loaded with `next/font/local`. The wordmark is Orbit, in
+Every family is kept in `apps/web/app/fonts/` with its OFL licence, and loaded
+with `next/font/local`. Two are left: Instrument Sans (with its condensed cut)
+and IBM Plex Mono. The wordmark is Orbit, in
 `public/fonts/`.
 
 ## Consequences

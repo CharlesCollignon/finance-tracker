@@ -218,8 +218,9 @@ copy is written whole in each language rather than concatenated from fragments.
 
 - Sample figures on the marketing site (`components/marketing/landing-sample.ts`
   and its French counterpart), explicitly labelled as example data on screen.
-- In-code mocks of the app's own surfaces (`components/marketing/LandingMocks.tsx`),
-  all showing the same month.
+- Pieces of the app to play with on the site
+  (`components/marketing/feature/demos/`, `kit/SitePhone.tsx`), all on that
+  same month.
 - The domain model in the repository's `CONTEXT.md`, including the reasoning
   behind decisions that were reversed once — the two projection tracks, the
   abandoned automatic fulfilment, the bearing that had a model ranking figures.
