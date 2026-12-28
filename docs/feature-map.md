@@ -255,15 +255,15 @@ The person's categories, and the rules that file a bank line by itself.
 
 ### Profil — settings (`profile`)
 
-Language, currency, design (« Apparence »), notifications per kind, privacy
+Language, currency, design (« Apparence », web only), notifications per kind, privacy
 blur, passkeys and biometric lock, the AI account, the shared space and its
 split, feedback, account deletion.
 
 - **Web:** `/profile` (`components/profile/`: `ProfileView`,
   `PasskeysPanel`, `AiAccountSection`, design picker).
-- **Phone:** `(tabs)/profile` (`components/profile/`: `DesignPicker`,
+- **Phone:** `(tabs)/profile` (`components/profile/`:
   `SecurityCards.tsx` (passkeys), `SpaceSection`, `AiAccountSection`).
-- **Core:** `notification-kinds`, `designs`, `design-palettes`, `flags`,
+- **Core:** `notification-kinds`, `designs`, `flags`,
   `ai-brands`, `ai-models`.
 - **Data:** `preferences`, `ai-connection`, `account`, `spaces`,
   `space-balance`.

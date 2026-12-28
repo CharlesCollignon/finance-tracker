@@ -22,7 +22,8 @@ import { PageOrb } from "@/components/pages/PageOrb";
 import { hapticSelection } from "@/lib/haptics";
 import { PAGES, usePages } from "@/providers/PagesProvider";
 import { DOCK_HEIGHT } from "@/theme/chrome";
-import { pageColors, readsDark, settleTo } from "@/theme/pages";
+import { PHONE_PALETTE } from "@finance/core/phone-palettes";
+import { readsDark, settleTo } from "@/theme/pages";
 
 export interface PageProps extends PageFrame {
   /** The page in view. */
@@ -74,7 +75,7 @@ export function Pager({ pages }: { pages: readonly ComponentType<PageProps>[] })
   }, [current]);
 
   const [covers, setCovers] = useState<Record<number, string | null>>({});
-  const colors = pageColors();
+  const colors = PHONE_PALETTE;
   const grounds = [
     colors.month.ground,
     colors.wealth.ground,

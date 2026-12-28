@@ -51,7 +51,8 @@ import { useOwner } from "@/providers/OwnerProvider";
 import { usePages } from "@/providers/PagesProvider";
 import { usePrivacy } from "@/providers/PrivacyProvider";
 import { useToast } from "@/providers/ToastProvider";
-import { PAGE, pageColors } from "@/theme/pages";
+import { PHONE_PALETTE } from "@finance/core/phone-palettes";
+import { PAGE } from "@/theme/pages";
 
 type CardId = "savings" | "property" | "investments";
 
@@ -71,7 +72,7 @@ export function WealthPage({ width, height, top, active, onCover }: PageProps) {
   const { whole, shown } = usePlanMoney();
   const { hidden } = usePrivacy();
   const { toast } = useToast();
-  const colors = pageColors();
+  const colors = PHONE_PALETTE;
   const { user } = useAuth();
   const { ownerId, joint } = useOwner();
   const { onAccount } = usePages();

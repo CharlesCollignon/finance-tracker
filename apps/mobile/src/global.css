@@ -3,41 +3,31 @@
 @tailwind utilities;
 
 /*
- * Design tokens, mirroring apps/web/app/globals.css so both clients share one
- * palette. Values are space-separated RGB channels so Tailwind's alpha
- * modifiers (bg-primary/10) keep working.
+ * The palette of `theme/tokens.ts`, for the classes. Values are
+ * space-separated RGB channels so Tailwind's alpha modifiers (bg-primary/10)
+ * keep working. The two files must agree, and a test holds them together
+ * (`packages/core/src/design-parity.test.ts`).
  *
- * These are « Nuit », the default design. Another design restates them on the
- * root view with NativeWind's `vars()` (`theme/designs.ts`). They sit on
- * `:root` unconditionally
- * rather than behind `prefers-color-scheme`. A warm paper set used to hold
- * `:root` with the dark one in a media query, and three separate mechanisms
- * were keeping it off screen: `userInterfaceStyle: "dark"` in app.json,
- * `Appearance.setColorScheme("dark")` at boot, and the query itself. Any one
- * of them lapsing would have flipped every classed surface to paper while
- * everything drawing from `theme/tokens.ts` stayed dark — the same split that
- * once put dark text on a dark background.
- *
- * `theme/tokens.ts` states these same values for the call sites a class cannot
- * reach. The two must agree.
+ * On `:root` unconditionally, never behind `prefers-color-scheme`: the app is
+ * dark whatever the phone is set to.
  */
 @layer base {
   :root {
-    --background: 10 10 16;
-    --foreground: 236 236 241;
-    --card: 19 19 32;
-    --card-foreground: 236 236 241;
-    --primary: 250 152 66;
-    --primary-hover: 251 178 106;
-    --primary-foreground: 10 10 16;
-    --primary-ink: 250 152 66;
-    --primary-rim: 250 152 66;
-    --secondary: 28 28 43;
-    --secondary-foreground: 236 236 241;
-    --muted: 28 28 43;
-    --muted-foreground: 155 155 173;
-    --accent: 40 30 21;
-    --accent-foreground: 236 236 241;
+    --background: 23 18 16;
+    --foreground: 255 247 240;
+    --card: 36 28 24;
+    --card-foreground: 255 247 240;
+    --primary: 250 159 85;
+    --primary-hover: 251 182 125;
+    --primary-foreground: 28 18 11;
+    --primary-ink: 250 159 85;
+    --primary-rim: 250 159 85;
+    --secondary: 58 48 42;
+    --secondary-foreground: 255 247 240;
+    --muted: 58 48 42;
+    --muted-foreground: 181 169 161;
+    --accent: 59 39 21;
+    --accent-foreground: 255 247 240;
     --success: 52 211 153;
     --success-foreground: 10 10 16;
     --info: 34 211 238;
@@ -46,7 +36,7 @@
     --destructive-foreground: 10 10 16;
     --warning: 251 189 35;
     --warning-foreground: 10 10 16;
-    --border: 236 236 241;
-    --hairline-strong: 236 236 241;
+    --border: 255 247 240;
+    --hairline-strong: 255 247 240;
   }
 }

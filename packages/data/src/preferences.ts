@@ -383,7 +383,7 @@ export async function readAccountOrder(
   return parseAccountOrder(data?.account_order ?? null);
 }
 
-/** Keep the accounts in this order, here and on the person's other devices. */
+/** Keep the accounts in this order, here and in the person's other browsers. */
 export async function setAccountOrder(
   db: Db,
   userId: string,
@@ -398,7 +398,7 @@ export async function setAccountOrder(
 }
 
 /**
- * The design this person reads Pluclair in (migration 088), on any device.
+ * The design this person reads Pluclair in (migration 088), in any browser.
  * No row, no choice yet, or a deployment behind 088: the default.
  */
 export async function readDesign(db: Db, userId: string): Promise<Design> {
@@ -416,7 +416,7 @@ export async function readDesign(db: Db, userId: string): Promise<Design> {
   return parseDesign(data?.design);
 }
 
-/** Read Pluclair in this design, here and on the person's other devices. */
+/** Read Pluclair in this design, here and in the person's other browsers. */
 export async function setDesign(
   db: Db,
   userId: string,

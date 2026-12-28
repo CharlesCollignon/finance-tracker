@@ -5,6 +5,7 @@ import {
   KeyboardAvoidingView,
   Platform,
   Pressable,
+  ScrollView,
   View,
 } from "react-native";
 
@@ -63,9 +64,15 @@ export default function ResetScreen() {
   return (
     <Screen menu={false}>
       <KeyboardAvoidingView
-        className="flex-1 justify-center"
+        className="flex-1"
         behavior={Platform.OS === "ios" ? "padding" : undefined}
       >
+        {/* Centred while it fits, scrolled where it does not: a short phone,
+            large text, the keyboard up. */}
+        <ScrollView
+          contentContainerClassName="grow justify-center"
+          keyboardShouldPersistTaps="handled"
+        >
         <View className="items-center gap-3 pb-8">
           <Orb size="login" />
           <Text className="font-logo text-4xl text-foreground">Pluclair</Text>
@@ -148,6 +155,7 @@ export default function ResetScreen() {
             </View>
           </View>
         </View>
+        </ScrollView>
       </KeyboardAvoidingView>
     </Screen>
   );

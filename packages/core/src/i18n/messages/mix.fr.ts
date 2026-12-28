@@ -62,13 +62,4 @@ export const mixFr: typeof mixEn = {
     "Deux minutes maintenant, et la page Mois affichera de vrais chiffres au lieu de zéros.",
   leftJoint: "Reste chaque mois",
   removeRecurring: "Supprimer «\u00A0{name}\u00A0»\u00A0?",
-
-  /** Les quatre designs, sur le téléphone : des couleurs, une seule mise en page. */
-  colours: {
-    footer: "Change les couleurs, rien d'autre. Le logo reste le même.",
-    nuit: "Sombre, l'orange de l'orbe.",
-    papier: "Clair, terre de Sienne sur papier.",
-    bento: "Clair, citron vert et bleu.",
-    console: "Presque noir, l'orange en accent.",
-  },
 };

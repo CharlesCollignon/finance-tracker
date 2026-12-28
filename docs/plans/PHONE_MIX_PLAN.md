@@ -48,6 +48,9 @@ one at once.
 
 ## The four designs
 
+_Superseded the same day by [0030](../decisions/0030-phone-one-look.md): the
+phone keeps one set of colours, Nuit's, and no choice._
+
 One layout, four sets of colours (`@finance/core/phone-palettes`). The
 phone's own layouts per design (`DesignTabBar`, `theme/design-blocks.ts`) go.
 The web keeps its four layouts.
@@ -86,9 +89,8 @@ with the next APK.
    three pages with their real figures and gestures. _Merged 2026-12-28,
    drawn in the harness, not yet on a device._
 2. **The other screens** — everything behind the pages in the same look: no
-   borders, one header, the per-design layouts removed. _Built on
-   `phone-mix-screens`, the main ones drawn in the harness, not yet on a
-   device._
+   borders, one header, the per-design layouts removed. _Merged 2026-12-28,
+   the main ones drawn in the harness, not yet on a device._
 3. **À vérifier** — the review as a deck of cards.
 4. **The entry sheet** — the big keypad, the swipe between kinds, the « + »
    that carries the sheet up with the finger.
@@ -98,5 +100,5 @@ with the next APK.
 
 The phone does not run on the development machine. Each phase is typechecked,
 linted, tested, and its components drawn in a browser harness
-(react-native-web) in the four sets of colours with simulated touch. A device
+(react-native-web) with simulated touch. A device
 with the next APK is the real check, before it is published.

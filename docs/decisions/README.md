@@ -160,3 +160,5 @@ What reached `main`, month by month. For the full list of merges:
 
 - **12-28** — « Le mix » chosen for the phone: three pages, a sheet, a pile,
   one layout for the four designs ([0029](0029-phone-le-mix.md)). Being built.
+- **12-28** — One look on the phone: the choice of design leaves it, and stays
+  on the web ([0030](0030-phone-one-look.md)).

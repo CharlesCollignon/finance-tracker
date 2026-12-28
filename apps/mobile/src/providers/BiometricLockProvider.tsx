@@ -8,11 +8,9 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { AppState, Modal, View } from "react-native";
+import { AppState, Modal } from "react-native";
 
-import { Logo } from "@/components/Logo";
-import { Button } from "@/components/ui/Button";
-import { Text } from "@/components/ui/Text";
+import { LockScreen } from "@/components/auth/LockScreen";
 import {
   getBiometricAvailability,
   loadBiometricUnlockEnabled,
@@ -24,7 +22,6 @@ import {
 import { useAuth } from "@/providers/AuthProvider";
 import { useT } from "@/providers/LocaleProvider";
 import { lockAsksAgain } from "@finance/core/app-lock";
-import { resolveMessage } from "@finance/core/i18n/t";
 
 interface BiometricLockContextValue {
   enabled: boolean;
@@ -189,41 +186,16 @@ export function BiometricLockProvider({ children }: { children: ReactNode }) {
           /* stay locked */
         }}
       >
-        <View className="flex-1 items-center justify-center gap-8 bg-background px-6">
-          <Logo size="hero" />
-          <View className="items-center gap-2">
-            <Text variant="title" className="text-center">
-              {t("biometric.unlockTitle")}
-            </Text>
-            <Text variant="muted" className="text-center">
-              {t("biometric.unlockBody")}
-            </Text>
-          </View>
-          {message ? (
-            <Text className="text-center text-destructive">
-              {resolveMessage(t, message)}
-            </Text>
-          ) : null}
-          <View className="w-full max-w-sm gap-3">
-            <Button
-              label={
-                prompting ? t("biometric.waiting") : t("biometric.unlockTitle")
-              }
-              disabled={prompting}
-              onPress={() => {
-                void unlock();
-              }}
-            />
-            <Button
-              label={t("common.usePassword")}
-              variant="secondary"
-              disabled={prompting}
-              onPress={() => {
-                void signOut();
-              }}
-            />
-          </View>
-        </View>
+        <LockScreen
+          prompting={prompting}
+          message={message}
+          onUnlock={() => {
+            void unlock();
+          }}
+          onPassword={() => {
+            void signOut();
+          }}
+        />
       </Modal>
     </BiometricLockContext.Provider>
   );

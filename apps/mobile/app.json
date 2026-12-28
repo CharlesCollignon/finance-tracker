@@ -7,7 +7,7 @@
     "icon": "./assets/images/icon.png",
     "scheme": "pluclair",
     "userInterfaceStyle": "dark",
-    "backgroundColor": "#0a0a10",
+    "backgroundColor": "#171210",
     "ios": {
       "bundleIdentifier": "com.salutcharles.pluclair",
       "associatedDomains": [
@@ -50,7 +50,7 @@
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#0a0a10",
+          "backgroundColor": "#171210",
           "image": "./assets/images/splash-icon.png",
           "imageWidth": 160
         }

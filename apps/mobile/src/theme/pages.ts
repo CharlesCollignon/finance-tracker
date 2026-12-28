@@ -1,23 +1,12 @@
 import type { TextStyle } from "react-native";
 import { Easing, withTiming } from "react-native-reanimated";
-import {
-  PHONE_PALETTES,
-  type PhonePalette,
-} from "@finance/core/phone-palettes";
 
-import { currentDesign } from "@/theme/designs";
 import { FIGURE_FACE } from "@/theme/tokens";
 
 /**
  * The measures and colours of « Le mix »: the three pages, their sheet and
- * their pile (`docs/plans/PHONE_MIX_PLAN.md`). One layout for the four
- * designs, which only change the colours read here.
+ * their pile (`docs/plans/PHONE_MIX_PLAN.md`).
  */
-
-/** The colours of the design on screen. Read while rendering. */
-export function pageColors(): PhonePalette {
-  return PHONE_PALETTES[currentDesign()];
-}
 
 export const PAGE = {
   /** The margin either side of everything on a page. */

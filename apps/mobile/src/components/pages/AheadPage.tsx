@@ -43,10 +43,10 @@ import { useFormatCurrency } from "@/providers/CurrencyProvider";
 import { useLocale, useT } from "@/providers/LocaleProvider";
 import { useOwner } from "@/providers/OwnerProvider";
 import { useToast } from "@/providers/ToastProvider";
+import { PHONE_PALETTE } from "@finance/core/phone-palettes";
 import {
   figureStyle,
   PAGE,
-  pageColors,
   sheetPlaces,
 } from "@/theme/pages";
 
@@ -82,7 +82,7 @@ export function AheadPage({ width, height, top, active }: PageProps) {
   const format = useFormatCurrency();
   const { whole } = usePlanMoney();
   const { toast } = useToast();
-  const colors = pageColors();
+  const colors = PHONE_PALETTE;
   const { ownerId, joint } = useOwner();
   const showProperty = useFlag("property.track");
 
@@ -299,7 +299,7 @@ interface FaceProps {
 /** The Plan's figure, once its accounts, prices and settings have come. */
 function PlanFace({ graph, ...face }: FaceProps) {
   const plan = usePlanData();
-  const { ahead } = pageColors();
+  const { ahead } = PHONE_PALETTE;
   const { whole } = usePlanMoney();
   if (!plan.ready || !plan.base.data) {
     return (
@@ -330,7 +330,7 @@ function PlanFigure({
   base: NonNullable<ReturnType<typeof usePlanData>["base"]["data"]>;
 }) {
   const t = useT();
-  const { ahead } = pageColors();
+  const { ahead } = PHONE_PALETTE;
   const { whole, shown } = usePlanMoney();
   const { settings } = plan;
   const { years } = settings;
@@ -406,7 +406,7 @@ function LeftEachMonth({
   rollup: ReturnType<typeof rollUpRecurring>;
 }) {
   const t = useT();
-  const colors = pageColors();
+  const colors = PHONE_PALETTE;
   const { whole } = usePlanMoney();
   const segments = allocationSegments(rollup);
   const grounds: Record<AllocationKind, string> = {

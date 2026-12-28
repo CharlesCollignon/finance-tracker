@@ -1,12 +1,12 @@
 import { Ionicons } from "@expo/vector-icons";
 import type { ReactNode } from "react";
 import { Pressable, ScrollView, View } from "react-native";
-import type { Surface } from "@finance/core/phone-palettes";
+import { PHONE_PALETTE, type Surface } from "@finance/core/phone-palettes";
 
 import { PrivateAmount } from "@/components/PrivateAmount";
 import { Text } from "@/components/ui/Text";
 import { hapticLight } from "@/lib/haptics";
-import { PAGE, pageColors } from "@/theme/pages";
+import { PAGE } from "@/theme/pages";
 
 /**
  * One line of a sheet or a card: a name, a few small words, an amount. No
@@ -128,7 +128,7 @@ export function PageAction({
   label: string;
   onPress: () => void;
 }) {
-  const { action } = pageColors();
+  const { action } = PHONE_PALETTE;
   return (
     <Pressable
       accessibilityRole="button"

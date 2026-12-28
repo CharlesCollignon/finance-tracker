@@ -61,7 +61,8 @@ import { useScreenMonth } from "@/providers/MonthProvider";
 import { useOwner } from "@/providers/OwnerProvider";
 import { usePages } from "@/providers/PagesProvider";
 import { useToast } from "@/providers/ToastProvider";
-import { PAGE, pageColors, sheetPlaces } from "@/theme/pages";
+import { PHONE_PALETTE } from "@finance/core/phone-palettes";
+import { PAGE, sheetPlaces } from "@/theme/pages";
 
 /** How many of the month's entries to come show before « N de plus ». */
 const TO_COME_SHOWN = 4;
@@ -87,7 +88,7 @@ export function MonthPage({ width, height, top, active }: PageProps) {
   const { whole, shown } = usePlanMoney();
   const { toast } = useToast();
   const toastDeleted = useDeletedToast();
-  const colors = pageColors();
+  const colors = PHONE_PALETTE;
   // Whose month: the person's, or their space's under « Commun ».
   const { ownerId, space, joint, myShare } = useOwner();
   const withShare = space && !joint ? myShare : null;
