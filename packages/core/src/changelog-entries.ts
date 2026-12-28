@@ -17,6 +17,24 @@ import type { ChangelogEntry, RoadmapItem } from "./changelog";
  */
 export const CHANGELOG: readonly ChangelogEntry[] = [
   {
+    id: "2026-12-29-isin-and-logos",
+    date: "2026-12-29",
+    kind: "fixed",
+    platforms: ["web"],
+    fr: {
+      title: "Vos titres retrouvés, avec leur ISIN et leur logo",
+      body: "Certaines actions et certains ETF restaient introuvables, même avec le bon code ISIN. La recherche regarde maintenant plus loin. Et quand vous choisissez un titre par son nom, son ISIN se remplit tout seul : il ne reste qu’à enregistrer.",
+      detail:
+        "Les logos manquants reviennent aussi, retrouvés par l’ISIN. Les codes avec un chiffre, comme CW8 ou PE500, sont acceptés, et un ISIN mal recopié est signalé comme tel. Pour une ligne déjà là sans ISIN, ouvrez-la : il est proposé, vous l’enregistrez.",
+    },
+    en: {
+      title: "Your securities found, with their ISIN and their logo",
+      body: "Some shares and ETFs could not be found, even with the right ISIN. The search now looks further. And when you pick a security by name, its ISIN fills itself in: all that is left is to save.",
+      detail:
+        "Missing logos are back too, found through the ISIN. Tickers with a digit, such as CW8 or PE500, are accepted, and a mistyped ISIN is said to be one. For a line already there without an ISIN, open it: one is suggested, and you save it.",
+    },
+  },
+  {
     id: "2026-12-28-demo-on-click",
     date: "2026-12-28",
     kind: "fixed",

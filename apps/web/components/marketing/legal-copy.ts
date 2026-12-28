@@ -66,7 +66,7 @@ export const legalCopy: LegalCopy = {
     notice: "Legal notice",
   },
   updatedLabel: "Last updated:",
-  updated: "2026-11-12",
+  updated: "2026-12-29",
   contents: "On this page",
   draftNotice:
     "Draft for review. Highlighted blanks are for the operator to fill in, and the text has not been checked by a lawyer yet.",
@@ -173,7 +173,7 @@ export const legalCopy: LegalCopy = {
           "Brevo (Sendinblue SAS, France), only if you create your statements address: it receives the e-mails your mail service forwards to that address and hands them to us, in the European Union.",
           "Google: only if you sign in with Google.",
           "Notification delivery: web notifications are encrypted so that your browser's push service (Apple, Google, Microsoft or Mozilla, depending on the browser) cannot read them. Phone notifications go through Expo's push service and then Apple or Google.",
-          "Market prices: to value your funds, we look up their prices from Yahoo Finance and from fund publishers' pages (justETF, iShares). We send only the fund's identifier, never anything about you.",
+          "Market prices: to value your funds, we look up their prices from Yahoo Finance and from fund publishers' pages (justETF, iShares). To find a security, its ISIN and its logo, we also look at the public register of securities kept by the European Securities and Markets Authority (ESMA), at OpenFIGI and at Parqet. These services receive the security's name, code or identifier, and what you type to look for it; never your amounts, nor anything else about you. Your browser loads the logos itself, and the phone app asks Yahoo Finance, ESMA, OpenFIGI and Parqet directly: like any site you open, they then see your IP address.",
           "Address search: when you type a property's address, our server asks the French State's geocoding service (IGN Géoplateforme) to find it. IGN receives the address you typed, never your IP address or anything else about you. To estimate what a property is worth we read the public record of property sales (DVF) and the Notaires–INSEE price index, sending only a town code or the index's identifier. For a let property we download the ANIL's rent map whole, sending nothing about you.",
         ],
         after: [

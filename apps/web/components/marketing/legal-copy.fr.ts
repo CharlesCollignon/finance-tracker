@@ -15,7 +15,7 @@ export const legalCopyFr: LegalCopy = {
     notice: "Mentions légales",
   },
   updatedLabel: "Dernière mise à jour\u00A0:",
-  updated: "2026-11-12",
+  updated: "2026-12-29",
   contents: "Sur cette page",
   draftNotice:
     "Brouillon à relire. Les blancs surlignés sont à compléter par l'éditeur, et le texte n'a pas encore été vérifié par un juriste.",
@@ -122,7 +122,7 @@ export const legalCopyFr: LegalCopy = {
           "Brevo (Sendinblue SAS, France), seulement si vous créez votre adresse de relevés\u00A0: il reçoit les e-mails que votre messagerie fait suivre à cette adresse et nous les transmet, dans l'Union européenne.",
           "Google : seulement si vous vous connectez avec Google.",
           "La distribution des notifications : les notifications web sont chiffrées, si bien que le service push de votre navigateur (Apple, Google, Microsoft ou Mozilla selon le navigateur) ne peut pas les lire. Les notifications sur téléphone passent par le service push d'Expo, puis par Apple ou Google.",
-          "Les cours de marché : pour valoriser vos fonds, nous consultons leurs cours sur Yahoo Finance et sur les pages des émetteurs (justETF, iShares). Nous n'envoyons que l'identifiant du fonds, jamais rien vous concernant.",
+          "Les cours de marché : pour valoriser vos fonds, nous consultons leurs cours sur Yahoo Finance et sur les pages des émetteurs (justETF, iShares). Pour retrouver un titre, son code ISIN et son logo, nous consultons aussi le registre public des titres de l'Autorité européenne des marchés financiers (ESMA), OpenFIGI et Parqet. Ces services reçoivent le nom, le code ou l'identifiant du titre, et ce que vous tapez pour le chercher\u00A0; jamais vos montants, ni rien d'autre vous concernant. Votre navigateur charge les logos lui-même, et l'application du téléphone interroge directement Yahoo Finance, l'ESMA, OpenFIGI et Parqet\u00A0: comme tout site que vous ouvrez, ils voient alors votre adresse IP.",
           "La recherche d'adresse : quand vous saisissez l'adresse d'un bien, notre serveur demande au service de géocodage de l'État (Géoplateforme de l'IGN) de la retrouver. L'IGN reçoit l'adresse saisie, jamais votre adresse IP ni rien d'autre vous concernant. Pour estimer ce que vaut un bien, nous consultons les ventes immobilières publiques (DVF) et l'indice des prix Notaires-INSEE, en n'envoyant qu'un code de commune ou l'identifiant de l'indice. Pour un bien loué, nous téléchargeons la carte des loyers de l'ANIL en entier, sans rien envoyer vous concernant.",
         ],
         after: [

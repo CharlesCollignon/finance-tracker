@@ -122,14 +122,17 @@ operations, returns, fund costs and what the funds are made of.
   (`pages/WealthCurve`) and its cards (`pages/WealthPage`,
   `lib/queries/wealth`); `/investments` (`/investments?account=pea` opens an
   account; `InvestmentsView`, `investments/`, `accounts/`,
-  `InvestmentPositionSheet`, `PeaCard`), `/investments/analysis`
+  `InvestmentPositionSheet` with `InstrumentSearch` and `use-isin-lookup`,
+  `PeaCard`), `/investments/analysis`
   (`analysis/AnalysisView`, `analysis/HoldingsCard` « Toutes vos lignes »,
   `FundCostCard`, `AllocationCard`), `/investments/look-through`
   (`LookThroughView`, `look-through/`).
 - **Phone:** « Patrimoine »: its curve (`pages/Curve`,
   `pages/useWealthHistory`) and its cards (`pages/WealthPage`,
   `pages/PartCurve`), `(tabs)/investments` (`accounts/PlacementsScreen`,
-  `accounts/AccountTiles`, `InvestmentPositionCard`, `WalletEventsSheet`), `(tabs)/analysis`
+  `accounts/AccountTiles`, `InvestmentPositionCard`, `InvestmentPositionSheet`
+  and `accounts/NewPositionSheet` with `accounts/SecurityFields` and
+  `pickers/InstrumentPicker`, `WalletEventsSheet`), `(tabs)/analysis`
   (`HoldingsCard`), `(tabs)/look-through`.
 - **Core:** `investments`, `investment-positions`, `holdings-overview`,
   `investment-returns`,
