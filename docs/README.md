@@ -50,6 +50,7 @@ it are still open.
 | `REFERENCE_APP_PLAN.md`           | Trust, filing rules, splits, broker operations, the demo       |
 | `CARDS_CADENCE_PLAN.md`           | Deferred-debit cards and payment rhythms                       |
 | `DESIGN_LAYOUTS_PLAN.md`          | Layouts per design                                             |
+| `PHONE_MIX_PLAN.md`               | « Le mix »: the phone in three pages                           |
 | `MOBILE_WEB_AUDIT.md`             | Phone vs web audit (2026-10-01)                                |
 
 `docs/superpowers/` holds the September 2026 design notes and plans (Le
