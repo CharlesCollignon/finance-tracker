@@ -2,7 +2,7 @@ import { Pressable, TextInput, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 
 import { useT } from "@/providers/LocaleProvider";
-import { ICON } from "@/theme/tokens";
+import { FIELD_TEXT, ICON } from "@/theme/tokens";
 import { useThemeColors } from "@/theme/useThemeColors";
 
 /**
@@ -24,7 +24,7 @@ export function PickerSearch({
   const colors = useThemeColors();
 
   return (
-    <View className="h-11 flex-row items-center gap-2 rounded-full bg-well px-3.5">
+    <View className="h-14 flex-row items-center gap-2.5 rounded-full bg-well px-5">
       <Ionicons
         name="search-outline"
         size={ICON.md}
@@ -38,7 +38,8 @@ export function PickerSearch({
         accessibilityLabel={placeholder}
         returnKeyType="search"
         autoCorrect={false}
-        className="h-11 flex-1 font-sans text-sm text-foreground"
+        style={FIELD_TEXT}
+        className="h-14 flex-1 py-0 text-foreground"
       />
       {value ? (
         <Pressable

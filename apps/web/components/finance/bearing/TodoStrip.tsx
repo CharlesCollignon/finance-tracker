@@ -9,7 +9,7 @@ import {
   ListChecks,
 } from "@phosphor-icons/react";
 import type { AttentionItem } from "@finance/core/attention";
-import { formatShortDate } from "@finance/core/constants";
+import { formatFullDate } from "@finance/core/constants";
 import { CARD_GROUND } from "@/lib/surface";
 import { ICON } from "@/lib/icon-scale";
 import { MICRO } from "@/lib/type-scale";
@@ -79,9 +79,7 @@ export function TodoStrip({
         {shown.map((item) => {
           const vars = {
             ...item.params,
-            ...(item.date
-              ? { date: formatShortDate(item.date, locale) }
-              : {}),
+            ...(item.date ? { date: formatFullDate(item.date, locale) } : {}),
           };
           return (
             <li key={item.id}>

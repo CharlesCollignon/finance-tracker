@@ -249,7 +249,7 @@ export function MonthCloseHistory({
                     {row.keptRate !== null && (
                       <p className="text-xs text-muted-foreground">
                         {t("monthCloseHistory.keptPercent", {
-                          rate: row.keptRate,
+                          rate: Math.round(row.keptRate),
                         })}
                       </p>
                     )}

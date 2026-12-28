@@ -1,17 +1,14 @@
-import { Pressable, View } from "react-native";
-import { Ionicons } from "@expo/vector-icons";
+import { View } from "react-native";
 
 import type { DecidedFeedGroup } from "@finance/core/bank-decided-groups";
 import { formatShortDate } from "@finance/core/constants";
 
-import { PrivateAmount } from "@/components/PrivateAmount";
-import { Text } from "@/components/ui/Text";
-import { cn } from "@/lib/cn";
+import { AskCard } from "@/components/AskCard";
+import { Button } from "@/components/ui/Button";
+import { Section } from "@/components/ui/Section";
 import type { DecidedFeedRow } from "@/lib/review-data";
 import { useFormatCurrency } from "@/providers/CurrencyProvider";
 import { useLocale, useT } from "@/providers/LocaleProvider";
-import { ICON } from "@/theme/tokens";
-import { useThemeColors } from "@/theme/useThemeColors";
 
 interface RecentlyDecidedProps {
   groups: DecidedFeedGroup<DecidedFeedRow>[];
@@ -38,95 +35,66 @@ export function RecentlyDecided({
   const t = useT();
   const locale = useLocale();
   const formatEuro = useFormatCurrency();
-  const colors = useThemeColors();
 
   if (groups.length === 0) {
     return null;
   }
 
   return (
-    <View className="gap-2 pt-5">
-      <Text variant="label">{t("inbox.recentlyDecided")}</Text>
-      <Text variant="muted" className="text-sm">
-        {t("inbox.putOneBack")}
-      </Text>
-
-      <View>
-        {groups.map((group, index) => {
-          const categoryName = group.rows[0]!.categoryName;
+    <Section title={t("inbox.recentlyDecided")} detail={t("inbox.putOneBack")}>
+      <View className="gap-2">
+        {groups.map((group) => {
+          const leftOut =
+            group.count === 1
+              ? t("inbox.leftOut")
+              : t("inboxGroups.leftOut", { count: group.count });
           const outcome =
             group.status === "ignored"
-              ? group.count === 1
-                ? t("inbox.leftOut")
-                : t("inboxGroups.leftOut", { count: group.count })
+              ? leftOut
               : [
                   group.count > 1
                     ? t("inboxGroups.entries", { count: group.count })
                     : null,
-                  categoryName ?? t("inbox.inYourLedger"),
+                  group.rows[0]!.categoryName ?? t("inbox.inYourLedger"),
                 ]
                   .filter(Boolean)
-                  .join(" · ");
+                  .join(", ");
           return (
-            <View
+            <AskCard
               key={group.key}
-              className="gap-1 py-3"
-            >
-              <View className="flex-row items-start justify-between gap-3">
-                <Text className="min-w-0 flex-1 text-sm">{group.name}</Text>
-                <PrivateAmount
-                  className={cn(
-                    "text-sm",
-                    group.direction === "in"
-                      ? "text-success"
-                      : "text-destructive",
-                  )}
-                >
-                  {`${group.direction === "in" ? "+" : "−"}${formatEuro(group.total)}`}
-                </PrivateAmount>
-              </View>
-              <Text variant="muted" className="text-xs">
-                {`${formatShortDate(group.lastOn, locale)} · ${outcome}`}
-              </Text>
-              <View className="flex-row items-center gap-4">
-                {group.status === "imported" ? (
-                  <Pressable
-                    accessibilityRole="button"
-                    accessibilityLabel={`${t("inbox.changeCategory")} — ${group.name}`}
-                    accessibilityState={{ disabled: pending }}
+              name={group.name}
+              amount={`${group.direction === "in" ? "+" : "−"}${formatEuro(group.total)}`}
+              income={group.direction === "in"}
+              details={[
+                outcome.charAt(0).toLocaleUpperCase(locale) + outcome.slice(1),
+                formatShortDate(group.lastOn, locale),
+              ]}
+              answers={
+                <>
+                  {group.status === "imported" ? (
+                    <Button
+                      label={t("inbox.changeCategory")}
+                      accessibilityLabel={`${t("inbox.changeCategory")}, ${group.name}`}
+                      variant="secondary"
+                      size="sm"
+                      disabled={pending}
+                      onPress={() => onChangeCategory(group)}
+                    />
+                  ) : null}
+                  <Button
+                    label={t("inbox.undo")}
+                    accessibilityLabel={`${t("inbox.undo")}, ${group.name}`}
+                    variant="secondary"
+                    size="sm"
                     disabled={pending}
-                    hitSlop={8}
-                    onPress={() => onChangeCategory(group)}
-                    className="min-h-11 justify-center"
-                  >
-                    <Text className="text-sm font-medium">
-                      {t("inbox.changeCategory")}
-                    </Text>
-                  </Pressable>
-                ) : null}
-                <Pressable
-                  accessibilityRole="button"
-                  accessibilityLabel={`${t("inbox.undo")} — ${group.name}`}
-                  accessibilityState={{ disabled: pending }}
-                  disabled={pending}
-                  hitSlop={8}
-                  onPress={() => onUndo(group)}
-                  className="min-h-11 flex-row items-center gap-1"
-                >
-                  <Ionicons
-                    name="arrow-undo-outline"
-                    size={ICON.sm}
-                    color={colors.mutedForeground}
+                    onPress={() => onUndo(group)}
                   />
-                  <Text variant="muted" className="text-sm">
-                    {t("inbox.undo")}
-                  </Text>
-                </Pressable>
-              </View>
-            </View>
+                </>
+              }
+            />
           );
         })}
       </View>
-    </View>
+    </Section>
   );
 }

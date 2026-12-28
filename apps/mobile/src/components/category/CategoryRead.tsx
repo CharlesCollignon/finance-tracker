@@ -1,7 +1,4 @@
 import { useState } from "react";
-import { Pressable, View } from "react-native";
-import { Ionicons } from "@expo/vector-icons";
-
 import type { CategoryFacts } from "@finance/core/category-facts";
 import {
   renderCategoryRead,
@@ -9,20 +6,14 @@ import {
 } from "@finance/core/category-read";
 import { LOCALE_LABELS, type Locale } from "@finance/core/i18n/locale";
 import { exactModelLabel } from "@finance/core/model-name";
-import { BylineMark, WriterMark } from "@/components/AiMark";
-import type { ReadSegment } from "@finance/core/month-read";
 
+import { WrittenRead } from "@/components/ai/WrittenRead";
 import { ConnectAiInvite } from "@/components/ConnectAiInvite";
-import { PrivateAmount } from "@/components/PrivateAmount";
 import { Text } from "@/components/ui/Text";
 import { writeCategoryRead } from "@/lib/category-screen";
-import { cn } from "@/lib/cn";
-import { hapticLight, hapticSuccess } from "@/lib/haptics";
 import { useFormatCurrency } from "@/providers/CurrencyProvider";
 import { useLocale, useT } from "@/providers/LocaleProvider";
 import { useToast } from "@/providers/ToastProvider";
-import { ICON } from "@/theme/tokens";
-import { useThemeColors } from "@/theme/useThemeColors";
 
 /**
  * A category, in words — the web's `CategoryRead`, at phone width.
@@ -68,7 +59,6 @@ export function CategoryRead({
   const locale = useLocale();
   const { toast } = useToast();
   const formatMoney = useFormatCurrency();
-  const colors = useThemeColors();
   const [pending, setPending] = useState(false);
   const [left, setLeft] = useState(writesLeft);
 
@@ -98,9 +88,6 @@ export function CategoryRead({
     if (outcome.writesLeft !== null) {
       setLeft(outcome.writesLeft);
     }
-    if (outcome.written) {
-      void hapticSuccess();
-    }
     if (outcome.message || outcome.written) {
       toast(
         outcome.message ??
@@ -110,156 +97,65 @@ export function CategoryRead({
     }
   }
 
+  const again = rendered !== null;
+  const label = pending
+    ? t("categoryRead.writing")
+    : left <= 0
+      ? t("categoryRead.noReadsLeft")
+      : account
+        ? t(again ? "aiAccount.writeAgain" : "aiAccount.writeOne", {
+            model: writerBrand,
+          })
+        : t(again ? "categoryRead.writeAgain" : "categoryRead.writeOne", {
+            left,
+            model: writerBrand,
+          });
+
   return (
-    <View
-      className="gap-3 rounded-card bg-card p-4"
-    >
-      <View className="gap-1">
-        <View className="flex-row items-center gap-1.5">
-          <Ionicons
-            name="sparkles-outline"
-            size={ICON.sm}
-            color={colors.mutedForeground}
-          />
-          <Text className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-            {t("categoryRead.title")}
+    <WrittenRead
+      title={t("categoryRead.title")}
+      source={t("categoryRead.subtitle", { model: writerBrand })}
+      written={
+        rendered
+          ? {
+              observations: rendered.observations,
+              suggestions: rendered.suggestions,
+              suggestionsTitle: t("monthRead.suggestionsHeading"),
+            }
+          : null
+      }
+      empty={t("categoryRead.empty")}
+      notes={[
+        inAnotherLanguage ? (
+          <Text key="language" variant="muted">
+            {t("categoryRead.writtenInOtherLanguage", {
+              language: LOCALE_LABELS[readLocale],
+            })}
           </Text>
-        </View>
-        <Text variant="muted" className="text-xs">
-          {t("categoryRead.subtitle", { model: writerBrand })}
-        </Text>
-      </View>
-
-      {rendered ? (
-        <View className="gap-2">
-          {rendered.observations.map((row, index) => (
-            <View key={index} className="flex-row items-start gap-2">
-              <View
-                className={cn(
-                  "mt-2 h-1.5 w-1.5 rounded-full",
-                  row.tone === "good"
-                    ? "bg-success"
-                    : row.tone === "watch"
-                      ? "bg-destructive"
-                      : "bg-muted-foreground",
-                )}
-              />
-              <Text className="min-w-0 flex-1 text-sm">
-                <Segments segments={row.segments} />
-              </Text>
-            </View>
-          ))}
-        </View>
-      ) : (
-        <Text variant="muted" className="text-sm">
-          {t("categoryRead.empty")}
-        </Text>
-      )}
-
-      {rendered && rendered.suggestions.length > 0 ? (
-        <View className="gap-2 pt-2">
-          {rendered.suggestions.map((row, index) => (
-            <View key={index} className="flex-row items-start gap-2">
-              <View className="mt-2 h-1.5 w-1.5 rounded-full bg-muted-foreground" />
-              <Text className="min-w-0 flex-1 text-sm">
-                <Segments segments={row.segments} />
-              </Text>
-            </View>
-          ))}
-        </View>
-      ) : null}
-
-      <View className="gap-2 pt-2">
-        {inAnotherLanguage || rendered ? (
-          <View className="flex-row items-center gap-1">
-            {rendered ? <BylineMark model={readModel} /> : null}
-            <Text variant="micro" className="flex-1 text-xs">
-              {[
-                inAnotherLanguage
-                  ? t("categoryRead.writtenInOtherLanguage", {
-                      language: LOCALE_LABELS[readLocale],
-                    })
-                  : null,
-                // Which model, exactly — off this read rather than today's
-                // configuration, because they are not always the same one.
-                rendered
-                  ? readModel === null
-                    ? t("categoryRead.writtenByUnknown")
-                    : t("categoryRead.writtenBy", {
-                        model: exactModelLabel(readModel),
-                      })
-                  : null,
-              ]
-                .filter(Boolean)
-                .join(" ")}
-            </Text>
-          </View>
-        ) : null}
-
-        {!writable && !account ? (
-          <ConnectAiInvite />
-        ) : writable ? (
-          <Pressable
-            accessibilityRole="button"
-            accessibilityState={{ disabled: pending || left <= 0 }}
-            disabled={pending || left <= 0}
-            onPress={() => {
-              void hapticLight();
-              void write();
-            }}
-            className={cn(
-              "min-h-11 flex-row items-center justify-center gap-1.5 rounded-full px-4",
-              left > 0 ? "bg-primary" : "bg-foreground/20",
-              (pending || left <= 0) && "opacity-60",
-            )}
-          >
-            <WriterMark
-              model={writerBrand}
-              size={ICON.md}
-              color={
-                left > 0 ? colors.primaryForeground : colors.mutedForeground
-              }
-            />
-            <Text
-              className={cn(
-                "text-sm font-medium",
-                left > 0 ? "text-primary-foreground" : "text-muted-foreground",
-              )}
-            >
-              {pending
-                ? t("categoryRead.writing")
-                : left <= 0
-                  ? t("categoryRead.noReadsLeft")
-                  : account
-                    ? rendered
-                      ? t("aiAccount.writeAgain", { model: writerBrand })
-                      : t("aiAccount.writeOne", { model: writerBrand })
-                    : rendered
-                      ? t("categoryRead.writeAgain", { left, model: writerBrand })
-                      : t("categoryRead.writeOne", { left, model: writerBrand })}
-            </Text>
-          </Pressable>
-        ) : null}
-      </View>
-    </View>
-  );
-}
-
-/** Prose and figures, interleaved: each figure behind the privacy mask. */
-function Segments({ segments }: { segments: ReadSegment[] }) {
-  return (
-    <>
-      {segments.map((segment, index) =>
-        segment.kind === "text" ? (
-          <Text key={index} className="text-sm">
-            {segment.text}
-          </Text>
-        ) : (
-          <PrivateAmount key={index} className="text-sm font-medium">
-            {segment.display}
-          </PrivateAmount>
-        ),
-      )}
-    </>
+        ) : null,
+      ]}
+      // Which model, exactly: off this read rather than today's settings.
+      byline={
+        rendered
+          ? readModel === null
+            ? t("categoryRead.writtenByUnknown")
+            : t("categoryRead.writtenBy", {
+                model: exactModelLabel(readModel),
+              })
+          : undefined
+      }
+      model={readModel}
+      connect={!writable && !account}
+      write={
+        writable
+          ? {
+              label,
+              writer: writerBrand,
+              disabled: pending || left <= 0,
+              onPress: () => void write(),
+            }
+          : undefined
+      }
+    />
   );
 }

@@ -11,7 +11,11 @@ import {
   TrendUp,
 } from "@phosphor-icons/react";
 import { CLOSE_WAIT_REASON_KEYS } from "@finance/core/bank-balance";
-import { formatShortDate, lastDayIsoOfMonth } from "@finance/core/constants";
+import {
+  capitalised,
+  formatShortDate,
+  lastDayIsoOfMonth,
+} from "@finance/core/constants";
 import { monthShort } from "@finance/core/i18n/calendar-names";
 import {
   closeInvitation,
@@ -313,7 +317,7 @@ function CloseDue({
           <div className="mt-2 text-sm text-muted-foreground">
             <p>
               {t("monthClose.waitBody", {
-                month: next.label,
+                month: capitalised(next.label),
                 date: formatShortDate(
                   lastDayIsoOfMonth(next.year, next.month),
                   locale,

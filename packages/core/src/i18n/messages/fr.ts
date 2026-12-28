@@ -119,14 +119,11 @@ export const fr: Messages = {
     securitySection: "Sécurité",
     securityFooterWeb:
       "Connexion sans mot de passe, liée à ce site et stockée sur votre appareil.",
-    appUnlock: "Déverrouillage",
     unlockWithBiometrics: "Déverrouiller par biométrie",
     passkeys: "Clés d'accès",
     notificationsSection: "Notifications",
     notificationsFooterWeb:
       "Le premier interrupteur ne concerne que ce navigateur. Les autres valent pour tous vos appareils.",
-    notificationsFooterMobile:
-      "Le premier interrupteur ne concerne que ce téléphone. Les autres valent pour tous vos appareils.",
     onThisPhone: "Sur ce téléphone",
     helpSection: "Aide",
     feedback: "Envoyer un retour",
@@ -285,7 +282,6 @@ export const fr: Messages = {
     },
     add: "Ajouter",
     addTransaction: "Ajouter une opération",
-    importCsvShort: "Importer un CSV",
     clearSearch: "Effacer la recherche",
     allTypes: "Tous les types",
     restore: "Remettre",
@@ -297,19 +293,11 @@ export const fr: Messages = {
     },
     skippedBody:
       "Retirées de ce mois. Remettez-en une pour qu'elle compte à nouveau.",
-    review: "Vérifier",
     fillThisMonth: "Remplir ce mois-ci",
-    editHint: "Touchez pour modifier · appui long pour répéter aujourd'hui",
     needsCategory: {
       one: "{count} opération attend une catégorie",
       other: "{count} opérations attendent une catégorie",
     },
-    needsCategoryAction: {
-      one: "{count} opération attend une catégorie. Vérifier",
-      other: "{count} opérations attendent une catégorie. Vérifier",
-    },
-    repeatTitle: "Répéter aujourd'hui\u00A0?",
-    repeatBody: "Ajoute un autre {category} de {amount} daté d'aujourd'hui.",
     repeatConfirm: "Ajouter pour aujourd'hui",
     planned: "À venir",
     awaited: "Pas encore passé",
@@ -409,12 +397,14 @@ export const fr: Messages = {
     xls: "Cet ancien format Excel ne se lit pas encore. Choisissez CSV, ou l'Excel récent (.xlsx).",
     pdfReading: "Lecture du PDF…",
     pdfUnread: "Pluclair n'a pas reconnu les opérations de ce PDF.",
-    scanned: "C'est une image\u00A0: Pluclair n'en tire pas le texte tout seul.",
+    scanned:
+      "C'est une image\u00A0: Pluclair n'en tire pas le texte tout seul.",
     locked:
       "Ce PDF est protégé par un mot de passe. Ouvrez-le et enregistrez-en une copie sans mot de passe (Imprimer, puis «\u00A0Enregistrer en PDF\u00A0»), ou prenez plutôt l'export CSV de votre banque.",
     tooBigToSend:
       "Ce fichier dépasse 3\u00A0Mo\u00A0: prenez une période plus courte, ou une capture plus légère.",
-    imageKind: "Cette image ne peut pas être lue\u00A0: envoyez-la en PNG ou en JPEG.",
+    imageKind:
+      "Cette image ne peut pas être lue\u00A0: envoyez-la en PNG ou en JPEG.",
     scanTitle: "La faire lire par votre IA\u00A0?",
     scanBody:
       "Votre compte IA peut lire ce relevé avec Mistral, sur ses serveurs en Europe\u00A0: le fichier lui est envoyé une fois, pour cette lecture seulement, et Pluclair ne le garde pas. Chaque ligne lue vous attendra dans «\u00A0À vérifier\u00A0».",
@@ -424,7 +414,8 @@ export const fr: Messages = {
     scanningHint: "Jusqu'à une minute pour un long relevé.",
     scanNoAccountBody:
       "Pour lire une image, Pluclair passe par votre propre compte IA, qui n'est pas encore connecté.",
-    scanNoAccount: "Connectez d'abord votre compte IA pour faire lire une image.",
+    scanNoAccount:
+      "Connectez d'abord votre compte IA pour faire lire une image.",
     scanBusy: "Le service d'IA est occupé\u00A0: réessayez dans un instant.",
     scanRefused:
       "Votre compte IA a refusé la demande\u00A0: vérifiez sa connexion dans Profil.",
@@ -460,7 +451,8 @@ export const fr: Messages = {
       "Sur outlook.com\u00A0: roue dentée → «\u00A0Courrier\u00A0» → «\u00A0Règles\u00A0» → «\u00A0Ajouter une nouvelle règle\u00A0».",
     mailOutlook2:
       "Condition «\u00A0De\u00A0»\u00A0: l'adresse de votre banque. Action «\u00A0Transférer à\u00A0»\u00A0: votre adresse Pluclair.",
-    mailOutlook3: "Enregistrez\u00A0: les prochains e-mails de votre banque arrivent ici.",
+    mailOutlook3:
+      "Enregistrez\u00A0: les prochains e-mails de votre banque arrivent ici.",
     mailOther1:
       "Dans votre messagerie, créez une règle qui transfère les e-mails de votre banque à votre adresse Pluclair.",
     mailOther2:
@@ -544,7 +536,7 @@ export const fr: Messages = {
     fixedAmount: "Montant fixe en EUR",
     sharesTimesPrice: "Parts × cours",
     followsPurchasesNote:
-      "Gardé par Pluclair\u00A0: chaque mois, ce que vont coûter les DCA cochés « Payé par le virement au courtier », 5\u00A0% de plus sur ceux achetés en parts, arrondi aux 50\u00A0€ supérieurs. Cochez ou décochez-les dans Récurrents.",
+      "Gardé par Pluclair\u00A0: chaque mois, ce que vont coûter les DCA cochés «\u00A0Payé par le virement au courtier\u00A0», 5\u00A0% de plus sur ceux achetés en parts, arrondi aux 50\u00A0€ supérieurs. Cochez ou décochez-les dans Récurrents.",
     followsPurchasesNow: "Aujourd'hui\u00A0: {amount}",
     shareCount: "Nombre de parts",
     wholeSharesOnly: "Saisissez un nombre entier de parts",
@@ -644,7 +636,10 @@ export const fr: Messages = {
     inTimes: "paiement en {count} fois",
     inSeveralTimes: "paiement en plusieurs fois",
     howManyTimes: "En combien de fois\u00A0?",
-    paidSoFar: { one: "{count} prélèvement déjà passé", other: "{count} prélèvements déjà passés" },
+    paidSoFar: {
+      one: "{count} prélèvement déjà passé",
+      other: "{count} prélèvements déjà passés",
+    },
     times: "{count} fois",
     severalTimesName: "Paiement en plusieurs fois",
     seenTimes: { one: "vue {count} fois", other: "vue {count} fois" },
@@ -723,7 +718,6 @@ export const fr: Messages = {
     blurb: "Ce que vous savez déjà devoir payer, chaque mois.",
     tileLeft: "Reste",
     leftEachMonth: "Reste chaque mois",
-    keptShare: "Vous gardez {percent} de vos revenus",
     ofIncomeBefore: "sur",
     ofIncomeAfter: "de revenus",
     perMonth: "Par mois",
@@ -733,7 +727,7 @@ export const fr: Messages = {
     trackedAfter:
       "d'achats dans vos placements, faits avec l'argent déjà envoyé au courtier — suivis, mais pas comptés.",
     nothingHereYet:
-      "Rien ici pour l'instant\u00A0: « Ajouter une opération récurrente » en crée une.",
+      "Rien ici pour l'instant\u00A0: «\u00A0Ajouter une opération récurrente\u00A0» en crée une.",
     editNamed: "Modifier {name}",
     addTo: "Ajouter dans {group}",
     addCharge: "Ajouter une opération récurrente",
@@ -1021,9 +1015,6 @@ export const fr: Messages = {
     emptyTitle: "Aucun placement suivi pour l'instant",
     emptyBody:
       "Ajoutez ce que vous détenez sur chaque compte pour suivre ce que vous avez versé et ce que ça vaut aujourd'hui.",
-    emptyTitleMobile: "Suivez vos placements",
-    emptyBodyMobile:
-      "Votre PEA, votre compte-titres et vos cryptos, au même endroit.",
     trackBody:
       "Un versement récurrent vers un placement apparaît ici tout seul.",
     addBtcForValue:
@@ -1033,14 +1024,11 @@ export const fr: Messages = {
     returnTitle: "Rendement par an",
     returnBody:
       "Calculé sur chacun de vos versements, à sa date\u00A0: verser un peu chaque mois est comparé équitablement à un gros versement unique.",
-    summaryTitle: "Vos placements",
-    summarySavings: "+ {amount} sur vos livrets · {total} en tout",
     contributionStreak: {
       one: "{count} mois de versement",
       other: "{count} mois de versements d'affilée",
     },
     nextContributionOn: "Prochain versement\u00A0: {date} · {amount}",
-    inWallet: "Dans votre {wallet}",
     priceMove: "Cours sur la période\u00A0: {change}",
     holdingsTitle: "Toutes vos lignes",
     holdingsBody:
@@ -1057,7 +1045,7 @@ export const fr: Messages = {
     title: "Frais des fonds",
     weightedSuffix: "par an, en moyenne",
     emptyBody:
-      "Indiquez les frais annuels de chaque fonds — le pourcentage « frais courants » de sa fiche d'information, le DIC — et ceci devient un montant en euros. Ce sont souvent les frais les plus lourds d'un portefeuille, et ils n'apparaissent sur aucun relevé.",
+      "Indiquez les frais annuels de chaque fonds — le pourcentage «\u00A0frais courants\u00A0» de sa fiche d'information, le DIC — et ceci devient un montant en euros. Ce sont souvent les frais les plus lourds d'un portefeuille, et ils n'apparaissent sur aucun relevé.",
     aYearOn: "par an sur",
     overYears: "sur {years} ans à ce montant",
     cheapestPrefix: "Votre ligne la moins chère est",
@@ -1158,8 +1146,6 @@ export const fr: Messages = {
     add: "Ajouter",
     done: "Terminé",
     close: "Fermer",
-    filterCategories: "Filtrer les catégories",
-    filterCategoriesPlaceholder: "Filtrer les catégories…",
     taughtIt:
       "Tout ce que l'application reconnaissait déjà est passé directement. Répondre à celles-ci le lui apprend pour la prochaine fois.",
     leaveOut: "Laisser de côté",
@@ -1217,14 +1203,17 @@ export const fr: Messages = {
       one: "{count} opération sélectionnée",
       other: "{count} opérations sélectionnées",
     },
-    countSelected: "{count} sélectionnées",
+    countSelected: {
+      one: "{count} sélectionnée",
+      other: "{count} sélectionnées",
+    },
     move: "Déplacer",
     moveTo: {
       one: "Déplacer {count} opération vers",
       other: "Déplacer {count} opérations vers",
     },
     moving: "Déplacement…",
-    confirmMove: "Oui, les déplacer",
+    confirmMove: "Oui, déplacer",
     pickCategory: "Choisir une catégorie",
     delete: "Supprimer",
     deleting: "Suppression…",
@@ -1250,8 +1239,6 @@ export const fr: Messages = {
     inAndOut: "{income} en entrée · {outflow} en sortie",
     selectedDay: "Détail du jour sélectionné",
     noTransactions: "Aucune opération",
-    emptyTitle: "Rien ce jour-là",
-    emptyBodyMobile: "Ajoutez ce qui s'est passé.",
     recurring: "Récurrent",
     all: "Tout",
   },
@@ -1281,8 +1268,6 @@ export const fr: Messages = {
     termsLink: "conditions d'utilisation",
     privacyLink: "politique de confidentialité",
     noAccount: "Pas de compte\u00A0?",
-    noAccountYet: "Pas encore de compte\u00A0?",
-    createOne: "En créer un",
     or: "ou",
     welcomeBack: "Content de vous revoir",
     signUpHeading: "Commencez à suivre vos revenus et vos dépenses",
@@ -1300,7 +1285,8 @@ export const fr: Messages = {
     resendConfirmation: "Renvoyer l'e-mail",
     resendingConfirmation: "Envoi…",
     resendIn: "Renvoyer dans {seconds}\u00A0s",
-    confirmationResent: "C'est reparti\u00A0: regardez votre boîte de réception.",
+    confirmationResent:
+      "C'est reparti\u00A0: regardez votre boîte de réception.",
     wrongAddress: "Pas la bonne adresse\u00A0?",
     changeAddress: "La modifier",
     alreadyConfirmed: "Adresse confirmée\u00A0?",
@@ -1433,7 +1419,7 @@ export const fr: Messages = {
       "Depuis votre courtier — les fractions de parts sont acceptées (virgule ou point, ex. 1,1465).",
     manualValuePlaceholder: "Valeur totale de ce compte chez votre courtier",
     marketValuePlaceholder: "Laisser vide pour utiliser le marché",
-    brokerValue: "Le total de votre courtier (optionnel)",
+    brokerValue: "Le total de votre courtier (facultatif)",
     brokerValueHint:
       "Laissez vide — ou tapez 0 — et la valeur est calculée en direct depuis vos parts et le cours du marché. Ne le remplissez que si votre courtier affiche un total différent, puis épinglez-le ci-dessous pour qu'il soit retenu.",
     pinValue: "Utiliser ce chiffre plutôt que le cours du marché",
@@ -1449,7 +1435,7 @@ export const fr: Messages = {
     valuedManual: "Valeur\u00A0: votre chiffre — aucun cours disponible",
     valuedCost:
       "Valeur\u00A0: ce que vous avez versé — ajoutez les parts pour suivre le cours",
-    ongoingChargeLabel: "Frais courants du fonds (optionnel)",
+    ongoingChargeLabel: "Frais courants du fonds (facultatif)",
     ongoingChargeHint:
       "Les frais annuels du fonds lui-même, en pourcentage — 0,20 pour 0,20\u00A0%. Ils figurent sur le DIC (document d'informations clés) et n'apparaissent jamais sur un relevé, car ils sont prélevés sur la valeur du fonds. Ce ne sont pas les frais de votre courtier, que Pluclair ne suit pas.",
     perYear: "% par an",
@@ -1526,7 +1512,6 @@ export const fr: Messages = {
     pickAMonth: "Choisir un mois",
     showYear: "Afficher {year}",
     thisMonth: "Ce mois-ci",
-    backToThisMonth: "Revenir à ce mois-ci",
     previousYear: "Année précédente",
     nextYear: "Année suivante",
     monthClosed: "bilan fait",
@@ -1541,7 +1526,6 @@ export const fr: Messages = {
     save: "Enregistrer",
     loading: "Chargement",
     add: "Ajouter",
-    change: "Modifier",
     remove: "Retirer",
     cancel: "Annuler",
     delete: "Supprimer",
@@ -1567,6 +1551,7 @@ export const fr: Messages = {
     date: "Date",
     pickADate: "Choisir une date",
     setUp: "Configuration",
+    currencies: { EUR: "Euro (€)", USD: "Dollar américain ($)" },
     usePassword: "Utiliser le mot de passe",
     browserNotifications: "Notifications du navigateur",
     showAmounts: "Afficher les montants",
@@ -1579,10 +1564,12 @@ export const fr: Messages = {
     notificationBody: "Touchez pour la télécharger et l’installer.",
     update: "Mettre à jour",
     downloading: "Téléchargement…",
-    downloadingPercent: "Téléchargement… {percent} %",
+    downloadingPercent: "Téléchargement… {percent}\u00A0%",
     install: "Installer",
-    installHint: "Android vous demande de confirmer la mise à jour — la première fois, aussi d’autoriser Pluclair à installer des applications.",
-    failed: "Le téléchargement n’a pas abouti. Vous pouvez la récupérer sur le site.",
+    installHint:
+      "Android vous demande de confirmer la mise à jour — la première fois, aussi d’autoriser Pluclair à installer des applications.",
+    failed:
+      "Le téléchargement n’a pas abouti. Vous pouvez la récupérer sur le site.",
     fromSite: "Télécharger depuis le site",
   },
 
@@ -2155,7 +2142,8 @@ export const fr: Messages = {
     },
     misses: {
       nothingAlike: "rien dans sa catégorie à rapprocher",
-      otherCategory: "un mouvement de {amount} le {date} est classé dans {category}",
+      otherCategory:
+        "un mouvement de {amount} le {date} est classé dans {category}",
       waiting:
         "une ligne de {amount} du {date} attend sa catégorie dans «\u00A0À vérifier\u00A0»",
       refused:
@@ -2527,7 +2515,8 @@ export const fr: Messages = {
     debitCharge: "Débit carte",
     bearingLine: {
       one: "Une carte attend que vous disiez comment elle est débitée.",
-      other: "{count} cartes attendent que vous disiez comment elles sont débitées.",
+      other:
+        "{count} cartes attendent que vous disiez comment elles sont débitées.",
     },
     bearingCta: "Répondre",
   },
@@ -2787,7 +2776,7 @@ export const fr: Messages = {
       other: "Série la plus longue\u00A0: {count} mois",
     },
     categoryChangeCaption: "{name}, par rapport à {previous}",
-    categoryShareCaption: "{name}, de vos dépenses",
+    categoryShareCaption: "de vos dépenses, en {name}",
     milestonesCaption: { one: "palier franchi", other: "paliers franchis" },
     share: "Partager",
     shareHint:
@@ -2826,9 +2815,7 @@ export const fr: Messages = {
     onAccount: "Sur votre compte",
     expectedEnd: "Prévu en fin de mois",
     startedWith: "Au début du mois",
-    endedWith: "À la fin du mois",
     expectedStart: "Prévu au début du mois",
-    netSoFar: "Ce mois-ci à ce jour",
     netByEnd: "D'ici la fin du mois",
     netMonth: "Ce mois-ci",
     netCaption: "Ce qui est entré, moins ce qui est sorti.",
@@ -2859,8 +2846,6 @@ export const fr: Messages = {
     spentMore: "{amount} de plus qu'en {month}",
     spentSame: "Comme en {month}",
     stillToCome: "Encore à venir",
-    plannedThisMonth: "Prévu ce mois-ci",
-    nothingToCome: "Plus rien de prévu ce mois-ci.",
     moreToCome: { one: "+{count} autre", other: "+{count} autres" },
     seeInLedger: "Voir dans le Journal",
     whereItWent: "Où c'est parti",
@@ -2977,7 +2962,7 @@ export const fr: Messages = {
     offline: "Pas de connexion pour l'instant. Réessayez dans un moment.",
     couldNotSave: "L'enregistrement n'a pas fonctionné. Réessayez.",
     demoReadOnly:
-      "La démo est en lecture seule : un exemple que tout le monde regarde. Créez votre compte pour y écrire.",
+      "La démo est en lecture seule\u00A0: un exemple que tout le monde regarde. Créez votre compte pour y écrire.",
     amountPositive: "Le montant doit être positif",
     invalidDate: "Date invalide",
     nothingSelected: "Rien de sélectionné",

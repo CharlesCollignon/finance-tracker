@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
 import {
+  cellAfterDrag,
   DEFAULT_ACCOUNT_ORDER,
   moveAccount,
   orderAccounts,
   parseAccountOrder,
-  slotAfterDrag,
 } from "./account-order";
 
 describe("DEFAULT_ACCOUNT_ORDER", () => {
@@ -82,20 +82,28 @@ describe("moveAccount", () => {
   });
 });
 
-describe("slotAfterDrag", () => {
-  const widths = [60, 60, 60, 60];
-  const gap = 6;
+describe("cellAfterDrag", () => {
+  const grid = {
+    count: 5,
+    columns: 2,
+    cell: { width: 160, height: 76 },
+    gap: 8,
+  };
 
-  it("stays put until the middle of a neighbour is passed", () => {
-    expect(slotAfterDrag(widths, gap, 1, 0)).toBe(1);
-    expect(slotAfterDrag(widths, gap, 1, 35)).toBe(1);
-    expect(slotAfterDrag(widths, gap, 1, 36)).toBe(2);
-    expect(slotAfterDrag(widths, gap, 1, -36)).toBe(0);
+  it("stays put until it is over a neighbour", () => {
+    expect(cellAfterDrag(0, { dx: 0, dy: 0 }, grid)).toBe(0);
+    expect(cellAfterDrag(0, { dx: 80, dy: 40 }, grid)).toBe(0);
   });
 
-  it("passes several neighbours on a long drag, and stops at the ends", () => {
-    expect(slotAfterDrag(widths, gap, 0, 102)).toBe(2);
-    expect(slotAfterDrag(widths, gap, 0, 1000)).toBe(3);
-    expect(slotAfterDrag(widths, gap, 3, -1000)).toBe(0);
+  it("goes across, down, and both", () => {
+    expect(cellAfterDrag(0, { dx: 90, dy: 0 }, grid)).toBe(1);
+    expect(cellAfterDrag(0, { dx: 0, dy: 84 }, grid)).toBe(2);
+    expect(cellAfterDrag(3, { dx: -168, dy: -84 }, grid)).toBe(0);
+  });
+
+  it("stops at the sides, at the top and at the last one", () => {
+    expect(cellAfterDrag(1, { dx: 400, dy: 0 }, grid)).toBe(1);
+    expect(cellAfterDrag(1, { dx: 0, dy: -400 }, grid)).toBe(1);
+    expect(cellAfterDrag(3, { dx: 0, dy: 400 }, grid)).toBe(4);
   });
 });

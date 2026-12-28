@@ -2,21 +2,21 @@ import { useState } from "react";
 import { Linking, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { BANK_CONSENT_VERSION } from "@finance/core/bank-consent";
-import { formatShortDate } from "@finance/core/constants";
+import { formatFullDate } from "@finance/core/constants";
 import { resolveMessage } from "@finance/core/i18n/t";
 import { Button } from "@/components/ui/Button";
-import { Card } from "@/components/ui/Card";
+import { EmptyState } from "@/components/ui/EmptyState";
+import { Section } from "@/components/ui/Section";
 import { Text } from "@/components/ui/Text";
 import type { BankState } from "@/hooks/useBankState";
 import { confirmBankConsent, OPEN_BANKING_APP } from "@/lib/bank-connect";
-import { hapticSuccess } from "@/lib/haptics";
 import { useLocale, useT } from "@/providers/LocaleProvider";
 import { useToast } from "@/providers/ToastProvider";
 import { ICON } from "@/theme/tokens";
 import { useThemeColors } from "@/theme/useThemeColors";
 
 /**
- * The bank page's cards: the invitation to connect, the consent to renew,
+ * The bank screen's parts: the invitation to connect, the consent to renew,
  * a connection's trouble, and its state.
  */
 
@@ -38,47 +38,35 @@ export function Invitation({
   ] as const;
 
   return (
-    <Card className="gap-5">
-      <View className="gap-2">
-        <Text className="text-xl font-semibold">
-          {t("bankConnect.sheetTitle")}
-        </Text>
-        <Text variant="muted" className="text-sm">
-          {t("bankConnect.notConnectedBody")}
-        </Text>
-      </View>
-      <View className="gap-2">
+    <EmptyState
+      title={t("bankConnect.sheetTitle")}
+      description={t("bankConnect.notConnectedBody")}
+    >
+      <View className="gap-4 self-stretch pb-4 pt-2">
         {unlocks.map((unlock) => (
-          <View
-            key={unlock.text}
-            className="flex-row items-start gap-3 rounded-control bg-well px-3 py-3"
-          >
+          <View key={unlock.text} className="flex-row items-start gap-4">
             <Ionicons
               name={unlock.icon}
-              size={ICON.md}
-              color={colors.primaryInk}
+              size={ICON.lg}
+              color={colors.foreground}
+              style={{ marginTop: 1 }}
             />
-            <Text className="min-w-0 flex-1 text-sm">{unlock.text}</Text>
+            <Text className="min-w-0 flex-1">{unlock.text}</Text>
           </View>
         ))}
       </View>
       {available ? (
-        <View className="gap-2">
-          <Button
-            label={t("bankConnect.sheetTitle")}
-            size="lg"
-            onPress={onConnect}
-          />
-          <Text variant="muted" className="text-center text-xs">
-            {t("bankConnect.priceNote")}
-          </Text>
-        </View>
-      ) : (
-        <Text variant="muted" className="text-sm">
-          {t("bankConnect.unavailable")}
-        </Text>
-      )}
-    </Card>
+        <Button
+          label={t("bankConnect.sheetTitle")}
+          size="lg"
+          className="self-stretch"
+          onPress={onConnect}
+        />
+      ) : null}
+      <Text variant="muted">
+        {t(available ? "bankConnect.priceNote" : "bankConnect.unavailable")}
+      </Text>
+    </EmptyState>
   );
 }
 
@@ -104,27 +92,24 @@ export function ConsentCard() {
     }
     // The consent announces itself, so this card goes on every screen
     // that drew one, not only here.
-    void hapticSuccess();
   }
 
   return (
-    <Card className="gap-3">
-      <Text className="text-base font-semibold">
-        {t("bankConnect.consentMissingTitle")}
-      </Text>
-      <Text variant="muted" className="text-sm">
-        {t("bankConnect.consentMissingBody")}
-      </Text>
-      <Text className="rounded-control bg-well p-3 text-xs leading-relaxed">
+    <Section
+      title={t("bankConnect.consentMissingTitle")}
+      detail={t("bankConnect.consentMissingBody")}
+      gap={18}
+    >
+      <Text variant="muted" className="leading-5">
         {t("bankConnect.consentLabel")}
       </Text>
       <Button
         label={t("bankConnect.consentConfirm")}
-        className="self-start"
+        size="lg"
         disabled={pending}
         onPress={() => void agree()}
       />
-    </Card>
+    </Section>
   );
 }
 
@@ -136,7 +121,6 @@ export function ProblemCard({
   onReconnect: () => void;
 }) {
   const t = useT();
-  const colors = useThemeColors();
   const copy =
     status === "expired"
       ? {
@@ -154,30 +138,22 @@ export function ProblemCard({
           };
 
   return (
-    <Card className="gap-3">
-      <View className="flex-row items-center gap-2">
-        <Ionicons name="alert-circle" size={ICON.lg} color={colors.warning} />
-        <Text className="min-w-0 flex-1 text-base font-semibold">
+    <View className="gap-4 rounded-card bg-warning/15 p-card">
+      <View className="gap-1">
+        <Text accessibilityRole="header" className="text-xl font-semibold">
           {copy.title}
         </Text>
+        <Text>{copy.body}</Text>
       </View>
-      <Text variant="muted" className="text-sm">
-        {copy.body}
-      </Text>
       {status === "paused" ? (
         <Button
           label={t("bankConnect.openSite")}
-          className="self-start"
           onPress={() => void Linking.openURL(OPEN_BANKING_APP)}
         />
       ) : status === "expired" ? (
-        <Button
-          label={t("bankConnect.reconnect")}
-          className="self-start"
-          onPress={onReconnect}
-        />
+        <Button label={t("bankConnect.reconnect")} onPress={onReconnect} />
       ) : null}
-    </Card>
+    </View>
   );
 }
 
@@ -196,84 +172,71 @@ export function StatusCard({
 }) {
   const t = useT();
   const locale = useLocale();
-  const colors = useThemeColors();
   const connection = bank.connection;
   const consent = connection?.consent_valid_until ?? null;
   // The same question the push and the banner ask, so this screen never
   // says "runs until" on a morning the phone was told "renew".
   const renewSoon = bank.attention?.kind === "renew";
   const consentDate = consent
-    ? formatShortDate(consent.slice(0, 10), locale)
+    ? formatFullDate(consent.slice(0, 10), locale)
     : null;
 
   return (
-    <Card className="gap-3">
-      <View className="flex-row items-center gap-2">
-        <View
-          className="h-2.5 w-2.5 rounded-full"
-          style={{ backgroundColor: colors.success }}
-        />
-        <Text className="text-base font-semibold">
-          {t("bankConnect.statusConnected")}
-        </Text>
-      </View>
-      <Text variant="muted" className="text-sm">
-        {connection?.last_synced_at
-          ? t("bankConnect.lastSynced", {
-              when: new Date(connection.last_synced_at).toLocaleString(locale, {
-                dateStyle: "medium",
-                timeStyle: "short",
-              }),
-            })
-          : t("bankConnect.neverSynced")}
-      </Text>
-      {ownerCredentials ? (
-        <Text variant="muted" className="text-xs">
-          {t("bankConnect.sourceOwner")}
-        </Text>
-      ) : null}
-      {consentDate ? (
-        renewSoon ? (
-          <View
-            className="gap-3 rounded-control bg-warning/15 px-3 py-3"
-          >
-            <Text className="text-sm">
+    <Section
+      title={t("bankConnect.statusConnected")}
+      detail={
+        <>
+          <Text variant="muted">
+            {connection?.last_synced_at
+              ? t("bankConnect.lastSynced", {
+                  when: new Date(connection.last_synced_at).toLocaleString(
+                    locale,
+                    { dateStyle: "medium", timeStyle: "short" },
+                  ),
+                })
+              : t("bankConnect.neverSynced")}
+          </Text>
+          {ownerCredentials ? (
+            <Text variant="muted">{t("bankConnect.sourceOwner")}</Text>
+          ) : null}
+          {consentDate && !renewSoon ? (
+            <Text variant="muted">
               {consentBank
-                ? t("bankConnect.consentSoonAt", {
+                ? t("bankConnect.consentUntilAt", {
                     bank: consentBank,
                     date: consentDate,
                   })
-                : t("bankConnect.consentSoon", { date: consentDate })}
+                : t("bankConnect.consentUntil", { date: consentDate })}
             </Text>
-            {/* Renewed at open-banking.io, where the consent was given: the
-                file Pluclair holds does not change. */}
-            <Button
-              label={t("bankConnect.renew")}
-              size="sm"
-              className="self-start"
-              onPress={() => void Linking.openURL(OPEN_BANKING_APP)}
-            />
-          </View>
-        ) : (
-          <Text variant="muted" className="text-sm">
+          ) : null}
+        </>
+      }
+    >
+      {consentDate && renewSoon ? (
+        <View className="gap-4 rounded-card bg-warning/15 p-card">
+          <Text>
             {consentBank
-              ? t("bankConnect.consentUntilAt", {
+              ? t("bankConnect.consentSoonAt", {
                   bank: consentBank,
                   date: consentDate,
                 })
-              : t("bankConnect.consentUntil", { date: consentDate })}
+              : t("bankConnect.consentSoon", { date: consentDate })}
           </Text>
-        )
+          {/* Renewed at open-banking.io, where the consent was given: the
+              file Pluclair holds does not change. */}
+          <Button
+            label={t("bankConnect.renew")}
+            onPress={() => void Linking.openURL(OPEN_BANKING_APP)}
+          />
+        </View>
       ) : null}
       {onReplace ? (
         <Button
           label={t("bankConnect.replaceFile")}
-          variant="ghost"
-          size="sm"
-          className="-ml-3 self-start"
+          variant="secondary"
           onPress={onReplace}
         />
       ) : null}
-    </Card>
+    </Section>
   );
 }

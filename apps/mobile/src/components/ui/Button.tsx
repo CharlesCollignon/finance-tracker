@@ -7,10 +7,9 @@ import Animated, {
   withTiming,
 } from "react-native-reanimated";
 
-import { hapticLight } from "@/lib/haptics";
 import { sansWeightFace } from "@/lib/text-class";
 import { cn } from "@/lib/cn";
-import { ICON, type COLORS } from "@/theme/tokens";
+import { ICON, TRIM, type COLORS } from "@/theme/tokens";
 import { useThemeColors } from "@/theme/useThemeColors";
 import { DURATION } from "@finance/core/motion";
 
@@ -105,15 +104,18 @@ export function Button({
         scale.set(withTiming(1, { duration: DURATION.press }));
       }}
       onPress={(event) => {
-        void hapticLight();
         onPress?.(event);
       }}
       {...props}
     >
       {leading}
       <Text
-        className={cn("font-semibold", LABEL[variant], LABEL_SIZE[size])}
-        style={sansWeightFace("font-semibold")}
+        className={cn(
+          "shrink text-center font-semibold",
+          LABEL[variant],
+          LABEL_SIZE[size],
+        )}
+        style={[TRIM, sansWeightFace("font-semibold")]}
       >
         {label}
       </Text>

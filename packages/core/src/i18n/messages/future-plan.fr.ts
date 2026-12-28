@@ -26,7 +26,7 @@ export const futurePlanFr: typeof futurePlanEn = {
   taxPea:
     "18,6 % de prélèvements sociaux sur les gains après 5 ans (31,4 % avant).",
   taxCto:
-    "Impôt forfaitaire (« flat tax ») de 31,4\u00A0%\u00A0: 12,8\u00A0% d'impôt sur le revenu et 18,6\u00A0% de prélèvements sociaux.",
+    "Impôt forfaitaire («\u00A0flat tax\u00A0») de 31,4\u00A0%\u00A0: 12,8\u00A0% d'impôt sur le revenu et 18,6\u00A0% de prélèvements sociaux.",
   taxAv:
     "24,7 % après 8 ans, sur les gains au-delà de 4 600 € par an (9 200 € en couple).",
   taxPer:

@@ -1,175 +1,90 @@
-import { useState } from "react";
-import { Pressable, View, type LayoutChangeEvent } from "react-native";
-import Animated, {
-  useAnimatedStyle,
-  useDerivedValue,
-  withSpring,
-} from "react-native-reanimated";
+import { Ionicons } from "@expo/vector-icons";
+import type { Surface } from "@finance/core/phone-palettes";
+import { View } from "react-native";
 
+import { Press } from "@/components/ui/Press";
 import { Text } from "@/components/ui/Text";
-import { cn } from "@/lib/cn";
 import { useT } from "@/providers/LocaleProvider";
 import { useOwner } from "@/providers/OwnerProvider";
-import { useThemeColors } from "@/theme/useThemeColors";
-import { RADIUS } from "@/theme/tokens";
-
-/** The thumb's spring: quick, with the least overshoot that still reads. */
-const THUMB_SPRING = { damping: 20, stiffness: 320, mass: 0.7 };
-
-/** The initials' spring: a little looser, so they meet after the thumb. */
-const MEET_SPRING = { damping: 12, stiffness: 240 };
+import { ICON } from "@/theme/tokens";
 
 /**
- * « Moi · Commun », in the header of the shared screens: whose money they
- * show. The web's twin is `components/layout/OwnerSwitch.tsx`.
+ * Whose money the screen shows, for someone who shares a space: their own,
+ * or what they hold together. The web's twin is
+ * `components/layout/OwnerSwitch.tsx`.
  *
- * One thumb slides between the two, sized to each label as it goes, and
- * under « Commun » the partners' initials close in on each other. Springs
- * follow the system's reduce-motion setting, landing without the travel.
+ * In words under a screen's figure. On one of the three pages it stands on
+ * the line of the page's name, where only the two marks fit beside a month
+ * in full.
  */
-export function OwnerSwitch() {
+export function OwnerSwitch({
+  surface,
+  marks = false,
+}: {
+  /** The ground it stands on, and the ink written there. */
+  surface: Surface;
+  marks?: boolean;
+}) {
   const t = useT();
-  const colors = useThemeColors();
   const { space, joint, setJoint } = useOwner();
-  const [slots, setSlots] = useState<{ x: number; width: number }[]>([]);
-
-  const slot = slots[joint ? 1 : 0];
-  const x = useDerivedValue(() => withSpring(slot?.x ?? 0, THUMB_SPRING));
-  const width = useDerivedValue(() =>
-    withSpring(slot?.width ?? 0, THUMB_SPRING),
-  );
-  const thumb = useAnimatedStyle(() => ({
-    width: width.get(),
-    transform: [{ translateX: x.get() }],
-  }));
-
   if (!space) {
     return null;
   }
-
-  function measure(index: number) {
-    return (event: LayoutChangeEvent) => {
-      const { x: left, width: size } = event.nativeEvent.layout;
-      setSlots((current) => {
-        const next = [...current];
-        next[index] = { x: left, width: size };
-        return next;
-      });
-    };
-  }
-
   const options = [
-    { joint: false, label: t("space.mine") },
-    { joint: true, label: space.name },
-  ];
+    { joint: false, label: t("space.mine"), icon: "person" },
+    { joint: true, label: space.name, icon: "people" },
+  ] as const;
 
   return (
     <View
       accessibilityRole="radiogroup"
       accessibilityLabel={t("space.switchLabel")}
-      className="flex-row items-center rounded-full bg-well p-0.5"
-      style={{ backgroundColor: colors.muted }}
+      style={{
+        flexDirection: "row",
+        // With the orb, at the end of the line the page's name begins.
+        marginLeft: marks ? "auto" : 0,
+        maxWidth: "100%",
+        padding: 3,
+        borderRadius: 22,
+        backgroundColor: `${surface.ink}1f`,
+      }}
     >
-      {slot ? (
-        <Animated.View
-          pointerEvents="none"
-          style={[
-            {
-              position: "absolute",
-              top: 2,
-              bottom: 2,
-              left: 0,
-              borderRadius: RADIUS.pill,
-              backgroundColor: colors.background,
-            },
-            thumb,
-          ]}
-        />
-      ) : null}
-      {options.map((option, index) => {
+      {options.map((option) => {
         const selected = option.joint === joint;
+        const color = selected ? surface.ground : surface.ink;
         return (
-          <Pressable
-            key={String(option.joint)}
-            hitSlop={6}
+          <Press
+            key={option.icon}
+            hitSlop={{ top: 6, bottom: 6 }}
             accessibilityRole="radio"
             accessibilityLabel={option.label}
             accessibilityState={{ checked: selected }}
-            onLayout={measure(index)}
             onPress={() => {
               if (!selected) {
                 setJoint(option.joint);
               }
             }}
-            className="h-8 flex-row items-center gap-1.5 px-3"
-          >
-            {option.joint ? (
-              <Initials
-                names={space.members.map((member) => member.name)}
-                together={joint}
-              />
-            ) : null}
-            <Text
-              variant="micro"
-              numberOfLines={1}
-              className={cn(
-                "max-w-28 font-semibold",
-                selected ? "text-foreground" : "text-muted-foreground",
-              )}
-            >
-              {option.label}
-            </Text>
-          </Pressable>
-        );
-      })}
-    </View>
-  );
-}
-
-/** Two small discs that move together when the space is the one on screen. */
-function Initials({
-  names,
-  together,
-}: {
-  names: string[];
-  together: boolean;
-}) {
-  const colors = useThemeColors();
-  const shift = useDerivedValue(() =>
-    withSpring(together ? -5 : -1, MEET_SPRING),
-  );
-  const second = useAnimatedStyle(() => ({
-    transform: [{ translateX: shift.get() }],
-  }));
-
-  return (
-    <View className="flex-row items-center" importantForAccessibility="no">
-      {names.slice(0, 2).map((name, index) => (
-        <Animated.View
-          key={`${index}-${name}`}
-          style={[
-            {
-              width: 16,
-              height: 16,
-              borderRadius: 8,
-              borderWidth: 1,
-              borderColor: colors.background,
+            style={{
+              flexShrink: option.joint ? 1 : 0,
+              minHeight: marks ? 34 : 38,
+              minWidth: 44,
+              paddingHorizontal: marks ? 0 : 16,
+              borderRadius: 19,
               alignItems: "center",
               justifyContent: "center",
-              backgroundColor:
-                index === 0 ? colors.foreground : colors.mutedForeground,
-            },
-            index === 1 ? second : null,
-          ]}
-        >
-          <Text
-            style={{ fontSize: 8, lineHeight: 10, color: colors.background }}
-            className="font-semibold"
+              backgroundColor: selected ? surface.ink : "transparent",
+            }}
           >
-            {(name.trim()[0] ?? "?").toUpperCase()}
-          </Text>
-        </Animated.View>
-      ))}
+            {marks ? (
+              <Ionicons name={option.icon} size={ICON.md} color={color} />
+            ) : (
+              <Text className="text-sm font-semibold" style={{ color }}>
+                {option.label}
+              </Text>
+            )}
+          </Press>
+        );
+      })}
     </View>
   );
 }

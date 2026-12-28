@@ -3,7 +3,11 @@ import { View } from "react-native";
 
 import { formatPercentLabel } from "@finance/core/constants";
 import { ENVELOPE_SHORT_KEYS } from "@finance/core/future-plan";
-import { buildHoldingsOverview } from "@finance/core/holdings-overview";
+import {
+  buildHoldingsOverview,
+  type HoldingRow,
+} from "@finance/core/holdings-overview";
+import type { Key } from "@finance/core/i18n/t";
 import {
   formatSignedPercent,
   PRICE_RANGES,
@@ -14,24 +18,30 @@ import type { InvestmentPortfolioSummary } from "@finance/core/investment-positi
 
 import { InstrumentLogo } from "@/components/InstrumentLogo";
 import { PrivateAmount } from "@/components/PrivateAmount";
-import { Card } from "@/components/ui/Card";
+import { Section } from "@/components/ui/Section";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import { Text } from "@/components/ui/Text";
 import { cn } from "@/lib/cn";
 import { useFormatCurrency } from "@/providers/CurrencyProvider";
 import { useLocale, useT } from "@/providers/LocaleProvider";
+import { usePrivacy } from "@/providers/PrivacyProvider";
+
+const RANGE_KEYS: Record<PriceRange, Key> = {
+  "1M": "mix.rangeMonth",
+  "1Y": "mix.rangeYear",
+  "5Y": "mix.rangeFive",
+  ALL: "wallets.rangeAll",
+};
 
 /**
  * « Toutes vos lignes » — the web's `HoldingsCard`, from the same core
  * reading: every holding of every wallet in one list, largest first, which
- * Comptes, showing one account at a time, never puts side by side. Each row
- * says what the line is worth, its share of everything invested, what the
- * holder has made on it, and what its instrument's price did over the
- * chosen range.
+ * Comptes, showing one account at a time, never puts side by side. Each is a
+ * bar as long as its share of everything invested, with what it is worth,
+ * what the holder has made on it, and what its instrument's price did over
+ * the chosen range.
  *
- * Only the return is coloured, as on a tile: the price is the instrument's,
- * and stays grey. The share's bar is one neutral colour — a weight is a
- * fact here, not a target met or missed.
+ * Only the return is coloured: the price is the instrument's.
  */
 export function HoldingsCard({
   portfolio,
@@ -42,8 +52,6 @@ export function HoldingsCard({
   priceSeries: Record<string, InstrumentPriceSeries>;
 }) {
   const t = useT();
-  const locale = useLocale();
-  const formatEuro = useFormatCurrency();
   const [range, setRange] = useState<PriceRange>("1Y");
   const overview = useMemo(
     () => buildHoldingsOverview(portfolio, priceSeries, range),
@@ -54,8 +62,9 @@ export function HoldingsCard({
     () =>
       PRICE_RANGES.map((candidate) => ({
         value: candidate,
-        label: candidate === "ALL" ? t("wallets.rangeAll") : candidate,
-        disabled: !buildHoldingsOverview(portfolio, priceSeries, candidate).hasPrices,
+        label: t(RANGE_KEYS[candidate]),
+        disabled: !buildHoldingsOverview(portfolio, priceSeries, candidate)
+          .hasPrices,
       })),
     [portfolio, priceSeries, t],
   );
@@ -66,8 +75,7 @@ export function HoldingsCard({
   }
 
   return (
-    <Card className="gap-3">
-      <Text className="font-bold">{t("wallets.holdingsTitle")}</Text>
+    <Section title={t("wallets.holdingsTitle")}>
       {anyPrices ? (
         <SegmentedControl
           segments={segments}
@@ -76,96 +84,94 @@ export function HoldingsCard({
           label={t("common.chartRange")}
         />
       ) : null}
-      <Text variant="muted" className="text-sm">
-        {t("wallets.holdingsBody")}
-      </Text>
-
-      <View>
-        {overview.rows.map((row) => {
-          const share =
-            row.weight === null
-              ? null
-              : formatPercentLabel(Math.round(row.weight * 100), locale);
-          return (
-            <View
-              key={row.id}
-              accessible
-              accessibilityLabel={[
-                row.name,
-                t(ENVELOPE_SHORT_KEYS[row.walletId]),
-                share === null ? null : t("wallets.holdingsShare", { share }),
-                `${t("wallets.holdingsReturn")} ${formatSignedPercent(row.returnPct, locale)}`,
-                `${t("wallets.holdingsPrice")} ${formatSignedPercent(row.priceChangePct, locale)}`,
-              ]
-                .filter(Boolean)
-                .join(", ")}
-              className="gap-2 py-3"
-            >
-              <View className="flex-row items-center gap-3">
-                <InstrumentLogo symbol={row.instrumentSymbol} fallbackIcon={row.icon} />
-                <View className="min-w-0 flex-1">
-                  <Text numberOfLines={1} className="text-sm font-medium">
-                    {row.name}
-                  </Text>
-                  <Text variant="muted" className="text-xs">
-                    {t(ENVELOPE_SHORT_KEYS[row.walletId])}
-                  </Text>
-                </View>
-                <PrivateAmount className="text-sm font-medium">
-                  {formatEuro(row.value)}
-                </PrivateAmount>
-              </View>
-
-              {/* Its share of everything invested: a bar and its figure. */}
-              <View className="flex-row items-center gap-2">
-                <View className="h-1.5 flex-1 overflow-hidden rounded-full bg-muted">
-                  <View
-                    className="h-full rounded-full bg-foreground/45"
-                    style={{ width: `${(row.weight ?? 0) * 100}%` }}
-                  />
-                </View>
-                <PrivateAmount className="w-10 text-right text-xs text-muted-foreground">
-                  {share ?? "—"}
-                </PrivateAmount>
-              </View>
-
-              <View className="flex-row items-baseline justify-between gap-3">
-                <View className="flex-row items-baseline gap-1.5">
-                  <Text variant="muted" className="text-xs">
-                    {t("wallets.holdingsReturn")}
-                  </Text>
-                  <PrivateAmount
-                    className={cn(
-                      "text-sm font-medium",
-                      row.returnPct === null
-                        ? "text-muted-foreground"
-                        : row.returnPct > 0
-                          ? "text-success"
-                          : row.returnPct < 0
-                            ? "text-destructive"
-                            : "text-foreground",
-                    )}
-                  >
-                    {formatSignedPercent(row.returnPct, locale)}
-                  </PrivateAmount>
-                </View>
-                <View className="flex-row items-baseline gap-1.5">
-                  <Text variant="muted" className="text-xs">
-                    {t("wallets.holdingsPrice")}
-                  </Text>
-                  <Text variant="muted" className="text-sm tabular-nums">
-                    {formatSignedPercent(row.priceChangePct, locale)}
-                  </Text>
-                </View>
-              </View>
-            </View>
-          );
-        })}
+      <View className="gap-2">
+        {overview.rows.map((row) => (
+          <Holding key={row.id} row={row} />
+        ))}
       </View>
+      <Text variant="muted">{t("wallets.holdingsNote")}</Text>
+    </Section>
+  );
+}
 
-      <Text variant="muted" className="pt-3 text-xs">
-        {t("wallets.holdingsNote")}
-      </Text>
-    </Card>
+function Holding({ row }: { row: HoldingRow }) {
+  const t = useT();
+  const locale = useLocale();
+  const { hidden } = usePrivacy();
+  const formatEuro = useFormatCurrency();
+  const wallet = t(ENVELOPE_SHORT_KEYS[row.walletId]);
+  const share =
+    row.weight === null
+      ? null
+      : formatPercentLabel(Math.round(row.weight * 100), locale);
+  const made = formatSignedPercent(row.returnPct, locale);
+  const price = formatSignedPercent(row.priceChangePct, locale);
+  return (
+    <View
+      accessible
+      accessibilityLabel={[
+        row.name,
+        wallet,
+        share === null ? null : t("wallets.holdingsShare", { share }),
+        `${t("wallets.holdingsReturn")} ${made}`,
+        `${t("wallets.holdingsPrice")} ${price}`,
+      ]
+        .filter(Boolean)
+        .join(", ")}
+      className="gap-3 overflow-hidden rounded-card bg-well p-4"
+    >
+      {/* Its share of everything invested. Hidden with the amounts, which
+          it draws. */}
+      {hidden ? null : (
+        <View
+          className="bg-foreground/10"
+          style={{
+            position: "absolute",
+            left: 0,
+            top: 0,
+            bottom: 0,
+            width: `${(row.weight ?? 0) * 100}%`,
+          }}
+        />
+      )}
+      <View className="flex-row items-center gap-3">
+        <InstrumentLogo
+          symbol={row.instrumentSymbol}
+          fallbackIcon={row.icon}
+        />
+        <View className="min-w-0 flex-1 gap-0.5">
+          <Text className="font-semibold">{row.name}</Text>
+          <Text variant="muted">
+            {share === null || hidden ? wallet : `${wallet}, ${share}`}
+          </Text>
+        </View>
+        <PrivateAmount numberOfLines={1} className="text-base font-semibold">
+          {formatEuro(row.value)}
+        </PrivateAmount>
+      </View>
+      <View className="flex-row flex-wrap justify-between gap-x-4 gap-y-1">
+        <Text variant="muted">
+          {`${t("wallets.holdingsReturn")}  `}
+          <PrivateAmount
+            className={cn(
+              "text-sm font-semibold",
+              (row.returnPct ?? 0) > 0
+                ? "text-success"
+                : (row.returnPct ?? 0) < 0
+                  ? "text-destructive"
+                  : "text-muted-foreground",
+            )}
+          >
+            {made}
+          </PrivateAmount>
+        </Text>
+        <Text variant="muted">
+          {`${t("wallets.holdingsPrice")}  `}
+          <Text className="text-sm font-medium tabular-nums text-muted-foreground">
+            {price}
+          </Text>
+        </Text>
+      </View>
+    </View>
   );
 }

@@ -6,7 +6,7 @@ import {
 } from "@finance/core/market/fx";
 import type { InstrumentPriceSeries } from "@finance/core/instrument-price-series";
 
-function symbolsCacheKey(symbols: string[]): string {
+function symbolsCacheKey(symbols: readonly string[]): string {
   return [...new Set(symbols.filter(Boolean))].sort().join(",");
 }
 
@@ -28,7 +28,7 @@ export async function getCachedLiveQuotes(
 
 /** Monthly history cached ~1 hour (charts only). */
 export async function getCachedHistoricalQuotes(
-  symbols: string[],
+  symbols: readonly string[],
 ): Promise<Record<string, Record<string, number>>> {
   const key = symbolsCacheKey(symbols);
   if (!key) {

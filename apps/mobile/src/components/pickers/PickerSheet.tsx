@@ -1,9 +1,6 @@
 import type { ReactNode } from "react";
-import { Modal, Pressable, ScrollView, View } from "react-native";
 
-import { SheetPanel } from "@/components/ui/SheetDrag";
-import { SheetGrabber } from "@/components/ui/SheetGrabber";
-import { Text } from "@/components/ui/Text";
+import { EntrySheet } from "@/components/sheet/EntrySheet";
 import { useT } from "@/providers/LocaleProvider";
 
 interface PickerSheetProps {
@@ -24,8 +21,8 @@ interface PickerSheetProps {
  * push the rest of the form out of reach, so the choice comes up from the
  * bottom instead, where the thumb already is, and closes on the choice.
  *
- * Rendered inside the form's own sheet, which is what lets one Modal stand
- * on another on both platforms.
+ * With something to search, it keeps its height: a list that shortens as one
+ * types would take the box down with it.
  */
 export function PickerSheet({
   open,
@@ -35,57 +32,16 @@ export function PickerSheet({
   children,
 }: PickerSheetProps) {
   const t = useT();
-
   return (
-    <Modal
+    <EntrySheet
       visible={open}
-      animationType="fade"
-      transparent
-      statusBarTranslucent
-      onRequestClose={onClose}
+      title={title}
+      closeLabel={t("common.close")}
+      onClose={onClose}
+      header={header}
+      tall={Boolean(header)}
     >
-      <View className="flex-1 justify-end bg-black/50">
-        <Pressable
-          className="flex-1"
-          accessibilityLabel={t("common.close")}
-          onPress={onClose}
-        />
-        <SheetPanel
-          onClose={onClose}
-          className="max-h-[80%] rounded-t-sheet bg-card pb-8"
-        >
-          <View className="items-center pt-3">
-            <SheetGrabber />
-          </View>
-          <View className="flex-row items-center justify-between gap-3 px-5 pb-2">
-            <Text
-              accessibilityRole="header"
-              numberOfLines={1}
-              className="min-w-0 flex-1 font-semibold"
-              style={{ fontSize: 18 }}
-            >
-              {title}
-            </Text>
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={t("common.close")}
-              onPress={onClose}
-              hitSlop={8}
-              className="min-h-11 justify-center"
-            >
-              <Text variant="muted">{t("common.close")}</Text>
-            </Pressable>
-          </View>
-          {header ? <View className="gap-3 px-5 pb-3">{header}</View> : null}
-          <ScrollView
-            className="px-4"
-            keyboardShouldPersistTaps="handled"
-            showsVerticalScrollIndicator={false}
-          >
-            {children}
-          </ScrollView>
-        </SheetPanel>
-      </View>
-    </Modal>
+      {children}
+    </EntrySheet>
   );
 }

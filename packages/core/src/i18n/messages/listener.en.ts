@@ -8,7 +8,6 @@ export const listenerEn = {
   intro:
     "With Android's “Notification access”, Pluclair reads, on this phone only, the notifications of the bank apps you pick — “Payment of €12.30 at MONOP'” — and each becomes a line to check the moment it shows. Nothing else is read, and nothing leaves the phone but the lines.",
   invite: "Each payment your bank announces, as a line to check, on its own.",
-  open: "Set it up",
   /** The build. */
   notHere: "This phone cannot read notifications",
   notHereBody:

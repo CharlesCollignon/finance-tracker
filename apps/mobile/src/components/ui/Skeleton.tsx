@@ -61,19 +61,21 @@ export function LoadingOrb({ label }: { label?: string }) {
   );
 }
 
-/** Screen-level placeholder: a hero block then a few rows. */
+/** What a sheet holds before it is known: a name, then its rows. */
 export function ScreenSkeleton({ rows = 4 }: { rows?: number }) {
   return (
-    <View className="gap-4">
-      <Skeleton className="h-32 w-full rounded-card" />
+    <View>
+      <Skeleton className="mb-3 h-5 w-2/5" />
       {Array.from({ length: rows }).map((_, index) => (
-        <View key={index} className="flex-row items-center gap-3">
-          <Skeleton className="h-9 w-9 rounded-control" />
+        <View
+          key={index}
+          className="min-h-[60px] flex-row items-center justify-between gap-6"
+        >
           <View className="flex-1 gap-2">
-            <Skeleton className="h-3.5 w-1/2" />
-            <Skeleton className="h-3 w-1/3" />
+            <Skeleton className="h-4 w-3/5" />
+            <Skeleton className="h-3 w-2/5" />
           </View>
-          <Skeleton className="h-3.5 w-16" />
+          <Skeleton className="h-4 w-16" />
         </View>
       ))}
     </View>

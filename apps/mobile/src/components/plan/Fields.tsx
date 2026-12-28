@@ -5,25 +5,12 @@ import { parseTypedAmount } from "@finance/core/amount-input";
 import { INTL_LOCALES } from "@finance/core/i18n/locale";
 
 import { Text } from "@/components/ui/Text";
-import { useCurrency } from "@/providers/CurrencyProvider";
+import { useCurrencySymbol } from "@/providers/CurrencyProvider";
 import { useLocale } from "@/providers/LocaleProvider";
+import { FIELD_TEXT, TABULAR } from "@/theme/tokens";
 import { useThemeColors } from "@/theme/useThemeColors";
 
 import { percentDigits } from "./format";
-
-/** The display currency's symbol, for the end of an amount field. */
-function useCurrencySymbol(): string {
-  const { currency } = useCurrency();
-  const locale = useLocale();
-  return (
-    new Intl.NumberFormat(INTL_LOCALES[locale], {
-      style: "currency",
-      currency,
-    })
-      .formatToParts(0)
-      .find((part) => part.type === "currency")?.value ?? ""
-  );
-}
 
 /**
  * A number typed in either language's shape — "7,5" or "7.5", "12 500" —
@@ -67,11 +54,12 @@ export function NumberField({
         }).format(value);
 
   return (
-    <View className="min-w-0 flex-1 gap-1">
-      <Text variant="muted" numberOfLines={1} className="text-xs">
+    // Two side by side, one with a name on two lines: the boxes stay level.
+    <View className="min-w-0 flex-1 justify-end gap-2">
+      <Text variant="muted" className="font-medium">
         {label}
       </Text>
-      <View className="min-h-12 flex-row items-center rounded-control bg-well px-3">
+      <View className="min-h-14 flex-row items-center rounded-control bg-well px-4">
         <TextInput
           accessibilityLabel={label}
           keyboardType="decimal-pad"
@@ -96,10 +84,10 @@ export function NumberField({
             const scaled = kind === "percent" ? parsed / 100 : parsed;
             onChange(Math.min(max, Math.max(min, scaled)));
           }}
-          className="min-w-0 flex-1 py-2.5 font-sans text-base text-foreground"
-          style={{ fontVariant: ["tabular-nums"] }}
+          className="min-w-0 flex-1 py-2.5 text-foreground"
+          style={[FIELD_TEXT, TABULAR]}
         />
-        <Text variant="muted" className="pl-1 text-sm">
+        <Text variant="muted" className="pl-2 text-base">
           {kind === "percent" ? "%" : symbol}
         </Text>
       </View>

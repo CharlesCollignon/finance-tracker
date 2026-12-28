@@ -1,5 +1,6 @@
 import { Modal, Pressable, View } from "react-native";
 
+import { SHEET_VEIL } from "@/components/sheet/EntrySheet";
 import { Button } from "@/components/ui/Button";
 import { Text } from "@/components/ui/Text";
 import { useT } from "@/providers/LocaleProvider";
@@ -42,24 +43,27 @@ export function ConfirmSheet({
       statusBarTranslucent
       onRequestClose={onCancel}
     >
-      <View className="flex-1 items-center justify-center bg-black/50 px-6">
+      <View
+        className="flex-1 items-center justify-center px-6"
+        style={{ backgroundColor: SHEET_VEIL }}
+      >
         <Pressable
           accessibilityLabel={t("common.cancel")}
           className="absolute inset-0"
           onPress={onCancel}
         />
-        <View
-          className="w-full max-w-sm rounded-sheet p-6 bg-card"
-        >
-          <Text className="font-semibold" style={{ fontSize: 17 }}>
-            {title}
-          </Text>
-          {message ? (
-            <Text variant="muted" className="mt-2 text-sm">
-              {resolveMessage(t, message)}
+        <View className="w-full max-w-sm gap-6 rounded-sheet bg-card p-6">
+          <View className="gap-2">
+            <Text accessibilityRole="header" className="text-xl font-semibold">
+              {title}
             </Text>
-          ) : null}
-          <View className="mt-5 gap-2">
+            {message ? (
+              <Text variant="muted" className="text-base">
+                {resolveMessage(t, message)}
+              </Text>
+            ) : null}
+          </View>
+          <View className="gap-1">
             <Button
               label={
                 pending
@@ -67,6 +71,7 @@ export function ConfirmSheet({
                   : (confirmLabel ?? t("common.delete"))
               }
               variant={destructive ? "danger" : "default"}
+              size="lg"
               disabled={pending}
               onPress={onConfirm}
             />

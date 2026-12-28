@@ -1,5 +1,6 @@
 "use client";
 
+import { amountClass } from "@finance/core/category-styles";
 import type { PropertyChoice } from "@finance/core/rental";
 import { createContext, useContext, type ReactNode } from "react";
 import {
@@ -49,7 +50,6 @@ import type {
 } from "@finance/core/types/database";
 import { LeftEachMonth } from "@/components/pages/LeftEachMonth";
 import { PAGE_CHIP, useWhole } from "@/components/pages/parts";
-import { amountClass } from "@/lib/amount-class";
 import { ICON } from "@/lib/icon-scale";
 import { useLocale, useT } from "@/lib/locale-context";
 import type { Translate } from "@finance/core/i18n/t";

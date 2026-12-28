@@ -1,15 +1,15 @@
-import { useState } from "react";
-import { Pressable, View } from "react-native";
+import { useState, type ReactNode } from "react";
+import { View } from "react-native";
 import { formatWeightShare } from "@finance/core/look-through";
 import { Ionicons } from "@expo/vector-icons";
 
 import { type Locale } from "@finance/core/i18n/locale";
 
+import { KIND_FILL, withAlpha } from "@/components/add/kind-ink";
+import { Press } from "@/components/ui/Press";
 import { Text } from "@/components/ui/Text";
-import { hapticLight } from "@/lib/haptics";
 import { useLocale } from "@/providers/LocaleProvider";
-import { CHART_COLORS, ICON } from "@/theme/tokens";
-import { useThemeColors } from "@/theme/useThemeColors";
+import { COLORS, ICON } from "@/theme/tokens";
 
 export interface WeightBarRow {
   id: string;
@@ -46,7 +46,6 @@ export function WeightBars({
   hideRestLabel,
 }: WeightBarsProps) {
   const locale = useLocale();
-  const colors = useThemeColors();
   const [open, setOpen] = useState(false);
 
   if (rows.length === 0) {
@@ -66,101 +65,81 @@ export function WeightBars({
   );
 
   return (
-    <View className="gap-3">
+    <View className="gap-1.5">
       {head.map((row) => (
         <Row key={row.id} row={row} largest={largest} locale={locale} />
       ))}
-
       {pooled ? (
         <>
-          <Pressable
+          <Press
             accessibilityRole="button"
             accessibilityState={{ expanded: open }}
             accessibilityHint={open ? hideRestLabel : showRestLabel}
-            onPress={() => {
-              void hapticLight();
-              setOpen((was) => !was);
-            }}
-            className="min-h-11 justify-center gap-1"
+            onPress={() => setOpen((was) => !was)}
           >
-            <View className="flex-row items-baseline justify-between gap-3">
-              <View className="min-w-0 flex-1 flex-row items-center gap-1.5">
+            <Row
+              row={{
+                id: "rest",
+                label: restLabel(rest.length),
+                weight: restWeight,
+              }}
+              largest={largest}
+              locale={locale}
+              mark={
                 <Ionicons
                   name={open ? "chevron-up" : "chevron-down"}
-                  size={ICON.xs}
-                  color={colors.mutedForeground}
+                  size={ICON.sm}
+                  color={COLORS.mutedForeground}
                 />
-                <Text numberOfLines={1} className="min-w-0 flex-1 text-sm">
-                  {restLabel(rest.length)}
-                </Text>
-              </View>
-              <Text className="font-sans tabular-nums text-sm font-semibold">
-                {formatWeightShare(restWeight, locale)}
-              </Text>
-            </View>
-            <Bar weight={restWeight} largest={largest} />
-          </Pressable>
-
-          {open ? (
-            <View className="gap-3 pt-3">
-              {rest.map((row) => (
+              }
+            />
+          </Press>
+          {open
+            ? rest.map((row) => (
                 <Row key={row.id} row={row} largest={largest} locale={locale} />
-              ))}
-            </View>
-          ) : null}
+              ))
+            : null}
         </>
       ) : null}
     </View>
   );
 }
 
+/** One share: a bar as long as it is, its name and its figure on it. */
 function Row({
   row,
   largest,
   locale,
+  mark,
 }: {
   row: WeightBarRow;
   largest: number;
   locale: Locale;
+  /** After the name: whether the rest is unfolded. */
+  mark?: ReactNode;
 }) {
   return (
     <View
       accessible
       accessibilityLabel={`${row.label}, ${formatWeightShare(row.weight, locale)}`}
-      className="gap-1"
-    >
-      <View className="flex-row items-baseline justify-between gap-3">
-        <View className="min-w-0 flex-1 flex-row items-baseline gap-2">
-          {row.mark ? <Text className="text-sm">{row.mark}</Text> : null}
-          <Text numberOfLines={1} className="min-w-0 flex-1 text-sm">
-            {row.label}
-          </Text>
-        </View>
-        <Text className="font-sans tabular-nums text-sm font-semibold">
-          {formatWeightShare(row.weight, locale)}
-        </Text>
-      </View>
-      <Bar weight={row.weight} largest={largest} />
-    </View>
-  );
-}
-
-/** The bar itself; the figure above it is what a screen reader hears. */
-function Bar({ weight, largest }: { weight: number; largest: number }) {
-  return (
-    <View
-      importantForAccessibility="no-hide-descendants"
-      accessibilityElementsHidden
-      className="h-1.5 w-full overflow-hidden rounded-full bg-muted"
+      className="min-h-[52px] flex-row items-center gap-3 overflow-hidden rounded-control bg-well px-4 py-2"
     >
       <View
-        className="h-full rounded-full"
         style={{
-          width: `${Math.min(100, (weight / largest) * 100)}%`,
-          backgroundColor: CHART_COLORS[0],
+          position: "absolute",
+          left: 0,
+          top: 0,
+          bottom: 0,
+          width: `${Math.min(100, (row.weight / largest) * 100)}%`,
+          backgroundColor: withAlpha(KIND_FILL.investment, 0.55),
         }}
       />
+      {row.mark ? <Text className="text-lg">{row.mark}</Text> : null}
+      <Text className="min-w-0 shrink font-medium">{row.label}</Text>
+      {mark}
+      <Text className="ml-auto pl-2 font-semibold tabular-nums">
+        {formatWeightShare(row.weight, locale)}
+      </Text>
     </View>
   );
 }
-

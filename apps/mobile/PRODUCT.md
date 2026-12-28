@@ -218,5 +218,5 @@ defects that block, not suggestions. Dark-only means contrast has no light theme
 to fall back on, so it has to hold in the one theme that exists.
 
 Existing practice to preserve: labelled controls, touch targets sized for a
-finger, haptics as confirmation rather than decoration, and the one-tap blur
+finger, a toast for every write (nothing vibrates), and the one-tap blur
 over every figure on screen for reading the app somewhere public.

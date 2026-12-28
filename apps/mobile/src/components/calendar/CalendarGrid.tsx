@@ -14,9 +14,7 @@ import type { TransactionWithCategory } from "@finance/core/types/database";
 import { PrivateAmount } from "@/components/PrivateAmount";
 import { Text } from "@/components/ui/Text";
 import { cn } from "@/lib/cn";
-import { hapticLight } from "@/lib/haptics";
 import { useLocale, useT } from "@/providers/LocaleProvider";
-import { TYPE_AMOUNT_CLASS } from "@finance/core/category-styles";
 
 interface CalendarGridProps {
   weeks: CalendarDay[][];
@@ -34,7 +32,7 @@ interface CalendarGridProps {
 }
 
 /** Small enough for seven to a row; shrinks rather than wraps or clips. */
-const CELL_AMOUNT = { fontSize: 10, lineHeight: 12 } as const;
+const CELL_AMOUNT = { fontSize: 12, lineHeight: 15 } as const;
 
 function CellAmount({
   sign,
@@ -51,6 +49,7 @@ function CellAmount({
       numberOfLines={1}
       adjustsFontSizeToFit
       minimumFontScale={0.7}
+      maxFontSizeMultiplier={1.1}
       className={cn("font-medium", className)}
       style={CELL_AMOUNT}
     >
@@ -96,11 +95,10 @@ export function CalendarGrid({
           <Text
             key={`${name}-${index}`}
             numberOfLines={1}
-            className="flex-1 py-2.5 text-center font-medium uppercase tracking-wide text-muted-foreground"
-            style={{ fontSize: 11 }}
+            className="flex-1 pb-2 text-center text-xs font-medium text-muted-foreground"
           >
             {/* The initial, as the web's grid shows at this width. */}
-            {name.charAt(0)}
+            {name.charAt(0).toUpperCase()}
           </Text>
         ))}
       </View>
@@ -135,26 +133,24 @@ export function CalendarGrid({
                         ? t("ledger.planned")
                         : t("calendarView.noTransactions"),
                 })}
-                onPress={() => {
-                  void hapticLight();
-                  onSelect(day.date);
-                }}
+                onPress={() => onSelect(day.date)}
                 className={cn(
-                  "min-h-[68px] flex-1 items-center rounded-2xl px-0.5 py-1.5",
-                  selected && "bg-foreground/15",
+                  "min-h-[70px] flex-1 items-center rounded-control px-0.5 pb-1.5 pt-1",
+                  selected && "bg-secondary",
                   // Lit from the strip above, as the finger would.
                   !selected && day.date === litDate && "bg-well",
                 )}
               >
                 <View
                   className={cn(
-                    "h-7 min-w-7 items-center justify-center rounded-full px-1",
+                    "h-8 min-w-8 items-center justify-center rounded-full px-1",
                     day.isToday && "bg-foreground",
                   )}
                 >
                   <Text
+                    maxFontSizeMultiplier={1.2}
                     className={cn(
-                      "text-sm font-semibold",
+                      "text-base font-medium",
                       day.isToday
                         ? "text-background"
                         : !day.isCurrentMonth && "text-muted-foreground",
@@ -163,7 +159,7 @@ export function CalendarGrid({
                     {String(day.day)}
                   </Text>
                 </View>
-                <View className="mt-auto items-center">
+                <View className="mt-auto items-center self-stretch">
                   {totals.income > 0 ? (
                     <CellAmount
                       sign="+"
@@ -171,21 +167,11 @@ export function CalendarGrid({
                       className="text-success"
                     />
                   ) : null}
-                  {totals.outflow - totals.invested > 0 ? (
+                  {totals.outflow > 0 ? (
                     <CellAmount
                       sign="−"
-                      amount={totals.outflow - totals.invested}
-                      className="text-destructive"
-                    />
-                  ) : null}
-                  {/* What went to an investment — the transfer to the broker
-                      above all — in the investment blue, as its row is in
-                      the list below. */}
-                  {totals.invested > 0 ? (
-                    <CellAmount
-                      sign="−"
-                      amount={totals.invested}
-                      className={TYPE_AMOUNT_CLASS.investment}
+                      amount={totals.outflow}
+                      className="text-foreground"
                     />
                   ) : null}
                   {planned && planned.income > 0 ? (
@@ -195,18 +181,11 @@ export function CalendarGrid({
                       className="text-muted-foreground"
                     />
                   ) : null}
-                  {planned && planned.outflow - planned.invested > 0 ? (
+                  {planned && planned.outflow > 0 ? (
                     <CellAmount
                       sign="−"
-                      amount={planned.outflow - planned.invested}
+                      amount={planned.outflow}
                       className="text-muted-foreground"
-                    />
-                  ) : null}
-                  {planned && planned.invested > 0 ? (
-                    <CellAmount
-                      sign="−"
-                      amount={planned.invested}
-                      className={cn(TYPE_AMOUNT_CLASS.investment, "opacity-70")}
                     />
                   ) : null}
                 </View>

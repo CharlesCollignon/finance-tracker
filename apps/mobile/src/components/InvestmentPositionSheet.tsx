@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Linking, Pressable, View } from "react-native";
+import { Linking, View } from "react-native";
 
 import type { InvestmentPositionItem } from "@finance/core/investment-positions";
 import { isCryptoWallet } from "@finance/core/crypto-holdings";
@@ -7,6 +7,7 @@ import { parseTypedAmount } from "@finance/core/amount-input";
 
 import { formatSigned } from "@finance/core/amount-sign";
 
+import { KIND_INK } from "@/components/add/kind-ink";
 import {
   DangerAction,
   EntrySheet,
@@ -14,6 +15,8 @@ import {
   FigureValue,
   SaveButton,
 } from "@/components/sheet/EntrySheet";
+import { PrivateAmount } from "@/components/PrivateAmount";
+import { ActionLine } from "@/components/ui/ActionLine";
 import { Input } from "@/components/ui/Input";
 import {
   chargeLookupUrl,
@@ -23,9 +26,7 @@ import {
 import { Text } from "@/components/ui/Text";
 import { toTypedAmount } from "@/lib/typed-amount";
 import { useFormatCurrency } from "@/providers/CurrencyProvider";
-import { usePrivacy } from "@/providers/PrivacyProvider";
 import { useLocale, useT } from "@/providers/LocaleProvider";
-import { useThemeColors } from "@/theme/useThemeColors";
 import { resolveMessage } from "@finance/core/i18n/t";
 import {
   removeInvestmentPosition,
@@ -80,11 +81,14 @@ export function InvestmentPositionSheet({
     item.currentValue != null ? toTypedAmount(item.currentValue, locale) : "",
   );
   const [shareCount, setShareCount] = useState(
-    item.shareCount != null ? String(item.shareCount) : "",
+    item.shareCount != null
+      ? String(item.shareCount).replace(".", locale === "fr" ? "," : ".")
+      : "",
   );
-  const [ongoingCharge, setOngoingCharge] = useState(
-    chargeToInput(item.ongoingCharge ?? null),
-  );
+  const [ongoingCharge, setOngoingCharge] = useState(() => {
+    const charge = chargeToInput(item.ongoingCharge ?? null);
+    return locale === "fr" ? charge.replace(".", ",") : charge;
+  });
   const lookupUrl = chargeLookupUrl(
     item.instrumentSymbol ?? null,
     item.instrumentName ?? null,
@@ -125,10 +129,8 @@ export function InvestmentPositionSheet({
     onClose();
   }
 
-  const colors = useThemeColors();
   const formatEuro = useFormatCurrency();
-  const { hidden } = usePrivacy();
-  const ink = colors.info;
+  const ink = KIND_INK.investment;
   const gain =
     item.totalInvested > 0
       ? formatSigned(item.gainLoss, formatEuro)
@@ -139,7 +141,6 @@ export function InvestmentPositionSheet({
       onClose={onClose}
       title={item.name}
       closeLabel={t("position.close")}
-      ink={ink}
       footer={
         <SaveButton
           label={pending ? t("position.saving") : t("position.savePosition")}
@@ -151,23 +152,24 @@ export function InvestmentPositionSheet({
       <FigureValue
         value={formatEuro(item.marketValue)}
         ink={ink}
-        caption={
-          hidden
-            ? undefined
-            : [`${formatEuro(item.totalInvested)} ${t("position.amountIn")}`, gain]
-                .filter(Boolean)
-                .join(" · ")
-        }
-      />
+      >
+        <PrivateAmount className="text-center text-sm text-muted-foreground">
+          {`${formatEuro(item.totalInvested)} ${t("position.amountIn")}`}
+        </PrivateAmount>
+        {gain ? (
+          <PrivateAmount className="text-center text-sm text-muted-foreground">
+            {gain}
+          </PrivateAmount>
+        ) : null}
+      </FigureValue>
 
-      <View className="mt-5 gap-4">
+      <View className="mt-8 gap-6">
         <Field label={t("position.costBasis")} hint={t("position.costBasisHint")}>
           <Input
             value={initialBalance}
             onChangeText={setInitialBalance}
             keyboardType="decimal-pad"
             placeholder="0"
-            tone="sheet"
           />
         </Field>
 
@@ -180,7 +182,6 @@ export function InvestmentPositionSheet({
             onChangeText={setShareCount}
             keyboardType="decimal-pad"
             placeholder="0"
-            tone="sheet"
           />
         </Field>
 
@@ -193,7 +194,6 @@ export function InvestmentPositionSheet({
             onChangeText={setCurrentValue}
             keyboardType="decimal-pad"
             placeholder={t("position.marketValuePlaceholder")}
-            tone="sheet"
           />
         </Field>
 
@@ -206,32 +206,26 @@ export function InvestmentPositionSheet({
             onChangeText={setOngoingCharge}
             keyboardType="decimal-pad"
             placeholder={t("position.chargePlaceholder")}
-            tone="sheet"
           />
-          {lookupUrl ? (
-            <Pressable
-              accessibilityRole="link"
-              accessibilityLabel={t("position.lookUpCharge")}
-              onPress={() => {
-                void Linking.openURL(lookupUrl);
-              }}
-              className="mt-1 self-start"
-            >
-              <Text className="text-xs text-primary-ink underline">
-                {t("position.lookUpCharge")}
-              </Text>
-            </Pressable>
-          ) : null}
         </Field>
+        {lookupUrl ? (
+          <ActionLine
+            icon="open-outline"
+            label={t("position.lookUpCharge")}
+            onPress={() => {
+              void Linking.openURL(lookupUrl);
+            }}
+          />
+        ) : null}
 
         {error ? (
-          <Text className="text-sm text-destructive">
+          <Text accessibilityRole="alert" className="text-destructive">
             {resolveMessage(t, error)}
           </Text>
         ) : null}
       </View>
 
-      <View className="mt-6 pt-4">
+      <View className="mt-8">
         <DangerAction
           label={t("position.removePosition")}
           explanation={t("position.removeConfirmBody")}

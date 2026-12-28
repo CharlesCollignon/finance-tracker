@@ -8,7 +8,7 @@ export const propertyEn = {
   emptyBody:
     "Add a property you own: what you paid, the loan behind it, and its monthly payment joins your recurring entries.",
   totalLabel: "Net value of your properties",
-  worthLine: "Worth {value} · {owed} still owed",
+  worthLine: "Worth {value}, {owed} still owed",
   netValue: "Net value",
   sourcePurchase: "Purchase price, {date}",
   sourceOwn: "Your estimate, {date}",

@@ -15,21 +15,19 @@ import {
   holdingsWorthShowing,
   type HoldingKind,
 } from "@finance/core/look-through";
+import { PHONE_PALETTE } from "@finance/core/phone-palettes";
 import { factsDigest } from "@finance/core/month-facts";
 import { exactModelLabel } from "@finance/core/model-name";
-import { BylineMark, WriterMark } from "@/components/AiMark";
 import { renderWalletRead, walletReadFooting } from "@finance/core/wallet-read";
 import { walletReadsRemaining } from "@finance/core/wallet-read-budget";
 import type { Key } from "@finance/core/i18n/t";
-import { ConnectAiInvite } from "@/components/ConnectAiInvite";
+import { WrittenRead } from "@/components/ai/WrittenRead";
+import { PageRow } from "@/components/pages/parts";
 import { PrivateAmount } from "@/components/PrivateAmount";
-import { FadeIn } from "@/components/motion/FadeIn";
-import { StatHero } from "@/components/StatHero";
-import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
+import { Section } from "@/components/ui/Section";
 import { Text } from "@/components/ui/Text";
-import { hapticSuccess } from "@/lib/haptics";
 import {
   readInstrumentThroughWeb,
   reviewWallets,
@@ -38,16 +36,11 @@ import {
 import { useFormatCurrency } from "@/providers/CurrencyProvider";
 import { useLocale, useT } from "@/providers/LocaleProvider";
 import { useToast } from "@/providers/ToastProvider";
-import { ICON } from "@/theme/tokens";
-import { useThemeColors } from "@/theme/useThemeColors";
+import { TYPE } from "@/theme/tokens";
 import { WeightBars } from "./WeightBars";
 import {
   Bias,
-  Line,
   PartialAxis,
-  Section,
-  Segments,
-  ToneDot,
   Uncovered,
   sectorLabel,
   share,
@@ -80,7 +73,6 @@ const HALT_MESSAGES: Record<Exclude<DrainHalt, "done">, Key> = {
  */
 export function LookThroughView({ data }: { data: LookThroughData }) {
   const t = useT();
-  const colors = useThemeColors();
   const locale = useLocale();
   const formatEuro = useFormatCurrency();
   const router = useRouter();
@@ -135,9 +127,6 @@ export function LookThroughView({ data }: { data: LookThroughData }) {
     setReviewing(true);
     const outcome = await reviewWallets();
     setReviewing(false);
-    if (outcome.read) {
-      void hapticSuccess();
-    }
     if (outcome.message) {
       toast(outcome.message, outcome.read ? "success" : "error");
     }
@@ -236,46 +225,23 @@ export function LookThroughView({ data }: { data: LookThroughData }) {
     );
   }
 
+  const note = (text: string) => (
+    <Text key={text} variant="muted">
+      {text}
+    </Text>
+  );
+  const { charges } = lookThrough;
+
   return (
-    <View className="gap-5">
-      <FadeIn>
-        <StatHero
-          label={t("lookThrough.readCoverage", {
-            share: share(lookThrough.classifiedShare, locale),
-          })}
-          amount={formatEuro(lookThrough.totalValue)}
-          subtitle={
-            // The euro the charges come to, under the value they are charged
-            // on; the ratio is the explanation, the amount is the thing.
-            lookThrough.charges.weightedAllIn !== null ? (
-              <>
-                <PrivateAmount className="text-sm font-medium text-destructive">
-                  {t("lookThrough.costPerYear", {
-                    amount: formatEuro(lookThrough.charges.allInAnnualCost),
-                  })}
-                </PrivateAmount>
-                {`\n${t("lookThrough.costAllIn", {
-                  rate: formatCharge(lookThrough.charges.weightedAllIn, locale),
-                })}`}
-              </>
-            ) : undefined
-          }
-        />
-      </FadeIn>
-
+    <>
       {unclassified?.kind === "unclassified" ? (
-        <FadeIn>
-          <Section
-            icon="eye-outline"
-            title={t("lookThrough.caveats.notCovered")}
-            tone="warning"
-          >
-            <Text variant="muted" className="text-sm">
-              {t("lookThrough.caveats.unclassified", {
-                share: share(unclassified.share, locale),
-              })}
-            </Text>
-
+        <Section
+          title={t("lookThrough.caveats.notCovered")}
+          detail={t("lookThrough.caveats.unclassified", {
+            share: share(unclassified.share, locale),
+          })}
+        >
+          <View className="gap-2.5">
             <Uncovered
               when={lookThrough.unidentifiedPositions.length > 0}
               heading={t("lookThrough.caveats.noIsin")}
@@ -287,15 +253,8 @@ export function LookThroughView({ data }: { data: LookThroughData }) {
               <Button
                 label={t("lookThrough.caveats.goToPositions")}
                 variant="secondary"
-                size="sm"
                 className="self-start"
-                onPress={() => {
-                  if (router.canGoBack()) {
-                    router.back();
-                  } else {
-                    router.replace("/investments" as Href);
-                  }
-                }}
+                onPress={() => router.replace("/investments" as Href)}
               />
             </Uncovered>
 
@@ -314,9 +273,6 @@ export function LookThroughView({ data }: { data: LookThroughData }) {
                       ? t("lookThrough.readingOne")
                       : t("lookThrough.readAll")
                   }
-                  variant="secondary"
-                  size="sm"
-                  icon="refresh-outline"
                   className="self-start"
                   disabled={reading}
                   onPress={() => {
@@ -343,323 +299,251 @@ export function LookThroughView({ data }: { data: LookThroughData }) {
               })}
               rows={lookThrough.unresolvablePositions}
             />
-          </Section>
-        </FadeIn>
-      ) : null}
-
-      <FadeIn>
-        <Section icon="library-outline" title={t("lookThrough.title")}>
-          {canReview ? (
-            <Button
-              label={
-                reviewing
-                  ? t("walletRead.reviewing")
-                  : t("walletRead.review", { model: writerBrand })
-              }
-              size="sm"
-              leading={
-                <WriterMark
-                  model={writerBrand}
-                  size={ICON.md}
-                  color={colors.primaryForeground}
-                />
-              }
-              className="self-start"
-              // Nothing classified means the read would be refused; the
-              // reason is stated below rather than spent on a press.
-              disabled={reviewing || !canSayAnything}
-              onPress={() => {
-                void onReview();
-              }}
-            />
-          ) : !account ? (
-            <ConnectAiInvite />
-          ) : null}
-
-          {rendered === null ? (
-            <View className="gap-1">
-              <Text className="text-sm font-medium">
-                {t("walletRead.empty")}
-              </Text>
-              <Text variant="muted" className="text-sm">
-                {canSayAnything
-                  ? t("walletRead.emptyBody")
-                  : t("lookThrough.caveats.needsAReading")}
-              </Text>
-            </View>
-          ) : (
-            <View className="gap-4">
-              <View className="flex-row flex-wrap items-center gap-x-3 gap-y-1">
-                {readAt ? (
-                  <Text variant="micro">
-                    {t("walletRead.readAt", { when: readAt })}
-                  </Text>
-                ) : null}
-                <View className="flex-row items-center gap-1">
-                  <BylineMark model={stored?.model ?? null} />
-                  <Text variant="micro">
-                    {stored?.model
-                      ? t("walletRead.writtenBy", {
-                          model: exactModelLabel(stored.model),
-                        })
-                      : t("walletRead.writtenByUnknown")}
-                  </Text>
-                </View>
-                {stale ? (
-                  <Badge
-                    label={t("walletRead.stale")}
-                    size="sm"
-                    variant="surface"
-                  />
-                ) : null}
-                {canReview && !account ? (
-                  <Text variant="micro">
-                    {t("walletRead.reviewHint", { remaining: readsLeft })}
-                  </Text>
-                ) : null}
-              </View>
-
-              <Text className="text-base font-semibold">
-                <Segments segments={rendered.headline} />
-              </Text>
-
-              <View className="gap-3">
-                {rendered.observations.map((row, index) => (
-                  <View key={index} className="flex-row gap-2">
-                    <ToneDot tone={row.tone} />
-                    <Text className="min-w-0 flex-1 text-sm">
-                      <Segments segments={row.segments} />
-                    </Text>
-                  </View>
-                ))}
-              </View>
-
-              {rendered.suggestions.length > 0 ? (
-                <View className="gap-3 pt-4">
-                  {rendered.suggestions.map((row) => (
-                    <View key={row.isin} className="gap-1">
-                      <View className="flex-row flex-wrap items-center gap-2">
-                        <Text className="text-sm font-semibold">
-                          {row.name}
-                        </Text>
-                        <Badge label={row.symbol} size="sm" variant="surface" />
-                        <Badge
-                          label={INVESTMENT_WALLET_LABELS[row.wallet]}
-                          size="sm"
-                        />
-                      </View>
-                      <Text variant="muted" className="text-sm">
-                        <Segments segments={row.segments} />
-                      </Text>
-                    </View>
-                  ))}
-                </View>
-              ) : null}
-            </View>
-          )}
-
-          <View className="gap-1 pt-3">
-            {footing.map((line) => (
-              <Text key={line} variant="micro">
-                {line}
-              </Text>
-            ))}
           </View>
         </Section>
-      </FadeIn>
+      ) : null}
+
+      <WrittenRead
+        title={t("mix.walletRead")}
+        source={
+          canReview
+            ? t("mix.walletReadSource", { model: writerBrand })
+            : undefined
+        }
+        written={
+          rendered
+            ? {
+                headline: rendered.headline,
+                observations: rendered.observations,
+                suggestions: rendered.suggestions.map((row) => ({
+                  segments: row.segments,
+                  name: row.name,
+                  detail: `${row.symbol}, ${INVESTMENT_WALLET_LABELS[row.wallet]}`,
+                })),
+                suggestionsTitle: t("monthRead.suggestionsHeading"),
+              }
+            : null
+        }
+        // Nothing classified means the read would be refused; the reason is
+        // stated rather than spent on a press.
+        empty={`${t("walletRead.empty")} ${t(
+          canSayAnything
+            ? "walletRead.emptyBody"
+            : "lookThrough.caveats.needsAReading",
+        )}`}
+        notes={[
+          rendered && readAt ? note(t("walletRead.readAt", { when: readAt })) : null,
+          rendered && stale ? note(t("walletRead.stale")) : null,
+          canReview && !account
+            ? note(t("walletRead.reviewHint", { remaining: readsLeft }))
+            : null,
+          ...footing.map(note),
+        ]}
+        byline={
+          rendered
+            ? stored?.model
+              ? t("walletRead.writtenBy", {
+                  model: exactModelLabel(stored.model),
+                })
+              : t("walletRead.writtenByUnknown")
+            : undefined
+        }
+        model={stored?.model ?? null}
+        connect={!canReview && !account}
+        write={
+          canReview
+            ? {
+                label: reviewing
+                  ? t("walletRead.reviewing")
+                  : t("walletRead.review", { model: writerBrand }),
+                writer: writerBrand,
+                disabled: reviewing || !canSayAnything,
+                onPress: () => {
+                  void onReview();
+                },
+              }
+            : undefined
+        }
+      />
 
       {/* What the money is in, over everything held: the one place crypto
           and gold stand beside the funds rather than outside them. */}
       {holdingsWorthShowing(lookThrough) ? (
-        <FadeIn>
-          <Section icon="layers-outline" title={t("lookThrough.holdings")}>
-            <WeightBars
-              rows={lookThrough.holdings.map((row) => ({
-                id: row.id,
-                label: t(HOLDING_KIND_LABELS[row.id as HoldingKind]),
-                weight: row.weight,
-              }))}
-              // Six kinds at most, all on their own line: nothing is pooled.
-              restLabel={() => ""}
-              showRestLabel={t("lookThrough.showRest")}
-              hideRestLabel={t("lookThrough.hideRest")}
-            />
-            <Text variant="micro">{t("lookThrough.holdingsNote")}</Text>
-          </Section>
-        </FadeIn>
+        <Section title={t("lookThrough.holdings")}>
+          <WeightBars
+            rows={lookThrough.holdings.map((row) => ({
+              id: row.id,
+              label: t(HOLDING_KIND_LABELS[row.id as HoldingKind]),
+              weight: row.weight,
+            }))}
+            // Six kinds at most, all on their own line: nothing is pooled.
+            restLabel={() => ""}
+            showRestLabel={t("lookThrough.showRest")}
+            hideRestLabel={t("lookThrough.hideRest")}
+          />
+          <Text variant="muted">{t("lookThrough.holdingsNote")}</Text>
+        </Section>
       ) : null}
 
       {lookThrough.countries.length > 0 ? (
-        <FadeIn>
-          <Section icon="globe-outline" title={t("lookThrough.geography")}>
-            <WeightBars
-              rows={lookThrough.countries.map((row) => ({
-                id: row.id,
-                label: countryName(row.id, locale),
-                mark: countryFlag(row.id),
-                weight: row.weight,
-              }))}
-              restLabel={(count) => t("lookThrough.restCountries", { count })}
-              showRestLabel={t("lookThrough.showRest")}
-              hideRestLabel={t("lookThrough.hideRest")}
+        <Section title={t("lookThrough.geography")}>
+          <View className="flex-row gap-3 pb-1">
+            <Bias
+              label={t("lookThrough.usShare")}
+              share={lookThrough.regions.unitedStates}
+              factor={lookThrough.regionBias.unitedStates}
             />
-            <View className="flex-row gap-3 pt-3">
-              <Bias
-                label={t("lookThrough.franceShare")}
-                share={lookThrough.regions.france}
-                factor={lookThrough.regionBias.france}
-              />
-              <Bias
-                label={t("lookThrough.usShare")}
-                share={lookThrough.regions.unitedStates}
-                factor={lookThrough.regionBias.unitedStates}
-              />
-              <Bias
-                label={t("lookThrough.europeShare")}
-                share={lookThrough.regions.europe}
-                factor={lookThrough.regionBias.europe}
-              />
-            </View>
-            <Text variant="micro">
-              {t("lookThrough.caveats.geographyIsNotCurrency")}
-            </Text>
-            <PartialAxis
-              coverage={lookThrough.countryCoverage}
-              rows={lookThrough.countries.length}
+            <Bias
+              label={t("lookThrough.europeShare")}
+              share={lookThrough.regions.europe}
+              factor={lookThrough.regionBias.europe}
             />
-          </Section>
-        </FadeIn>
+            <Bias
+              label={t("lookThrough.franceShare")}
+              share={lookThrough.regions.france}
+              factor={lookThrough.regionBias.france}
+            />
+          </View>
+          <WeightBars
+            rows={lookThrough.countries.map((row) => ({
+              id: row.id,
+              label: countryName(row.id, locale),
+              mark: countryFlag(row.id),
+              weight: row.weight,
+            }))}
+            restLabel={(count) => t("lookThrough.restCountries", { count })}
+            showRestLabel={t("lookThrough.showRest")}
+            hideRestLabel={t("lookThrough.hideRest")}
+          />
+          <Text variant="muted">
+            {t("lookThrough.caveats.geographyIsNotCurrency")}
+          </Text>
+          <PartialAxis
+            coverage={lookThrough.countryCoverage}
+            rows={lookThrough.countries.length}
+          />
+        </Section>
       ) : null}
 
       {lookThrough.sectors.length > 0 ? (
-        <FadeIn>
-          <Section icon="pie-chart-outline" title={t("lookThrough.sectors")}>
-            <WeightBars
-              rows={lookThrough.sectors.map((row) => ({
-                id: row.id,
-                label: sectorLabel(t, row.id, row.label),
-                weight: row.weight,
-              }))}
-              restLabel={(count) => t("lookThrough.restSectors", { count })}
-              showRestLabel={t("lookThrough.showRest")}
-              hideRestLabel={t("lookThrough.hideRest")}
-            />
-            <PartialAxis
-              coverage={lookThrough.sectorCoverage}
-              rows={lookThrough.sectors.length}
-            />
-          </Section>
-        </FadeIn>
+        <Section title={t("lookThrough.sectors")}>
+          <WeightBars
+            rows={lookThrough.sectors.map((row) => ({
+              id: row.id,
+              label: sectorLabel(t, row.id, row.label),
+              weight: row.weight,
+            }))}
+            restLabel={(count) => t("lookThrough.restSectors", { count })}
+            showRestLabel={t("lookThrough.showRest")}
+            hideRestLabel={t("lookThrough.hideRest")}
+          />
+          <PartialAxis
+            coverage={lookThrough.sectorCoverage}
+            rows={lookThrough.sectors.length}
+          />
+        </Section>
       ) : null}
 
       {lookThrough.indexCollisions.length > 0 ? (
-        <FadeIn>
-          <Section
-            icon="copy-outline"
-            title={t("lookThrough.doublingUp")}
-            tone="warning"
-          >
-            <View className="gap-3">
-              {lookThrough.indexCollisions.map((collision) => (
-                <View key={collision.positionIds.join("-")} className="gap-0.5">
-                  <Text className="text-sm font-medium">
-                    {`${collision.names[0]} · ${collision.names[1]}`}
-                  </Text>
-                  <Text variant="micro">
-                    {collision.identical
-                      ? t("lookThrough.sameIndex", {
-                          index: collision.indexes[0],
-                        })
-                      : t("lookThrough.nestedIndex", {
-                          outer: collision.indexes[0],
-                          inner: collision.indexes[1],
-                        })}
-                  </Text>
-                </View>
-              ))}
-            </View>
-
-            {lookThrough.constituentOverlaps.length > 0 ? (
-              <View className="gap-2 pt-3">
-                {lookThrough.constituentOverlaps.map((overlap) => (
-                  <Text key={overlap.positionIds.join("-")} className="text-sm">
+        <Section title={t("lookThrough.doublingUp")}>
+          <View>
+            {lookThrough.indexCollisions.map((collision) => (
+              <PageRow
+                key={collision.positionIds.join("-")}
+                surface={PHONE_PALETTE.sheet}
+                name={`${collision.names[0]}, ${collision.names[1]}`}
+                detail={
+                  collision.identical
+                    ? t("lookThrough.sameIndex", {
+                        index: collision.indexes[0],
+                      })
+                    : t("lookThrough.nestedIndex", {
+                        outer: collision.indexes[0],
+                        inner: collision.indexes[1],
+                      })
+                }
+              />
+            ))}
+          </View>
+          {lookThrough.constituentOverlaps.length > 0 ? (
+            <View className="gap-2">
+              {lookThrough.constituentOverlaps.map((overlap) => (
+                <View key={overlap.positionIds.join("-")} className="gap-0.5">
+                  <Text>
                     {t("lookThrough.sharedCompanies", {
                       count: overlap.sharedNames.length,
                       other: overlap.names[1],
                     })}
-                    <Text variant="muted" className="text-sm">
-                      {` — ${overlap.sharedNames.slice(0, 5).join(", ")}`}
-                    </Text>
                   </Text>
-                ))}
-                {/* The limit travels with the figure, always. */}
-                <Text variant="micro">
-                  {t("lookThrough.caveats.overlapIsAFloor")}
-                </Text>
-              </View>
-            ) : null}
-          </Section>
-        </FadeIn>
+                  <Text variant="muted">
+                    {overlap.sharedNames.slice(0, 5).join(", ")}
+                  </Text>
+                </View>
+              ))}
+              {/* The limit travels with the figure, always. */}
+              <Text variant="muted">
+                {t("lookThrough.caveats.overlapIsAFloor")}
+              </Text>
+            </View>
+          ) : null}
+        </Section>
       ) : null}
 
-      <FadeIn>
-        <Section icon="cash-outline" title={t("lookThrough.charges")}>
-          <View className="gap-2">
-            <Line
-              label={t("lookThrough.fundCharges")}
-              value={formatCharge(lookThrough.charges.weightedAverage, locale)}
-            />
-            {lookThrough.charges.weightedEnvelopeFee !== null ? (
-              <Line
-                label={t("lookThrough.envelopeFee")}
-                value={formatCharge(
-                  lookThrough.charges.weightedEnvelopeFee,
-                  locale,
-                )}
-              />
-            ) : null}
-            <Line
-              label={t("lookThrough.allIn")}
-              value={formatCharge(lookThrough.charges.weightedAllIn, locale)}
-              strong
-            />
-            <Line
-              label={t("lookThrough.perYear", { amount: "" }).trim()}
-              value={formatEuro(lookThrough.charges.allInAnnualCost)}
-              money
-            />
+      <Section title={t("lookThrough.charges")}>
+        {charges.weightedAllIn !== null ? (
+          <View className="gap-1">
+            <PrivateAmount
+              numberOfLines={1}
+              adjustsFontSizeToFit
+              style={TYPE.figure}
+            >
+              {formatEuro(charges.allInAnnualCost)}
+            </PrivateAmount>
+            <Text variant="muted">
+              {t("mix.allInCost", {
+                rate: formatCharge(charges.weightedAllIn, locale),
+              })}
+            </Text>
           </View>
-          <Text variant="micro">{t("lookThrough.chargesNote")}</Text>
-        </Section>
-      </FadeIn>
+        ) : null}
+        <View>
+          <PageRow
+            surface={PHONE_PALETTE.sheet}
+            name={t("lookThrough.fundCharges")}
+            value={formatCharge(charges.weightedAverage, locale)}
+          />
+          {charges.weightedEnvelopeFee !== null ? (
+            <PageRow
+              surface={PHONE_PALETTE.sheet}
+              name={t("lookThrough.envelopeFee")}
+              value={formatCharge(charges.weightedEnvelopeFee, locale)}
+            />
+          ) : null}
+        </View>
+        <Text variant="muted">{t("lookThrough.chargesNote")}</Text>
+      </Section>
 
       {lookThrough.eligibility.length > 0 ? (
-        <FadeIn>
-          <Section
-            icon="alert-circle-outline"
-            title={t("lookThrough.wrappers")}
-            tone="warning"
-          >
-            <View className="gap-2">
-              {lookThrough.eligibility.map((issue) => (
-                <Text key={issue.positionId} className="text-sm">
-                  {t("lookThrough.cannotSitHere", {
-                    name: issue.name,
-                    wallet: INVESTMENT_WALLET_LABELS[issue.walletId],
-                  })}
-                  <Text variant="muted" className="text-sm">
-                    {` ${t("lookThrough.couldSitIn", {
-                      wallets: issue.allowedIn
-                        .map((id) => INVESTMENT_WALLET_LABELS[id])
-                        .join(" / "),
-                    })}`}
-                  </Text>
-                </Text>
-              ))}
+        <Section title={t("lookThrough.wrappers")}>
+          {lookThrough.eligibility.map((issue) => (
+            <View key={issue.positionId} className="gap-0.5">
+              <Text>
+                {t("lookThrough.cannotSitHere", {
+                  name: issue.name,
+                  wallet: INVESTMENT_WALLET_LABELS[issue.walletId],
+                })}
+              </Text>
+              <Text variant="muted">
+                {t("lookThrough.couldSitIn", {
+                  wallets: issue.allowedIn
+                    .map((id) => INVESTMENT_WALLET_LABELS[id])
+                    .join(" / "),
+                })}
+              </Text>
             </View>
-          </Section>
-        </FadeIn>
+          ))}
+        </Section>
       ) : null}
-    </View>
+    </>
   );
 }

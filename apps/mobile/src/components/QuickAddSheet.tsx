@@ -1,12 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import {
-  Keyboard,
-  KeyboardAvoidingView,
-  Modal,
-  Platform,
-  Pressable,
-  View,
-} from "react-native";
+import { Keyboard, Modal, Pressable, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import Animated from "react-native-reanimated";
 
@@ -49,29 +42,24 @@ import { KindSwitch } from "@/components/add/KindSwitch";
 import { Keypad } from "@/components/add/Keypad";
 import { NotePanel } from "@/components/add/NotePanel";
 import { WhenPanel, type WhenState } from "@/components/add/WhenPanel";
-import { KindGlow } from "@/components/sheet/EntrySheet";
 import { FADE_IN } from "@/components/motion/fade";
+import { SHEET_VEIL, SheetHead } from "@/components/sheet/EntrySheet";
+import { KeyboardRoom } from "@/components/ui/KeyboardRoom";
+import { Press } from "@/components/ui/Press";
 import { Text } from "@/components/ui/Text";
 import { cn } from "@/lib/cn";
-import {
-  hapticLight,
-  hapticSelection,
-  hapticSuccess,
-} from "@/lib/haptics";
 import { createTransaction, upsertRecurringTemplate } from "@/lib/mutations";
 import {
   enableReminders,
   markRemindersAsked,
   shouldOfferReminders,
 } from "@/lib/notifications";
-import { useCurrency, useFormatCurrency } from "@/providers/CurrencyProvider";
+import { useCurrencySymbol, useFormatCurrency } from "@/providers/CurrencyProvider";
 import { useLocale, useT } from "@/providers/LocaleProvider";
 import { useToast } from "@/providers/ToastProvider";
 import { ICON } from "@/theme/tokens";
 import { useThemeColors } from "@/theme/useThemeColors";
-import { SheetDragHandle, SheetPanel } from "@/components/ui/SheetDrag";
-
-const CURRENCY_SYMBOL: Record<string, string> = { EUR: "€", USD: "$" };
+import { SheetPanel } from "@/components/ui/SheetDrag";
 
 /** How long the button says « Enregistrée » before the sheet goes. */
 const SAVED_BEAT_MS = 420;
@@ -124,12 +112,10 @@ export function QuickAddSheet(props: QuickAddSheetProps) {
       statusBarTranslucent
       onRequestClose={props.onClose}
     >
-      <KeyboardAvoidingView
-        behavior={Platform.OS === "ios" ? "padding" : undefined}
+      <KeyboardRoom
         style={{
-          flex: 1,
           justifyContent: "flex-end",
-          backgroundColor: "rgba(0,0,0,0.7)",
+          backgroundColor: SHEET_VEIL,
         }}
       >
         <Pressable
@@ -147,7 +133,7 @@ export function QuickAddSheet(props: QuickAddSheetProps) {
           kind={props.kind}
           categoryType={props.categoryType}
         />
-      </KeyboardAvoidingView>
+      </KeyboardRoom>
     </Modal>
   );
 }
@@ -191,9 +177,8 @@ function AddPanel({
   const locale = useLocale();
   const colors = useThemeColors();
   const formatEuro = useFormatCurrency();
-  const { currency } = useCurrency();
   const { toast } = useToast();
-  const symbol = CURRENCY_SYMBOL[currency] ?? "€";
+  const symbol = useCurrencySymbol();
   const today = todayIsoLocal();
 
   const [kind, setKind] = useState<CategoryType>(() =>
@@ -223,7 +208,7 @@ function AddPanel({
     [],
   );
 
-  const ink = colors[KIND_INK[kind]];
+  const ink = KIND_INK[kind];
 
   const kindCategories = useMemo(
     () => categoriesOfKind(categories, kind, recentCategoryIds),
@@ -268,8 +253,12 @@ function AddPanel({
     );
   }, [when, today]);
 
+  // The rhythm over its day, in the tile's two lines; which months it falls
+  // on is said by the panel.
   const whenLabel = when.recurring
     ? formatRecurrenceSchedule(schedule, locale)
+        .replace(/ \([^)]*\)$/, "")
+        .replace(" · ", "\n")
     : relativeDayLabel(when.occurredOn, formatDayMonth, locale);
   const signedAmount = `${amountSign(kind)}${formatEuro(amountInputToNumber(amount))}`;
 
@@ -283,7 +272,6 @@ function AddPanel({
   }
 
   function openTray(next: Tray) {
-    void hapticSelection();
     if (next !== "note") {
       Keyboard.dismiss();
     }
@@ -295,11 +283,9 @@ function AddPanel({
   function handleKey(key: AmountKey) {
     const next = pressAmountKey(amount, key);
     if (next === amount && key !== "backspace" && key !== "clear") {
-      void hapticSelection();
       setRefusals((count) => count + 1);
       return;
     }
-    void hapticLight();
     setAmount(next);
     if (key !== "backspace" && key !== "clear") {
       setPresses((count) => count + 1);
@@ -317,7 +303,6 @@ function AddPanel({
   }
 
   function pickMerchant(rule: MerchantRule) {
-    void hapticSelection();
     setNote(rule.label);
     if (categoryId === "") {
       setCategoryId(rule.categoryId);
@@ -379,7 +364,6 @@ function AddPanel({
       setError(result.error);
       return;
     }
-    void hapticSuccess();
     setSavedCount((count) => count + 1);
 
     if (andAnother) {
@@ -446,24 +430,12 @@ function AddPanel({
       style={{ height: "92%" }}
       className="overflow-hidden rounded-t-sheet bg-card"
     >
-      <KindGlow color={ink} />
-
-      <SheetDragHandle>
-      <View className="items-center pt-2.5">
-        <View className="h-1 w-9 rounded-full bg-hairline-strong" />
-      </View>
-
-      {/* ---- title, what has been saved, close --------------------- */}
-      <View className="flex-row items-center justify-between pl-5 pr-2 pt-1.5">
-        <View className="flex-row items-center gap-2">
-          <Text
-            accessibilityRole="header"
-            className="font-semibold"
-            style={{ fontSize: 17 }}
-          >
-            {t("add.title")}
-          </Text>
-          {savedCount > 0 ? (
+      <SheetHead
+        title={t("add.title")}
+        closeLabel={t("quickAdd.close")}
+        onClose={onClose}
+        mark={
+          savedCount > 0 ? (
             <Animated.View
               entering={FADE_IN}
               style={{
@@ -471,30 +443,21 @@ function AddPanel({
                 alignItems: "center",
                 gap: 4,
                 borderRadius: 999,
-                paddingHorizontal: 8,
-                paddingVertical: 2,
+                paddingHorizontal: 10,
+                paddingVertical: 4,
                 backgroundColor: withAlpha(colors.success, 0.12),
               }}
             >
               <Ionicons name="checkmark" size={ICON.sm} color={colors.success} />
-              <Text className="text-xs font-medium text-success">
+              <Text className="text-sm font-medium text-success">
                 {t("entry.savedCount", { count: savedCount })}
               </Text>
             </Animated.View>
-          ) : null}
-        </View>
-        <Pressable
-          onPress={onClose}
-          accessibilityRole="button"
-          accessibilityLabel={t("quickAdd.close")}
-          className="h-11 w-11 items-center justify-center rounded-full"
-        >
-          <Ionicons name="close" size={ICON.xl} color={colors.mutedForeground} />
-        </Pressable>
-      </View>
-      </SheetDragHandle>
+          ) : null
+        }
+      />
 
-      <View className="px-4 pt-1">
+      <View className="px-6 pt-1">
         <KindSwitch value={kind} onChange={changeKind} />
       </View>
 
@@ -507,19 +470,9 @@ function AddPanel({
         presses={presses}
         onPress={() => openTray("keypad")}
       />
-      <Text
-        variant="muted"
-        numberOfLines={1}
-        className="px-6 text-center text-[13px]"
-        accessibilityLiveRegion="polite"
-      >
-        {[category?.name, note.trim(), whenLabel].filter(Boolean).join(" · ")}
-      </Text>
-
       {/* ---- three tiles ------------------------------------------- */}
-      <View className="flex-row gap-2 px-4 pt-3.5">
+      <View className="flex-row gap-2 px-6 pt-4">
         <Tile
-          icon="pricetag-outline"
           label={t("entry.category")}
           value={category?.name ?? t("entry.choose")}
           empty={!category}
@@ -529,7 +482,6 @@ function AddPanel({
           onPress={() => openTray("category")}
         />
         <Tile
-          icon={kind === "expense" ? "storefront-outline" : "text-outline"}
           label={noteLabel}
           value={note.trim() || t("entry.optional")}
           empty={!note.trim()}
@@ -538,7 +490,6 @@ function AddPanel({
           onPress={() => openTray("note")}
         />
         <Tile
-          icon={when.recurring ? "repeat" : "calendar-outline"}
           label={t("entry.when")}
           value={whenLabel}
           active={tray === "when"}
@@ -548,7 +499,7 @@ function AddPanel({
       </View>
 
       {/* ---- the panel that answers the tile ------------------------- */}
-      <View className="mt-3.5 flex-1 px-4 pt-3.5">
+      <View className="mt-4 flex-1 px-6 pt-1">
         <Animated.View key={tray} entering={FADE_IN} style={{ flex: 1 }}>
           {tray === "keypad" ? (
             <Keypad onKey={handleKey} />
@@ -588,13 +539,13 @@ function AddPanel({
       </View>
 
       {error ? (
-        <Text className="px-5 pt-2 text-sm text-destructive">
+        <Text className="px-6 pt-2 text-destructive">
           {resolveMessage(t, error)}
         </Text>
       ) : null}
 
       {/* ---- save, or save and keep going --------------------------- */}
-      <View className="flex-row gap-2 px-4 pb-6 pt-2.5">
+      <View className="flex-row gap-2 px-6 pb-6 pt-2.5">
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={t("entry.saveAnother")}
@@ -602,7 +553,7 @@ function AddPanel({
           disabled={Boolean(gap) || pending || justSaved}
           onPress={() => void save(true)}
           style={{ opacity: gap ? 0.4 : 1 }}
-          className="h-[52px] w-[52px] items-center justify-center rounded-2xl bg-well active:bg-secondary"
+          className="h-14 w-14 items-center justify-center rounded-full bg-well active:bg-secondary"
         >
           <Ionicons name="add" size={ICON.xl + 2} color={colors.foreground} />
         </Pressable>
@@ -619,7 +570,6 @@ function AddPanel({
 }
 
 function Tile({
-  icon,
   label,
   value,
   empty = false,
@@ -628,7 +578,6 @@ function Tile({
   ink,
   onPress,
 }: {
-  icon: React.ComponentProps<typeof Ionicons>["name"];
   label: string;
   value: string;
   empty?: boolean;
@@ -640,43 +589,43 @@ function Tile({
 }) {
   const colors = useThemeColors();
   return (
-    <Pressable
+    <Press
       accessibilityRole="button"
       accessibilityState={{ expanded: active }}
       accessibilityLabel={`${label}, ${value}`}
       onPress={onPress}
       style={{
-        borderColor: active ? withAlpha(ink, 0.7) : "transparent",
-        backgroundColor: active
-          ? withAlpha(ink, 0.07)
-          : withAlpha(colors.foreground, 0.07),
+        backgroundColor: withAlpha(colors.foreground, active ? 0.2 : 0.07),
       }}
-      className="flex-1 gap-1 rounded-2xl border px-2.5 pb-2.5 pt-2 active:opacity-70"
+      className="min-h-[76px] flex-1 gap-1 rounded-control px-2.5 py-3"
     >
-      <View className="flex-row items-center gap-1">
-        <Ionicons name={icon} size={ICON.sm} color={colors.mutedForeground} />
+      <View className="flex-row items-center gap-1.5">
         <Text
           numberOfLines={1}
-          className="flex-1 text-[11px] font-semibold text-muted-foreground"
+          maxFontSizeMultiplier={1}
+          className="shrink text-[13px] text-muted-foreground"
         >
           {label}
         </Text>
         {needed ? (
           <View
-            style={{ width: 6, height: 6, borderRadius: 3, backgroundColor: ink }}
+            style={{ width: 7, height: 7, borderRadius: 4, backgroundColor: ink }}
           />
         ) : null}
       </View>
       <Text
-        numberOfLines={1}
+        numberOfLines={2}
+        adjustsFontSizeToFit
+        minimumFontScale={0.8}
+        maxFontSizeMultiplier={1}
         className={cn(
-          "text-sm",
+          "text-[14px]",
           empty ? "text-muted-foreground" : "font-medium text-foreground",
         )}
       >
         {value}
       </Text>
-    </Pressable>
+    </Press>
   );
 }
 
@@ -718,12 +667,17 @@ function SaveButton({
       style={{
         backgroundColor: disabled ? colors.secondary : colors.primary,
       }}
-      className="h-[52px] flex-1 items-center justify-center rounded-2xl px-3 active:opacity-80"
+      className="h-14 flex-1 items-center justify-center rounded-full px-3 active:opacity-80"
     >
       <Animated.View
         key={state}
         entering={FADE_IN}
-        style={{ flexDirection: "row", alignItems: "center", gap: 8 }}
+        style={{
+          flexDirection: "row",
+          alignItems: "center",
+          gap: 8,
+          maxWidth: "100%",
+        }}
       >
         {justSaved ? (
           <Ionicons
@@ -734,9 +688,11 @@ function SaveButton({
         ) : null}
         <Text
           numberOfLines={1}
-          className="font-semibold"
+          adjustsFontSizeToFit
+          minimumFontScale={0.7}
+          maxFontSizeMultiplier={1.1}
+          className="shrink font-semibold"
           style={{
-            fontSize: 15.5,
             color: disabled ? colors.mutedForeground : colors.primaryForeground,
           }}
         >
@@ -752,7 +708,6 @@ function SaveButton({
           {!gap && !pending && !justSaved ? (
             <Text
               style={{
-                fontSize: 16,
                 color: colors.primaryForeground,
                 fontVariant: ["tabular-nums"],
               }}

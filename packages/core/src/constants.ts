@@ -266,10 +266,8 @@ export type CurrencyCode = "EUR" | "USD";
 
 export const DEFAULT_CURRENCY: CurrencyCode = "EUR";
 
-export const CURRENCY_LABELS: Record<CurrencyCode, string> = {
-  EUR: "Euro (€)",
-  USD: "US Dollar ($)",
-};
+/** Named by the catalogue: `common.currencies.EUR`. */
+export const CURRENCIES: readonly CurrencyCode[] = ["EUR", "USD"];
 
 /** The symbol alone, where a short amount is written without `formatCurrency`. */
 export const CURRENCY_SYMBOLS: Record<CurrencyCode, string> = {
@@ -483,6 +481,11 @@ export function formatMonthLabel(
   locale: Locale,
 ): string {
   return `${monthLong(month, locale)} ${year}`;
+}
+
+/** French writes a month small; at the head of a line its first letter is not. */
+export function capitalised(text: string): string {
+  return text.charAt(0).toUpperCase() + text.slice(1);
 }
 
 export type BudgetViewMode = "current" | "month_end";

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Pressable, View } from "react-native";
+import { View } from "react-native";
 import { useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import Animated, {
@@ -13,7 +13,6 @@ import Animated, {
   ZoomIn,
 } from "react-native-reanimated";
 
-import { TYPE_AMOUNT_CLASS } from "@finance/core/category-styles";
 import { formatShortDate, todayIsoLocal } from "@finance/core/constants";
 import { describeDcaNeed, type DcaMonth } from "@finance/core/dca-need";
 import { monthLong } from "@finance/core/i18n/calendar-names";
@@ -22,9 +21,10 @@ import type { FulfilmentProposal } from "@finance/core/recurring-fulfilment";
 
 import { AnimatedAmount } from "@/components/AnimatedAmount";
 import { PrivateAmount } from "@/components/PrivateAmount";
+import { Button } from "@/components/ui/Button";
+import { Press } from "@/components/ui/Press";
 import { Text } from "@/components/ui/Text";
 import { cn } from "@/lib/cn";
-import { hapticLight, hapticSuccess } from "@/lib/haptics";
 import { useMomentSeen } from "@/lib/moments";
 import { fulfilOccurrence } from "@/lib/mutations";
 import { useFormatCurrency } from "@/providers/CurrencyProvider";
@@ -37,11 +37,10 @@ import { ICON } from "@/theme/tokens";
 const MAX_DOTS = 10;
 
 /**
- * The transfer to the broker, as one line under Le point's curve — the web
- * twin carries the reasoning: the month, its figure, where it stands and a
- * dot per DCA; pressed, what it is made of. The coin shakes now and then
- * while it is to send, and each moment pops once on this phone, with the
- * success haptic.
+ * The transfer to the broker, as one block under the month's figures — the
+ * web twin carries the reasoning: the month, its figure, where it stands and
+ * a dot per DCA; pressed, what it is made of. The coin shakes now and then
+ * while it is to send, and each moment pops once on this phone.
  */
 export function DcaStrip({
   month: dca,
@@ -79,7 +78,6 @@ export function DcaStrip({
     if (pending) {
       return;
     }
-    void hapticLight();
     setPending(true);
     const result = await fulfilOccurrence(
       of.templateId,
@@ -92,74 +90,74 @@ export function DcaStrip({
       toast(result.error, "error");
       return;
     }
-    void hapticSuccess();
     setConfirmed(true);
   }
 
   return (
-    <View className="rounded-control bg-well">
-      <Pressable
+    <View className="rounded-card bg-well">
+      <Press
+        feel="row"
         accessibilityRole="button"
         accessibilityState={{ expanded: unfolded }}
-        accessibilityLabel={`${t("dcaTransfer.headerTitle")} · ${Name}`}
-        onPress={() => {
-          void hapticLight();
-          setOpen((current) => !current);
-        }}
-        className="min-h-11 flex-row items-center gap-2.5 px-3 py-2"
+        accessibilityLabel={`${t("dcaTransfer.headerTitle")}, ${Name}`}
+        onPress={() => setOpen((current) => !current)}
+        className="min-h-[76px] flex-row items-center gap-3.5 px-card py-4"
       >
         <Coin shaking={state === "to-send"} />
-        <View className="min-w-0 flex-1 flex-row flex-wrap items-baseline gap-x-1.5">
-          <Text className="text-sm font-medium">{Name}</Text>
-          <Text variant="muted" className="text-sm">
-            ·
-          </Text>
-          <AnimatedAmount
-            value={dca.need.amount}
-            format={formatEuro}
-            startFrom={state === "to-send" ? 0 : undefined}
-            className={cn("text-sm font-semibold", TYPE_AMOUNT_CLASS.investment)}
-          />
-          <View className="flex-row items-center gap-1">
-            <Text variant="muted" className="text-sm">
-              {state === "sent"
-                ? t("dcaTransfer.stripSent")
-                : state === "to-send"
-                  ? t("dcaTransfer.stripToSend")
-                  : t("dcaTransfer.stripUnseen")}
+        <View className="min-w-0 flex-1 gap-1">
+          <View className="flex-row flex-wrap items-baseline gap-x-3">
+            <Text className="shrink grow font-medium">
+              {t("dcaTransfer.headerTitle")}
             </Text>
-            {state === "sent" ? <SentCheck monthKey={monthKey} /> : null}
+            <AnimatedAmount
+              value={dca.need.amount}
+              format={formatEuro}
+              startFrom={state === "to-send" ? 0 : undefined}
+              numberOfLines={1}
+              className="text-base font-semibold"
+            />
+          </View>
+          <View className="flex-row flex-wrap items-center gap-x-2.5 gap-y-1">
+            <View className="max-w-full flex-row items-center gap-1">
+              <Text variant="muted" className="shrink">
+                {`${Name}, ${
+                  state === "sent"
+                    ? t("dcaTransfer.stripSent")
+                    : state === "to-send"
+                      ? t("dcaTransfer.stripToSend")
+                      : t("dcaTransfer.stripUnseen")
+                }`}
+              </Text>
+              {state === "sent" ? <SentCheck monthKey={monthKey} /> : null}
+            </View>
+            {started && total > 0 ? (
+              allDone ? (
+                <AllDoneDots
+                  monthKey={monthKey}
+                  total={total}
+                  label={progressLabel}
+                />
+              ) : (
+                <Dots done={done} total={total} label={progressLabel} />
+              )
+            ) : null}
+            {dca.run >= 2 ? <RunFlame run={dca.run} /> : null}
           </View>
         </View>
-
-        {started && total > 0 ? (
-          allDone ? (
-            <AllDoneDots
-              monthKey={monthKey}
-              total={total}
-              label={progressLabel}
-            />
-          ) : (
-            <Dots done={done} total={total} label={progressLabel} />
-          )
-        ) : null}
-
-        {dca.run >= 2 ? <RunFlame run={dca.run} /> : null}
-
         <Ionicons
           name={unfolded ? "chevron-up" : "chevron-down"}
-          size={ICON.sm}
+          size={ICON.md}
           color={colors.mutedForeground}
         />
-      </Pressable>
+      </Press>
 
       {unfolded ? (
-        <View className="gap-2.5 px-3 py-3">
-          <PrivateAmount className="text-xs text-muted-foreground">
+        <View className="gap-3 px-card pb-card">
+          <PrivateAmount className="text-sm text-muted-foreground">
             {describeDcaNeed(dca.need, t, locale)}
           </PrivateAmount>
           {state !== "sent" ? (
-            <Text variant="muted" className="text-xs">
+            <Text variant="muted">
               {dca.occurredOn < today
                 ? t("dcaTransfer.lateDue", { date: due })
                 : t("dcaTransfer.dueBy", { date: due })}
@@ -167,71 +165,41 @@ export function DcaStrip({
           ) : null}
 
           {asking ? (
-            <View className="gap-2 rounded-control bg-well p-2.5">
-              <View className="flex-row flex-wrap items-baseline gap-x-1.5">
-                <Text className="text-sm">
-                  {t("dcaTransfer.bankSaw", {
-                    date: formatShortDate(proposal.actualOn, locale),
-                  })}
-                </Text>
-                <PrivateAmount className="text-sm font-medium">
+            <View className="gap-3">
+              <Text>
+                {t("dcaTransfer.bankSaw", {
+                  date: formatShortDate(proposal.actualOn, locale),
+                })}{" "}
+                <PrivateAmount className="font-semibold">
                   {formatEuro(proposal.actualAmount)}
                 </PrivateAmount>
-              </View>
-              <Pressable
-                accessibilityRole="button"
-                accessibilityState={{ disabled: pending }}
+              </Text>
+              <Button
+                label={t("dcaTransfer.confirm")}
+                className="self-start"
                 disabled={pending}
                 onPress={() => void confirm(proposal)}
-                className={cn(
-                  "min-h-11 flex-row items-center gap-1.5 self-start rounded-full bg-primary px-4",
-                  pending && "opacity-60",
-                )}
-              >
-                <Ionicons
-                  name="checkmark"
-                  size={ICON.md}
-                  color={colors.primaryForeground}
-                />
-                <Text className="text-sm font-medium text-primary-foreground">
-                  {t("dcaTransfer.confirm")}
-                </Text>
-              </Pressable>
+              />
             </View>
           ) : null}
 
           {started && total > 0 ? (
-            <Text
-              className={cn(
-                "text-xs",
-                allDone ? "font-medium" : "text-muted-foreground",
-              )}
-            >
+            <Text variant="muted">
               {allDone ? t("dcaTransfer.allDone", { month: name }) : progressLabel}
-              {dca.run >= 2
-                ? ` · ${t("dcaTransfer.run", { count: dca.run })}`
-                : ""}
+            </Text>
+          ) : null}
+          {dca.run >= 2 ? (
+            <Text variant="muted">
+              {t("dcaTransfer.run", { count: dca.run })}
             </Text>
           ) : null}
 
-          <Pressable
-            accessibilityRole="link"
-            onPress={() => {
-              void hapticLight();
-              router.push("/recurring");
-            }}
-            hitSlop={8}
-            className="flex-row items-center gap-1 self-start"
-          >
-            <Text variant="muted" className="text-xs underline">
-              {t("dcaTransfer.open")}
-            </Text>
-            <Ionicons
-              name="arrow-forward"
-              size={ICON.xs}
-              color={colors.mutedForeground}
-            />
-          </Pressable>
+          <Button
+            label={t("dcaTransfer.open")}
+            variant="secondary"
+            className="self-start"
+            onPress={() => router.push("/recurring")}
+          />
         </View>
       ) : null}
     </View>
@@ -245,25 +213,27 @@ function Coin({ shaking }: { shaking: boolean }) {
   const turn = useSharedValue(0);
   useEffect(() => {
     if (!shaking || reduce) {
-      turn.value = 0;
+      turn.set(0);
       return;
     }
-    turn.value = withRepeat(
-      withSequence(
-        withDelay(2700, withTiming(-14, { duration: 120 })),
-        withTiming(12, { duration: 120 }),
-        withTiming(-6, { duration: 120 }),
-        withTiming(0, { duration: 120 }),
+    turn.set(
+      withRepeat(
+        withSequence(
+          withDelay(2700, withTiming(-14, { duration: 120 })),
+          withTiming(12, { duration: 120 }),
+          withTiming(-6, { duration: 120 }),
+          withTiming(0, { duration: 120 }),
+        ),
+        -1,
       ),
-      -1,
     );
   }, [shaking, reduce, turn]);
   const style = useAnimatedStyle(() => ({
-    transform: [{ rotate: `${turn.value}deg` }],
+    transform: [{ rotate: `${turn.get()}deg` }],
   }));
   return (
     <Animated.View style={style}>
-      <Ionicons name="logo-euro" size={ICON.md} color={colors.primary} />
+      <Ionicons name="logo-euro" size={ICON.xl} color={colors.primary} />
     </Animated.View>
   );
 }
@@ -280,9 +250,7 @@ function Dots({
 }) {
   if (total > MAX_DOTS) {
     return (
-      <Text variant="muted" className="text-xs">
-        {`${done}/${total}`}
-      </Text>
+      <Text variant="muted">{`${done}/${total}`}</Text>
     );
   }
   return (
@@ -295,8 +263,8 @@ function Dots({
         <View
           key={index}
           className={cn(
-            "size-1.5 rounded-full",
-            index < done ? "bg-success" : "bg-muted",
+            "size-2 rounded-full",
+            index < done ? "bg-success" : "bg-hairline-strong",
           )}
         />
       ))}
@@ -359,8 +327,8 @@ function RunFlame({ run }: { run: number }) {
     >
       {/* Classes on a plain View: the web build drops them on Animated's. */}
       <View className="flex-row items-center gap-0.5">
-        <Ionicons name="flame" size={ICON.xs} color={colors.primary} />
-        <Text className="text-xs font-medium text-primary">{run}</Text>
+        <Ionicons name="flame" size={ICON.sm} color={colors.primary} />
+        <Text className="text-sm font-medium text-primary">{run}</Text>
       </View>
     </Animated.View>
   );

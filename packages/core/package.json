@@ -154,6 +154,7 @@
     "./wallet-read": "./src/wallet-read.ts",
     "./wallet-read-budget": "./src/wallet-read-budget.ts",
     "./wallet-read-prompt": "./src/wallet-read-prompt.ts",
+    "./wealth-history": "./src/wealth-history.ts",
     "./weekly-recap": "./src/weekly-recap.ts",
     "./year-review": "./src/year-review.ts",
     "./xirr": "./src/xirr.ts",

@@ -11,7 +11,6 @@ import {
 import { getMySpace, type Space } from "@finance/data/spaces";
 
 import { useDataVersion } from "@/lib/data-version";
-import { hapticSelection } from "@/lib/haptics";
 import {
   loadMyShare,
   loadOwnerChoice,
@@ -70,7 +69,6 @@ export function OwnerProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const setMyShare = useCallback((on: boolean) => {
-    void hapticSelection();
     setMyShareState(on);
     void saveMyShare(on);
   }, []);
@@ -111,7 +109,6 @@ export function OwnerProvider({ children }: { children: ReactNode }) {
   const spaceId = space?.id ?? null;
   const setJoint = useCallback(
     (next: boolean) => {
-      void hapticSelection();
       choose(next ? spaceId : null);
     },
     [choose, spaceId],

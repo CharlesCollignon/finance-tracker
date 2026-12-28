@@ -19,25 +19,28 @@ import {
   FigureInput,
   SaveButton,
 } from "@/components/sheet/EntrySheet";
+import { ActionLine } from "@/components/ui/ActionLine";
 import { Button } from "@/components/ui/Button";
 import { DateField } from "@/components/ui/DateField";
 import { Input } from "@/components/ui/Input";
 import { Text } from "@/components/ui/Text";
 import { toTypedAmount } from "@/lib/typed-amount";
 import {
+  createTransaction,
   deleteTransaction,
   moveBackEarlyIncome,
   updateTransaction,
 } from "@/lib/mutations";
 import { useDeletedToast } from "@/hooks/useDeletedToast";
-import { hapticSuccess, hapticWarning } from "@/lib/haptics";
 import { useFormatCurrency } from "@/providers/CurrencyProvider";
 import { useLocale, useT } from "@/providers/LocaleProvider";
 import { useToast } from "@/providers/ToastProvider";
-import { useThemeColors } from "@/theme/useThemeColors";
 import { resolveMessage } from "@finance/core/i18n/t";
 import { bringsMoneyIn, isMovedRow } from "@finance/core/cash-date";
-import { formatShortDate, relativeDayLabel } from "@finance/core/constants";
+import {
+  formatShortDate,
+  todayIsoLocal,
+} from "@finance/core/constants";
 import { monthLong } from "@finance/core/i18n/calendar-names";
 
 interface TransactionFormModalProps {
@@ -68,7 +71,6 @@ export function TransactionFormModal({
 }: TransactionFormModalProps) {
   const locale = useLocale();
   const t = useT();
-  const colors = useThemeColors();
   const formatEuro = useFormatCurrency();
   const { toast } = useToast();
   const toastDeleted = useDeletedToast();
@@ -89,7 +91,7 @@ export function TransactionFormModal({
   const category =
     categories.find((candidate) => candidate.id === categoryId) ?? null;
   const kind = category?.type ?? transaction.categories?.type ?? "expense";
-  const ink = colors[KIND_INK[kind]];
+  const ink = KIND_INK[kind];
   const parsed = parseTypedAmount(amount);
   const changed =
     categoryId !== transaction.category_id ||
@@ -114,7 +116,6 @@ export function TransactionFormModal({
       setError(result.error);
       return;
     }
-    void hapticSuccess();
     toast(t("transaction.saved"), "success");
     onClose();
   }
@@ -135,6 +136,28 @@ export function TransactionFormModal({
     onClose();
   }
 
+  /** The same again, dated today: the coffee of every morning. */
+  async function handleRepeat() {
+    setPending(true);
+    setError(null);
+    const result = await createTransaction({
+      categoryId: transaction.category_id,
+      amount: String(Number(transaction.amount)),
+      occurredOn: todayIsoLocal(),
+      note: transaction.note ?? undefined,
+    });
+    setPending(false);
+    if (result.error) {
+      setError(result.error);
+      return;
+    }
+    toast(
+      t("ledger.addedForToday", { name: transaction.categories.name }),
+      "success",
+    );
+    onClose();
+  }
+
   async function handleDelete() {
     setPending(true);
     setError(null);
@@ -144,18 +167,10 @@ export function TransactionFormModal({
       setError(result.error);
       return;
     }
-    void hapticWarning();
     toastDeleted(t("transaction.deleted"), result.undo);
     onClose();
   }
 
-  const caption = [
-    category?.name,
-    note.trim(),
-    relativeDayLabel(occurredOn, formatShortDate, locale),
-  ]
-    .filter(Boolean)
-    .join(" · ");
 
   return (
     <EntrySheet
@@ -163,7 +178,6 @@ export function TransactionFormModal({
       onClose={onClose}
       title={t("transaction.editTitle")}
       closeLabel={t("transaction.close")}
-      ink={ink}
       footer={
         <SaveButton
           label={
@@ -189,10 +203,9 @@ export function TransactionFormModal({
         ink={ink}
         sign={amountSign(kind)}
         label={t("transaction.amount")}
-        caption={caption}
       />
 
-      <View className="mt-5 gap-4">
+      <View className="mt-6 gap-6">
         {/* The web's picker, a sheet over this one; the recent ones head it. */}
         <Field label={t("transaction.category")}>
           <CategoryPicker
@@ -207,8 +220,8 @@ export function TransactionFormModal({
         <Field label={t("transaction.date")}>
           <DateField value={occurredOn} onChange={setOccurredOn} />
           {arrivedOn ? (
-            <View className="mt-1 gap-2 rounded-2xl bg-well px-3 py-2.5">
-              <Text variant="muted" className="text-xs">
+            <View className="gap-3 rounded-card bg-well p-card">
+              <Text variant="muted">
                 {t(
                   bringsMoneyIn(transaction.categories)
                     ? "transaction.countsForReceived"
@@ -224,8 +237,6 @@ export function TransactionFormModal({
                   date: formatShortDate(arrivedOn, locale),
                 })}
                 variant="secondary"
-                size="sm"
-                className="self-start"
                 disabled={pending}
                 onPress={() => void handleMoveBack()}
               />
@@ -238,18 +249,17 @@ export function TransactionFormModal({
             value={note}
             onChangeText={setNote}
             placeholder={t("transaction.notePlaceholder")}
-            tone="sheet"
           />
         </Field>
 
         {error ? (
-          <Text className="text-sm text-destructive">
+          <Text accessibilityRole="alert" className="text-destructive">
             {resolveMessage(t, error)}
           </Text>
         ) : null}
       </View>
 
-      <View className="mt-6 gap-3 pt-4">
+      <View className="mt-8">
         {/* The picture behind the row, and one payment in several parts
             (migration 079): each closes the sheet once the row has changed
             under it. */}
@@ -258,6 +268,12 @@ export function TransactionFormModal({
           transaction={transaction}
           categories={categories}
           onDone={onClose}
+        />
+        <ActionLine
+          icon="repeat"
+          label={t("ledger.repeatConfirm")}
+          disabled={pending}
+          onPress={() => void handleRepeat()}
         />
         <DangerAction
           label={t("transaction.deleteTransaction")}

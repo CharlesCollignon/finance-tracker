@@ -1,8 +1,6 @@
 import { View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
-import Animated, {
-  useReducedMotion,
-} from "react-native-reanimated";
+import Animated from "react-native-reanimated";
 
 import type { EntraideDecision } from "@finance/core/entraide";
 import type { EntraideCopy } from "@finance/core/entraide-copy";
@@ -33,7 +31,7 @@ export function DecisionNotice({
   return (
     <View
       accessibilityRole="summary"
-      className="flex-row items-start gap-3 rounded-control bg-foreground/5 px-4 py-3"
+      className="flex-row items-start gap-3 rounded-card bg-well p-[18px]"
     >
       <Ionicons
         name="eye-off-outline"
@@ -41,7 +39,7 @@ export function DecisionNotice({
         color={colors.foreground}
       />
       <View className="flex-1 gap-1.5">
-        <Text className="text-sm">{words.hidden}</Text>
+        <Text className="font-medium">{words.hidden}</Text>
         {decision?.action === "hide" && rule ? (
           <>
             <Text variant="muted">
@@ -75,17 +73,16 @@ export function MaskNotice({
   copy: EntraideCopy;
 }) {
   const colors = useThemeColors();
-  const reduceMotion = useReducedMotion();
   const masked = maskPersonalData(text).masked;
   if (masked.length === 0) {
     return null;
   }
   return (
     <Animated.View
-      entering={reduceMotion ? undefined : FADE_IN}
-      exiting={reduceMotion ? undefined : FADE_OUT}
+      entering={FADE_IN}
+      exiting={FADE_OUT}
       accessibilityLiveRegion="polite"
-      className="flex-row items-start gap-2"
+      className="flex-row items-start gap-2.5"
     >
       <Ionicons
         name="shield-checkmark-outline"

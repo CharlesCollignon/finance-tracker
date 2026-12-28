@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { View } from "react-native";
 
+import { capitalised } from "@finance/core/constants";
 import {
   proposalCadence,
   proposalDisplayName,
@@ -11,7 +12,6 @@ import { PrivateAmount } from "@/components/PrivateAmount";
 import { ChoiceChips } from "@/components/pickers/ChoiceChips";
 import { Button } from "@/components/ui/Button";
 import { Text } from "@/components/ui/Text";
-import { hapticSuccess } from "@/lib/haptics";
 import {
   acceptRecurringProposal,
   dismissRecurringProposal,
@@ -22,7 +22,7 @@ import { useToast } from "@/providers/ToastProvider";
 
 /**
  * Standing charges the statement implies, offered where they belong — the
- * web's `RecurringProposals`, inside the card of their own kind of money.
+ * web's `RecurringProposals`, at the head of their own kind of money.
  *
  * A year of transactions already contains every subscription and direct
  * debit the user has, so asking them to type those in from a list the app
@@ -63,7 +63,6 @@ export function RecurringProposals({
       return;
     }
     hide(key);
-    void hapticSuccess();
     toast(
       result.name
         ? t("actions.proposalAdded", { name: result.name })
@@ -86,42 +85,43 @@ export function RecurringProposals({
   }
 
   return (
-    <View
-      className="mb-3 gap-2 rounded-control bg-well p-3"
-    >
-      <Text variant="muted" className="text-xs">
+    <View className="gap-2.5">
+      <Text variant="muted">
         {t("recurringProposals.lead", { count: visible.length })}
       </Text>
 
       {visible.map((proposal) => (
-        <View
-          key={proposal.key}
-          className="gap-1.5 rounded-control bg-well p-2"
-        >
-          <View className="flex-row items-baseline justify-between gap-2">
-            <Text numberOfLines={1} className="min-w-0 flex-1 text-sm font-medium">
-              {proposal.instalments
-                ? proposal.instalments.provider === "plusieurs-fois"
-                  ? t("recurringProposals.severalTimesName")
-                  : proposal.instalments.provider
-                : proposalDisplayName(proposal.key)}
+        <View key={proposal.key} className="gap-4 rounded-card bg-well p-card">
+          <View className="gap-1">
+            <View className="flex-row items-baseline justify-between gap-4">
+              <Text className="min-w-0 flex-1 text-lg font-semibold">
+                {proposal.instalments
+                  ? proposal.instalments.provider === "plusieurs-fois"
+                    ? t("recurringProposals.severalTimesName")
+                    : proposal.instalments.provider
+                  : proposalDisplayName(proposal.key)}
+              </Text>
+              <PrivateAmount className="text-lg font-semibold">
+                {formatMoney(proposal.amount)}
+              </PrivateAmount>
+            </View>
+            <Text variant="muted">
+              {capitalised(
+                `${proposalCadence(proposal, locale)}, ${
+                  proposal.instalments
+                    ? t("recurringProposals.paidSoFar", {
+                        count: proposal.instalments.paid,
+                      })
+                    : t("recurringProposals.seenTimes", {
+                        count: proposal.count,
+                      })
+                }`,
+              )}
             </Text>
-            <PrivateAmount className="text-sm font-semibold">
-              {formatMoney(proposal.amount)}
-            </PrivateAmount>
           </View>
-          <Text variant="muted" className="text-xs">
-            {`${proposalCadence(proposal, locale)} · ${
-              proposal.instalments
-                ? t("recurringProposals.paidSoFar", {
-                    count: proposal.instalments.paid,
-                  })
-                : t("recurringProposals.seenTimes", { count: proposal.count })
-            }`}
-          </Text>
           {proposal.instalments && proposal.instalments.count === null ? (
-            <View className="gap-1.5">
-              <Text variant="muted" className="text-xs">
+            <View className="gap-2.5">
+              <Text variant="muted">
                 {t("recurringProposals.howManyTimes")}
               </Text>
               <ChoiceChips
@@ -142,11 +142,9 @@ export function RecurringProposals({
               />
             </View>
           ) : null}
-          <View className="flex-row items-center gap-2">
+          <View className="flex-row flex-wrap items-center gap-2">
             <Button
               label={t("recurringProposals.accept")}
-              size="sm"
-              className="flex-1"
               disabled={
                 pending ||
                 (proposal.instalments?.count === null && !times[proposal.key])
@@ -155,8 +153,7 @@ export function RecurringProposals({
             />
             <Button
               label={t("recurringProposals.refuse")}
-              variant="ghost"
-              size="sm"
+              variant="secondary"
               disabled={pending}
               onPress={() => void refuse(proposal.key)}
             />

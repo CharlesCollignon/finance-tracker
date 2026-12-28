@@ -24,7 +24,7 @@ const ALIGN: Record<AskAlign, string> = {
 /**
  * An Ask Pluclair answer on the phone, the twin of the web's `AskMarkdown`:
  * the same blocks (`@finance/core/ask-markdown`) drawn with the phone's own
- * text. A table scrolls sideways on its own; every figure is a
+ * text. Every figure is a
  * `PrivateAmount`, so the privacy mode hides it, and one the app found
  * nowhere is underlined in dots. `trailing` — the caret while the answer
  * streams in — sits at the end of the last words, wherever they are.
@@ -52,7 +52,7 @@ export function AskMarkdown({
   const lastBlock = blocks.length - 1;
   const lastKind = blocks[lastBlock]?.kind;
   return (
-    <View className="gap-3">
+    <View className="gap-3.5">
       {blocks.map((block, index) => {
         const tail = index === lastBlock ? trailing : null;
         switch (block.kind) {
@@ -63,7 +63,7 @@ export function AskMarkdown({
                 accessibilityRole="header"
                 className={cn(
                   "font-semibold",
-                  block.level === 2 ? "text-base" : "text-sm",
+                  block.level === 2 ? "text-lg" : "text-base",
                 )}
               >
                 <Inline community={community} nodes={block.inline} />
@@ -72,20 +72,20 @@ export function AskMarkdown({
             );
           case "paragraph":
             return (
-              <Text key={index} className="text-sm leading-5">
+              <Text key={index} className="text-base leading-6">
                 <Inline community={community} nodes={block.inline} />
                 {tail}
               </Text>
             );
           case "list":
             return (
-              <View key={index} className="gap-1">
+              <View key={index} className="gap-2">
                 {block.items.map((item, at) => (
-                  <View key={at} className="flex-row gap-2 pl-1">
-                    <Text variant="muted" className="text-sm leading-5">
+                  <View key={at} className="flex-row gap-2.5">
+                    <Text variant="muted" className="text-base leading-6">
                       {block.ordered ? `${block.start + at}.` : "•"}
                     </Text>
-                    <Text className="flex-1 text-sm leading-5">
+                    <Text className="flex-1 text-base leading-6">
                       <Inline community={community} nodes={item} />
                       {at === block.items.length - 1 ? tail : null}
                     </Text>
@@ -95,52 +95,84 @@ export function AskMarkdown({
             );
           case "table":
             return (
-              <ScrollView
+              <Table
                 key={index}
-                horizontal
-                showsHorizontalScrollIndicator={false}
-                className="rounded-control bg-well"
-              >
-                <View>
-                  {[block.header, ...block.rows].map((row, at) => (
-                    <View
-                      key={at}
-                      className={at === 0 ? "flex-row bg-muted" : "flex-row"}
-                    >
-                      {row.map((cell, column) => (
-                        <Text
-                          key={column}
-                          className={cn(
-                            "w-32 px-3 py-2 text-sm",
-                            at === 0 && "font-semibold",
-                            ALIGN[block.align[column] ?? "left"],
-                          )}
-                        >
-                          <Inline community={community} nodes={cell} />
-                        </Text>
-                      ))}
-                    </View>
-                  ))}
-                </View>
-              </ScrollView>
+                header={block.header}
+                rows={block.rows}
+                align={block.align}
+                community={community}
+              />
             );
           case "quote":
             return (
-              <View key={index} className="border-l-2 border-border pl-3">
-                <Text variant="muted" className="text-sm leading-5">
+              <View key={index} className="rounded-control bg-well px-4 py-3">
+                <Text className="text-base leading-6">
                   <Inline community={community} nodes={block.inline} />
                   {tail}
                 </Text>
               </View>
             );
           case "rule":
-            return <View key={index} className="h-px bg-border" />;
+            return <View key={index} className="h-2" />;
         }
       })}
       {/* After a table or a rule, the caret has no words to follow. */}
       {lastKind === "table" || lastKind === "rule" ? (
-        <Text className="text-sm">{trailing}</Text>
+        <Text>{trailing}</Text>
       ) : null}
+    </View>
+  );
+}
+
+/** As many columns as a screen holds without cutting one. */
+const COLUMNS_IN_VIEW = 3;
+
+/**
+ * A table as wide as the answer, its columns sharing the room and their words
+ * going on to the next line. Past three columns it scrolls on its own.
+ */
+function Table({
+  header,
+  rows,
+  align,
+  community,
+}: {
+  header: readonly (readonly AskInline[])[];
+  rows: readonly (readonly (readonly AskInline[])[])[];
+  align: readonly AskAlign[];
+  community: boolean;
+}) {
+  const wide = header.length > COLUMNS_IN_VIEW;
+  const table = (
+    <View className={cn("py-1.5", !wide && "w-full")}>
+      {[header, ...rows].map((row, at) => (
+        <View key={at} className="flex-row gap-3 px-4 py-2">
+          {row.map((cell, column) => (
+            <Text
+              key={column}
+              variant={at === 0 ? "muted" : "body"}
+              className={cn(
+                at === 0 ? "text-sm font-medium" : "text-[15px]",
+                wide ? "w-28" : "flex-1",
+                ALIGN[align[column] ?? "left"],
+              )}
+            >
+              <Inline community={community} nodes={cell} size="text-[15px]" />
+            </Text>
+          ))}
+        </View>
+      ))}
+    </View>
+  );
+  return (
+    <View className="overflow-hidden rounded-card bg-well">
+      {wide ? (
+        <ScrollView horizontal showsHorizontalScrollIndicator={false}>
+          {table}
+        </ScrollView>
+      ) : (
+        table
+      )}
     </View>
   );
 }
@@ -148,9 +180,12 @@ export function AskMarkdown({
 function Inline({
   nodes,
   community,
+  size = "text-base",
 }: {
   nodes: readonly AskInline[];
   community: boolean;
+  /** That of the words around them, which nothing inside them inherits. */
+  size?: string;
 }) {
   return (
     <>
@@ -160,14 +195,14 @@ function Inline({
             return node.text;
           case "strong":
             return (
-              <Text key={index} className="text-sm font-semibold">
-                <Inline community={community} nodes={node.children} />
+              <Text key={index} className={cn(size, "font-semibold")}>
+                <Inline community={community} nodes={node.children} size={size} />
               </Text>
             );
           case "em":
             return (
-              <Text key={index} className="text-sm italic">
-                <Inline community={community} nodes={node.children} />
+              <Text key={index} className={cn(size, "italic")}>
+                <Inline community={community} nodes={node.children} size={size} />
               </Text>
             );
           case "link":
@@ -176,15 +211,15 @@ function Inline({
               <Text
                 key={index}
                 accessibilityRole="link"
-                className="text-sm underline"
+                className={cn(size, "underline")}
                 onPress={() => void WebBrowser.openBrowserAsync(node.href)}
               >
-                <Inline community={community} nodes={node.children} />
+                <Inline community={community} nodes={node.children} size={size} />
               </Text>
             );
           case "code":
             return (
-              <Text key={index} className="bg-muted font-mono text-sm">
+              <Text key={index} className="bg-muted font-mono text-[15px]">
                 {node.text}
               </Text>
             );
@@ -192,7 +227,7 @@ function Inline({
             return community ? (
               <Text
                 key={index}
-                className="text-sm font-medium"
+                className={cn(size, "font-medium")}
                 style={{ fontVariant: ["tabular-nums"] }}
               >
                 {node.text}
@@ -200,7 +235,7 @@ function Inline({
             ) : (
               <PrivateAmount
                 key={index}
-                className="text-sm font-medium"
+                className={cn(size, "font-medium")}
                 style={
                   node.traced
                     ? undefined

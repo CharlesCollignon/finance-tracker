@@ -17,7 +17,6 @@ import {
 } from "react-native-reanimated";
 import { scheduleOnRN, scheduleOnUI } from "react-native-worklets";
 
-import { hapticLight } from "@/lib/haptics";
 import { usePages } from "@/providers/PagesProvider";
 import { settleTo } from "@/theme/pages";
 
@@ -94,12 +93,6 @@ export function usePull({
 
   const scroll = useMemo(() => Gesture.Native(), []);
   const pan = useMemo(() => {
-    const settled = (up: boolean, changed: boolean) => {
-      setRaised(up);
-      if (changed) {
-        void hapticLight();
-      }
-    };
     return Gesture.Pan()
       .activeOffsetY([-10, 10])
       .failOffsetX([-16, 16])
@@ -139,7 +132,7 @@ export function usePull({
           offset.set(0);
           scrollTo(list, 0, 0, false);
         }
-        scheduleOnRN(settled, up, up !== (from.get() === 1));
+        scheduleOnRN(setRaised, up);
       });
   }, [base, from, holding, list, offset, progress, reduce, scroll, span]);
 

@@ -1,18 +1,11 @@
 import { Link } from "expo-router";
 import { useState } from "react";
-import {
-  AccessibilityInfo,
-  KeyboardAvoidingView,
-  Platform,
-  Pressable,
-  ScrollView,
-  View,
-} from "react-native";
+import { AccessibilityInfo, View } from "react-native";
 
-import { Orb } from "@/components/Orb";
+import { AuthError, AuthFrame } from "@/components/auth/AuthFrame";
+import { Field } from "@/components/sheet/EntrySheet";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
-import { Screen } from "@/components/ui/Screen";
 import { Text } from "@/components/ui/Text";
 import { useAuth } from "@/providers/AuthProvider";
 import { useT } from "@/providers/LocaleProvider";
@@ -62,101 +55,59 @@ export default function ResetScreen() {
   }
 
   return (
-    <Screen menu={false}>
-      <KeyboardAvoidingView
-        className="flex-1"
-        behavior={Platform.OS === "ios" ? "padding" : undefined}
-      >
-        {/* Centred while it fits, scrolled where it does not: a short phone,
-            large text, the keyboard up. */}
-        <ScrollView
-          contentContainerClassName="grow justify-center"
-          keyboardShouldPersistTaps="handled"
-        >
-        <View className="items-center gap-3 pb-8">
-          <Orb size="login" />
-          <Text className="font-logo text-4xl text-foreground">Pluclair</Text>
+    <AuthFrame title={t("auth.resetHeading")}>
+      {sentTo ? (
+        <View className="gap-3">
+          <Text accessibilityLiveRegion="polite" className="text-center">
+            {t("auth.resetSent", { email: sentTo })}
+          </Text>
+          <Text variant="muted" className="text-center text-base">
+            {t("auth.resetFinishOnWeb")}
+          </Text>
         </View>
-        <View>
-          <View className="items-stretch gap-4 p-5">
-            <Text
-              accessibilityRole="header"
-              className="text-center text-2xl font-bold"
-            >
-              {t("auth.resetHeading")}
-            </Text>
-
-            {sentTo ? (
-              <View className="gap-3">
-                <Text
-                  accessibilityLiveRegion="polite"
-                  className="text-center text-muted-foreground"
-                >
-                  {t("auth.resetSent", { email: sentTo })}
-                </Text>
-                <Text className="text-center text-muted-foreground">
-                  {t("auth.resetFinishOnWeb")}
-                </Text>
-              </View>
-            ) : (
-              <>
-                <Text className="text-center text-muted-foreground">
-                  {t("auth.resetBody")}
-                </Text>
-                <View className="gap-1.5">
-                  <Text variant="label">{t("auth.email")}</Text>
-                  <Input
-                    accessibilityLabel={t("auth.emailAddress")}
-                    placeholder="you@example.com"
-                    autoCapitalize="none"
-                    autoComplete="email"
-                    textContentType="emailAddress"
-                    keyboardType="email-address"
-                    returnKeyType="send"
-                    onSubmitEditing={() => void send()}
-                    invalid={message !== null}
-                    value={email}
-                    onChangeText={setEmail}
-                  />
-                </View>
-                {message ? (
-                  <Text
-                    accessibilityRole="alert"
-                    accessibilityLiveRegion="polite"
-                    className="text-center text-destructive"
-                  >
-                    {resolveMessage(t, message)}
-                  </Text>
-                ) : null}
-                <Button
-                  label={
-                    pending
-                      ? t("auth.sendingResetLink")
-                      : t("auth.sendResetLink")
-                  }
-                  disabled={pending || !email}
-                  onPress={send}
-                />
-              </>
-            )}
-
-            <View className="flex-row justify-center">
-              <Link href="/login" asChild>
-                <Pressable
-                  accessibilityRole="link"
-                  hitSlop={8}
-                  className="min-h-11 justify-center"
-                >
-                  <Text className="font-bold underline">
-                    {t("auth.backToSignIn")}
-                  </Text>
-                </Pressable>
-              </Link>
-            </View>
+      ) : (
+        <>
+          <Text variant="muted" className="text-center text-base">
+            {t("auth.resetBody")}
+          </Text>
+          <Field label={t("auth.email")}>
+            <Input
+              accessibilityLabel={t("auth.emailAddress")}
+              placeholder={t("mix.emailPlaceholder")}
+              autoCapitalize="none"
+              autoComplete="email"
+              textContentType="emailAddress"
+              keyboardType="email-address"
+              returnKeyType="send"
+              onSubmitEditing={() => void send()}
+              invalid={message !== null}
+              value={email}
+              onChangeText={setEmail}
+            />
+          </Field>
+          <View className="gap-3">
+            {message ? (
+              <AuthError>{resolveMessage(t, message)}</AuthError>
+            ) : null}
+            <Button
+              size="lg"
+              label={
+                pending ? t("auth.sendingResetLink") : t("auth.sendResetLink")
+              }
+              disabled={pending || !email}
+              onPress={send}
+            />
           </View>
-        </View>
-        </ScrollView>
-      </KeyboardAvoidingView>
-    </Screen>
+        </>
+      )}
+
+      <Link href="/login" asChild>
+        <Button
+          variant="ghost"
+          accessibilityRole="link"
+          label={t("auth.backToSignIn")}
+        />
+      </Link>
+    </AuthFrame>
   );
 }

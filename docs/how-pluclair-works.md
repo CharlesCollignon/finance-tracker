@@ -57,8 +57,7 @@ disagree.
   (`useDeletedToast`). Undo also lifts the skip a charge's delete wrote. The
   nightly `/api/cron/sweep` deletes for good what is still marked after 30
   days. Without migration `036` a delete is final and no Undo is offered.
-- **Feedback.** Every committed write answers: a toast, and on the phone a
-  haptic — success for a save, warning for a delete. Rows a web delete
+- **Feedback.** Every committed write answers with a toast. Rows a web delete
   removes leave at once (`useOptimistic`) and come back if it fails.
 
 ## How every surface stays current
@@ -272,13 +271,35 @@ each loan ends), and the homes at the long view's horizon (each grown at its
 tax a sale would pay; `propertyGainTax`). The milestones and the long view's
 monthly income leave property out.
 
+## The wealth over the months
+
+« Patrimoine » draws what is owned month by month, as far back as anything
+dated allows (`@finance/core/wealth-history`, read by
+`@finance/data/wealth-history`). No table holds it. It is worked back from
+the figures of the page, so its last point is always the page's own:
+
+- **savings**: each account's balance less every movement of its category
+  since, from its first known day;
+- **investments**: the shares held today less those bought since (the
+  ledger's purchases and the broker's operations, one same buy counted once
+  within a week), at each month's close (Yahoo, monthly, all it has). A
+  holding with no price follows what was put into it;
+- **property**: the price paid, carried by the same index as today's
+  estimate and brought to meet it, times the share owned, less what each
+  loan owed that month.
+
+The current account is left out: its past balances are not kept. A part is
+null before its first dated fact, which draws nothing, and the page writes
+« — » under the finger. The curve loads after the figures and is simply not
+drawn when it cannot be read.
+
 ## Mois, first
 
 Both apps gather the month the same way, `@finance/data/bearing-month`
 (`readBearingMonth`): the web's `gatherBearingMonth` and the phone's
 `gatherHomeMonth` hand it their client and their own pricing of the wallets.
-Its cards are a file each on both apps (`BalanceCard`, `SpentCard`…, made of
-`card-parts.tsx`).
+Its parts are a file each on both apps (`SpentCard`, `WhereItWentCard`…); the
+phone's balance and what is still to come are in `MonthFigures`.
 
 « À faire » (`TodoStrip`, both apps) is the one list of what waits:
 `buildAttention` (the month's: a swallowed row, the close, « C'est

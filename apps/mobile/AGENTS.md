@@ -49,9 +49,16 @@ that area reload in place, or are marked stale until they are shown again.
   lint rejects `.value =`.
 - **Arrivals fade:** `FADE_IN` / `FADE_OUT` / `LAYOUT` from
   `src/components/motion/fade.ts`. No spring, slide or stagger on arrival.
-  Gestures, haptics and count-ups are welcome.
-- **Every committed write answers:** a toast plus a haptic (`src/lib/haptics.ts`),
-  success for a save and warning for a delete.
+  Gestures and count-ups are welcome.
+- **A press goes through `Press`** (`src/components/ui/Press.tsx`). Never
+  `style={({ pressed }) => …}`: NativeWind spreads a style as an object, and a
+  function spreads to nothing, so on a phone the whole style is gone (grounds,
+  rows, margins) while a browser draws it all. The lint refuses it.
+- **A rem is 16** (`inlineRem` in `metro.config.js`); NativeWind's own is 14 on
+  a phone. **Every text drops Android's font padding** (`TRIM`, already in
+  `Text`), or words sit too high beside an icon.
+- **Every committed write answers** with a toast. **Nothing vibrates**: the
+  owner had every haptic removed in December 2026.
 - **Entry sheets** are built on `src/components/sheet/EntrySheet.tsx`
   (`FigureInput`, `Field`, `SaveButton`, `DangerAction`). Don't build a new
   sheet frame.
@@ -62,10 +69,22 @@ that area reload in place, or are marked stale until they are shown again.
   (`docs/decisions/0030-phone-one-look.md`). A colour changes in
   `theme/tokens.ts` and `global.css` together. The logo never changes.
 - **No edges.** Page, card (`bg-card`), well (`bg-well`): grounds separate
-  things. No border, divider, shadow or blur; an edge is only a state. See
+  things. No border, divider, shadow or glow; an edge is only a state, and
+  blur is for hidden amounts only (`lib/blur-text.ts`). See
   « The No Edge Rule » in `DESIGN.md`.
-- **`Screen` is every other screen's frame**: header, way back, the orb.
-  Its padding is the `inset` prop.
+- **`Screen` is every other screen's frame**: a head in its page's colour
+  (`tone`, `figure`, `under`) and a dark sheet over it, whose child is a
+  `ScreenBody`, a `ScreenList` or a `ScreenSheet`. Parts of it are a
+  `Section`, not a card each.
+- **A value is never cut.** A figure with a room to fill is sized by
+  `figureSize`, and never drawn through a `Text` with a size class (its line
+  height cuts it). A row's amount goes under its name when both don't fit.
+  Look at 360 wide, with the system's text at 1.3 and a seven-figure amount.
+- **Nothing scrolls sideways inside a page**: the finger turns the page. Choices
+  wrap (`ChipRow`), share a track, or are tiles.
+- **Typing goes in a `KeyboardRoom`** (or `Screen`'s `typed`), never a bare
+  `KeyboardAvoidingView`. An Expo window is not resized for the keyboard on
+  Android, so what is left to the system stays under it.
 - **Native modules only load where they exist.** The Android widget
   (`src/widget/`) and the notification listener
   (`modules/notification-listener`) must not crash Expo Go, which has neither.

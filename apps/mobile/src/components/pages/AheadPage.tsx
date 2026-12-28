@@ -28,7 +28,7 @@ import { Curve } from "@/components/pages/Curve";
 import { PageFace, PageTitle } from "@/components/pages/PageFace";
 import { PageSheet } from "@/components/pages/PageSheet";
 import type { PageProps } from "@/components/pages/Pager";
-import { PageHeading, PageLinks, PageRow } from "@/components/pages/parts";
+import { PageHeading, PageRow, PageTiles } from "@/components/pages/parts";
 import { SwipeRow } from "@/components/pages/SwipeRow";
 import { usePull } from "@/components/pages/usePull";
 import { ScreenError } from "@/components/ScreenError";
@@ -36,7 +36,6 @@ import { ConfirmSheet } from "@/components/ui/ConfirmSheet";
 import { Text } from "@/components/ui/Text";
 import { useFlag } from "@/hooks/useFlag";
 import { useRefreshable } from "@/hooks/useRefreshable";
-import { hapticWarning } from "@/lib/haptics";
 import { deleteRecurringTemplate } from "@/lib/mutations";
 import { readRecurring, RECURRING_READS } from "@/lib/recurring-data";
 import { useFormatCurrency } from "@/providers/CurrencyProvider";
@@ -117,7 +116,6 @@ export function AheadPage({ width, height, top, active }: PageProps) {
       toast(result.error, "error");
       return;
     }
-    void hapticWarning();
     toast(t("recurring.deletedHint"));
   }
 
@@ -137,7 +135,7 @@ export function AheadPage({ width, height, top, active }: PageProps) {
   const title = (
     <>
       <PageTitle label={t("mix.ahead")} ink={colors.ahead.ink} />
-      <OwnerSwitch />
+      <OwnerSwitch surface={colors.ahead} marks />
     </>
   );
   const face = {
@@ -195,14 +193,26 @@ export function AheadPage({ width, height, top, active }: PageProps) {
             {data && data.templates.length > 0 ? (
               <LeftEachMonth rollup={rollup} />
             ) : null}
-            <PageLinks
+            <PageTiles
               ground={colors.raised}
               ink={colors.sheet.ink}
-              links={[
+              tiles={[
                 ...(joint
                   ? []
-                  : [{ label: t("mix.planDetail"), onPress: to("/planning") }]),
-                { label: t("mix.allRecurring"), onPress: to("/recurring") },
+                  : [
+                      {
+                        icon: "trending-up" as const,
+                        label: t("mix.tilePlan"),
+                        spoken: t("mix.planDetail"),
+                        onPress: to("/planning"),
+                      },
+                    ]),
+                {
+                  icon: "repeat",
+                  label: t("mix.tileRecurring"),
+                  spoken: t("mix.allRecurring"),
+                  onPress: to("/recurring"),
+                },
               ]}
             />
             {KINDS.map((kind) => {
@@ -421,7 +431,7 @@ function LeftEachMonth({
       <View className="flex-row items-center justify-between" style={{ gap: 12 }}>
         <Text
           numberOfLines={2}
-          className="shrink font-semibold"
+          className="min-w-0 flex-1 font-semibold"
           style={{ fontSize: 19, color: colors.sheet.ink }}
         >
           {t("charges.leftEachMonth")}
@@ -429,7 +439,7 @@ function LeftEachMonth({
         <PrivateAmount
           numberOfLines={1}
           maxFontSizeMultiplier={1.2}
-          style={[figureStyle(38), { color: colors.sheet.ink }]}
+          style={[figureStyle(38), { color: colors.sheet.ink, flexShrink: 0 }]}
         >
           {whole(rollup.left)}
         </PrivateAmount>

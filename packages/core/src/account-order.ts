@@ -74,40 +74,28 @@ export function moveAccount<T>(
 }
 
 /**
- * Where a chip in a single row lands once dragged `dx` from its place.
+ * Where a tile of a grid lands once dragged by `dx`, `dy` from its place.
  *
- * `widths` are the chips' widths in order and `gap` the space between two.
- * The chip takes the place of every neighbour whose middle it has passed, so
- * a short drag puts nothing anywhere and the chip never jumps two places for
- * one neighbour.
+ * The tiles are all the size of `cell`, `gap` apart, filled in row by row.
+ * One goes where its middle is let go, so a short drag puts nothing anywhere,
+ * and past the last of them it is the last.
  */
-export function slotAfterDrag(
-  widths: readonly number[],
-  gap: number,
+export function cellAfterDrag(
   from: number,
-  dx: number,
+  drag: { dx: number; dy: number },
+  grid: {
+    count: number;
+    columns: number;
+    cell: { width: number; height: number };
+    gap: number;
+  },
 ): number {
-  let slot = from;
-  if (dx > 0) {
-    let travelled = 0;
-    for (let next = from + 1; next < widths.length; next += 1) {
-      travelled += gap + widths[next]! / 2;
-      if (dx < travelled) {
-        break;
-      }
-      slot = next;
-      travelled += widths[next]! / 2;
-    }
-  } else if (dx < 0) {
-    let travelled = 0;
-    for (let next = from - 1; next >= 0; next -= 1) {
-      travelled += gap + widths[next]! / 2;
-      if (-dx < travelled) {
-        break;
-      }
-      slot = next;
-      travelled += widths[next]! / 2;
-    }
-  }
-  return slot;
+  const { count, columns, cell, gap } = grid;
+  const column =
+    (from % columns) + Math.round(drag.dx / Math.max(1, cell.width + gap));
+  const row =
+    Math.floor(from / columns) +
+    Math.round(drag.dy / Math.max(1, cell.height + gap));
+  const within = Math.max(0, Math.min(columns - 1, column));
+  return Math.min(count - 1, Math.max(0, row) * columns + within);
 }

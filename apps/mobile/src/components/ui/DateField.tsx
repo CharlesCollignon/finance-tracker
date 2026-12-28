@@ -108,8 +108,8 @@ export function DateField({
         accessibilityLabel={name}
         onPress={() => setOpen(true)}
         className={cn(
-          "min-h-12 flex-row items-center justify-between gap-2 rounded-control",
-          "bg-well px-3",
+          "min-h-14 flex-row items-center justify-between gap-2 rounded-control",
+          "bg-well px-4 py-2.5",
         )}
       >
         <Text className={cn("text-base", !display && "text-muted-foreground")}>

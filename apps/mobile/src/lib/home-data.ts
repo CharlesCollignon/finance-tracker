@@ -92,15 +92,6 @@ export function gatherHomeMonth(
     today: todayIsoLocal(),
     locale,
     myShare,
-    investedValue: async () => {
-      const portfolio = await getWalletPortfolio(userId, locale, {
-        includeHistory: false,
-      });
-      return portfolio.columns.reduce(
-        (sum, column) => sum + column.totalMarketValue,
-        0,
-      );
-    },
   });
 }
 

@@ -725,6 +725,15 @@ savings and investments only — so buying a home, or a new market reading,
 never passes one.
 _Avoid_: wealth, net assets, fortune
 
+**Wealth over the months**:
+_En français_ : le patrimoine au fil des mois
+What savings, property and investments were worth at the end of each past
+month, worked back from today's figures: an estimate, never a record. Each
+starts at its first dated fact, before which it is not known rather than
+nothing. The current account is left out, since its past balances are not
+kept.
+_Avoid_: performance, evolution, track record
+
 **Rent**:
 _En français_ : loyer
 What a tenant pays for a let property, as it reaches the user's account:

@@ -21,6 +21,8 @@ interface AnimatedAmountProps {
   startFrom?: number;
   numberOfLines?: number;
   adjustsFontSizeToFit?: boolean;
+  /** 1 for a figure already sized to the room it has (`figureSize`). */
+  maxFontSizeMultiplier?: number;
 }
 
 /**
@@ -43,6 +45,7 @@ export function AnimatedAmount({
   startFrom,
   numberOfLines,
   adjustsFontSizeToFit,
+  maxFontSizeMultiplier,
 }: AnimatedAmountProps) {
   const { hidden } = usePrivacy();
   const reduce = useReducedMotion();
@@ -85,6 +88,7 @@ export function AnimatedAmount({
       style={style}
       numberOfLines={numberOfLines}
       adjustsFontSizeToFit={adjustsFontSizeToFit}
+      maxFontSizeMultiplier={maxFontSizeMultiplier}
     >
       {format(display)}
     </PrivateAmount>

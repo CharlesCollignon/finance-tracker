@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Pressable, View } from "react-native";
+import { View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
 
@@ -20,7 +20,6 @@ import {
 } from "@/components/sheet/EntrySheet";
 import { Button } from "@/components/ui/Button";
 import { Text } from "@/components/ui/Text";
-import { hapticLight, hapticSuccess } from "@/lib/haptics";
 import {
   explainAwaitedOccurrence,
   recordPlannedNow,
@@ -128,7 +127,6 @@ export function PlannedOccurrenceSheet({
       toast(result.error ?? "actions.couldNotRecord", "error");
       return;
     }
-    void hapticSuccess();
     setDone({
       key: current.key,
       done: { kind: "recorded", transactionId: result.transactionId },
@@ -146,7 +144,6 @@ export function PlannedOccurrenceSheet({
       toast(result.error, "error");
       return;
     }
-    void hapticSuccess();
     setDone({ key: current.key, done: { kind: "skipped" } });
   }
 
@@ -171,7 +168,6 @@ export function PlannedOccurrenceSheet({
       toast(result.error, "error");
       return;
     }
-    void hapticLight();
     toast(t("reviewScreens.plannedAgain"), "success");
     close();
   }
@@ -183,7 +179,7 @@ export function PlannedOccurrenceSheet({
     router.push(`/(tabs)/recurring?edit=${current.templateId}` as never);
   }
 
-  const ink = colors[KIND_INK[current.categoryType]];
+  const ink = KIND_INK[current.categoryType];
   const offersRecord = inThisMonth && !current.awaited;
 
   return (
@@ -191,7 +187,6 @@ export function PlannedOccurrenceSheet({
       onClose={close}
       title={current.name}
       closeLabel={t("common.close")}
-      ink={ink}
       footer={
         outcome ? (
           <Button
@@ -217,22 +212,18 @@ export function PlannedOccurrenceSheet({
           date,
         })}
       >
-        <View
-          className="mt-2 flex-row items-center gap-2 rounded-full bg-well py-1 pl-1 pr-3"
-        >
-          <View className="h-7 w-7 items-center justify-center rounded-full bg-foreground/5">
-            <CategoryGlyph
-              icon={current.categoryIcon}
-              color={colors.foreground}
-              size={ICON.md}
-            />
-          </View>
-          <Text numberOfLines={1} className="text-sm font-medium">
+        <View className="mt-3 max-w-full flex-row items-center gap-2 rounded-full bg-well px-4 py-2.5">
+          <CategoryGlyph
+            icon={current.categoryIcon}
+            color={colors.foreground}
+            size={ICON.md}
+          />
+          <Text className="shrink text-sm font-medium">
             {current.categoryName}
           </Text>
         </View>
         {why && why.key === awaitedKey && why.miss ? (
-          <Text variant="muted" className="mt-2 px-4 text-center text-xs">
+          <Text variant="muted" className="mt-3 text-center">
             {t("planned.why", {
               reason: describeMiss(why.miss, formatEuro, locale),
             })}
@@ -242,44 +233,32 @@ export function PlannedOccurrenceSheet({
 
       {outcome ? (
         <View
-          className="mt-6 flex-row items-center gap-2 rounded-2xl px-3 py-3"
+          className="mt-8 gap-4 rounded-card p-card"
           style={{
             backgroundColor: withAlpha(colors.success, 0.12),
           }}
         >
-          <Ionicons
-            name="checkmark-circle"
-            size={ICON.md}
-            color={colors.success}
-          />
-          <Text className="min-w-0 flex-1 text-sm">
-            {outcome.kind === "recorded"
-              ? t("planned.recorded")
-              : t("planned.skipped", { date })}
-          </Text>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityState={{ disabled: pending }}
-            disabled={pending}
-            hitSlop={8}
-            onPress={() => void undo()}
-            className="min-h-11 flex-row items-center gap-1 px-1"
-          >
+          <View className="flex-row items-center gap-3">
             <Ionicons
-              name="arrow-undo-outline"
-              size={ICON.sm}
-              color={colors.foreground}
+              name="checkmark-circle"
+              size={ICON.lg}
+              color={colors.success}
             />
-            <Text className="text-sm font-medium">{t("planned.undo")}</Text>
-          </Pressable>
+            <Text className="min-w-0 flex-1">
+              {outcome.kind === "recorded"
+                ? t("planned.recorded")
+                : t("planned.skipped", { date })}
+            </Text>
+          </View>
+          <Button
+            label={t("planned.undo")}
+            variant="secondary"
+            disabled={pending}
+            onPress={() => void undo()}
+          />
         </View>
       ) : (
-        <View className="mt-6 gap-2">
-          {offersRecord ? (
-            <Text variant="muted" className="text-center text-xs">
-              {t("planned.recordNowHint")}
-            </Text>
-          ) : null}
+        <View className="mt-8 gap-2">
           <Button
             label={t("planned.skip")}
             variant="secondary"
@@ -294,6 +273,12 @@ export function PlannedOccurrenceSheet({
             disabled={pending}
             onPress={editCharge}
           />
+          {/* Last, so it stands right over the button it is about. */}
+          {offersRecord ? (
+            <Text variant="muted" className="mt-4 text-center">
+              {t("planned.recordNowHint")}
+            </Text>
+          ) : null}
         </View>
       )}
     </EntrySheet>

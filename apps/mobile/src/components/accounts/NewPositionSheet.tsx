@@ -1,16 +1,13 @@
 import { useState } from "react";
 import { View } from "react-native";
 
-import { ENVELOPE_SHORT_KEYS } from "@finance/core/future-plan";
 import { resolveMessage } from "@finance/core/i18n/t";
 import type { WalletId } from "@finance/core/types/database";
 
 import { NumberField } from "@/components/plan/Fields";
 import { Input } from "@/components/ui/Input";
-import { EntrySheet, SaveButton } from "@/components/sheet/EntrySheet";
-import { useThemeColors } from "@/theme/useThemeColors";
+import { EntrySheet, Field, SaveButton } from "@/components/sheet/EntrySheet";
 import { Text } from "@/components/ui/Text";
-import { hapticSuccess } from "@/lib/haptics";
 import { createInvestmentPosition } from "@/lib/savings-accounts";
 import { useT } from "@/providers/LocaleProvider";
 
@@ -28,7 +25,6 @@ export function NewPositionSheet({
   wallet: WalletId | null;
   onClose: () => void;
 }) {
-  const colors = useThemeColors();
   const t = useT();
   const [name, setName] = useState("");
   const [invested, setInvested] = useState(0);
@@ -65,16 +61,14 @@ export function NewPositionSheet({
       setError(result.error);
       return;
     }
-    void hapticSuccess();
     close();
   }
 
   return (
     <EntrySheet
       onClose={close}
-      title={`${t("position.addItem")} · ${t(ENVELOPE_SHORT_KEYS[wallet])}`}
+      title={t("position.addItem")}
       closeLabel={t("position.close")}
-      ink={colors.info}
       footer={
         <SaveButton
           label={
@@ -89,56 +83,47 @@ export function NewPositionSheet({
         />
       }
     >
-            <View className="gap-4">
-              <View className="gap-1">
-                <Text className="text-xs font-semibold text-muted-foreground">
-                  {t("position.nameLabel")}
-                </Text>
-                <Input
-                  tone="sheet"
-                  value={name}
-                  onChangeText={setName}
-                  placeholder={t("position.namePlaceholder")}
-                  accessibilityLabel={t("position.nameLabel")}
-                  maxLength={120}
-                />
-              </View>
+      <View className="gap-6">
+        <Field label={t("position.nameLabel")}>
+          <Input
+            value={name}
+            onChangeText={setName}
+            placeholder={t("position.namePlaceholder")}
+            accessibilityLabel={t("position.nameLabel")}
+            maxLength={120}
+          />
+        </Field>
 
-              <View className="gap-1">
-                <View className="flex-row">
-                  <NumberField
-                    label={t("position.costBasis")}
-                    kind="money"
-                    value={invested}
-                    onChange={setInvested}
-                  />
-                </View>
-                <Text variant="muted" className="text-xs">
-                  {t("position.costBasisHint")}
-                </Text>
-              </View>
+        <View className="gap-2">
+          <View className="flex-row">
+            <NumberField
+              label={t("position.costBasis")}
+              kind="money"
+              value={invested}
+              onChange={setInvested}
+            />
+          </View>
+          <Text variant="muted">{t("position.costBasisHint")}</Text>
+        </View>
 
-              <View className="gap-1">
-                <View className="flex-row">
-                  <NumberField
-                    label={t("position.brokerValue")}
-                    kind="money"
-                    value={value}
-                    onChange={setValue}
-                  />
-                </View>
-                <Text variant="muted" className="text-xs">
-                  {t("position.manualValueHint")}
-                </Text>
-              </View>
+        <View className="gap-2">
+          <View className="flex-row">
+            <NumberField
+              label={t("position.brokerValue")}
+              kind="money"
+              value={value}
+              onChange={setValue}
+            />
+          </View>
+          <Text variant="muted">{t("position.manualValueHint")}</Text>
+        </View>
 
-              {error ? (
-                <Text className="text-sm text-destructive">
-                  {resolveMessage(t, error)}
-                </Text>
-              ) : null}
-
-            </View>
+        {error ? (
+          <Text accessibilityRole="alert" className="text-destructive">
+            {resolveMessage(t, error)}
+          </Text>
+        ) : null}
+      </View>
     </EntrySheet>
   );
 }

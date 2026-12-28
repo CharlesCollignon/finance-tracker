@@ -3,7 +3,6 @@ import { useEffect, useRef, type ComponentProps } from "react";
 import { Easing } from "react-native";
 import { useReducedMotion } from "react-native-reanimated";
 
-import { SharedBackdrop } from "@/components/AppBackdrop";
 import { Dock } from "@/components/pages/Dock";
 import { WhatsNewSheet } from "@/components/nouveautes/WhatsNewSheet";
 import { notifyDataChanged } from "@/lib/data-version";
@@ -16,7 +15,7 @@ import { ReminderProvider } from "@/providers/ReminderProvider";
 import { useAppForeground } from "@/hooks/useAppForeground";
 import { useTabBadges } from "@/hooks/useTabBadges";
 import { useMonthFill } from "@/hooks/useMonthFill";
-import { DURATION, EASE_STANDARD } from "@finance/core/motion";
+import { DURATION } from "@finance/core/motion";
 
 /**
  * How soon a second return counts as one. Long enough that flicking out to
@@ -53,25 +52,22 @@ const ROUTES = [
 ] as const;
 
 /**
- * From one screen to the next: the one left fades out, then the one asked
- * for fades in, on the app's own duration and curve — a fade through the
- * backdrop rather than a cross-fade. The scenes are transparent over one
- * shared ground, so two half-faded screens would have shown their figures
- * through each other.
+ * From one screen to the next: the one asked for fades in over the one left,
+ * which holds still until it is covered and only then lets go. Both draw
+ * their own ground, so two views of one screen, under the same head, change
+ * nothing but their sheet. The time is doubled because the two halves run at
+ * once: what is seen lasts `DURATION.enter`.
  */
 const TAB_FADE = {
   transitionSpec: {
     animation: "timing",
-    config: {
-      duration: DURATION.enter,
-      easing: Easing.bezier(...EASE_STANDARD),
-    },
+    config: { duration: DURATION.enter * 2, easing: Easing.linear },
   },
   sceneStyleInterpolator: ({ current }) => ({
     sceneStyle: {
       opacity: current.progress.interpolate({
         inputRange: [-1, -0.5, 0, 0.5, 1],
-        outputRange: [0, 0, 1, 0, 0],
+        outputRange: [0, 1, 1, 1, 0],
       }),
     },
   }),
@@ -111,25 +107,21 @@ export default function TabsLayout() {
       <MonthProvider>
         <QuickAddProvider>
           <PagesProvider>
-            <SharedBackdrop>
-              <Tabs
-                tabBar={() => <Dock waiting={waiting} />}
-                // The system's back leads to the pages from any screen.
-                backBehavior="firstRoute"
-                screenOptions={{
-                  headerShown: false,
-                  // Transparent over the one backdrop: see `SharedBackdrop`.
-                  sceneStyle: { backgroundColor: "transparent" },
-                  ...(reduce ? null : TAB_FADE),
-                }}
-              >
-                {ROUTES.map((name) => (
-                  <Tabs.Screen key={name} name={name} />
-                ))}
-              </Tabs>
-              {/* Once, after the APK was updated: what it brought. */}
-              <WhatsNewSheet />
-            </SharedBackdrop>
+            <Tabs
+              tabBar={() => <Dock waiting={waiting} />}
+              // The system's back leads to the pages from any screen.
+              backBehavior="firstRoute"
+              screenOptions={{
+                headerShown: false,
+                ...(reduce ? null : TAB_FADE),
+              }}
+            >
+              {ROUTES.map((name) => (
+                <Tabs.Screen key={name} name={name} />
+              ))}
+            </Tabs>
+            {/* Once, after the APK was updated: what it brought. */}
+            <WhatsNewSheet />
           </PagesProvider>
         </QuickAddProvider>
       </MonthProvider>
