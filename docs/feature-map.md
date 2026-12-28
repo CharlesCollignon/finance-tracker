@@ -19,14 +19,14 @@ change, and to see what else a change touches.
 
 ## Navigation
 
-| Place             | Web                                                                                                                         | Phone                                                                                                                                                                                                                               |
-| ----------------- | --------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Main bar          | Le point, Journal, Récurrents, Placements, Immobilier, Plan (`lib/navigation.ts`, shell per design in `components/layout/`) | Three pages, Mois, Patrimoine and Demain, turned by the finger (`(tabs)/index`, `components/pages/`), and the dock that names them (`pages/Dock`). Every other route of `(tabs)/` is a screen behind one of them (`PagesProvider`). |
-| A surface's views | `SurfaceTabs`: Journal → Calendrier / Liste / Par catégorie; Placements → Comptes / Analyse / Composition                   | `components/layout/SurfaceTabs`, same views                                                                                                                                                                                         |
-| Account menu      | `components/layout/AccountMenu.tsx`: Profil, Catégories, Importer, Banque, Nouveautés, Entraide, sign out                   | The orb's menu, on every page (`pages/PageOrb`): Questions, hide amounts, refresh, statements, Nouveautés, Entraide, Profil, sign out                                                                                               |
-| Add               | The floating « + » and the command palette open the add sheet (`QuickAddProvider`)                                          | The dock's « + », pressed or pulled up, and the `add` deep link (`pluclair://add`)                                                                                                                                                  |
-| Search and go-to  | Cmd+K / Ctrl+K: `components/layout/CommandPalette.tsx` (« 23,45 courses », search, `G` then a letter)                       | « Chercher », on Mois's sheet: the Journal's list                                                                                                                                                                                   |
-| Shared space      | Owner switch in the header (`OwnerSwitch`, cookie `pluclair-owner`)                                                         | `OwnerProvider`, `OwnerSwitch` beside the page's name                                                                                                                                                                               |
+| Place             | Web                                                                                                                                                                       | Phone                                                                                                                                                                                                                               |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Main bar          | Three pages, Mois, Patrimoine and Demain (`components/pages/`), named in the header, and in a dock on a narrow window; the screens behind each are in `lib/navigation.ts` | Three pages, Mois, Patrimoine and Demain, turned by the finger (`(tabs)/index`, `components/pages/`), and the dock that names them (`pages/Dock`). Every other route of `(tabs)/` is a screen behind one of them (`PagesProvider`). |
+| A surface's views | `SurfaceTabs`: Journal → Calendrier / Liste / Par catégorie; Placements → Comptes / Analyse / Composition                                                                 | `components/layout/SurfaceTabs`, same views                                                                                                                                                                                         |
+| Account menu      | `components/layout/AccountMenu.tsx`: Profil, Catégories, Importer, Banque, Nouveautés, Entraide, sign out                                                                 | The orb's menu, on every page (`pages/PageOrb`): Questions, hide amounts, refresh, statements, Nouveautés, Entraide, Profil, sign out                                                                                               |
+| Add               | « Ajouter » in the header, the dock's « + » and the command palette open the add sheet (`QuickAddProvider`)                                                               | The dock's « + », pressed or pulled up, and the `add` deep link (`pluclair://add`)                                                                                                                                                  |
+| Search and go-to  | Cmd+K / Ctrl+K: `components/layout/CommandPalette.tsx` (« 23,45 courses », search, `G` then a letter)                                                                     | « Chercher », on Mois's sheet: the Journal's list                                                                                                                                                                                   |
+| Shared space      | Owner switch in the header (`OwnerSwitch`, cookie `pluclair-owner`)                                                                                                       | `OwnerProvider`, `OwnerSwitch` beside the page's name                                                                                                                                                                               |
 
 Personal-only surfaces (Plan, Placements) are hidden while a shared space is
 shown.
@@ -59,7 +59,7 @@ the month close, setup steps and moments.
   account).
 - **Push:** `recap`, `overdraft`, `close`, `bigCharge`, `arrived`,
   `monthOpen`, `milestone`.
-- **Read more:** `docs/how-pluclair-works.md` « Le point, first »;
+- **Read more:** `docs/how-pluclair-works.md` « Mois, first »;
   `CONTEXT.md` « Closing the books », « Where it all stands »; ADR 0003.
 
 ### Journal — Calendrier, Liste, Par catégorie (`ledger`)
@@ -261,15 +261,14 @@ The person's categories, and the rules that file a bank line by itself.
 
 ### Profil — settings (`profile`)
 
-Language, currency, design (« Apparence », web only), notifications per kind, privacy
-blur, passkeys and biometric lock, the AI account, the shared space and its
+Language, currency, notifications per kind, privacy blur, passkeys and biometric lock, the AI account, the shared space and its
 split, feedback, account deletion.
 
 - **Web:** `/profile` (`components/profile/`: `ProfileView`,
-  `PasskeysPanel`, `AiAccountSection`, design picker).
+  `PasskeysPanel`, `AiAccountSection`).
 - **Phone:** `(tabs)/profile` (`components/profile/`:
   `SecurityCards.tsx` (passkeys), `SpaceSection`, `AiAccountSection`).
-- **Core:** `notification-kinds`, `designs`, `flags`,
+- **Core:** `notification-kinds`, `flags`,
   `ai-brands`, `ai-models`.
 - **Data:** `preferences`, `ai-connection`, `account`, `spaces`,
   `space-balance`.
@@ -359,7 +358,7 @@ Resend with the templates in `supabase/templates/`.
 A read-only shared account, rebuilt every night, that anyone can open from
 the site.
 
-- **Web:** `/demo` (signs in as the demo account and opens Le point),
+- **Web:** `/demo` (signs in as the demo account and opens Mois),
   `DemoBanner`; `/api/cron/demo` (03:30).
 - **Core:** `demo-sample`. **Data:** `demo`.
 - **Database:** `refuse_demo_write` trigger on every table (migration 081).
@@ -389,13 +388,13 @@ once across devices.
 
 | Kind        | Sent by                                                                | Opens                    |
 | ----------- | ---------------------------------------------------------------------- | ------------------------ |
-| `recap`     | `/api/cron/notify` (Mondays)                                           | Le point                 |
-| `overdraft` | `/api/cron/notify`                                                     | Le point                 |
-| `close`     | `/api/cron/notify` (reading day); a bank that closed the month         | Le point                 |
-| `bigCharge` | `/api/cron/notify` (the day before)                                    | Le point                 |
-| `arrived`   | `/api/cron/notify` (`push-digest`)                                     | Le point                 |
-| `monthOpen` | `/api/cron/notify` (`push-digest`)                                     | Le point                 |
-| `dca`       | `/api/cron/notify` (before the 1st); `/api/cron/refresh` (pay arrived) | Le point                 |
+| `recap`     | `/api/cron/notify` (Mondays)                                           | Mois                     |
+| `overdraft` | `/api/cron/notify`                                                     | Mois                     |
+| `close`     | `/api/cron/notify` (reading day); a bank that closed the month         | Mois                     |
+| `bigCharge` | `/api/cron/notify` (the day before)                                    | Mois                     |
+| `arrived`   | `/api/cron/notify` (`push-digest`)                                     | Mois                     |
+| `monthOpen` | `/api/cron/notify` (`push-digest`)                                     | Mois                     |
+| `dca`       | `/api/cron/notify` (before the 1st); `/api/cron/refresh` (pay arrived) | Mois                     |
 | `spending`  | `/api/cron/refresh`, after the sync                                    | Journal                  |
 | `review`    | `/api/cron/refresh`, after the sync                                    | Journal, inbox           |
 | `bank`      | `/api/cron/notify`, `/api/cron/refresh`                                | Banque                   |
@@ -584,7 +583,7 @@ function), and how many files in each app import it. Counts are as of
 | `bank-balance`         | `bank_accounts`, `bank_feed_items`                                                                                                                                                                             | web (1), phone (1), data (2)   |
 | `bank-feed`            | `bank_feed_items`, `categories`                                                                                                                                                                                | web (3), phone (1), data (8)   |
 | `bank-inbox`           | `bank_feed_items`, `recurring_proposal_dismissals`, `recurring_templates`, `transactions`                                                                                                                      | web (1), phone (2), data (3)   |
-| `bearing-month`        | — (assembles Le point's month from other modules)                                                                                                                                                              | web (3), phone (1)             |
+| `bearing-month`        | — (assembles Mois' month from other modules)                                                                                                                                                                   | web (3), phone (1)             |
 | `cards`                | `bank_accounts`, `bank_feed_items`, `cards`, `transactions`                                                                                                                                                    | web (7), phone (3)             |
 | `categories`           | `categories`                                                                                                                                                                                                   | web (5), phone (3), data (2)   |
 | `category-screen`      | `category_reads`, `category_read_tallies`, `category_selections`, `transactions`                                                                                                                               | web (3), phone (1)             |
@@ -743,7 +742,7 @@ its row. Run order and the local and hosted procedures are in
 | `085_feed_purchased_on`            | A card line's purchase day                                               |
 | `086_recurring_amount_varies`      | « Le montant varie »                                                     |
 | `087_cards`                        | Cards and deferred debit                                                 |
-| `088_design`                       | The chosen design                                                        |
+| `088_design`                       | The chosen design (no reader since December 2026)                        |
 | `089_demo_cards`                   | The demo guard on `cards`                                                |
 
 <!-- /docs-check -->

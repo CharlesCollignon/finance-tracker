@@ -40,6 +40,8 @@ record says « Don't », don't bring it up unless the owner does.
 | [0027](0027-self-hosted-fonts.md)             | Fonts are self-hosted                                                 | 2026-10-09 |
 | [0028](0028-branch-per-phase-owner-merges.md) | A branch per phase; the owner merges                                  | 2026-10-02 |
 | [0029](0029-phone-le-mix.md)                  | The phone is three pages, one layout, four sets of colours            | 2026-12-28 |
+| [0030](0030-phone-one-look.md)                | The phone has one look                                                | 2026-12-28 |
+| [0031](0031-web-mirrors-the-phone.md)         | The web app mirrors the phone, with more detail, and has one look     | 2026-12-28 |
 
 Older design notes from September 2026 are in `docs/superpowers/`. Each
 feature's build plan, with its own decisions and open points, is in
@@ -162,3 +164,6 @@ What reached `main`, month by month. For the full list of merges:
   one layout for the four designs ([0029](0029-phone-le-mix.md)). Being built.
 - **12-28** — One look on the phone: the choice of design leaves it, and stays
   on the web ([0030](0030-phone-one-look.md)).
+- **12-28** — The web app mirrors the phone, with more detail on a desktop, and
+  loses its choice of design; the site keeps its look for now
+  ([0031](0031-web-mirrors-the-phone.md)).

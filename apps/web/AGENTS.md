@@ -14,7 +14,8 @@ differs from older training data. The root `AGENTS.md` applies too.
 | `app/api/`              | Bearer routes for the phone, crons, webhooks.                                |
 | `lib/actions/`          | Server actions, one file per area, all through `asUser` / `asOwner`.         |
 | `lib/queries/`          | Server reads used by pages.                                                  |
-| `components/finance/`   | The app's screens and blocks.                                                |
+| `components/pages/`     | The three pages: Mois, Patrimoine, Demain.                                   |
+| `components/finance/`   | The app's other screens and blocks.                                          |
 | `components/marketing/` | The site. Its copy lives beside it (`*-copy.ts` / `*-copy.fr.ts`).           |
 | `content/guides/`       | « Le blog » guides in MDX. List a new one in `lib/guide-list.ts`.            |
 | `proxy.ts`              | Next 16's middleware: session refresh and route protection.                  |
@@ -53,15 +54,20 @@ Which page shows what, and which modules and tables each one uses, is in
   it.
 - **Arrivals fade:** `fade-in` / `fade-out` classes or `FADE`
   (`components/motion/fade.ts`), and `useFadePresence` for sheets and menus.
-- **Designs** are a `data-design` attribute on `<html>` (cookie `pc-design`).
-  Blocks carry tag classes (`surface-card`, `list-row`, `stat-hero`,
-  `position-tile`, `ledger-*`, `cal-*`…) styled per design in
-  `app/globals.css` under `:root[data-design=…]`. Give a new block its tag
-  rather than styling it per design inline. The phone's palettes are held to
-  the CSS by `@finance/core` `design-parity.test.ts`.
+- **One look, on grounds.** The three pages (`components/pages/`) and what
+  stands behind them take their colours from a `ground-*` class in
+  `app/globals.css`, which restates every token. Write a component against
+  the tokens and it reads right on all of them. No border, shadow or blur in
+  the app. An amount takes its colour from `amountClass`. See « The Three
+  Pages » in `DESIGN.md`.
+- **What stands behind which page** is `PAGES` in `lib/navigation.ts`. A new
+  screen needs its line there, or it has no page lit and no ground.
+- **`cn` drops a `leading-*` written before a text size** (tailwind-merge: a
+  size resets it). Put the leading after.
 - **Entry sheets** are built on `components/finance/sheet/entry-sheet.tsx`.
 - **The site and the app don't share backgrounds or motion.** Marketing
-  pages sit inside `.marketing-shell`. A design never applies there.
+  pages sit inside `.marketing-shell`, which restates the tokens the app
+  changed. A token the app changes or adds must be looked at there too.
 - **Legal switches** (`components/marketing/legal-status.ts`) publish legal
   commitments. Only the owner flips them.
 - **The site's French copy (`*-copy.fr.ts`) holds no-break spaces** before

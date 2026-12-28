@@ -1,28 +1,29 @@
 ---
 name: Pluclair
-description: A calm, exact dark ledger where the only bright thing on screen is the figure that matters.
+description: Three pages, one figure each, on flat grounds in the orb's own orange; the detail stands on a warm near-black.
 colors:
-  cool-near-black: "#0a0a10"
-  marketing-ground: "#06060a"
-  sidebar-ground: "#0d0d15"
-  card-surface: "#131320"
-  raised-surface: "#1c1c2b"
-  accent-wash: "#281e15"
-  bloom-violet: "rgba(139, 74, 255, 0.17)"
-  bloom-violet-deep: "rgba(124, 58, 237, 0.07)"
-  offstage-magenta: "rgba(232, 74, 178, 0.05)"
-  rail-indigo: "rgba(88, 52, 196, 0.06)"
-  bounce-purple: "rgba(84, 48, 160, 0.08)"
-  lamplit-orange: "#fa9842"
-  lamplit-orange-hover: "#fbb26a"
-  foreground: "#ececf1"
-  muted-foreground: "#9b9bad"
+  ground: "#171210"
+  card-surface: "#241c18"
+  popover-surface: "#2b221d"
+  raised-surface: "#3a302a"
+  accent-wash: "#3b2715"
+  foreground: "#fff7f0"
+  muted-foreground: "#b5a9a1"
+  ink-on-orange: "#1c120b"
+  orange: "#fa9f55"
+  orange-hover: "#fbb67d"
+  ground-month: "#fa9f55"
+  ground-wealth: "#f4f3f2"
+  ground-ahead: "#ffcfa6"
+  ground-savings: "#ffcfa6"
+  ground-property: "#f6994a"
+  ground-investments: "#b5480f"
   success: "#34d399"
   info: "#22d3ee"
   warning: "#fbbd23"
   destructive: "#f87171"
-  hairline: "rgba(236, 236, 241, 0.1)"
-  hairline-strong: "rgba(236, 236, 241, 0.16)"
+  hairline-strong: "rgba(255, 247, 240, 0.16)"
+  marketing-ground: "#06060a"
   marketing-ink: "rgb(255 255 255 / 0.85)"
   marketing-muted: "rgb(255 255 255 / 0.55)"
   marketing-faint: "rgb(255 255 255 / 0.5)"
@@ -49,10 +50,10 @@ typography:
     fontWeight: 600
     letterSpacing: "-0.035em"
   figure:
-    fontFamily: "Fraunces, ui-serif, Georgia, serif"
-    fontSize: "2.25rem"
+    fontFamily: "Instrument Sans condensed, Instrument Sans, sans-serif"
+    fontSize: "clamp(4.75rem, 22cqw, 11.5rem)"
     fontWeight: 600
-    letterSpacing: "-0.035em"
+    letterSpacing: "-0.025em"
     fontFeature: "tabular-nums"
   body:
     fontFamily: "Instrument Sans, Helvetica Neue, Helvetica, Arial, sans-serif"
@@ -73,81 +74,34 @@ typography:
     fontWeight: 400
     letterSpacing: "-0.01em"
 rounded:
-  control: "0.625rem"
-  card: "20px"
-  shell: "26px"
+  control: "1rem"
+  card: "24px"
+  shell: "34px"
+  pill: "9999px"
 spacing:
   base: "0.25rem"
   row: "12px"
   card: "20px"
-  shell-header: "3.25rem"
-  shell-bottom-nav: "3.5rem"
+  shell-header: "3.75rem"
+  shell-dock: "5rem"
 components:
   button-primary:
-    backgroundColor: "{colors.lamplit-orange}"
-    textColor: "{colors.cool-near-black}"
-    rounded: "{rounded.control}"
-    padding: "8px 16px"
+    backgroundColor: "{colors.orange}"
+    textColor: "{colors.ink-on-orange}"
+    rounded: "{rounded.pill}"
+    padding: "10px 20px"
     height: "44px"
-  button-primary-hover:
-    backgroundColor: "{colors.lamplit-orange-hover}"
   button-secondary:
     backgroundColor: "{colors.raised-surface}"
     textColor: "{colors.foreground}"
-    rounded: "{rounded.control}"
-    padding: "8px 16px"
-    height: "44px"
-  button-outline:
-    backgroundColor: "transparent"
-    textColor: "{colors.foreground}"
-    rounded: "{rounded.control}"
-    padding: "8px 16px"
-    height: "44px"
-  button-ghost:
-    backgroundColor: "transparent"
-    textColor: "{colors.foreground}"
-    rounded: "{rounded.control}"
-    padding: "8px 16px"
-    height: "44px"
-  button-pill:
-    backgroundColor: "{colors.lamplit-orange}"
-    textColor: "{colors.cool-near-black}"
-    rounded: "9999px"
-    padding: "6px 6px 6px 20px"
+    rounded: "{rounded.pill}"
+    padding: "10px 20px"
     height: "44px"
   card:
     backgroundColor: "{colors.card-surface}"
     textColor: "{colors.foreground}"
     rounded: "{rounded.card}"
-    padding: "16px"
-  glass-card:
-    backgroundColor: "rgba(19, 19, 32, 0.6)"
-    textColor: "{colors.foreground}"
-    rounded: "{rounded.card}"
     padding: "{spacing.card}"
-    backdropFilter: "blur(24px) saturate(150%)"
-  glass-panel:
-    backgroundColor: "rgba(10, 10, 16, 0.8)"
-    textColor: "{colors.foreground}"
-    backdropFilter: "blur(40px) saturate(150%)"
-  glass-chrome:
-    backgroundColor: "rgba(10, 10, 16, 0.6)"
-    textColor: "{colors.foreground}"
-    backdropFilter: "blur(24px) saturate(150%)"
-  solid-panel:
-    backgroundColor: "{colors.card-surface}"
-    textColor: "{colors.foreground}"
-    rounded: "{rounded.card}"
-  card-bezel:
-    backgroundColor: "rgba(236, 236, 241, 0.04)"
-    rounded: "{rounded.shell}"
-    padding: "6px"
-  input:
-    backgroundColor: "{colors.card-surface}"
-    textColor: "{colors.foreground}"
-    rounded: "{rounded.control}"
-    padding: "8px 12px"
-    height: "44px"
   list-row:
     backgroundColor: "transparent"
     textColor: "{colors.foreground}"
@@ -159,184 +113,86 @@ components:
 
 ## Overview
 
-**Creative North Star: "The Quiet Ledger"**
+Pluclair on the web is two surfaces that share a mark and little else:
 
-Pluclair is a ledger that happens to be lit from behind. It carries the
-discipline of ruled paper — consistent rows, aligned figures, nothing
-decorative competing with a number — onto a cool near-black ground, and the
-inversion is the whole idea. Paper's restraint, none of paper's brightness.
-The system is calm, exact and unhurried: its job is to let a figure be read
-correctly, and everything that would interfere with that has already been
-taken out.
+- **The app** has one look, « Le mix », the phone's own
+  ([0031](../../docs/decisions/0031-web-mirrors-the-phone.md)). Three pages —
+  Mois, Patrimoine, Demain — each a flat ground of its own colour with one
+  figure on it, and behind them the screens that hold the detail, on a warm
+  near-black.
+- **The site** (`.marketing-shell`: landing, blog, Entraide, Nouveautés, legal)
+  keeps the look it had in November 2026: a cool near-black, glass, Fraunces
+  figures. `.marketing-shell` restates every token the app changed. It is
+  to be redesigned on its own; until then nothing of one is applied to the
+  other. What this file says of the site is marked as such.
 
-Lit from behind is literal, and the light is the one thing that was not taken
-out. Mounted once in the shell, behind every screen in Operate mode, is a
-bloom: a violet main light high and wide over the content column, a magenta
-second source off to the right as if out of frame, indigo down the left edge,
-a purple bounce along the bottom, and the brand gold low and faint. Over it
-sits a WebGL veil, blurred past the point of structure, so the whole ground
-drifts slowly enough that nobody catches it moving. The surfaces above are
-translucent and quiet — a card is drawn at 60% over that light and blurs what
-shows through — so they are quiet _against_ something they admit rather than
-hide, which is what makes the restraint read as a decision rather than as the
-whole of the design. The same cards on an unlit near-black would read as
-printing.
+**Key characteristics of the app:**
 
-This is a dark system with no light counterpart, and that is settled rather
-than pending. A warm paper theme shipped alongside this one and was removed:
-it was the CSS default while every entry point sent users to dark, which meant
-two palettes to keep honest and only one anybody saw. Designing a light variant
-is not an improvement to this system; it is a reversal of a decision already
-made.
+- One figure a page, as large as its column allows
+- Colour is the page: grounds separate things, and nothing is coloured to
+  decorate
+- No edges: no border, shadow, glass or blur
+- Large pills to press, words rather than icons in the navigation
+- Everything starts at the left; nothing is centred but a dialogue
+- On a desktop the room goes to detail — the list beside the calendar, the
+  cards open two and three across — not to larger empty space
+- Everything that arrives or leaves fades, quickly
 
-Restraint here is specific, not general. There is one accent and it is used
-rarely. The app casts no shadow at all, with one deliberate exception, and the
-marketing surface casts two, named and scoped to itself. There are three
-marketing greys, because the site genuinely needs three and did not need the
-ten alpha literals it had. There are three display sizes, because five clamp
-ranges produced twenty-eight distinct size/weight/family triples across eight
-pages. Each of these is a reduction that was made on purpose, and the count is
-the point: adding a fourth grey or a sixth type step undoes the work.
+## The Three Pages
 
-**Key Characteristics:**
+`components/pages/` (`MonthPage`, `WealthPage`, `AheadPage`), the web's
+twins of the phone's; what they are made of is in `parts.tsx`.
 
-- Dark-only, on a cool near-black lit from behind by a violet bloom
-- A ground that drifts — a blurred shader over that bloom, slow enough never to
-  be caught moving
-- Translucent surfaces over that ground — three glass weights between 60% and
-  80%, each blurring and saturating what shows through
-- One accent — a warm gold — against otherwise unsaturated surfaces
-- Flat by rule; depth comes from translucency, surface value steps and
-  hairlines, read against that lit ground
-- Serif numerals for money, sans for everything that is words
-- Controls that answer a press immediately and precisely, then stop
-- Everything that arrives or leaves fades, quickly — 180ms in, 120ms out
+- **The grounds** are classes (`ground-month`, `ground-wealth`,
+  `ground-ahead`, `ground-savings`, `ground-investments`, `ground-property`,
+  and `ground-sheet` for the dark one). A ground restates every token, so a
+  component written against tokens reads right on whichever it is put on.
+  Never hard-code a colour for a page. The shell takes the page's ground
+  (`pageOf`, `lib/navigation.ts`); every screen behind a page stands on
+  `ground-sheet`. Their values are `PHONE_PALETTE`'s.
+- **The figure** (`PageFigure`) is Instrument Sans condensed, sized by its
+  length and its column. Pressing it hides or shows every amount.
+- **Mois:** the balance and its line on the orange, the ledger on a dark
+  sheet beside it (under it on a phone), the month in detail below.
+- **Patrimoine:** the total on the pale ground and a pile of cards, Épargne,
+  Placements, Immobilier. One opens in place; the others keep their name and
+  figure.
+- **Demain:** where the plan leads, « Reste chaque mois », what is due next.
 
 ## Colors
 
-Unsaturated surfaces — cool near-blacks with a single warm accent, plus a small
-set of status hues that appear only where a state has to be told apart — over a
-ground that is not unsaturated at all. The restraint is in what the app paints;
-the colour is in what it paints on.
+### The App
 
-### Primary
+- **Ground** (`#171210`): the screens behind the pages, and the ledger's
+  sheet. **Card** (`#241c18`) is a shade off it and shows by that alone;
+  **popover** (`#2b221d`); **raised** (`#3a302a`) is what is pressed: a
+  pill, a field, a track.
+- **Foreground** (`#fff7f0`) and **muted** (`#b5a9a1`). A selected pill is
+  foreground with the ground's ink.
+- **Orange** (`#fa9f55`), the orb's: Mois' ground, and on the dark the one
+  thing to do on a screen, the focus ring and a chart's line. On a coloured
+  ground the primary action is the dark ink instead.
+- **Status:** success, info, warning and destructive keep their hues on the
+  dark; each light ground restates them dark enough to read (AA).
+- **Where money goes** (`--flow-expense`, `-savings`, `-investment`,
+  `-left`): the bar of « Reste chaque mois » and what is drawn like it.
+  Charges in the ground's brown, the two ways of setting aside in their
+  cards' colours.
 
-- **Lamplit Orange** (`#fa9842`): The only warm thing in the system and the only
-  colour permitted to carry emphasis — orange since 2026-10-26 (an
-  orange-gold before), moved with the orb so the accent and the mark read as
-  one brand colour, a step paler than the mark's body. At
-  9:1 against the page it is legible as text, not just as fill, so it serves
-  as both the primary button's ground and an emphatic figure's ink. Also the
-  focus ring.
-- **Lamplit Orange Hover** (`#fbb26a`): The lift on a primary control's hover.
-  The only state change a primary button makes to its fill.
+### Named Rules
 
-### Neutral
+**The Amount Rule.** Money coming in is green, and every other amount is the
+text's colour (`amountClass`, `lib/amount-class.ts`). A gain or a loss on a
+holding is the one figure coloured by its sign. The sign in front does the
+rest.
 
-- **Frame** (`#040406`): The desktop shell's bezel and the notch cut from it —
-  the one surface darker than the page, so the page reads as a lit pane set
-  into it.
-- **Cool Near-Black** (`#0a0a10`): The application page. Also the ink used
-  _on_ the accent, since dark-on-gold is the only readable direction there.
-- **Marketing Ground** (`#06060a`): The public site, one step deeper than the
-  app so a lit artefact over it reads as a thing giving off light.
-- **Sidebar Ground** (`#0d0d15`): The value step between the marketing ground
-  and the page. It named the navigation rail's ground; the rail became the
-  desktop's bezel and notch, which are Frame, so nothing on the web paints it now and
-  the token stays for the step it marks.
-- **Card Surface** (`#131320`): Cards, popovers and input fields. The first
-  step that reads as a distinct surface rather than as the page.
-- **Raised Surface** (`#1c1c2b`): Secondary buttons, muted fills, and the hover
-  ground for outline and ghost controls.
-- **Accent Wash** (`#281e15`): A warm-tinted low surface for where the accent
-  needs a resting ground rather than a fill.
-- **Foreground** (`#ececf1`): Primary text. Never pure white.
-- **Muted Foreground** (`#9b9bad`): Secondary text, captions, row subtitles and
-  section labels.
-- **Hairline** (`rgba(236, 236, 241, 0.1)`) and **Hairline Strong**
-  (`rgba(236, 236, 241, 0.16)`): Every border in the app. The strong step is a
-  hover or emphasis state, not a second default.
+**The Rare Orange Rule.** On the dark ground the orange is what can be done
+next: one button a screen, the line of a chart, a moment. A selection is
+foreground, not orange.
 
-### Ground Bloom
-
-Five colours that live only in the `BLOOM` stack inside `AppBackdrop`, which
-the shell mounts once behind every Operate-mode screen. They are light rather
-than paint: each is an alpha stop in a radial gradient read through the page's
-near-black, and none of them is a token, because nothing above the backdrop is
-meant to reach for them.
-
-They were turned down three times in October 2026, at the owner's ask for
-less purple: the same hues and placements, each violet about a quarter fainter
-and the magenta nearly halved on the 12th, then every violet a quarter fainter
-again on the 26th, and about half again the same day ("still too purple, more
-dark"), the veil below with them each time. What is left is a dark room with a
-hint of violet at the top. A bluer violet was tried beside it and lost the
-room's identity; fainter kept the light and took out the cast. The phone's
-`AppBackdrop` moved by the same proportions.
-
-- **Bloom Violet** (`rgba(139, 74, 255, 0.17)`): The main light. It is
-  centred on the content column's optical centre, which is the middle of the
-  window at every width.
-  It sat at 58% on a desktop while a 224–256px side rail pushed the column
-  right; the rail became the top bar, and the light came back to 50%.
-- **Bloom Violet Deep** (`rgba(124, 58, 237, 0.07)`): The main light's second
-  stop, at 44% of its radius. One stop falls off like a spotlight; the second
-  is what makes it fall off like a room.
-- **Offstage Magenta** (`rgba(232, 74, 178, 0.05)`): A second source high on
-  the right, placed as though it were out of frame. One centred glow reads as a
-  spotlight; two of different hue, size and position read as depth.
-- **Rail Indigo** (`rgba(88, 52, 196, 0.06)`): Down the left edge. Its one job
-  was to keep the navigation rail from reading as a separate black panel
-  bolted onto a coloured page. The rail is gone, so for now it only colours the
-  left of the room; it is the first stop to question if the bloom is ever
-  redrawn.
-- **Bounce Purple** (`rgba(84, 48, 160, 0.08)`): The bounce along the bottom.
-  Without it the lower half of the page is dead black and the whole thing reads
-  as a bloom pasted onto a void rather than as a lit room.
-
-**Lamplit Orange at 10%** (`rgba(250, 152, 66, 0.10)`) closes the stack, low and
-faint in the bottom-left corner, so the palette still belongs to Pluclair
-rather than to the reference the bloom was drawn from. It is the accent's one
-non-semantic appearance, and at a tenth of an alpha over near-black it does not
-compete with the places the accent is actually spent.
-
-Over the bloom sits a WebGL veil (`DarkVeil`): a CPPN fragment shader
-hue-shifted 258° onto the same violet, rendered at `0.34` of the element's
-resolution, blurred `64px`, and composited at 12% opacity in `screen`. The blur
-is the design rather than a concession — left sharp the shader draws hard
-diagonal streaks that read as a smear across the page, and throwing it out of
-focus keeps only the one thing CSS cannot do, which is colour that moves. The
-bloom is the floor and the shader is a refinement of it, so where WebGL is
-missing, blocklisted, or on a software renderer that will not link a program
-this large, the page is very slightly flatter and nothing else changes. Someone
-who has asked for reduced motion gets the veil as a single still frame rather
-than not at all.
-
-One band deliberately puts the light out: a `h-32` wash at the bottom edge
-fading from the page ground to transparent, so the phone's floating navigation
-bar has something solid under it. An all-over vignette was tried and removed —
-the corners were already dark, and darkening them again only cost the violet.
-
-### Status
-
-- **Success** (`#34d399`), **Info** (`#22d3ee`), **Destructive** (`#f87171`),
-  **Warning** (`#fbbd23`). Warning is amber rather than orange specifically so
-  that a row awaiting a decision can be told apart at 8px from both the orange
-  accent and a destructive amount sitting in the same row. It was orange
-  (`#fb923c`) while the accent was gold; the two traded places on 2026-10-26.
-
-### Semantic Amount Colors
-
-Shared with the mobile app through `@finance/core`, and the reason the accent
-is not purely decorative. An amount is coloured by what kind of money it is:
-
-- **Income** — Success green (`#34d399`)
-- **Expense** — Destructive salmon (`#f87171`)
-- **Savings** — Lamplit Orange (`#fa9842`)
-- **Investment** — Info cyan (`#22d3ee`)
-
-The same mapping drives allocation charts, so a slice and a row agree about
-what a category is.
+**The No Edge Rule.** `--border` is transparent. Grounds and space separate
+things. An edge that is drawn is a state: a chosen tile, a focused field, a
+place to drop a file.
 
 ### Marketing Greys
 
@@ -344,55 +200,11 @@ what a category is.
   **Marketing Faint** (`/ 0.5`). Three, doing three jobs, replacing ten alpha
   literals that did the same three jobs inconsistently.
 
-### Named Rules
+### The Site's Rules
 
-**The One Palette Rule.** There is one palette and it is dark. Tokens are set
-on `:root` as well as `.dark` so nothing depends on the class being present.
-Do not introduce a light theme, a light-mode token pair, or a `light:` variant.
-
-**The Rare Accent Rule.** Lamplit Orange earns attention by being scarce. Its
-places are the primary action, the focus ring, a figure that genuinely leads a
-screen, a savings amount (systematically), and a moment (see Moments): a
-milestone reached, a cushion rung lit, a run of month-ends still alive, a month
-closed, the inbox emptied. Outside those, a surface that reaches for it in three unrelated places has spent it. The semantic use is not
-an exception to this rule so much as the proof of it: gold means something
-specific, which is why scattering it elsewhere costs so much.
-
-The count is now true rather than aspirational. An audit found the accent in
-roughly twenty-three roles across ninety-eight call sites — navigation pills,
-badges, avatars, switches, chips, calendar days, meters, toasts, chart swatches
-and inline links — and every one outside the four above was taken off. What
-replaced them is the token that already carried the meaning: foreground against
-muted for an active state, a hairline or a surface step for a selection, a chart
-colour for a chart. Two decorative glows that ringed every card on the Bearing
-went to foreground for the same reason. One surface marks its selections in
-colour, and it is not the accent: the Add sheet (November 2026, see Add Sheet
-under Components) lends the kind of money being entered — its semantic amount
-colour — to the chosen category, the open field and the chosen day, so what
-has been decided reads as belonging to that entry. Everywhere else a selection
-is still a hairline or a surface step. Read the homes as a description of
-the code, not a wish about it, and add another only by changing this paragraph
-first.
-
-The fifth, celebration, came with the Plan page in October 2026 and was at
-first held to that one surface. Later that month the owner widened it from a
-surface to _moments_: something the user did, said back to them where they did
-it. Gold there still means _done_: a milestone passed is the orb in its warm
-light, a milestone ahead is a neutral bar; a lit rung is gold, an unlit one a
-hairline ring; the flame is gold while the run lasts and grey when it ends; a
-closed month's Kept counts up in gold. Gold on anything that is not a moment is
-still the accent spent.
-
-The about page (`/a-propos`, October 2026) spends it in two places of its own,
-both read the same way. Its run from the first line of code to the beta fills
-each stop's dot in gold as the scroll draws the line to it — Pluclair's own
-milestones, passed, in the gold the user's are — and its bill lands on « 0 € »,
-the one figure on the page. Its buttons are the site's pair.
-
-**The Semantic Amount Rule.** An amount's colour says what kind of money it is —
-income, expense, savings or investment — never whether it is positive or
-negative. Do not colour an amount by sign, and do not invent a fifth category
-colour.
+**The Site's Accent.** On the site the orange (`#fa9842`) is the primary
+action, the focus ring and a figure that leads. The about page's run and bill
+spend it too.
 
 **The Three Greys Rule.** Marketing text uses exactly three opacities: 0.85,
 0.55, 0.5. The faint step was 0.35 until it was measured at 3.09:1 against the
@@ -404,15 +216,13 @@ step instead of interpolating.
 ## Typography
 
 **Display / Body Font:** Instrument Sans (with Helvetica Neue, Helvetica, Arial)
-**Figure Font:** Fraunces (with ui-serif, Georgia)
+**Figure Font:** Instrument Sans condensed (`font-serif`, a name from when
+figures were in Fraunces); Fraunces on the site
 **Mono Font:** IBM Plex Mono (with SF Mono, Courier New)
 **Logo Font:** Orbit, a local face used for the wordmark only
 
-**Character:** One sans carries both headings and prose — headings are the body
-face at weight 600 with tighter tracking, not a second typeface. Against that
-uniformity, the serif's appearance is an event: it shows up on large monetary
-figures and nowhere else, which is what makes a figure read as the subject of
-its screen rather than as another line of interface.
+**Character:** One family. Figures are its condensed cut at 600, where an
+amount can be large and still fit; everything else is its normal width.
 
 Default letter-spacing across the app is `-0.01em`, tightening to `-0.035em`
 for headings and figures.
@@ -425,13 +235,13 @@ for headings and figures.
   heading.
 - **Title** (600, `clamp(1.75rem, 4vw, 2.75rem)`): The heading of a block
   inside a section.
-- **Figure** (Fraunces 600, `tabular-nums`): Monetary values presented as the
+- **Figure** (condensed 600, `tabular-nums`): Monetary values presented as the
   subject — the hero figure, a card's headline number, a projection total.
 - **Body** (400, 1rem): Prose and row labels.
-- **Label** (600, 0.75rem, `0.015em`, uppercase): Section headers above lists
-  and grouped rows.
-- **Mono** (400, 0.875rem): Identifiers, symbols, codes and anything the user
-  compares character by character.
+- **Label** (600): section names above lists and cards, in ordinary case.
+  Never spaced capitals.
+- **Mono** (400, 0.875rem): identifiers and codes compared character by
+  character. Never an amount.
 
 In-app headings use the `Text` component's steps (`h1` 4xl→5xl bold, `h2`
 3xl→4xl semibold, `h3` 2xl medium, descending to `h6` at base), which are the
@@ -439,9 +249,9 @@ application counterpart to the three marketing clamps above.
 
 ### Named Rules
 
-**The Serif Is For Money Rule.** Fraunces appears on figures and never on
-prose. Every use carries `tabular-nums` so digits hold their column as a value
-changes. A serif heading is not in this system.
+**The Figures' Face Rule.** The condensed cut is for amounts that are the
+subject of their card or screen, never for prose, and always with
+`tabular-nums`. An amount in a row is the body face.
 
 **The Three Steps Rule.** Marketing display type has exactly three sizes, all
 `clamp()`. A headline that does not scale with the viewport is the wrong fix;
@@ -453,16 +263,16 @@ is the move this system already rejected.
 
 ## Layout
 
-The application is a shell. On a desktop the page is a rounded pane set into a
-`0.5rem` bezel in Frame, with one notch of the same colour hanging `3.5rem`
-below the bezel at the top centre holding the five surfaces and the add
-button, and the wordmark and the shared controls on the page either side of
-it. There are no page titles on a desktop — the notch says where you are — so
-a page's own header only appears, at `3.25rem`, when it has controls of its
-own, like the Ledger's month. On small screens the page header is the only bar at
-the top and a bottom navigation bar at `3.5rem` with a `0.75rem` inset is the
-nav, both respecting `env(safe-area-inset-*)` through the `pt-safe` and
-`pb-safe` utilities.
+The app is one page wide open: `PAGE_WIDTH` (`PageContainer`) runs from the
+left edge to at most `112rem`, with 16, 24 then 40 px at the sides. The
+header (`3.75rem`) holds the orb, the three pages' names and, at the right,
+« Moi · Commun », the search and « Ajouter ». Under `md` the names and the
+add move to a dock at the bottom (`5rem`), inside the safe area.
+
+A screen behind a page opens on one line (`PageHeader`): the way back, its
+name, and its own controls. Room on a desktop is spent on detail: rows in two
+columns, the day read beside the calendar, a property's facts across. A
+column of reading or a form stops at `max-w-4xl`, still at the left.
 
 Spacing derives from a `0.25rem` base. Two composite steps are named because
 they recur structurally rather than incidentally: **row** (`12px`) is the
@@ -473,9 +283,8 @@ there is deliberately no token for a control's inner spacing.
 List rows are a minimum of `56px` tall with `14px 20px` padding, which is a
 finger-sized target before it is a visual rhythm.
 
-The marketing surface is its own environment: `.marketing-shell` carries the
-dark class itself and sets a deeper ground, so the public pages are dark
-regardless of anything the app does around them.
+The site is its own environment: `.marketing-shell` carries the dark class
+and its own tokens, whatever the app does around it.
 
 ### Named Rules
 
@@ -485,121 +294,16 @@ one-off `17px` is a mistake, not a step.
 
 ## Elevation & Depth
 
-**This system is flat.** Every shadow token — `--shadow-2xs` through
-`--shadow-2xl` — is set to `none`, deliberately and not by omission. Surfaces
-never lift off the page, and there is no hover elevation anywhere in the app.
-The marketing surface holds one named exception to both, at the end of this
-chapter.
+**The app is flat.** No shadow, no glass, no blur, no light behind the page.
+Every `--shadow-*` is `none`, and a surface separates by its ground. What
+comes over the page, a sheet or a menu, is opaque and stands on a veil; the
+page's own ground under the scrollbar darkens with it (`globals.css`).
 
-Depth is built four ways instead. First, there is a ground for the surfaces to
-be read against: the bloom described under Colors, fixed to the viewport by the
-shell so the light stays where it is while the page scrolls through it. Second,
-the surfaces admit that ground rather than covering it — the glass weights
-below are drawn between 60% and 80% opacity and blur what shows through, so a
-surface separates by what it does to the light behind it instead of by casting
-anything in front. Third, surfaces step in value: marketing ground `#06060a`,
-page `#0a0a10`, sidebar `#0d0d15`, card `#131320`, raised `#1c1c2b`. Fourth,
-hairline borders separate what value alone leaves ambiguous. The order is the
-reason it works: five near-blacks spanning so narrow a range separate far more
-legibly over a lit field than they would over a uniform void, so the ground is
-first and not an afterthought.
-
-The bloom is a ground, not an elevation. It sits at `-z-10` behind everything,
-it belongs to no component, and nothing is nearer the viewer for sitting over a
-brighter part of it.
-
-The web and the phone are the same material, not two. Both answer that lit
-ground with translucency, and the phone is the _more_ opaque of the pair: its
-cards are drawn at 70% (`rgba(19, 19, 32, 0.7)`) where the web's are at 60%.
-What differs is where the blur lives and what each pays for an edge. On the web
-the blur travels with the surface — every glass weight carries its own
-`backdrop-blur` and `backdrop-saturate-150`, so the surface refocuses and
-re-saturates the light it admits — and separation is finished with a hairline,
-which is how the web's flatness survives intact. On the phone the blur is a
-separate native component (`Blur`, `blurAmount` 24 over an
-`rgba(11, 9, 5, 0.35)` tint) used on four chrome surfaces only, so an ordinary
-card there is translucency with no blur at all, and it buys the edge that costs
-it with the one soft shadow (`0px 1px 2px rgba(0, 0, 0, 0.06)`) that system
-allows. Same room, same glass, cut differently.
-
-### Surface Weights
-
-`lib/glass.ts` holds the vocabulary, kept as class strings rather than
-components so they compose with `cn` at the call site — a wrapper component per
-weight would be three components that only forward children. Three weights,
-because there are three jobs, and all three carry `backdrop-saturate-150`:
-translucency alone drains the violet it admits, and the saturate step is what
-puts it back.
-
-- **Chrome** (`GLASS_CHROME` — `bg-background/60`, `backdrop-blur-xl` (24px),
-  `backdrop-saturate-150`, over `border-border`): Header bands. Structure, not
-  content, and it has to stay legible over anything that scrolls under it.
-  Used by `PageHeader` on a phone. The desktop's chrome is the bezel and its
-  notch, which are opaque Frame rather than glass: content scrolls behind
-  them, not under a blur, and a light frost (`.app-topbar-scrim`) comes up
-  behind the wordmark and actions once it has — a blur rather than a fade to
-  the page's colour, so the notch keeps light around it.
-- **Card** (`GLASS_CARD` — `bg-card/60`, `backdrop-blur-xl` (24px),
-  `backdrop-saturate-150`, over a `border-foreground/10` hairline): A content
-  card floating on the veil, and the most used of the three. `60` rather than a
-  lower number, because the figures on these cards are the point of the screen
-  and text over a moving gradient at high transparency is the single easiest
-  way to make an interface look cheap.
-- **Panel** (`GLASS_PANEL` — `bg-background/80`, `backdrop-blur-2xl` (40px),
-  `backdrop-saturate-150`, over the same hairline): Popovers, menus and sheets.
-  A panel floats above everything and has to be readable over content it did
-  not choose, so it is the most opaque of the three and blurs the hardest. Used
-  by `AccountMenu` and the phone-width `BottomNav`.
-
-`SOLID_PANEL` (`bg-popover` at full opacity, over the same hairline) is the
-deliberate exception, and it is not glass. `backdrop-filter` composites against
-what is already painted behind the element, and it does not nest: a blurred
-panel inside a blurred header gets the header's finished pixels as its backdrop
-and blurs nothing, so the content behind shows through sharp and the panel
-becomes unreadable. The month grid opens out of the header band, so
-`MonthPicker` cannot be glass — a control holding twelve small targets is one
-to see clearly, not through. The mobile app reached the same conclusion by a
-different route, its account sheet noting that a frosted panel made the rows
-hard to read against busy content behind it.
-
-`GLASS_HERO` gives one card a little more than the weight underneath it, and it
-is light rather than elevation: a hairline highlight along the card's top edge,
-drawn as a `before:` gradient from transparent through `foreground/25` and
-back, the way a pane of glass catches a reflection. It sits on the Month
-screen's headline card and nowhere else, because the effect is only expensive
-while it is rare. Being a pseudo-element gradient and not a `box-shadow`, it
-costs the flatness rule nothing.
-
-Glass is not the only surface in the app, and that is the state of things
-rather than a plan. The `Card` component in `components/ui/Card.tsx`
-paints an opaque `bg-card`, and twenty files import it against ten that import
-`GLASS_CARD`: the glass weights are what the Operate-mode screens sitting
-directly over the backdrop use, and the opaque card is what everything else
-still uses. Two overlays — `SelectionBar` and `OutboxBanner` — hand-roll a
-further weight inline at `bg-background/95 backdrop-blur-xl` instead of
-importing one, which is drift to fold back in rather than to copy.
-
-A glass surface's alpha belongs to its weight, not to the palette. The colours
-are `--card` and `--background` exactly as Colors already states them, and
-`/60`, `/80` and `/95` are the only alphas they are ever spent at; a
-`card-surface-60` entry under Colors would invite a call site to reach for a
-tint instead of a weight, which is the failure the Three Greys Rule describes.
-The alphas are recorded in the frontmatter under `components:` as
-`glass-card`, `glass-panel` and `glass-chrome`, which is where the phone states
-its own `rgba(19, 19, 32, 0.7)` too.
-
-Inside the app exactly one surface treatment breaks the flatness, and it is a
-recess rather than a lift. The marketing surface holds the system's only cast
-shadows, thrown by glass rather than by elevation. Both are named below, beside
-the inset highlights that are neither — including the orb's, the one
-`box-shadow` that crosses into the app without describing a surface at all.
+The rest of this chapter is the site's: glass over the orb, and the two
+shadows it casts.
 
 ### Shadow Vocabulary
 
-- **Bezel Inset** (`box-shadow: inset 0 1px 1px rgba(255, 246, 230, 0.08)`):
-  A single warm highlight along a card's top inner edge, inside the tray of
-  `Card.Bezel`. It reads as machined material catching light, not as the card
-  floating.
 - **Marketing Panel Glass** (`box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 24px 60px -20px rgba(0, 0, 0, 0.7)`):
   `.glass-panel`, marketing only. The inset is the light along the pane's top
   edge; the drop is how far the pane sits in front of the orb.
@@ -625,7 +329,7 @@ the inset highlights that are neither — including the orb's, the one
   from its `size`: on a query container's own box a `cqw` measures the
   container above it, not the orb. The phone draws the same breath with a
   halo view and an inner light layer in `Orb.tsx`.
-  Six entries, and exactly two of them carry anything cast: the drop inside
+  Five entries, and exactly two of them carry anything cast: the drop inside
   Marketing Panel Glass and the drop inside Marketing Menu Glass. The Orb Glow
   is outward too, but it is light, not shadow — the mark's own colour around the
   mark, never a surface sitting above another. Everything else here is an inset
@@ -634,11 +338,9 @@ the inset highlights that are neither — including the orb's, the one
 
 ### Named Rules
 
-**The Flat-With-One-Exception Rule.** No element casts a shadow (the orb's
-breathing glow is the brand's light, not a shadow, and lives on the orb alone). The only
-depth cue in the system is the bezel's inset highlight, and it describes a
-recess. If something needs to feel separate, step its surface value or give it
-a hairline — do not reach for a drop shadow, and do not add an elevation scale.
+**The Flat Rule.** No element of the app casts a shadow (the orb's breathing
+glow is the brand's light, and lives on the orb alone). If something needs to
+feel separate, give it a ground.
 
 **The Marketing Glass Rule.** The marketing surface casts two shadows and
 lifts one card on hover, and those three declarations are the whole of what
@@ -664,8 +366,7 @@ a faint white disc round the orb and the orb's amber pooled under it,
 `.landing-hero-stage` — is light too, like the orb's glow, and casts
 nothing.) An inset puts nothing in front
 of the element and moves nothing away from the page — it is light drawn on a
-surface, which is precisely what the bezel inset is and why the flatness rule
-can call a recess its one exception. So this rule is scoped to what is thrown,
+surface. So this rule is scoped to what is thrown,
 and an inset highlight is not a candidate for it, in marketing or anywhere
 else. The orb's is the one worth saying out loud: `Orb` is a brand component
 and its 22–26px mark sits in `PageHeader` and `Logo` on the app side, so the
@@ -680,110 +381,55 @@ arrow nub slides the same step diagonally. Neither casts anything, so neither
 is elevation in the sense the rule above refuses, but neither has been decided
 on either — do not read them as room for a third.
 
-The marketing surface earns it because it is lit differently. Operate mode has
-a ground its surfaces admit: a card at 60% over the bloom separates by what it
-does to the light behind it, and a hairline finishes the job, so flatness costs
-that side nothing. The landing pages put glass over an orb, where admitting the
-light is not enough — a pane with nothing under it reads as a hole punched in
-the light rather than as something in front of it. The drop is therefore a
-description of the material and not a lift: long offset, soft blur, pulled back
-in by a negative spread, measuring the distance to the orb the way the inset
-highlight measures the light along the top edge. The app side is not waiting
-for the same thing. Its depth is the four-way build above — ground, glass,
-surface value steps, hairlines — and that is already a complete answer, so a
-shadow there would be a second depth system arguing with the first. Nothing
-here licenses a drop shadow, a hover lift or an elevation scale under
-`app/(app)/**`, in `components/finance/**`, or in anything both surfaces share.
-
-Which leaves the rule above carrying a name that is now slightly wrong: count
-this vocabulary and the system has more than one exception. The name stays.
-Tooling and `.impeccable/design.json` both reference it, and a rule renamed to
-accommodate an exception is a rule being negotiated rather than kept. Read its
-body — exact, and unchanged by this — and read this rule as the one named place
-standing beside it.
-
-**The One Backdrop Rule.** The lit ground is mounted once, in `AppShell`, and
-never per route. A WebGL context is expensive to create and browsers cap how
-many can be live at once — Chrome at 16, silently dropping the oldest — so one
-backdrop that survives navigation beats one per page; the drift must not
-restart when somebody changes surface; and a backdrop unmounted mid-navigation
-would flash through everything sitting over it. Do not mount a second
-`AppBackdrop`, and do not give a screen its own gradient to match this one.
+The site earns it because its glass stands over an orb, where a pane with
+nothing under it reads as a hole. Nothing here licenses a shadow or a hover
+lift in the app.
 
 ## Shapes
 
-Three radii, each tied to a role rather than a size: **control** (`0.625rem`,
-10px) for buttons, inputs and anything pressable; **card** (`20px`) for a
-card's own corner; **shell** (`26px`) for the tray that wraps a card. The
-6px difference between card and shell is what makes the tray read as a frame
-around the inlay rather than as a second card.
-
-Pills are the one full-round form, reserved for the marketing call to action,
-where the trailing nub is a circle nested flush inside the button's end
-padding.
-
-Borders are uniformly 1px hairlines. There are no double borders, no dashed
-strokes, and no decorative dividers where a spacing step would do.
-
-### Named Rules
-
-**The Tray And Inlay Rule.** A bezel is `shell` radius outside, `card` radius
-inside, with `6px` of tray showing. Those three values move together or not at
-all; changing one alone breaks the frame.
+Three radii, each tied to a role: **control** (`1rem`) for fields and small
+tiles, **card** (`24px`, `1.75rem` for the largest), **shell** (`34px`) for
+what comes over the page. Everything pressed is a full pill. The app draws no
+borders and no dividers.
 
 ## Components
 
 ### Buttons
 
-- **Character:** Tactile and confident. A press is acknowledged immediately and
-  precisely, and the gesture stops there.
-- **Shape:** Control radius (`0.625rem`), minimum height 44px on touch, relaxed
-  on large screens.
-- **Primary:** Lamplit Orange ground with near-black ink, plus a 1px rim.
-  Hover raises the fill to `#fbb26a`.
-- **Secondary:** Raised surface ground, foreground ink, hover to muted.
-- **Outline / Ghost:** Transparent ground — outline carries a hairline, ghost
-  does not — both washing to muted on hover.
-- **Link:** Text only, underline on hover with a 4px offset.
-- **Pill:** Fully round, used for the marketing call to action, carrying a
-  circular **nub** that drifts up and to the right on hover.
-- **States:** `active:scale(0.98)` on press; focus-visible draws a 2px ring in
-  Lamplit Orange with a 2px offset against the page. Disabled drops to 50%
-  opacity with the cursor disallowed.
+- **Shape:** a pill, 44px tall on touch, `components/ui/Button.tsx`.
+- **Primary:** orange with dark ink (dark with light ink on a coloured
+  ground). One a screen.
+- **Secondary / outline:** the raised step, no edge. **Ghost** and **link**:
+  no ground.
+- **Pill:** the primary with a trailing round nub, for the screen's own add.
+- **States:** `active:scale(0.98)` on press; a 2px ring on focus; 50 % when
+  disabled.
 
 ### Cards / Containers
 
-- **Corner Style:** `20px`, or `26px` for the bezel tray around it.
-- **Background:** Two, and both ship. A card on an Operate-mode screen uses
-  `GLASS_CARD` — card surface at 60% with `backdrop-blur-xl` and
-  `backdrop-saturate-150` — so the bloom reads through it, while the `Card`
-  component paints card surface opaque. See Surface Weights under Elevation &
-  Depth for which belongs where.
-- **Shadow Strategy:** None. See Elevation & Depth; the bezel's inset highlight
-  is the only depth cue.
-- **Border:** 1px hairline.
-- **Internal Padding:** 16px in the header and content blocks; `20px` is the
-  named card step for composed layouts.
-- **Bezel variant:** A tray at `rgba(236, 236, 241, 0.04)` with `6px` of
-  padding, wrapping a card that carries the inset highlight.
+- `Card` and `Card.Bezel` paint the card's ground opaque, with no edge.
+- A list that is the screen's subject stands on the page's ground with no
+  card round it: the Journal, « Par catégorie ».
+- A card that belongs to one of the pages' piles takes its ground
+  (Récurrents' Épargne and Investissements).
 
 ### Inputs / Fields
 
-- **Style:** Card-surface ground, 1px hairline, control radius, `8px 12px`
-  padding, 44px minimum height, placeholder in muted foreground.
-- **Focus:** 2px Lamplit Orange ring; the border itself does not shift.
-- **Error:** Border and text both turn Destructive, driven by `aria-invalid`
-  rather than by a separate visual prop.
+- **Style:** the raised ground, no border, control radius or a pill for a
+  search, 44px at least, placeholder in muted.
+- **Focus:** a 2px ring. **Error:** the text turns destructive, driven by
+  `aria-invalid`.
 
 ### Add Sheet
 
-The one sheet behind every « + » (November 2026, at the owner's ask for entry
+The one sheet behind every « + ». It rises from the bottom on Mois' ground,
+600px wide, everything at its left; every other sheet stands on the dark one.
+Its order (November 2026, at the owner's ask for entry
 that is "minimalist and professional" and "helps the user in the inputs"). It
 asks in the order a person knows things: the **kind of money** first
-(Dépense · Revenu · Épargne · Placement, a segmented track whose raised pill
-follows the finger), then the **amount**, set in Fraunces at 60, signed the
-way the ledger signs it and inked in the kind's semantic colour, with a faint
-radial light of the same colour behind it; then **three tiles** — Catégorie,
+(Dépense · Revenu · Épargne · Placement, four words whose dark pill
+follows the finger), then the **amount**, the figures' face at 88, signed the
+way the ledger signs it; then **three tiles** — Catégorie,
 Commerce (Libellé for money that is not an expense), Quand — and under them
 **one panel** that becomes whatever the open tile asks: the keypad, the
 kind's categories four to a row, the remembered shops, the month or the
@@ -791,13 +437,12 @@ schedule. The whole entry fits on one screen; nothing scrolls past the
 figure. A recurring entry is « Régulièrement » under Quand, not a form of its
 own.
 
-- **Kind colour, not accent:** the figure, the chosen category's disc, the
-  open tile's rim and the chosen chip or day take the kind's colour
-  (`KIND_INK`). The save button stays Lamplit Orange: it is the primary
-  action, and it reads the same whichever kind is open.
+- **One ink:** the figure, the chosen category's disc, the open tile's rim
+  and the chosen chip or day take the amount's colour (`KIND_INK`): green for
+  an income, the text's otherwise.
 - **The button says what is missing:** « Saisissez un montant », then
   « Choisissez une catégorie », then « Enregistrer −42,50 € » with the figure
-  in the serif, and « Enregistrée » with a check for a beat before the sheet
+  in the figures' face, and « Enregistrée » with a check for a beat before the sheet
   goes. The missing field also carries a dot in the kind's colour.
 - **Press feedback, named:** a key that lands nudges the figure 3 % and back
   on **press**; a key the entry cannot take (a third decimal, a tenth digit)
@@ -809,49 +454,29 @@ own.
 - **Style:** Full-width, minimum 56px, `14px 20px`, a 12px gap between the
   label, the value and any trailing affordance. Transparent at rest with a
   colour wash on hover.
-- **Grouping:** Rows sit inside a bezel with the inner surface clipped, under
-  an uppercase label in muted foreground.
+- **Grouping:** Rows sit on a card, or on the page itself, under a label in
+  ordinary case.
 
 ### Navigation
 
-- The surfaces run Le point, Journal, Charges, Placements, Immobilier (for
-  an account that has it), then Plan — last, at the owner's ask (October
-  2026) — in every bar (`navItems` in `lib/navigation.ts`).
-- From `md`, the bezel (`.app-frame`) and one notch cut from it (`TopNav`),
-  centred, holding the five surfaces and, at its end, the add button as a
-  gold "+" disc (its name in the tooltip and for screen readers). The notch is square where it meets the
-  bezel and round where it faces the page, and concave fillets (`NotchWing`)
-  turn its square corners into the bezel's line. The wordmark (left) and the
-  refresh, privacy blur and account (right) sit on the page itself, on the notch's row line, with no
-  ground at rest; once the page scrolls, a frost comes up behind them so
-  nothing is read through them, and the top of the pane keeps its light. The bezel is an outline on a
-  fixed element over the page, so the document still scrolls as a document.
-- In the centre notch the surface you are in is a pill of Raised Surface and a
-  filled icon. The pill is one Motion `layoutId`, so it slides to the next
-  surface rather than a second one lighting up; the layout engine behind it
-  loads after the page (`lib/motion-features`), and reduced motion moves it
-  without the slide. Below `lg` the other surfaces drop to their icon.
-- The bar's classes live in `lib/nav-notch` and the notch's wings in
-  `components/layout/NotchWing`, both shared with the marketing mock that
-  pictures them.
-- A surface's views (the Ledger's three, the Wallets' two) are the tab strip
-  at the top of the surface, at every width; the nav names only surfaces.
-- The page header at `3.25rem`: on a phone, sticky, on Chrome glass with a
-  hairline beneath, holding the orb, the title, the page's controls, the
-  refresh, the blur and the account menu. From `md`, only the page's own controls, static and
-  bare; the title stays in the document as the page's `h1` for screen readers
-  but is not drawn, and a page with no controls draws no band at all.
-- On small screens a bottom bar at `3.5rem` with a `0.75rem` inset, inside the
-  safe area, holding the surfaces and nothing else. There, active state is
-  carried by foreground colour and the icon's fill, not by a pill or an
-  underline, and a label shrinks with its slot, from 10px down to 8px,
-  rather than lose its end.
+- Three pages, in words: Mois, Patrimoine, Demain (`PAGES`,
+  `lib/navigation.ts`, which also says what stands behind each). The page
+  one is on, or behind, is a filled pill. A count waiting for the reader sits
+  beside Mois.
+- Everything else opens from its page, from the search (⌘K), or from the
+  orb's menu: profile, what is new, hiding the amounts, signing out.
+- « Retour » goes to the screen this one was opened from (`backFrom`), not to
+  wherever the browser was.
+- A screen's own views (Calendrier · Liste · Par catégorie) are pills at the
+  end of its header line (`SurfaceTabs`).
+- The navigation bar, the notch and the glass header the site's mocks still
+  picture are the app of November 2026.
 
 ### Moments
 
 A moment is something the user did, said back to them where it happened: a
 milestone reached and a cushion rung lit on Plan, the run kept alive and a
-month closed in the close sheet on Le point, the review inbox emptied, a loan half repaid or
+month closed in the close sheet on Mois, the review inbox emptied, a loan half repaid or
 repaid on its card, and half a home the user's. It replaced, in October 2026, the rule that
 only Plan celebrates. The allowance is specific:
 
@@ -866,7 +491,7 @@ only Plan celebrates. The allowance is specific:
   `components/motion/moments.module.css`, and a figure counts up through
   `AnimatedAmount` with `startFrom`. Nothing moves across the screen, there is
   no confetti, and reduced motion lands on the final state.
-- **Gold on the moment only** — the figure or the pill that is the news, never
+- **Orange on the moment only** — the figure or the pill that is the news, never
   the card around it.
 - The phone adds a success haptic; the web has none to add.
 
@@ -876,20 +501,20 @@ owner's request for something playful). One slide a screen over the whole
 window, bars filling across the top, tap right for the next and left for the
 one before, swipe, arrow keys, hold to pause, a pause button. Each slide's
 figure counts up, a ring fills to the share of income kept, the twelve months
-light one after the other with the longest run in gold, two bars grow, the
+light one after the other with the longest run in orange, two bars grow, the
 milestones spring in, and two lights drift behind to a new place each slide.
 Still the one easing curve for everything that is not a spring, still no
-confetti, gold on the figures only — and under reduced motion every slide
+confetti, orange on the figures only — and under reduced motion every slide
 lands on its final state and nothing plays by itself.
 
-**A month closed.** What the month kept counts up from zero in gold and, when
+**A month closed.** What the month kept counts up from zero in orange and, when
 the close extended the run past one month, a pill with the flame pops in once
 the count has landed: « Série prolongée : 4 mois d'affilée », or « Nouveau
 record » when it beat the best run before it (`runMoment`,
 `packages/core/src/month-close.ts`). A month that cost more than it brought,
 and a baseline, are told as before, without a moment.
 
-**A loan's moment.** Half a loan repaid, or its last payment made, puts a gold
+**A loan's moment.** Half a loan repaid, or its last payment made, puts a orange
 pill beside its name on the property's page — « La moitié est remboursée »,
 « Prêt remboursé » — for the month after the day (`loanMoment`,
 `packages/core/src/property-moments.ts`). It happens while nobody is looking,
@@ -904,12 +529,12 @@ reading that moves the value is not the user's doing, and is not one.
 their part of a home that is theirs; each loan's track, what is repaid with
 marks at 25, 50 and 75 % and what is left; the next payment as one bar, the
 principal first (« 656 € de plus sont à vous »). The bars are neutral, as a
-milestone ahead is; only a mark already passed is gold, because gold means
+milestone ahead is; only a mark already passed is orange, because orange means
 done. Each fades in at its length, as everything in the app arrives, and the
 facts behind them are `packages/core/src/property-progress.ts`.
 
 **The inbox emptied.** When the last group is filed, « Tout est classé. »
-pops in with a gold tick, and under it how many shops were just filed under a
+pops in with a orange tick, and under it how many shops were just filed under a
 category — « 3 commerces appris pour la prochaine fois. » — which is what the
 next sync learns from. Counted, not guessed: the groups filed in that sitting.
 
@@ -919,7 +544,7 @@ Plan (`components/finance/plan/`) is where the money could go, replayed on
 what markets actually did (October 2026, `docs/plans/PLAN_REDESIGN_PLAN.md`).
 Two cards, and nothing else: « Votre trajectoire », with « Vos comptes »
 under its chart, then « Progression ». The run of month-ends, the close and
-« Vos mois » live on Le point's momentum card
+« Vos mois » live on Mois's momentum card
 (`components/finance/bearing/MomentumCard.tsx`). Every figure comes from
 `@finance/core/history`: the user's own accounts put through every start
 since January 1970, in today's euros.
@@ -929,7 +554,7 @@ since January 1970, in today's euros.
   where the starts already overlap heavily). Under it, in words: the band
   eight starts in ten end in, the value after tax if everything were sold,
   and the worst start, named by its month. The copy says « départs », never
-  « chances ». The chart is one gold line inside a gold-washed band, two to
+  « chances ». The chart is one orange line inside a orange-washed band, two to
   four round amounts as gridlines, and a crosshair that reads a month out
   to the pointer, a finger or the arrow keys.
 - **The chart sits on its accounts.** « Vos comptes » is in the same card,
@@ -948,15 +573,15 @@ since January 1970, in today's euros.
   their terms, folded, close the card. On a phone-width screen each row is
   a small card of labelled fields; from the medium width up, a table whose
   header row names the columns.
-- **« Progression » keeps the moments.** Reached milestones in gold pills,
+- **« Progression » keeps the moments.** Reached milestones in orange pills,
   the next with its date on the middle start, the cushion's three rungs,
-  and the run with the way to Le point — three columns side by side. A
+  and the run with the way to Mois — three columns side by side. A
   milestone crossed since the last visit pops once, on the shared moments'
   pop; nothing else on the page moves on its own.
 - **Motion is quiet.** The page draws at once, without fading cards in as
   they scroll into view; a new horizon crossfades the chart rather than
   morphing it; the headline is the one figure that counts.
-  Gold means done or the middle line, never decoration.
+  Orange means done or the middle line, never decoration.
 - **Taken off in October 2026, at the owner's call:** « Face à l'histoire »
   (today's investments through 2000, 2008, 2020 and 2022) and « Et si… »
   (a slider of so much more a month): the first was one card too many, the
@@ -1056,7 +681,7 @@ it fades in; a later change to that value still eases to the new one.
 What moves beyond a fade is named, and is the whole list: what follows the
 finger or the pointer (a switch's knob, a tab's pill, a slider, a drag, a
 press giving a little), a figure counting to its value, the ambient light
-(the backdrop's veil, the orb's breath, today's dot on the balance curve),
+(the orb's breath, today's dot on the balance curve),
 the loading marks (the thinking dots, the scan line), the moments, and
 « Votre année ». The public pages' scroll story — the landing, `/a-propos`,
 `/telecharger` — keeps its own choreography below, and `DURATION.panel`
@@ -1178,21 +803,13 @@ away until the menu is opened again.
 
 ### Do:
 
-- **Do** keep every new surface dark. Tokens resolve identically on `:root` and
-  `.dark`.
-- **Do** set monetary figures in Fraunces with `tabular-nums` when the figure is
-  the subject of its screen, and in the sans when it is one value among many in
-  a row.
+- **Do** write a component against the tokens, so it reads right on every
+  ground.
+- **Do** spend a desktop's room on detail, starting from the left.
 - **Do** mark every rendered amount with `.privacy-amount` or
   `.privacy-sensitive` so the blur keeps covering the whole app.
-- **Do** colour amounts by category type through `@finance/core`, so a figure
-  means the same thing here as it does on the phone.
-- **Do** build depth from the lit ground, the glass weights, the surface value
-  steps and the hairlines already defined, in that order.
-- **Do** reach for one of the three weights in `lib/glass.ts` when a surface
-  sits over the lit ground, and for `SOLID_PANEL` when it opens out of another
-  blurred surface — `backdrop-filter` composites against finished pixels and
-  does not nest.
+- **Do** colour an amount with `amountClass`.
+- **Do** separate with a ground or with space.
 - **Do** give touch targets at least 44px, and list rows at least 56px.
 - **Do** use the duration tokens and the single easing curve; a transition
   with no duration inherits the hover token and is already correct.
@@ -1203,37 +820,26 @@ away until the menu is opened again.
 
 ### Don't:
 
-- **Don't** add a light theme, a light-mode token, or a `light:` variant. The
-  paper theme was removed on purpose.
+- **Don't** bring back a choice of designs or a light theme
+  ([0031](../../docs/decisions/0031-web-mirrors-the-phone.md)).
+- **Don't** draw a border, a divider, a glow or a glass pane in the app.
 - **Don't** introduce a drop shadow or an elevation scale. Every `--shadow-*`
   is `none` by decision.
 - **Don't** write a `shadow-*` class, even one that "does nothing". Against
   tokens that resolve to `none` it is worse than nothing: Tailwind composes the
   shadow and the element's rings into one `box-shadow` list, and `none` inside
-  a list makes the whole declaration invalid, so the ring goes with it. Twelve
-  such classes were in the tree until October 2026, and four of them were
-  erasing a ring — the selected thumb's hairline in `OwnerSwitch` and its
-  landing mock, and the keyboard focus ring on `QuickAddProvider`'s floating
-  « + » and on `SwipeToast`. Each was decided on its own: `SelectionBar` took
-  the strong hairline the phone's selection bar already lifts itself with;
-  every other surface already had its edge — a hairline, the solid
-  `bg-popover` step in `SOLID_PANEL`, or the gold fill — and lost only the
-  dead class. `lib/no-shadows.test.ts` fails on any new one. Giving
-  `--shadow-lg` a value is not the fix either; it would undo The
-  Flat-With-One-Exception Rule that made these tokens `none` in the first
-  place.
+  a list makes the whole declaration invalid, so the focus ring goes with it.
+  `lib/no-shadows.test.ts` fails on any new one.
 - **Don't** add a fourth marketing grey or a fourth display clamp. Both counts
   are the result of a deliberate reduction.
 - **Don't** reach for a second display typeface to signal importance; headings
   are the body sans at 600.
-- **Don't** colour an amount by whether it is positive or negative.
-- **Don't** spend Lamplit Orange on decoration; its semantic and emphatic uses are
-  the whole of its job.
+- **Don't** spend the orange on decoration or on a selection.
 - **Don't** hard-code a hex, an alpha literal, or a duration where a token
   exists — the ten alpha literals and the twenty-eight type triples are exactly
   what this system was consolidated out of.
-- **Don't** use Fraunces for headings or prose, and don't let a figure set in it
-  lose `tabular-nums`.
+- **Don't** set prose in the figures' face, and don't let a figure lose
+  `tabular-nums`.
 - **Don't** bring back a rise, a slide, a zoom, a spring or a stagger for an
   arrival in the app. Only what follows the finger, a count-up, the ambient
   light and the moments move beyond a fade (see « Motion »).
