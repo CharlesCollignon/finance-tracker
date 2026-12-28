@@ -168,6 +168,7 @@ export const fr: Messages = {
     deleteAccountUnavailable:
       "La suppression du compte n'est pas encore possible depuis le téléphone. Supprimez vos données ci-dessus, puis écrivez-nous.",
     biometricsUnavailable: "Pas sur cet appareil",
+    biometricsGrace: "Demandé après {minutes} minutes d'absence",
     biometricsNeedsSetup: "À configurer dans les réglages du téléphone",
     wipeBlurb:
       "Vos opérations, ponctuelles et récurrentes, vos placements et vos catégories. Votre compte reste.",

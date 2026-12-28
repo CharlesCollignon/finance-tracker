@@ -3,6 +3,7 @@ import { ScrollView, Switch, View } from "react-native";
 import { type Href, useLocalSearchParams, useRouter } from "expo-router";
 import type { Ionicons } from "@expo/vector-icons";
 
+import { LOCK_GRACE_MINUTES } from "@finance/core/app-lock";
 import { resolveMessage } from "@finance/core/i18n/t";
 import {
   shownNotificationKinds,
@@ -442,6 +443,11 @@ export default function ProfileScreen() {
           <ListRow
             icon="finger-print-outline"
             label={t("profile.appUnlock")}
+            hint={
+              biometrics.enabled && biometricsReady
+                ? t("profile.biometricsGrace", { minutes: LOCK_GRACE_MINUTES })
+                : undefined
+            }
             value={biometricsNote}
             disabled={!biometricsReady}
             trailing={
