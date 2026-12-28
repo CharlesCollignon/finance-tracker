@@ -17,6 +17,24 @@ import type { ChangelogEntry, RoadmapItem } from "./changelog";
  */
 export const CHANGELOG: readonly ChangelogEntry[] = [
   {
+    id: "2026-12-29-phone-logos-and-search",
+    date: "2026-12-29",
+    kind: "new",
+    platforms: ["phone"],
+    fr: {
+      title: "Vos placements ont leur logo, et se cherchent par leur nom",
+      body: "Dans Patrimoine, chaque placement porte son logo. Et pour ajouter une ligne, cherchez l’action, l’ETF ou le fonds par son nom, son code ou son ISIN : son cours suit, et son ISIN se remplit tout seul.",
+      detail:
+        "Jusqu’ici, une ligne créée sur le téléphone n’avait qu’un nom et des montants, sans cours ni logo. Pour une ligne déjà là, touchez-la et choisissez son titre : il ne reste qu’à enregistrer. Avec un grand texte, un montant trop long passe sous le nom au lieu de le couper.",
+    },
+    en: {
+      title: "Your investments have their logo, and can be searched by name",
+      body: "In Wealth, each investment carries its logo. And to add a line, search for the share, ETF or fund by its name, its ticker or its ISIN: its price follows, and its ISIN fills itself in.",
+      detail:
+        "Until now, a line created on the phone only had a name and amounts, with no price and no logo. For a line already there, tap it and pick its security: all that is left is to save. With large text, an amount that is too long goes under the name instead of cutting it.",
+    },
+  },
+  {
     id: "2026-12-29-isin-and-logos",
     date: "2026-12-29",
     kind: "fixed",
