@@ -188,7 +188,7 @@ export function MonthRead({
               measurements and which are opinions. */}
           {rendered.suggestions.length > 0 ? (
             <View className="gap-2 pt-3">
-              <Text className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
+              <Text className="text-xs font-medium text-muted-foreground">
                 {t("monthRead.suggestionsHeading")}
               </Text>
               {rendered.suggestions.map((row, index) => (

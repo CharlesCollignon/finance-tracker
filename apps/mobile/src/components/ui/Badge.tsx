@@ -2,6 +2,7 @@ import { Text, View, type ViewProps } from "react-native";
 
 import { sansWeightFace } from "@/lib/text-class";
 import { cn } from "@/lib/cn";
+import { TRIM } from "@/theme/tokens";
 
 type Variant = "default" | "solid" | "surface";
 type Size = "sm" | "md" | "lg";
@@ -53,7 +54,7 @@ export function Badge({
     >
       <Text
         className={cn("font-medium", LABEL_SIZE[size], LABEL[variant])}
-        style={sansWeightFace("font-medium")}
+        style={[TRIM, sansWeightFace("font-medium")]}
       >
         {label}
       </Text>

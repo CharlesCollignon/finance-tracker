@@ -1,5 +1,5 @@
 import { useState, type ComponentProps } from "react";
-import { Pressable, RefreshControl, ScrollView, View } from "react-native";
+import { RefreshControl, ScrollView, View } from "react-native";
 import { useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 
@@ -25,6 +25,7 @@ import { Card } from "@/components/ui/Card";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Screen } from "@/components/ui/Screen";
 import { ScreenSkeleton } from "@/components/ui/Skeleton";
+import { Press } from "@/components/ui/Press";
 import { Text } from "@/components/ui/Text";
 import { useRefreshable } from "@/hooks/useRefreshable";
 import { getProperties } from "@/lib/properties";
@@ -168,12 +169,10 @@ function PropertyCard({
   const source = position.estimate.source;
 
   return (
-    <Pressable
+    <Press
       accessibilityRole="button"
       accessibilityLabel={property.name}
       onPress={onPress}
-      // A press answers by giving a little, and comes back.
-      style={({ pressed }) => ({ transform: [{ scale: pressed ? 0.985 : 1 }] })}
     >
       <Card className="gap-3">
         <View className="gap-0.5">
@@ -219,6 +218,6 @@ function PropertyCard({
             .join(" · ")}
         </Text>
       </Card>
-    </Pressable>
+    </Press>
   );
 }

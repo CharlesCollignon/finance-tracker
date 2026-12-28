@@ -28,7 +28,7 @@ import { Curve } from "@/components/pages/Curve";
 import { PageFace, PageTitle } from "@/components/pages/PageFace";
 import { PageSheet } from "@/components/pages/PageSheet";
 import type { PageProps } from "@/components/pages/Pager";
-import { PageHeading, PageLinks, PageRow } from "@/components/pages/parts";
+import { PageHeading, PageRow, PageTiles } from "@/components/pages/parts";
 import { SwipeRow } from "@/components/pages/SwipeRow";
 import { usePull } from "@/components/pages/usePull";
 import { ScreenError } from "@/components/ScreenError";
@@ -193,14 +193,26 @@ export function AheadPage({ width, height, top, active }: PageProps) {
             {data && data.templates.length > 0 ? (
               <LeftEachMonth rollup={rollup} />
             ) : null}
-            <PageLinks
+            <PageTiles
               ground={colors.raised}
               ink={colors.sheet.ink}
-              links={[
+              tiles={[
                 ...(joint
                   ? []
-                  : [{ label: t("mix.planDetail"), onPress: to("/planning") }]),
-                { label: t("mix.allRecurring"), onPress: to("/recurring") },
+                  : [
+                      {
+                        icon: "trending-up" as const,
+                        label: t("mix.tilePlan"),
+                        spoken: t("mix.planDetail"),
+                        onPress: to("/planning"),
+                      },
+                    ]),
+                {
+                  icon: "repeat",
+                  label: t("mix.tileRecurring"),
+                  spoken: t("mix.allRecurring"),
+                  onPress: to("/recurring"),
+                },
               ]}
             />
             {KINDS.map((kind) => {

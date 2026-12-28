@@ -149,7 +149,7 @@ export function SelectionBar({
                 <View key={group.type}>
                   <Text
                     variant="muted"
-                    className="px-3 pb-1 pt-2 text-xs uppercase tracking-wider"
+                    className="px-3 pb-1 pt-2 text-xs"
                   >
                     {group.label}
                   </Text>

@@ -28,8 +28,8 @@ import type { PageProps } from "@/components/pages/Pager";
 import {
   PageAction,
   PageHeading,
-  PageLinks,
   PagePill,
+  PageTiles,
   PageRow,
   ShareBar,
 } from "@/components/pages/parts";
@@ -266,12 +266,21 @@ export function WealthPage({ width, height, top, active, onCover }: PageProps) {
           />
         );
       })}
-      <PageLinks
+      <PageTiles
         ground={colors.savings.ink}
         ink={colors.savings.ground}
-        links={[
-          { label: t("accounts.add"), onPress: () => setAdding(true) },
-          { label: t("mix.accounts"), onPress: to("/investments") },
+        tiles={[
+          {
+            icon: "add",
+            label: t("mix.tileAddAccount"),
+            spoken: t("accounts.add"),
+            onPress: () => setAdding(true),
+          },
+          {
+            icon: "wallet-outline",
+            label: t("mix.accounts"),
+            onPress: to("/investments"),
+          },
         ]}
       />
     </>
@@ -312,10 +321,16 @@ export function WealthPage({ width, height, top, active, onCover }: PageProps) {
           />
         );
       })}
-      <PageLinks
+      <PageTiles
         ground={colors.property.ink}
         ink={colors.property.ground}
-        links={[{ label: t("property.add"), onPress: to("/property") }]}
+        tiles={[
+          {
+            icon: "add",
+            label: t("property.add"),
+            onPress: to("/property"),
+          },
+        ]}
       />
     </>
   );
@@ -358,13 +373,25 @@ export function WealthPage({ width, height, top, active, onCover }: PageProps) {
         </View>
       ))}
       <View style={{ height: 12 }} />
-      <PageLinks
+      <PageTiles
         ground={colors.investments.ink}
         ink={colors.investments.ground}
-        links={[
-          { label: t("nav.walletsAnalysis"), onPress: to("/analysis") },
-          { label: t("nav.walletsLookThrough"), onPress: to("/look-through") },
-          { label: t("mix.accounts"), onPress: to("/investments") },
+        tiles={[
+          {
+            icon: "stats-chart-outline",
+            label: t("nav.walletsAnalysis"),
+            onPress: to("/analysis"),
+          },
+          {
+            icon: "layers-outline",
+            label: t("nav.walletsLookThrough"),
+            onPress: to("/look-through"),
+          },
+          {
+            icon: "wallet-outline",
+            label: t("mix.accounts"),
+            onPress: to("/investments"),
+          },
         ]}
       />
     </>

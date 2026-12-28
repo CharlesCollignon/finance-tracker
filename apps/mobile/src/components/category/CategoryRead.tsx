@@ -117,7 +117,7 @@ export function CategoryRead({
             size={ICON.sm}
             color={colors.mutedForeground}
           />
-          <Text className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+          <Text className="text-xs font-semibold text-muted-foreground">
             {t("categoryRead.title")}
           </Text>
         </View>

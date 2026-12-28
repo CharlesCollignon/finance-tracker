@@ -127,7 +127,7 @@ export function CategoryPanel({
 
         {behind.length > 0 ? (
           <View className="gap-1">
-            <Text className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+            <Text className="text-xs font-semibold text-muted-foreground">
               {t("categoryScreen.behindThisMonth", { month: behindMonthLabel })}
             </Text>
             {behind.map((entry, index) => (

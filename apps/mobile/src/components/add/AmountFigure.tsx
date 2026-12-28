@@ -13,7 +13,7 @@ import { DURATION } from "@finance/core/motion";
 import type { CategoryType } from "@finance/core/types/database";
 
 import { useLocale, useT } from "@/providers/LocaleProvider";
-import { FIGURE_FACE } from "@/theme/tokens";
+import { FIGURE_FACE, TRIM } from "@/theme/tokens";
 import { useThemeColors } from "@/theme/useThemeColors";
 
 import { KIND_INK, withAlpha } from "./kind-ink";
@@ -107,6 +107,7 @@ export function AmountFigure({
           adjustsFontSizeToFit
           minimumFontScale={0.5}
           style={{
+            ...TRIM,
             fontFamily: FIGURE_FACE,
             fontSize: 76,
             letterSpacing: -1.5,

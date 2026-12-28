@@ -37,8 +37,8 @@ import type { PageProps } from "@/components/pages/Pager";
 import {
   PageAction,
   PageHeading,
-  PageLinks,
   PagePill,
+  PageTiles,
   PageRow,
   PressRow,
 } from "@/components/pages/parts";
@@ -376,17 +376,32 @@ export function MonthPage({ width, height, top, active }: PageProps) {
                     onPress={() => setReviewing(true)}
                   />
                 ) : null}
-                <PageLinks
+                <PageTiles
                   ground={colors.raised}
                   ink={colors.sheet.ink}
-                  links={[
-                    { label: t("nav.ledgerCalendar"), onPress: to("/calendar") },
+                  tiles={[
                     {
-                      label: t("nav.ledgerByCategory"),
+                      icon: "calendar-outline",
+                      label: t("nav.ledgerCalendar"),
+                      onPress: to("/calendar"),
+                    },
+                    {
+                      icon: "pie-chart-outline",
+                      label: t("mix.tileCategories"),
+                      spoken: t("nav.ledgerByCategory"),
                       onPress: to("/history"),
                     },
-                    { label: t("mix.monthDetail"), onPress: to("/month") },
-                    { label: t("mix.search"), onPress: to("/transactions") },
+                    {
+                      icon: "stats-chart-outline",
+                      label: t("mix.tileDetail"),
+                      spoken: t("mix.monthDetail"),
+                      onPress: to("/month"),
+                    },
+                    {
+                      icon: "search",
+                      label: t("mix.search"),
+                      onPress: to("/transactions"),
+                    },
                   ]}
                 />
                 <MonthAsks data={data} />

@@ -163,7 +163,7 @@ function SpendBar({
       </View>
       <Text
         className={cn(
-          "text-[11px] uppercase",
+          "text-[11px]",
           shown ? "text-foreground" : "text-muted-foreground",
         )}
       >

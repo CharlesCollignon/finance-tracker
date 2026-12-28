@@ -89,7 +89,7 @@ import {
 } from "@/lib/journal-data";
 import { cn } from "@/lib/cn";
 import { useDeletedToast } from "@/hooks/useDeletedToast";
-import { ICON } from "@/theme/tokens";
+import { FIELD_TEXT, ICON } from "@/theme/tokens";
 import { useTabBarClearance } from "@/theme/chrome";
 import { useLocale, useT } from "@/providers/LocaleProvider";
 import { useOwner } from "@/providers/OwnerProvider";
@@ -551,7 +551,8 @@ export default function TransactionsScreen() {
                 placeholderTextColor={colors.mutedForeground}
                 accessibilityLabel={t("ledger.searchLabel")}
                 returnKeyType="search"
-                className="h-11 flex-1 font-sans text-sm text-foreground"
+                style={FIELD_TEXT}
+                className="h-12 flex-1 py-0 text-foreground"
               />
               {search ? (
                 <Pressable

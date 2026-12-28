@@ -9,7 +9,7 @@ import Animated, {
 
 import { sansWeightFace } from "@/lib/text-class";
 import { cn } from "@/lib/cn";
-import { ICON, type COLORS } from "@/theme/tokens";
+import { ICON, TRIM, type COLORS } from "@/theme/tokens";
 import { useThemeColors } from "@/theme/useThemeColors";
 import { DURATION } from "@finance/core/motion";
 
@@ -111,7 +111,7 @@ export function Button({
       {leading}
       <Text
         className={cn("font-semibold", LABEL[variant], LABEL_SIZE[size])}
-        style={sansWeightFace("font-semibold")}
+        style={[TRIM, sansWeightFace("font-semibold")]}
       >
         {label}
       </Text>

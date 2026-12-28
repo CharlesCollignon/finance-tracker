@@ -86,7 +86,7 @@ export function EveryMonthResults({
       <Text
         accessibilityRole="header"
         variant="muted"
-        className="text-xs font-medium uppercase tracking-wider"
+        className="text-xs font-medium"
       >
         {t("ledger.otherMonths", { count: others.length })}
         {found.more ? "+" : ""}

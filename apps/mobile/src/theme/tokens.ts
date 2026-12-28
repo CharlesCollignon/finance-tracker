@@ -108,7 +108,27 @@ export const TYPE: Record<"hero" | "figure" | "micro", TextStyle> = {
     fontVariant: ["tabular-nums"],
   },
   /** Timestamps, units, the line under a figure. */
-  micro: { fontSize: 12 },
+  micro: { fontSize: 13, lineHeight: 18 },
+};
+
+/**
+ * On every text the app draws. Android pads a line to its font's tallest and
+ * deepest glyphs, which are not the same distance from the capitals: beside
+ * an icon or inside a button, words sat up to a thirtieth of their size too
+ * high. Without that padding the capitals stand in the middle of the line, to
+ * the hundredth, in every weight of Instrument Sans.
+ */
+export const TRIM: TextStyle = { includeFontPadding: false };
+
+/**
+ * What is typed in a field: the app's face, which an input does not take from
+ * anywhere by itself, and no line height, which on Android pushes the caret
+ * and the words off the field's middle.
+ */
+export const FIELD_TEXT: TextStyle = {
+  ...TRIM,
+  fontFamily: "InstrumentSans-Regular",
+  fontSize: 17,
 };
 
 /** Digits that hold their column. Spread onto any Text showing an amount. */

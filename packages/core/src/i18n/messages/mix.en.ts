@@ -33,6 +33,15 @@ export const mixEn = {
   untilTheEnd: "Until {date}",
   monthDetail: "The month in detail",
   search: "Search",
+  /** A few letters each: they stand under a drawing, four abreast. */
+  tileCategories: "Categories",
+  tileDetail: "Details",
+  tilePlan: "The Plan",
+  tileRecurring: "Recurring",
+  tileAsk: "Ask",
+  tileHide: "Hide",
+  tileShow: "Show",
+  tileAddAccount: "Add",
   nothingYet: "Nothing recorded this month.",
 
   /** Under Wealth's figure. */

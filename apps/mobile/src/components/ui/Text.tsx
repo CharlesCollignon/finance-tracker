@@ -11,7 +11,7 @@ import {
   withoutNamed,
   withoutTextColor,
 } from "@/lib/text-class";
-import { TABULAR, TYPE } from "@/theme/tokens";
+import { TABULAR, TRIM, TYPE } from "@/theme/tokens";
 
 type Variant =
   | "body"
@@ -40,7 +40,8 @@ const VARIANTS: Record<Variant, string> = {
   head: "font-sans text-base font-bold text-foreground",
   title: "font-sans text-2xl font-bold text-foreground",
   muted: "font-sans text-sm text-muted-foreground",
-  label: "font-sans text-xs font-semibold uppercase text-muted-foreground",
+  // Sentence case: small capitals shout what they only name.
+  label: "font-sans text-sm font-medium text-muted-foreground",
   // The sans face with even-width digits, as on the web. It was IBM Plex
   // Mono, whose no-break space is three times as wide: "20  €".
   amount: "font-sans text-base text-foreground",
@@ -87,6 +88,7 @@ export function Text({
     <RNText
       className={classes}
       style={[
+        TRIM,
         VARIANT_STYLE[variant],
         // `tabular-nums` as a class only reaches the web; native reads this.
         /(^|\s)tabular-nums(\s|$)/.test(classes) ? TABULAR : undefined,

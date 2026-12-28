@@ -7,6 +7,7 @@ import { INTL_LOCALES } from "@finance/core/i18n/locale";
 import { Text } from "@/components/ui/Text";
 import { useCurrency } from "@/providers/CurrencyProvider";
 import { useLocale } from "@/providers/LocaleProvider";
+import { FIELD_TEXT, TABULAR } from "@/theme/tokens";
 import { useThemeColors } from "@/theme/useThemeColors";
 
 import { percentDigits } from "./format";
@@ -96,8 +97,8 @@ export function NumberField({
             const scaled = kind === "percent" ? parsed / 100 : parsed;
             onChange(Math.min(max, Math.max(min, scaled)));
           }}
-          className="min-w-0 flex-1 py-2.5 font-sans text-base text-foreground"
-          style={{ fontVariant: ["tabular-nums"] }}
+          className="min-w-0 flex-1 py-2.5 text-foreground"
+          style={[FIELD_TEXT, TABULAR]}
         />
         <Text variant="muted" className="pl-1 text-sm">
           {kind === "percent" ? "%" : symbol}

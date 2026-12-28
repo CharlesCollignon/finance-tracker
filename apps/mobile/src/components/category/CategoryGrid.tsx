@@ -68,7 +68,7 @@ export function CategoryGrid({
         }
         return (
           <View key={type} className="gap-2">
-            <Text className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+            <Text className="text-xs font-semibold text-muted-foreground">
               {t(labelKey)}
             </Text>
             {rows.map((row) => (

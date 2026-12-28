@@ -97,7 +97,7 @@ export function PurchasesToConfirm({
       })}
     >
       <View className="gap-0.5 px-4 py-2">
-        <Text className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
+        <Text className="text-xs font-medium text-muted-foreground">
           {t("fulfilment.purchaseTitle", { count: waiting.length })}
         </Text>
         <Text className="text-xs text-muted-foreground">

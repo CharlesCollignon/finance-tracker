@@ -49,9 +49,16 @@ that area reload in place, or are marked stale until they are shown again.
   lint rejects `.value =`.
 - **Arrivals fade:** `FADE_IN` / `FADE_OUT` / `LAYOUT` from
   `src/components/motion/fade.ts`. No spring, slide or stagger on arrival.
-  Gestures, haptics and count-ups are welcome.
-- **Every committed write answers:** a toast plus a haptic (`src/lib/haptics.ts`),
-  success for a save and warning for a delete.
+  Gestures and count-ups are welcome.
+- **A press goes through `Press`** (`src/components/ui/Press.tsx`). Never
+  `style={({ pressed }) => …}`: NativeWind spreads a style as an object, and a
+  function spreads to nothing, so on a phone the whole style is gone (grounds,
+  rows, margins) while a browser draws it all. The lint refuses it.
+- **A rem is 16** (`inlineRem` in `metro.config.js`); NativeWind's own is 14 on
+  a phone. **Every text drops Android's font padding** (`TRIM`, already in
+  `Text`), or words sit too high beside an icon.
+- **Every committed write answers** with a toast. **Nothing vibrates**: the
+  owner had every haptic removed in December 2026.
 - **Entry sheets** are built on `src/components/sheet/EntrySheet.tsx`
   (`FigureInput`, `Field`, `SaveButton`, `DangerAction`). Don't build a new
   sheet frame.

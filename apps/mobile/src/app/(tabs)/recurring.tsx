@@ -1,12 +1,7 @@
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { Pressable, RefreshControl, ScrollView, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
-import Animated, {
-  useAnimatedStyle,
-  useReducedMotion,
-  useSharedValue,
-  withTiming,
-} from "react-native-reanimated";
+import Animated from "react-native-reanimated";
 import { useLocalSearchParams, useRouter } from "expo-router";
 
 import { isCryptoCategoryName } from "@finance/core/crypto-holdings";
@@ -20,7 +15,6 @@ import { rollUpRecurring } from "@finance/core/recurring-rollup";
 import { formatSharesLabel } from "@finance/core/recurring-shares";
 import { TYPE_AMOUNT_CLASS } from "@finance/core/category-styles";
 import { todayIsoLocal } from "@finance/core/constants";
-import { DURATION } from "@finance/core/motion";
 import type { RecurringProposal } from "@finance/core/recurring-detection";
 import { ICON } from "@/theme/tokens";
 import { useThemeColors } from "@/theme/useThemeColors";
@@ -48,6 +42,7 @@ import { EmptyState } from "@/components/ui/EmptyState";
 import { Screen } from "@/components/ui/Screen";
 import { ScreenSkeleton } from "@/components/ui/Skeleton";
 import { ScreenError } from "@/components/ScreenError";
+import { Press } from "@/components/ui/Press";
 import { Text } from "@/components/ui/Text";
 import { useFlag } from "@/hooks/useFlag";
 import { useRefreshable } from "@/hooks/useRefreshable";
@@ -427,9 +422,8 @@ export default function RecurringScreen() {
 }
 
 /**
- * A kind's way in, above its card: a thin well that fills under the finger,
- * its cross a quarter turned, and opens the Add sheet on a charge of that
- * kind.
+ * A kind's way in, at the foot of its card: what it adds, in words. It opens
+ * the Add sheet on a charge of that kind.
  */
 function ColumnAdd({
   type,
@@ -442,46 +436,16 @@ function ColumnAdd({
 }) {
   const t = useT();
   const colors = useThemeColors();
-  const reduceMotion = useReducedMotion();
-  const turn = useSharedValue(0);
-  const crossStyle = useAnimatedStyle(() => ({
-    transform: [{ rotate: `${turn.get() * 90}deg` }],
-  }));
-
-  function turnTo(value: number) {
-    if (!reduceMotion) {
-      turn.set(withTiming(value, { duration: DURATION.hover }));
-    }
-  }
-
   return (
-    <Pressable
+    <Press
       accessibilityRole="button"
       accessibilityLabel={t("charges.addTo", { group: label })}
-      onPressIn={() => turnTo(1)}
-      onPressOut={() => turnTo(0)}
       onPress={() => onAdd(type)}
-      style={({ pressed }) => ({
-        transform: [{ scale: pressed ? 0.99 : 1 }],
-      })}
+      className="h-14 flex-row items-center justify-center gap-2 rounded-full bg-well"
     >
-      {({ pressed }) => (
-        <View
-          className={cn(
-            "h-12 items-center justify-center rounded-full",
-            pressed ? "bg-foreground/10" : "bg-well",
-          )}
-        >
-          <Animated.View style={crossStyle}>
-            <Ionicons
-              name="add"
-              size={ICON.md}
-              color={pressed ? colors.foreground : colors.mutedForeground}
-            />
-          </Animated.View>
-        </View>
-      )}
-    </Pressable>
+      <Ionicons name="add" size={ICON.lg} color={colors.foreground} />
+      <Text className="font-medium">{t("common.add")}</Text>
+    </Press>
   );
 }
 

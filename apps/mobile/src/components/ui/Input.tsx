@@ -2,6 +2,7 @@ import type { Ref } from "react";
 import { TextInput, type TextInputProps } from "react-native";
 
 import { cn } from "@/lib/cn";
+import { FIELD_TEXT } from "@/theme/tokens";
 import { useThemeColors } from "@/theme/useThemeColors";
 
 export interface InputProps extends TextInputProps {
@@ -32,9 +33,9 @@ export function Input({
     <TextInput
       placeholderTextColor={palette.mutedForeground}
       aria-invalid={invalid}
-      style={style}
+      style={[FIELD_TEXT, style]}
       className={cn(
-        "min-h-12 w-full border-2 bg-well px-4 py-2.5 text-base text-foreground",
+        "min-h-14 w-full border-2 bg-well px-4 py-2.5 text-foreground",
         tone === "sheet" ? "rounded-2xl" : "rounded-control",
         // An edge only for what is wrong; there all along, so nothing moves.
         invalid ? "border-destructive text-destructive" : "border-transparent",

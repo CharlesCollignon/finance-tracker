@@ -1,8 +1,9 @@
 import type { ReactNode } from "react";
-import { Pressable, View } from "react-native";
+import { View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 
 import { Card } from "@/components/ui/Card";
+import { Press } from "@/components/ui/Press";
 import { Text } from "@/components/ui/Text";
 import { cn } from "@/lib/cn";
 import { useThemeColors } from "@/theme/useThemeColors";
@@ -17,9 +18,9 @@ import { ICON } from "@/theme/tokens";
  * value, and the paragraph is only worth its space when the setting is doing
  * something non-obvious.
  *
- * Press feedback here is a background wash rather than the scale the buttons
- * use: a full-width row that shrinks under a thumb reads as the list moving,
- * not as the row responding.
+ * Pressed, a row fades rather than shrinks as the buttons do: a full-width
+ * row that shrinks under a thumb reads as the list moving, not as the row
+ * responding.
  */
 
 export interface ListRowProps {
@@ -100,17 +101,15 @@ export function ListRow({
   return (
     <View>
       {onPress ? (
-        <Pressable
+        <Press
+          feel="row"
           accessibilityRole="button"
           accessibilityLabel={[label, hint, value].filter(Boolean).join(", ")}
           disabled={disabled}
-          onPress={() => onPress()}
-          style={({ pressed }) => ({
-            backgroundColor: pressed ? colors.secondary : "transparent",
-          })}
+          onPress={onPress}
         >
           {body}
-        </Pressable>
+        </Press>
       ) : (
         body
       )}

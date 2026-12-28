@@ -155,7 +155,7 @@ export function ArrivedCharges({
     <View accessibilityLabel={t("common.arrivedCharges")}>
       {waiting.length > 0 ? (
         <View className="flex-row items-center justify-between gap-3 px-4 py-2">
-          <Text className="min-w-0 flex-1 text-xs font-medium uppercase tracking-wider text-muted-foreground">
+          <Text className="min-w-0 flex-1 text-xs font-medium text-muted-foreground">
             {t("fulfilment.askTitle", { count: waiting.length })}
           </Text>
           {waiting.length > 1 ? (

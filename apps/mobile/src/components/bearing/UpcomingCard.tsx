@@ -56,7 +56,7 @@ export function UpcomingCard({ data }: { data: HomeMonth }) {
                 >
                   {String(Number(charge.occurredOn.slice(8, 10)))}
                 </Text>
-                <Text className="text-[10px] uppercase text-muted-foreground">
+                <Text className="text-[10px] text-muted-foreground">
                   {monthShort(Number(charge.occurredOn.slice(5, 7)), locale)}
                 </Text>
               </View>

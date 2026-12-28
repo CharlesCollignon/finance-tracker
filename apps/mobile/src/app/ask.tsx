@@ -54,7 +54,7 @@ import { useAuth } from "@/providers/AuthProvider";
 import { useCurrency, useFormatCurrency } from "@/providers/CurrencyProvider";
 import { useLocale, useT } from "@/providers/LocaleProvider";
 import { useToast } from "@/providers/ToastProvider";
-import { ICON } from "@/theme/tokens";
+import { FIELD_TEXT, ICON } from "@/theme/tokens";
 import { useThemeColors } from "@/theme/useThemeColors";
 import { FADE_IN, FADE_OUT } from "@/components/motion/fade";
 
@@ -407,7 +407,8 @@ export default function AskScreen() {
                 editable={writable}
                 multiline
                 maxLength={MAX_ASK_QUESTION}
-                className="max-h-32 min-h-10 flex-1 py-2 text-base text-foreground"
+                style={FIELD_TEXT}
+                className="max-h-32 min-h-10 flex-1 py-2 text-foreground"
               />
               <Pressable
                 accessibilityRole="button"

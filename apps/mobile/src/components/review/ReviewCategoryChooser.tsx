@@ -12,7 +12,7 @@ import { CategoryIcon } from "@/components/CategoryIcon";
 import { Text } from "@/components/ui/Text";
 import { cn } from "@/lib/cn";
 import { useLocale, useT } from "@/providers/LocaleProvider";
-import { ICON } from "@/theme/tokens";
+import { FIELD_TEXT, ICON } from "@/theme/tokens";
 import { useThemeColors } from "@/theme/useThemeColors";
 
 interface ReviewCategoryChooserProps {
@@ -112,7 +112,8 @@ export function ReviewCategoryChooser({
             placeholderTextColor={colors.mutedForeground}
             accessibilityLabel={t("inbox.filterCategories")}
             returnKeyType="search"
-            className="h-11 flex-1 font-sans text-sm text-foreground"
+            style={FIELD_TEXT}
+            className="h-12 flex-1 py-0 text-foreground"
           />
         </View>
       ) : null}

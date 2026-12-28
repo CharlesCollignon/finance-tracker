@@ -431,7 +431,7 @@ function Rise({ order, children }: { order: number; children: ReactNode }) {
 function SlideTitle({ children }: { children: string }) {
   return (
     <Rise order={0}>
-      <Text variant="muted" className="text-sm font-semibold uppercase tracking-widest">
+      <Text variant="muted" className="text-sm font-semibold">
         {children}
       </Text>
     </Rise>

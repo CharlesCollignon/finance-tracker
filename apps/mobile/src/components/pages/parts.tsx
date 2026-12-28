@@ -1,9 +1,10 @@
 import { Ionicons } from "@expo/vector-icons";
-import type { ReactNode } from "react";
-import { Pressable, ScrollView, View } from "react-native";
+import type { ComponentProps, ReactNode } from "react";
+import { View } from "react-native";
 import { PHONE_PALETTE, type Surface } from "@finance/core/phone-palettes";
 
 import { PrivateAmount } from "@/components/PrivateAmount";
+import { Press } from "@/components/ui/Press";
 import { Text } from "@/components/ui/Text";
 import { PAGE } from "@/theme/pages";
 
@@ -47,9 +48,13 @@ export function PageRow({
       <View className="min-w-0 flex-1" style={{ gap: 2 }}>
         <View className="flex-row items-center" style={{ gap: 6 }}>
           <Text
-            numberOfLines={1}
+            numberOfLines={2}
             className="shrink font-medium"
-            style={{ fontSize: 17, color: faint ? surface.soft : surface.ink }}
+            style={{
+              fontSize: 17,
+              lineHeight: 22,
+              color: faint ? surface.soft : surface.ink,
+            }}
           >
             {name}
           </Text>
@@ -129,22 +134,22 @@ export function PageAction({
 }) {
   const { action } = PHONE_PALETTE;
   return (
-    <Pressable
+    <Press
       accessibilityRole="button"
-      onPress={() => onPress()}
-      style={({ pressed }) => ({
+      onPress={onPress}
+      style={{
         minHeight: 64,
         marginHorizontal: PAGE.gutter,
-        marginTop: 6,
         borderRadius: 32,
-        paddingHorizontal: 24,
+        paddingLeft: 24,
+        paddingRight: 20,
+        paddingVertical: 12,
         flexDirection: "row",
         alignItems: "center",
         justifyContent: "space-between",
         gap: 12,
         backgroundColor: action.ground,
-        opacity: pressed ? 0.85 : 1,
-      })}
+      }}
     >
       <Text
         className="shrink font-semibold"
@@ -153,50 +158,80 @@ export function PageAction({
         {label}
       </Text>
       <Ionicons name="arrow-forward" size={24} color={action.ink} />
-    </Pressable>
+    </Press>
   );
 }
 
-/** The screens behind a page, one press away, as a row that scrolls. */
-export function PageLinks({
-  links,
+export interface PageTile {
+  icon: ComponentProps<typeof Ionicons>["name"];
+  /** One word, or two short ones: four of them share the width. */
+  label: string;
+  /** The same in full, where a word alone would leave a listener guessing. */
+  spoken?: string;
+  onPress: () => void;
+}
+
+/**
+ * The screens behind a page, as tiles that share its width: a drawing, a
+ * word, a ground of their own.
+ *
+ * They were a row of words that scrolled sideways until December 2026. A
+ * finger along it turned the page instead, and nothing said they could be
+ * pressed. Everything is in view now, so there is nothing to scroll.
+ */
+export function PageTiles({
+  tiles,
   ground,
   ink,
 }: {
-  links: readonly { label: string; onPress: () => void }[];
+  tiles: readonly PageTile[];
   ground: string;
   ink: string;
 }) {
+  // Three or four stand side by side, the drawing over the word; one or two
+  // are wide enough to be read along.
+  const across = tiles.length < 3;
   return (
-    <ScrollView
-      horizontal
-      showsHorizontalScrollIndicator={false}
-      contentContainerStyle={{
-        gap: 8,
-        paddingHorizontal: PAGE.gutter,
-        paddingVertical: 10,
-      }}
+    <View
+      style={{ flexDirection: "row", gap: 8, paddingHorizontal: PAGE.gutter }}
     >
-      {links.map((link) => (
-        <Pressable
-          key={link.label}
+      {tiles.map((tile) => (
+        <Press
+          key={tile.label}
           accessibilityRole="button"
-          onPress={() => link.onPress()}
-          style={({ pressed }) => ({
-            minHeight: 48,
+          accessibilityLabel={tile.spoken ?? tile.label}
+          onPress={tile.onPress}
+          style={{
+            flex: 1,
+            minHeight: across ? 60 : 82,
             borderRadius: 24,
-            paddingHorizontal: 20,
+            paddingHorizontal: across ? 14 : 4,
+            flexDirection: across ? "row" : "column",
+            alignItems: "center",
             justifyContent: "center",
+            gap: across ? 10 : 7,
             backgroundColor: ground,
-            opacity: pressed ? 0.7 : 1,
-          })}
+          }}
         >
-          <Text className="font-medium" style={{ fontSize: 16, color: ink }}>
-            {link.label}
+          <Ionicons name={tile.icon} size={24} color={ink} />
+          <Text
+            numberOfLines={1}
+            adjustsFontSizeToFit
+            minimumFontScale={0.8}
+            maxFontSizeMultiplier={1.15}
+            className="font-medium"
+            style={{
+              flexShrink: 1,
+              fontSize: across ? 16 : 13.5,
+              textAlign: "center",
+              color: ink,
+            }}
+          >
+            {tile.label}
           </Text>
-        </Pressable>
+        </Press>
       ))}
-    </ScrollView>
+    </View>
   );
 }
 
@@ -211,18 +246,17 @@ export function PagePill({
   onPress: () => void;
 }) {
   return (
-    <Pressable
+    <Press
       accessibilityRole="button"
       hitSlop={8}
-      onPress={() => onPress()}
-      style={({ pressed }) => ({
-        minHeight: 36,
-        borderRadius: 18,
-        paddingHorizontal: 14,
+      onPress={onPress}
+      style={{
+        minHeight: 40,
+        borderRadius: 20,
+        paddingHorizontal: 16,
         justifyContent: "center",
         backgroundColor: `${surface.ink}1f`,
-        opacity: pressed ? 0.6 : 1,
-      })}
+      }}
     >
       <Text
         numberOfLines={1}
@@ -232,7 +266,7 @@ export function PagePill({
       >
         {label}
       </Text>
-    </Pressable>
+    </Press>
   );
 }
 
@@ -247,17 +281,15 @@ export function PressRow({
   children: ReactNode;
 }) {
   return (
-    <Pressable
+    <Press
+      feel="row"
       accessibilityRole="button"
       accessibilityLabel={label}
-      onPress={() => onPress()}
-      style={({ pressed }) => ({
-        paddingHorizontal: PAGE.gutter,
-        opacity: pressed ? 0.6 : 1,
-      })}
+      onPress={onPress}
+      style={{ paddingHorizontal: PAGE.gutter }}
     >
       {children}
-    </Pressable>
+    </Press>
   );
 }
 
@@ -285,12 +317,12 @@ export function ShareBar({
   onPress?: () => void;
 }) {
   return (
-    <Pressable
+    <Press
       accessibilityRole={onPress ? "button" : "text"}
       accessibilityLabel={label}
       disabled={!onPress}
-      onPress={() => onPress?.()}
-      style={({ pressed }) => ({
+      onPress={onPress}
+      style={{
         minHeight: 104,
         marginHorizontal: PAGE.gutter,
         marginBottom: 10,
@@ -298,8 +330,7 @@ export function ShareBar({
         overflow: "hidden",
         justifyContent: "center",
         backgroundColor: `${surface.ink}14`,
-        opacity: pressed ? 0.8 : 1,
-      })}
+      }}
     >
       {share !== null ? (
         <View
@@ -338,6 +369,6 @@ export function ShareBar({
           {detail}
         </Text>
       </View>
-    </Pressable>
+    </Press>
   );
 }
