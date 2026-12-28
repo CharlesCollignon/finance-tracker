@@ -73,8 +73,6 @@ export function ProgressionCard({
     <PlanCard
       icon={<Trophy size={ICON.sm} weight="fill" />}
       title={t("trajectory.progressionTitle")}
-      // « Bento » draws this one in lime (`globals.css`).
-      className="plan-progression"
     >
       <div className="grid gap-4 md:grid-cols-3 md:gap-6">
         <div className="flex flex-col gap-3">
@@ -147,7 +145,7 @@ export function ProgressionCard({
           ) : null}
         </div>
 
-        <div className="flex flex-col gap-2 border-t border-border pt-3 md:border-l md:border-t-0 md:pl-6 md:pt-0">
+        <div className="flex flex-col gap-2 pt-3 md:pl-6 md:pt-0">
           <div className="flex items-baseline justify-between gap-2">
             <p className="text-sm font-medium">
               {t("trajectory.cushionLabel")}
@@ -189,7 +187,7 @@ export function ProgressionCard({
           )}
         </div>
 
-        <div className="flex flex-col items-start gap-2 border-t border-border pt-3 md:border-l md:border-t-0 md:pl-6 md:pt-0">
+        <div className="flex flex-col items-start gap-2 pt-3 md:pl-6 md:pt-0">
           <p className="flex items-center gap-2 text-sm">
             <Fire
               size={ICON.md}

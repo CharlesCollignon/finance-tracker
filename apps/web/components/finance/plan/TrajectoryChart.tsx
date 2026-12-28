@@ -10,7 +10,7 @@ const HEIGHT = 240;
 const PAD = 12;
 
 /**
- * The trajectory: the middle start as one gold line inside the band eight
+ * The trajectory: the middle start as one line inside the band eight
  * starts in ten end in, today at the left. Two to four round amounts as
  * labelled gridlines keep the scale honest; a pointer, a finger or the arrow
  * keys read a month out, handed up as an index (0 is today).
@@ -26,6 +26,7 @@ export function TrajectoryChart({
   onActive,
   label,
   format,
+  className,
 }: {
   /** Month by month from today, the same length each. */
   low: readonly number[];
@@ -36,6 +37,7 @@ export function TrajectoryChart({
   label: string;
   /** An amount as a gridline says it. */
   format: (value: number) => string;
+  className?: string;
 }) {
   const box = useRef<HTMLDivElement>(null);
   const last = middle.length - 1;
@@ -109,6 +111,7 @@ export function TrajectoryChart({
       className={cn(
         styles.rise,
         "relative h-56 w-full touch-pan-y rounded-control outline-none focus-visible:ring-2 focus-visible:ring-ring",
+        className,
       )}
     >
       {ticks.map((tick) => (
@@ -135,7 +138,7 @@ export function TrajectoryChart({
           d={line(middle)}
           fill="none"
           stroke="var(--primary)"
-          strokeWidth={2.5}
+          strokeWidth={4}
           strokeLinejoin="round"
           vectorEffect="non-scaling-stroke"
         />
@@ -155,7 +158,7 @@ export function TrajectoryChart({
       {active !== null ? (
         <span
           aria-hidden
-          className="pointer-events-none absolute size-3 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-background bg-primary"
+          className="pointer-events-none absolute size-5 -translate-x-1/2 -translate-y-1/2 rounded-full border-[3px] border-background bg-primary"
           style={{
             left: `${(x(active) / WIDTH) * 100}%`,
             top: `${(y(middle[active]!) / HEIGHT) * 100}%`,

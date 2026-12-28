@@ -1,6 +1,6 @@
 import { PageHeader } from "@/components/layout/PageHeader";
 import { PageContainer } from "@/components/layout/PageContainer";
-import { GLASS_CARD } from "@/lib/glass";
+import { CARD_GROUND } from "@/lib/surface";
 import { cn } from "@/lib/utils";
 
 function Bone({ className }: { className?: string }) {
@@ -25,7 +25,7 @@ export default function PlanLoading() {
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2 md:gap-5">
             <div
               className={cn(
-                GLASS_CARD,
+                CARD_GROUND,
                 "flex flex-col gap-4 rounded-card p-card md:col-span-2 md:p-8",
               )}
             >
@@ -37,7 +37,7 @@ export default function PlanLoading() {
               <div
                 key={index}
                 className={cn(
-                  GLASS_CARD,
+                  CARD_GROUND,
                   "flex flex-col gap-3 rounded-card p-card",
                 )}
               >
@@ -48,7 +48,7 @@ export default function PlanLoading() {
             ))}
             <div
               className={cn(
-                GLASS_CARD,
+                CARD_GROUND,
                 "flex min-h-14 items-center rounded-card px-card md:col-span-2",
               )}
             >

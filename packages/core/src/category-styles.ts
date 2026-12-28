@@ -37,13 +37,17 @@ export const CHART_COLORS = [
   "var(--chart-5)",
 ] as const;
 
-/** Semantic allocation colors for Sankey / pies. */
+/**
+ * Where a month's income goes, drawn: the allocation bars and the Sankey.
+ * The three flows out have tokens of their own (`--flow-*`), because the app
+ * draws them in the colours of its pages and the site in its own.
+ */
 export const ALLOCATION_COLORS = {
   income: "var(--success)",
-  expenses: "var(--destructive)",
-  savings: "var(--primary)",
-  investments: "var(--info)",
-  remaining: "var(--chart-5)",
+  expenses: "var(--flow-expense)",
+  savings: "var(--flow-savings)",
+  investments: "var(--flow-investment)",
+  remaining: "var(--flow-left)",
 } as const;
 
 export const TYPE_AMOUNT_CLASS: Record<CategoryType, string> = {

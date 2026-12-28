@@ -667,7 +667,7 @@ export function LoanFields({
       )}
 
       {preview ? (
-        <div className="flex flex-col gap-1 rounded-control border border-border p-3">
+        <div className="flex flex-col gap-1 rounded-control p-3 bg-muted/50">
           <p className="privacy-sensitive text-base font-medium tabular-nums">
             {t("property.preview", { amount: format(preview.outlay) })}
           </p>

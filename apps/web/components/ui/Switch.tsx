@@ -35,12 +35,12 @@ export function Switch({
       onClick={() => onChange(!checked)}
       className={cn(
         "relative inline-flex h-6 w-11 shrink-0 items-center rounded-full",
-        "border border-border transition-colors duration-hover",
+        "transition-colors duration-hover",
         "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
         // On is the foreground, off is the raised surface, and the knob
         // inverts with the track. A switch is a setting, not an emphasis, so
         // the on-state is the loudest neutral rather than the accent.
-        checked ? "bg-foreground" : "bg-muted",
+        checked ? "bg-foreground" : "bg-secondary",
         disabled && "cursor-not-allowed opacity-50",
         className,
       )}

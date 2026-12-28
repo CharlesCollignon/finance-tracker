@@ -47,6 +47,12 @@ export const mixEn = {
   /** A home owned through the shared space. */
   yourPart: "Your part",
 
+  owed: "{amount} still owed to the bank",
+  setAside: "{amount} set aside each month",
+  line: "Holding",
+  priceYear: "Price over a year",
+  gain: "Gain",
+
   /** Under Ahead's figure. */
   inYears: {
     one: "In {count} year, in today's euros, between {low} and {high}",
@@ -56,6 +62,7 @@ export const mixEn = {
     one: "In {count} year, between {low} and {high}",
     other: "In {count} years, between {low} and {high}",
   },
+  readAt: "{when}, between {low} and {high}",
   today: "Today",
   history:
     "The middle start since 1970; eight in ten ended between these two figures. The past is no promise.",

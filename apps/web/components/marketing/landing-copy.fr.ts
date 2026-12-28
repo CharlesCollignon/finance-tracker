@@ -165,12 +165,6 @@ export const landingCopyFr: LandingCopySections & {
         link: "",
       },
       {
-        id: "designs",
-        title: "Quatre designs",
-        body: "Nuit, Papier, Bento ou Console : l’allure de Pluclair se choisit dans Profil, et vous suit de l’ordinateur au téléphone.",
-        link: "",
-      },
-      {
         id: "rhythms",
         title: "Tous les rythmes",
         body: "Chaque trimestre, certains mois seulement, en plusieurs fois, ou un montant qui varie : une opération récurrente suit le rythme réel de la dépense.",

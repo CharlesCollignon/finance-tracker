@@ -133,13 +133,6 @@ export const en = {
     waiting: "{count} waiting",
     /** The name of the bar of surfaces, for screen readers. */
     main: "Main navigation",
-    /**
-     * « Console »'s command bar: a field that opens the palette, where an
-     * amount and a word add an entry and a name goes to a page.
-     */
-    command: "Add « 23.45 groceries », search, or go to…",
-    /** « Console »'s line under its surfaces: how the shortcuts work. */
-    shortcuts: "G then a letter goes to a surface.",
     /** « Nouveautés », in the account menus of both apps. */
     nouveautes: "What's new",
     /** How many changes this account has not seen yet. */
@@ -431,8 +424,8 @@ export const en = {
      * the line in the Ledger that leads there.
      */
     toConfirm: {
-      one: "{count} movement to confirm on Overview",
-      other: "{count} movements to confirm on Overview",
+      one: "{count} movement to confirm on Month",
+      other: "{count} movements to confirm on Month",
     },
     receivedOn: "Received on {date}",
     paidOn: "Debited on {date}",
@@ -1092,7 +1085,7 @@ export const en = {
     progress: "Setup progress",
     welcomeTitle: "Welcome to Pluclair",
     welcomeBody:
-      "Two minutes now and the Overview will have real numbers in it instead of zeros.",
+      "Two minutes now and Month will have real numbers in it instead of zeros.",
     currencyTitle: "Which currency do you think in?",
     currencyBody:
       "Every amount in the app is shown this way. You can change it later in Profile.",
@@ -1496,7 +1489,6 @@ export const en = {
    */
   inbox: {
     fromYourBank: "From your bank",
-    review: "Review",
     needsCategory: "Needs a category",
     nothingWaiting: "Nothing waiting",
     fetching: "Fetching…",
@@ -1592,6 +1584,7 @@ export const en = {
 
   /** The Ledger seen by date. */
   calendarView: {
+    addThatDay: "Add on that day",
     monthlyCalendar: "Monthly calendar",
     /**
      * A day cell's accessible name, and the two figures under a month.
@@ -1611,7 +1604,6 @@ export const en = {
     selectedDay: "Selected day details",
     noTransactions: "No transactions",
     emptyTitle: "Nothing on this day",
-    emptyBody: "Add a transaction or pick another date.",
     emptyBodyMobile: "Add what happened.",
     recurring: "Recurring",
     all: "All",
@@ -2000,34 +1992,6 @@ export const en = {
      */
     showAmounts: "Show amounts",
     hideAmounts: "Hide amounts",
-  },
-
-  /**
-   * The design the app is read in (`packages/core/src/designs.ts`), from the
-   * profile's « Apparence » section on both apps. The names are the designs'
-   * own and are not translated.
-   */
-  design: {
-    section: "Appearance",
-    settingLabel: "Design",
-    footer:
-      "Changes colours and type only. The logo and every screen stay the same.",
-    nuit: {
-      name: "Nuit",
-      hint: "Dark, lit from behind. The original.",
-    },
-    papier: {
-      name: "Papier",
-      hint: "Light, like a ledger on paper.",
-    },
-    bento: {
-      name: "Bento",
-      hint: "Light, white tiles and round corners.",
-    },
-    console: {
-      name: "Console",
-      hint: "Black, figures in a fixed-width face.",
-    },
   },
 
   /** Updating the APK from inside the app (`apps/mobile/src/lib/apk-update.ts`). */
@@ -2586,12 +2550,12 @@ export const en = {
     },
     dca: {
       title: "{name}: did it go through?",
-      body: "The {amount} purchase planned for {date} is waiting for your answer on Overview.",
+      body: "The {amount} purchase planned for {date} is waiting for your answer on Month.",
       titleSeveral: {
         one: "{count} purchase to confirm",
         other: "{count} purchases to confirm",
       },
-      bodySeveral: "{names}: say on Overview whether they went through.",
+      bodySeveral: "{names}: say on Month whether they went through.",
     },
     bigCharge: {
       title: "Tomorrow: {name}",
@@ -3789,10 +3753,7 @@ export const en = {
    * how old the figures are beside them.
    */
   refresh: {
-    reloadEverything: "Reload everything",
     askingBank: "Asking your bank…",
-    lastChecked: "Refresh — last checked {age}",
-    askBank: "Ask your bank for anything new",
     unreachable: "Could not reach your bank just now.",
     coolingDown: "Your bank was asked moments ago — try again in {seconds}s.",
     allowanceSpent:

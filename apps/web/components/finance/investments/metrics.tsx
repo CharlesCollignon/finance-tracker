@@ -21,11 +21,11 @@ export function Metric({
   className,
 }: MetricProps) {
   return (
-    <div className={cn("min-w-0 text-center", className)}>
+    <div className={cn("min-w-0", className)}>
       <p className="text-xs text-muted-foreground sm:text-sm">{label}</p>
       <p
         className={cn(
-          "privacy-amount mt-0.5 truncate font-mono text-sm font-semibold tabular-nums sm:text-base",
+          "privacy-amount mt-0.5 truncate text-sm font-semibold tabular-nums sm:text-base",
           tone === "positive" && "text-success",
           tone === "negative" && "text-destructive",
         )}

@@ -199,7 +199,7 @@ function KindButton({
       disabled={disabled}
       onClick={onClick}
       className={cn(
-        "flex min-h-14 items-center justify-between gap-3 rounded-control border border-border px-3 py-2.5 text-left",
+        "flex min-h-14 items-center justify-between gap-3 rounded-control px-3 py-2.5 text-left bg-muted/60",
         "transition-colors duration-hover hover:bg-muted",
         "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
         "disabled:cursor-not-allowed disabled:opacity-50",
@@ -418,7 +418,7 @@ function Choice({
         "has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring",
         checked
           ? "border-foreground bg-secondary"
-          : "border-border hover:bg-muted",
+          : "border-transparent hover:bg-muted bg-muted/60",
       )}
     >
       <span className="flex items-center gap-2.5">
@@ -432,7 +432,9 @@ function Choice({
           aria-hidden
           className={cn(
             "size-4 shrink-0 rounded-full border",
-            checked ? "border-[5px] border-foreground" : "border-border",
+            checked
+              ? "border-[5px] border-foreground"
+              : "border-hairline-strong",
           )}
         />
         <span className="text-sm">{label}</span>

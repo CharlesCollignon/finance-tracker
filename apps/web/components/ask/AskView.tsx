@@ -337,7 +337,7 @@ export function AskView({
                       whileTap={{ scale: 0.97 }}
                       disabled={!canAsk}
                       onClick={() => void ask(t(key))}
-                      className="rounded-full border border-border px-3 py-1.5 text-sm transition-colors duration-hover hover:bg-muted disabled:opacity-50"
+                      className="rounded-full px-3 py-1.5 text-sm transition-colors duration-hover hover:bg-muted disabled:opacity-50 bg-muted/60"
                     >
                       {t(key)}
                     </m.button>
@@ -388,12 +388,12 @@ export function AskView({
             onSubmit={submit}
             className={cn(
               "fixed inset-x-0 z-30 px-4",
-              "bottom-[calc(var(--shell-bottom-nav-height)+var(--shell-bottom-nav-inset)+env(safe-area-inset-bottom,0px)+0.75rem)]",
-              "md:bottom-6 md:pl-[var(--scrollbar-gutter)]",
+              "bottom-[calc(var(--shell-dock-height)+env(safe-area-inset-bottom,0px)+0.75rem)]",
+              "md:bottom-6",
             )}
           >
             <div className="mx-auto flex w-full max-w-3xl flex-col gap-1.5">
-              <div className="flex items-end gap-2 rounded-card border border-border bg-background/90 p-2 backdrop-blur">
+              <div className="flex items-end gap-2 rounded-card bg-popover p-2">
                 <textarea
                   value={draft}
                   onChange={(event) => setDraft(event.target.value)}
@@ -460,7 +460,7 @@ export function AskView({
               <m.aside
                 key="panel"
                 {...FADE}
-                className="fixed inset-y-0 left-0 z-50 flex w-80 max-w-[85vw] flex-col gap-2 border-r border-border bg-background p-4 pt-safe"
+                className="fixed inset-y-0 left-0 z-50 flex w-80 max-w-[85vw] flex-col gap-2 bg-background p-4 pt-safe"
               >
                 <div className="flex items-center justify-between">
                   <p className="text-sm font-medium">{t("ask.history")}</p>
@@ -476,7 +476,7 @@ export function AskView({
                 <Link
                   href="/ask"
                   onClick={() => setHistory(false)}
-                  className="flex items-center gap-2 rounded-control border border-border px-3 py-2 text-sm font-medium transition-colors duration-hover hover:bg-muted"
+                  className="flex items-center gap-2 rounded-control px-3 py-2 text-sm font-medium transition-colors duration-hover hover:bg-muted bg-muted/60"
                 >
                   <Plus size={ICON.md} />
                   {t("ask.new")}
@@ -602,7 +602,7 @@ function StepChip({ tool, working }: { tool: AskChatTool; working: boolean }) {
       layout
       {...FADE}
       className={cn(
-        "flex items-center gap-1.5 rounded-full border border-border px-2.5 py-1 text-xs text-muted-foreground",
+        "flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs text-muted-foreground bg-muted/60",
         working && "bg-muted/60",
       )}
     >
@@ -758,7 +758,7 @@ function FirstAnswerBody({
         <p className="font-medium">
           {t("ask.searchHeading", { count: body.count, query: body.query })}
         </p>
-        <ul className="flex flex-col divide-y divide-border rounded-control border border-border">
+        <ul className="flex flex-col rounded-control bg-muted/50">
           {body.rows.map((row, index) => (
             <li
               key={`${row.occurredOn}-${index}`}

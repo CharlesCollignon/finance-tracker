@@ -3,7 +3,6 @@
 import { useState, useTransition } from "react";
 import { CalendarBlank, Check, X } from "@phosphor-icons/react";
 import { amountSign } from "@finance/core/amount-sign";
-import { TYPE_AMOUNT_CLASS } from "@finance/core/category-styles";
 import { formatShortDate } from "@finance/core/constants";
 import type { PurchaseToConfirm } from "@finance/core/purchases-to-confirm";
 import {
@@ -89,7 +88,7 @@ export function PurchasesToConfirm({
       className="flex flex-col"
     >
       <div className="border-b border-foreground/10 px-4 py-2">
-        <h3 className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
+        <h3 className="text-xs font-medium text-muted-foreground">
           {t("fulfilment.purchaseTitle", { count: waiting.length })}
         </h3>
         <p className="mt-0.5 text-xs text-muted-foreground">
@@ -108,9 +107,7 @@ export function PurchasesToConfirm({
               <div className="min-w-0 flex-1">
                 <p className="flex flex-wrap items-baseline gap-x-2 text-sm">
                   <span className="font-medium">{purchase.label}</span>
-                  <PrivateAmount
-                    className={cn("tabular-nums", TYPE_AMOUNT_CLASS.investment)}
-                  >
+                  <PrivateAmount className={"tabular-nums"}>
                     {`${amountSign("investment")}${formatMoney(purchase.amount)}`}
                   </PrivateAmount>
                 </p>

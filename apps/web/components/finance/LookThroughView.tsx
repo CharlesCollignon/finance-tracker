@@ -293,8 +293,8 @@ export function LookThroughView({
                    same signal the rest of the app spends on an outflow — and
                    never red alone, since the words say "in charges" too. */
             lookThrough.charges.weightedAllIn !== null ? (
-              <span className="flex flex-col items-center gap-0.5">
-                <PrivateAmount className="font-medium text-[var(--destructive)]">
+              <span className="flex flex-col items-start gap-0.5">
+                <PrivateAmount className="font-medium text-foreground">
                   {t("lookThrough.costPerYear", {
                     amount: formatEuro(lookThrough.charges.allInAnnualCost),
                   })}
@@ -519,7 +519,7 @@ export function LookThroughView({
               </ul>
 
               {read.suggestions.length > 0 ? (
-                <ul className="flex flex-col gap-3 border-t border-border pt-4">
+                <ul className="flex flex-col gap-3 pt-4">
                   {read.suggestions.map((row) => (
                     <li key={row.isin} className="flex flex-col gap-1">
                       <div className="flex flex-wrap items-baseline gap-2">
@@ -543,7 +543,7 @@ export function LookThroughView({
             </div>
           )}
 
-          <div className="mt-4 flex flex-col gap-1 border-t border-border pt-3">
+          <div className="mt-4 flex flex-col gap-1 pt-3">
             {footing.map((line) => (
               <p key={line} className={cn(MICRO, "text-muted-foreground")}>
                 {line}
@@ -599,7 +599,7 @@ export function LookThroughView({
               showRestLabel={t("lookThrough.showRest")}
               hideRestLabel={t("lookThrough.hideRest")}
             />
-            <div className="mt-4 flex flex-wrap gap-x-6 gap-y-2 border-t border-border pt-3">
+            <div className="mt-4 flex flex-wrap gap-x-6 gap-y-2 pt-3">
               <Bias
                 label={t("lookThrough.franceShare")}
                 share={lookThrough.regions.france}
@@ -685,7 +685,7 @@ export function LookThroughView({
 
             {lookThrough.constituentOverlaps.length > 0 ? (
               <>
-                <ul className="mt-4 flex flex-col gap-2 border-t border-border pt-3">
+                <ul className="mt-4 flex flex-col gap-2 pt-3">
                   {lookThrough.constituentOverlaps.map((overlap) => (
                     <li key={overlap.positionIds.join("-")} className="text-sm">
                       {t("lookThrough.sharedCompanies", {

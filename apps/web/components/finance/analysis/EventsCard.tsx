@@ -53,10 +53,7 @@ export function EventsCard({ events }: EventsCardProps) {
           0,
         );
         return (
-          <section
-            key={year}
-            className="flex flex-col gap-2 border-t border-border pt-3"
-          >
+          <section key={year} className="flex flex-col gap-2 pt-3">
             <h3 className="text-sm font-medium">{year}</h3>
             <dl className="grid grid-cols-[1fr_auto] gap-x-4 gap-y-1 text-sm">
               {gains.map((row) => (

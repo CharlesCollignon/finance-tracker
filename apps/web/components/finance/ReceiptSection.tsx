@@ -158,7 +158,7 @@ export function ReceiptSection({
         {has ? t("transaction.receiptReadHint") : t("transaction.receiptKind")}
       </p>
       {reading ? (
-        <div className="flex flex-col gap-2 rounded-control border border-border p-3">
+        <div className="flex flex-col gap-2 rounded-control p-3 bg-muted/50">
           <PrivateAmount className="text-sm">
             {t("transaction.receiptReadResult", {
               merchant: reading.merchant ?? "—",

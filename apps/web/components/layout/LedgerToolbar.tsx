@@ -1,22 +1,17 @@
 "use client";
 
 import { usePathname, useSearchParams } from "next/navigation";
-import { Plus } from "@phosphor-icons/react";
 import { parseMonthParams, todayIsoLocal } from "@finance/core/constants";
-import { Button, ButtonNub } from "@/components/ui/Button";
 import { MonthPicker } from "@/components/layout/MonthPicker";
 import { useQuickAdd } from "@/components/layout/QuickAddProvider";
+import { PAGE_CHIP } from "@/components/pages/parts";
 import { LEDGER_TABS, SurfaceTabs } from "@/components/layout/SurfaceTabs";
-import { ICON } from "@/lib/icon-scale";
 import { useT } from "@/lib/locale-context";
 
 /**
- * The Ledger's toolbar, drawn once by the views' layout: the four views
- * centred at the top, on a row of their own at every width (the owner's
- * call, November 2026), then the month in the middle under them, because it
- * is what everything below is about, with Add at the end of that row. The
- * views come first so they stay where they are on the views that have no
- * month and By category.
+ * The Journal's controls, on its title's line and drawn once by the views'
+ * layout: the month, because it is what everything below is about, then the
+ * three views, which stay where they are on the one that has no month.
  *
  * In the layout rather than in each view, so that switching views leaves it
  * where it is while the view under it loads. What differs between the views
@@ -33,44 +28,27 @@ export function LedgerToolbar() {
     searchParams.get("y") ?? undefined,
     searchParams.get("m") ?? undefined,
   );
-  // Today while reading this month; the month's first day while reading
-  // another, so an entry added from there lands in the month on screen.
+  // The band's own Add is for today. Reading another month, there is one
+  // here too, which lands the entry in the month on screen.
   const firstDay = `${year}-${String(month).padStart(2, "0")}-01`;
-  const addDate = todayIsoLocal().startsWith(firstDay.slice(0, 7))
-    ? undefined
-    : firstDay;
+  const elsewhere = !todayIsoLocal().startsWith(firstDay.slice(0, 7));
 
   return (
-    <div className="mb-4 grid grid-cols-[1fr_auto_1fr] items-center gap-x-3 gap-y-2">
+    <>
+      {dated ? <MonthPicker basePath={pathname} /> : null}
+      {pathname === "/transactions" && elsewhere ? (
+        <button
+          type="button"
+          onClick={() => quickAdd?.open({ date: firstDay })}
+          className={PAGE_CHIP}
+        >
+          {t("ledger.addTransaction")}
+        </button>
+      ) : null}
       <SurfaceTabs
         tabs={LEDGER_TABS}
-        className="col-span-3 min-w-0 max-w-full justify-self-center"
+        className="min-w-0 max-w-full max-md:order-first max-md:w-full"
       />
-      {dated ? (
-        <MonthPicker
-          basePath={pathname}
-          className="col-start-2 row-start-2 justify-self-center"
-        />
-      ) : null}
-      {pathname === "/transactions" ? (
-        <div className="col-start-3 row-start-2 flex shrink-0 items-center gap-2 justify-self-end">
-          {/* A phone has the floating add button; this is the desktop's.
-              The same sheet as the notch's "+", opened on the month being
-              read when that is not this one. On the list only: the
-              calendar's Add is under it, beside the day it adds to. */}
-          <Button
-            variant="pill"
-            size="sm"
-            className="hidden md:inline-flex"
-            onClick={() => quickAdd?.open({ date: addDate })}
-          >
-            {t("ledger.add")}
-            <ButtonNub>
-              <Plus size={ICON.md} weight="bold" />
-            </ButtonNub>
-          </Button>
-        </div>
-      ) : null}
-    </div>
+    </>
   );
 }

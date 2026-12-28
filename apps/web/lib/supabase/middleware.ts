@@ -127,6 +127,8 @@ export async function updateSession(request: NextRequest) {
   }
   const isProtected =
     pathname.startsWith("/bearing") ||
+    pathname.startsWith("/wealth") ||
+    pathname.startsWith("/ahead") ||
     pathname.startsWith("/transactions") ||
     pathname.startsWith("/recurring") ||
     pathname.startsWith("/calendar") ||

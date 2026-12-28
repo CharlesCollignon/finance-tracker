@@ -16,7 +16,7 @@ import { Button } from "@/components/ui/Button";
 import { cn } from "@/lib/utils";
 import type { WriterState } from "@finance/core/ai-models";
 import { ConnectAiInvite } from "@/components/finance/ConnectAiInvite";
-import { GLASS_CARD } from "@/lib/glass";
+import { CARD_GROUND } from "@/lib/surface";
 import { useFormatCurrency } from "@/lib/use-currency";
 import { ICON } from "@/lib/icon-scale";
 import type { Locale } from "@finance/core/i18n/locale";
@@ -133,7 +133,7 @@ export function MonthRead({
 
   return (
     <section
-      className={cn("flex flex-col gap-4 rounded-card p-card", GLASS_CARD)}
+      className={cn("flex flex-col gap-4 rounded-card p-card", CARD_GROUND)}
     >
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h2 className="flex items-center gap-1.5 text-sm font-medium">
@@ -177,7 +177,7 @@ export function MonthRead({
               lines are measurements and which are opinions. */}
           {rendered.suggestions.length > 0 ? (
             <div className="flex flex-col gap-2 border-t border-foreground/10 pt-3">
-              <h3 className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
+              <h3 className="text-xs font-medium text-muted-foreground">
                 {t("monthRead.suggestionsHeading")}
               </h3>
               <ul className="flex flex-col gap-2">

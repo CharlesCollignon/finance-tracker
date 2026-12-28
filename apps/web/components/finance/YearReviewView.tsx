@@ -408,9 +408,7 @@ function Rise({
 function SlideTitle({ children }: { children: ReactNode }) {
   return (
     <Rise order={0}>
-      <p className="text-sm font-semibold uppercase tracking-widest text-muted-foreground">
-        {children}
-      </p>
+      <p className="text-sm font-semibold text-muted-foreground">{children}</p>
     </Rise>
   );
 }
@@ -816,7 +814,7 @@ function ShareSlide({
           alt={t("yearReview.imageTitle", { year })}
           width={1080}
           height={1350}
-          className="h-auto w-56 rounded-card border border-border sm:w-64"
+          className="h-auto w-56 rounded-card sm:w-64 bg-muted/50"
         />
       </m.div>
       <Rise order={3}>

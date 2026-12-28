@@ -1,8 +1,34 @@
+import type { Viewport } from "next";
+import localFont from "next/font/local";
 import { hasOwnAccount } from "@/lib/auth/get-user";
 import { LandingFooter } from "@/components/marketing/LandingFooter";
 import { LandingHeader } from "@/components/marketing/LandingHeader";
 import { MarketingMotion } from "@/components/marketing/LandingReveal";
 import { SmoothScroll } from "@/components/marketing/landing/SmoothScroll";
+
+// The site's figures and headlines; the app sets its own in Instrument Sans.
+const fraunces = localFont({
+  src: [
+    {
+      path: "../fonts/fraunces-latin.woff2",
+      weight: "400 600",
+      style: "normal",
+    },
+    {
+      path: "../fonts/fraunces-italic-latin.woff2",
+      weight: "400 600",
+      style: "italic",
+    },
+  ],
+  variable: "--font-fraunces",
+  display: "swap",
+  // A serif: its metric-matched fallback is built on Times New Roman, as
+  // next/font/google built it.
+  adjustFontFallback: "Times New Roman",
+});
+
+/** The browser's own chrome, in the site's night rather than the app's. */
+export const viewport: Viewport = { themeColor: "#0a0a10" };
 
 /**
  * The marketing shell.
@@ -32,7 +58,9 @@ export default async function MarketingLayout({
   const isLoggedIn = await hasOwnAccount();
 
   return (
-    <div className="dark marketing-shell relative flex min-h-dvh flex-col text-marketing-ink">
+    <div
+      className={`${fraunces.variable} dark marketing-shell relative flex min-h-dvh flex-col text-marketing-ink`}
+    >
       {/* The room the glass sits in. A backdrop blur over a flat field is
           invisible, so every translucent panel below the hero needs something
           under it to move: a fixed bed of slow light and film grain, faint

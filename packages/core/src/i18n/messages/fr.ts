@@ -90,8 +90,6 @@ export const fr: Messages = {
 
     waiting: "{count} en attente",
     main: "Navigation principale",
-    command: "Noter « 23,45 courses », chercher, ou aller à…",
-    shortcuts: "G puis une lettre mène à une rubrique.",
     nouveautes: "Nouveautés",
     nouveautesUnseen: "{count} à découvrir",
     entraide: "Entraide",
@@ -316,8 +314,8 @@ export const fr: Messages = {
     planned: "À venir",
     awaited: "Pas encore passé",
     toConfirm: {
-      one: "{count} mouvement à confirmer sur Le point",
-      other: "{count} mouvements à confirmer sur Le point",
+      one: "{count} mouvement à confirmer sur Mois",
+      other: "{count} mouvements à confirmer sur Mois",
     },
     receivedOn: "Reçu le {date}",
     paidOn: "Débité le {date}",
@@ -859,7 +857,7 @@ export const fr: Messages = {
     progress: "Progression de la configuration",
     welcomeTitle: "Bienvenue sur Pluclair",
     welcomeBody:
-      "Deux minutes maintenant, et Le point affichera de vrais chiffres au lieu de zéros.",
+      "Deux minutes maintenant, et Mois affichera de vrais chiffres au lieu de zéros.",
     currencyTitle: "Dans quelle devise pensez-vous\u00A0?",
     currencyBody:
       "Tous les montants de l'application sont affichés ainsi. Vous pourrez changer plus tard dans Profil.",
@@ -1152,7 +1150,6 @@ export const fr: Messages = {
 
   inbox: {
     fromYourBank: "De votre banque",
-    review: "À vérifier",
     needsCategory: "Attend une catégorie",
     nothingWaiting: "Rien en attente",
     fetching: "Récupération…",
@@ -1241,6 +1238,7 @@ export const fr: Messages = {
   },
 
   calendarView: {
+    addThatDay: "Ajouter ce jour-là",
     monthlyCalendar: "Calendrier du mois",
     dayLabel: "{day} — {entries}",
     pulseStillToCome: "{amount} encore à venir",
@@ -1253,7 +1251,6 @@ export const fr: Messages = {
     selectedDay: "Détail du jour sélectionné",
     noTransactions: "Aucune opération",
     emptyTitle: "Rien ce jour-là",
-    emptyBody: "Ajoutez une opération ou choisissez une autre date.",
     emptyBodyMobile: "Ajoutez ce qui s'est passé.",
     recurring: "Récurrent",
     all: "Tout",
@@ -1587,29 +1584,6 @@ export const fr: Messages = {
     installHint: "Android vous demande de confirmer la mise à jour — la première fois, aussi d’autoriser Pluclair à installer des applications.",
     failed: "Le téléchargement n’a pas abouti. Vous pouvez la récupérer sur le site.",
     fromSite: "Télécharger depuis le site",
-  },
-
-  design: {
-    section: "Apparence",
-    settingLabel: "Design",
-    footer:
-      "Change les couleurs et les polices, rien d'autre. Le logo et les écrans restent les mêmes.",
-    nuit: {
-      name: "Nuit",
-      hint: "Sombre, éclairé par derrière. L'original.",
-    },
-    papier: {
-      name: "Papier",
-      hint: "Clair, comme un registre sur papier.",
-    },
-    bento: {
-      name: "Bento",
-      hint: "Clair, des tuiles blanches aux coins arrondis.",
-    },
-    console: {
-      name: "Console",
-      hint: "Noir, des chiffres en chasse fixe.",
-    },
   },
 
   locale: {
@@ -1991,12 +1965,12 @@ export const fr: Messages = {
     },
     dca: {
       title: "{name}\u00A0: c'est passé\u00A0?",
-      body: "L'achat de {amount} prévu le {date} attend votre réponse sur Le point.",
+      body: "L'achat de {amount} prévu le {date} attend votre réponse sur Mois.",
       titleSeveral: {
         one: "{count} achat à confirmer",
         other: "{count} achats à confirmer",
       },
-      bodySeveral: "{names}\u00A0: dites sur Le point s'ils sont passés.",
+      bodySeveral: "{names}\u00A0: dites sur Mois s'ils sont passés.",
     },
     bigCharge: {
       title: "Demain\u00A0: {name}",
@@ -2947,10 +2921,7 @@ export const fr: Messages = {
   },
 
   refresh: {
-    reloadEverything: "Tout recharger",
     askingBank: "Interrogation de votre banque…",
-    lastChecked: "Actualiser — dernière vérification {age}",
-    askBank: "Demander à votre banque s'il y a du nouveau",
     unreachable: "Impossible de joindre votre banque pour le moment.",
     coolingDown:
       "Votre banque vient d'être interrogée — réessayez dans {seconds}\u00A0s.",

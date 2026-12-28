@@ -1,10 +1,7 @@
 "use client";
 
 import { useMemo, useOptimistic, useState, useTransition } from "react";
-import { Plus } from "@phosphor-icons/react";
-import { Button, ButtonNub } from "@/components/ui/Button";
-import { Card } from "@/components/ui/Card";
-import { EmptyState } from "@/components/ui/EmptyState";
+import { Button } from "@/components/ui/Button";
 import { TransactionForm } from "@/components/finance/TransactionForm";
 import { PlannedOccurrenceSheet } from "@/components/finance/PlannedOccurrenceSheet";
 import type { PlannedOccurrence } from "@finance/core/apply-recurring";
@@ -28,7 +25,6 @@ import {
   formatMonthLabel,
   todayIsoLocal,
 } from "@finance/core/constants";
-import { TYPE_AMOUNT_CLASS } from "@finance/core/category-styles";
 import { amountSign } from "@finance/core/amount-sign";
 import {
   FULFILMENT_STATE_KEY,
@@ -47,6 +43,8 @@ import {
   plannedTotals,
   weekdayLabels,
 } from "@finance/core/calendar";
+import { PAGE_CHIP } from "@/components/pages/parts";
+import { amountClass } from "@/lib/amount-class";
 import { cn } from "@/lib/utils";
 import { useCurrency, useFormatCurrency } from "@/lib/use-currency";
 import type {
@@ -54,7 +52,6 @@ import type {
   RecurringTemplateWithCategory,
   TransactionWithCategory,
 } from "@finance/core/types/database";
-import { ICON } from "@/lib/icon-scale";
 import { useLocale, useT } from "@/lib/locale-context";
 import { plannedOccurrenceNote } from "@finance/core/dca-need";
 
@@ -112,7 +109,6 @@ export function CalendarView({
   }, [planned]);
   const formatEuro = useFormatCurrency();
   const locale = useLocale();
-  const symbol = CURRENCY_SYMBOLS[useCurrency()];
   const { toast } = useToast();
   const toastDeleted = useDeletedToast();
   // Rows deleted leave the day at once; a failed delete brings them back.
@@ -247,6 +243,7 @@ export function CalendarView({
     });
   }
   const selectedTotals = computeDayTotals(selectedTransactions, debited);
+  const dayNet = selectedTotals.income - selectedTotals.outflow;
   const monthLabel = formatMonthLabel(year, month, locale);
   // The day the pointer is on, in the strip or in the grid: each lights it
   // in the other.
@@ -260,8 +257,8 @@ export function CalendarView({
   // (`LedgerToolbar`), so they stay put while the views load.
   return (
     <>
-      <FadeIn className="flex w-full min-w-0 flex-col items-center gap-8 md:gap-10">
-        <FadeInItem className="w-full min-w-0">
+      <FadeIn className="grid w-full min-w-0 grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(19rem,25rem)]">
+        <FadeInItem className="flex min-w-0 flex-col gap-5">
           <CalendarPulse
             key={monthKey}
             label={monthLabel}
@@ -276,287 +273,112 @@ export function CalendarView({
             onHover={setHoverDate}
             onSelect={setSelectedDate}
           />
-        </FadeInItem>
 
-        <FadeInItem className="w-full min-w-0">
-          {/* Full-bleed on mobile so the 7-day grid uses the screen width. */}
+          {/* Almost edge to edge on a phone, where seven days need the width. */}
           <section
-            className="cal-grid -mx-4 w-[calc(100%+2rem)] min-w-0 sm:mx-0 sm:w-full"
+            className="-mx-2.5 min-w-0 sm:mx-0"
             aria-label={t("calendarView.monthlyCalendar")}
             onMouseLeave={() => setHoverDate(null)}
           >
-            <div className="cal-weekdays grid w-full grid-cols-7 border-b border-border/40">
+            <div className="grid w-full grid-cols-7 gap-1 md:gap-2">
               {weekdayLabels(locale).map((label) => (
                 <div
                   key={label}
-                  className={cn(
-                    "py-2.5 text-center text-[11px] font-medium uppercase",
-                    "tracking-wide text-muted-foreground sm:text-xs",
-                  )}
+                  className="px-2 pb-1 text-sm text-muted-foreground md:px-3.5"
                 >
                   <span className="sm:hidden">{label.charAt(0)}</span>
                   <span className="hidden sm:inline">{label}</span>
                 </div>
               ))}
-            </div>
-
-            <div className="cal-weeks flex w-full flex-col">
-              {weeks.map((week, weekIndex) => (
-                <div
-                  key={weekIndex}
-                  className="cal-week grid w-full grid-cols-7 border-b border-border/40 last:border-b-0"
-                >
-                  {week.map((day) => {
-                    const dayTxs = byDate.get(day.date) ?? [];
-                    const totals = computeDayTotals(dayTxs, debited);
-                    const isSelected = day.date === selectedDate;
-                    // Only on a day with nothing recorded, and muted: a
-                    // planned amount is what the day is expected to hold,
-                    // not what it did.
-                    const dayPlanned =
-                      totals.count === 0 && day.isCurrentMonth
-                        ? plannedTotals(
-                            plannedByDate.get(day.date) ?? [],
-                            debited,
-                          )
-                        : null;
-
-                    return (
-                      <button
-                        key={day.date}
-                        type="button"
-                        onClick={() => setSelectedDate(day.date)}
-                        onMouseEnter={() =>
-                          setHoverDate(day.isCurrentMonth ? day.date : null)
-                        }
-                        className={cn(
-                          "cal-day flex min-h-[4.25rem] min-w-0 flex-col items-stretch",
-                          "border-r border-border/40 p-1.5 text-left",
-                          "transition-colors last:border-r-0",
-                          "sm:min-h-[4.75rem] sm:p-2 md:min-h-[5.5rem]",
-                          // A day spilling in from the neighbouring month is
-                          // pressable like any other, so its number has to
-                          // be readable. It was `text-muted-foreground/50`,
-                          // about 2.6:1 on the grid ground. Full-strength
-                          // muted foreground against the foreground the
-                          // month's own days carry is the distinction, and
-                          // the missing hover wash says the rest.
-                          !day.isCurrentMonth && "text-muted-foreground",
-                          // Today is an inset hairline and the day you are
-                          // reading is a raised ground, so the two can be
-                          // true at once and neither spends the accent on a
-                          // grid that repeats it forty-two times.
-                          day.isToday &&
-                            "ring-1 ring-inset ring-hairline-strong",
-                          isSelected && "bg-muted",
-                          day.isCurrentMonth &&
-                            !isSelected &&
-                            "hover:bg-muted/30",
-                          // Lit from the strip above, as the pointer would.
-                          hoverDate === day.date &&
-                            !isSelected &&
-                            "bg-muted/30",
-                        )}
-                        aria-label={t("calendarView.dayLabel", {
-                          day: day.day,
-                          entries:
-                            totals.count > 0
-                              ? t("ledger.entryCount", {
-                                  count: totals.count,
-                                })
-                              : dayPlanned
-                                ? t("ledger.planned")
-                                : t("calendarView.noTransactions"),
-                        })}
-                        aria-pressed={isSelected}
-                        data-today={day.isToday ? "" : undefined}
-                        data-outside={day.isCurrentMonth ? undefined : ""}
-                      >
-                        {/* Today's numeral needs no colour of its own: the
-                              cell it sits in is the one carrying the inset
-                              hairline, and every day of this month is already
-                              set in the foreground. */}
-                        <span className="cal-daynum text-sm font-semibold leading-none">
-                          {day.day}
-                        </span>
-
-                        {totals.income > 0 ? (
-                          <span
-                            className={cn(
-                              "privacy-amount mt-auto truncate font-mono",
-                              "text-[10px] font-medium leading-tight text-success",
-                              "md:text-xs",
-                            )}
-                          >
-                            +{formatShortAmount(totals.income, locale)} {symbol}
-                          </span>
-                        ) : null}
-                        {totals.outflow - totals.invested > 0 ? (
-                          <span
-                            className={cn(
-                              "privacy-amount truncate font-mono text-[10px]",
-                              "font-medium leading-tight text-destructive md:text-xs",
-                              totals.income > 0 && "-mt-0.5",
-                            )}
-                          >
-                            −
-                            {formatShortAmount(
-                              totals.outflow - totals.invested,
-                              locale,
-                            )}
-                             {symbol}
-                          </span>
-                        ) : null}
-                        {/* What went to an investment — the transfer to the
-                            broker above all — in the investment blue, as its
-                            row is in the list below. */}
-                        {totals.invested > 0 ? (
-                          <span
-                            className={cn(
-                              "privacy-amount truncate font-mono text-[10px]",
-                              "font-medium leading-tight md:text-xs",
-                              TYPE_AMOUNT_CLASS.investment,
-                              (totals.income > 0 ||
-                                totals.outflow - totals.invested > 0) &&
-                                "-mt-0.5",
-                            )}
-                          >
-                            −{formatShortAmount(totals.invested, locale)} 
-                            {symbol}
-                          </span>
-                        ) : null}
-                        {dayPlanned && dayPlanned.income > 0 ? (
-                          <span className="privacy-amount mt-auto truncate font-mono text-[10px] font-medium leading-tight text-muted-foreground md:text-xs">
-                            +{formatShortAmount(dayPlanned.income, locale)} 
-                            {symbol}
-                          </span>
-                        ) : null}
-                        {dayPlanned &&
-                        dayPlanned.outflow - dayPlanned.invested > 0 ? (
-                          <span
-                            className={cn(
-                              "privacy-amount truncate font-mono text-[10px] font-medium leading-tight text-muted-foreground md:text-xs",
-                              dayPlanned.income > 0 ? "-mt-0.5" : "mt-auto",
-                            )}
-                          >
-                            −
-                            {formatShortAmount(
-                              dayPlanned.outflow - dayPlanned.invested,
-                              locale,
-                            )}
-                             {symbol}
-                          </span>
-                        ) : null}
-                        {dayPlanned && dayPlanned.invested > 0 ? (
-                          <span
-                            className={cn(
-                              "privacy-amount truncate font-mono text-[10px] font-medium leading-tight opacity-70 md:text-xs",
-                              TYPE_AMOUNT_CLASS.investment,
-                              dayPlanned.income > 0 ||
-                                dayPlanned.outflow - dayPlanned.invested > 0
-                                ? "-mt-0.5"
-                                : "mt-auto",
-                            )}
-                          >
-                            −{formatShortAmount(dayPlanned.invested, locale)} 
-                            {symbol}
-                          </span>
-                        ) : null}
-                      </button>
-                    );
-                  })}
-                </div>
+              {weeks.flat().map((day) => (
+                <DayCell
+                  key={day.date}
+                  day={day}
+                  totals={computeDayTotals(byDate.get(day.date) ?? [], debited)}
+                  planned={plannedTotals(
+                    plannedByDate.get(day.date) ?? [],
+                    debited,
+                  )}
+                  selected={day.date === selectedDate}
+                  lit={hoverDate === day.date}
+                  onSelect={() => setSelectedDate(day.date)}
+                  onHover={() =>
+                    setHoverDate(day.isCurrentMonth ? day.date : null)
+                  }
+                />
               ))}
             </div>
           </section>
         </FadeInItem>
 
-        <FadeInItem className="w-full min-w-0">
+        <FadeInItem className="min-w-0 lg:sticky lg:top-[calc(var(--shell-header-height)+0.75rem)]">
           <section
-            className="flex min-w-0 flex-col gap-3"
+            className="flex min-w-0 flex-col gap-4 rounded-[1.75rem] bg-card p-5 md:p-7"
             aria-label={t("calendarView.selectedDay")}
           >
-            <div className="flex items-start justify-between gap-3">
-              <div>
-                <h2 className="text-sm font-medium text-muted-foreground">
+            <div className="flex flex-col gap-1.5">
+              <div className="flex min-h-9 items-center justify-between gap-3">
+                <h2 className="text-lg font-semibold">
                   {formatCalendarDate(selectedDate, locale)}
                 </h2>
-                <p className="mt-1 text-sm text-muted-foreground">
-                  {selectedTotals.count === 0
-                    ? t("calendarView.noTransactions")
-                    : t("ledger.entryCount", { count: selectedTotals.count })}
-                  {selectedTotals.count > 0 ? (
-                    <span className="privacy-sensitive font-mono">
-                      {" · "}
-                      {t("calendarView.inAndOut", {
-                        income: formatEuro(selectedTotals.income),
-                        outflow: formatEuro(selectedTotals.outflow),
-                      })}
-                    </span>
-                  ) : (
-                    ""
+                <div className="flex shrink-0 items-center gap-1">
+                  {selectMode ? (
+                    <Button
+                      variant="link"
+                      size="sm"
+                      onClick={() =>
+                        setSelected((current) =>
+                          toggleSelectAll(visibleIds, current),
+                        )
+                      }
+                    >
+                      {allState === "all"
+                        ? t("ledger.clearAll")
+                        : t("calendarView.all")}
+                    </Button>
+                  ) : null}
+                  {selectedTransactions.length > 0 ? (
+                    <Button
+                      variant="link"
+                      size="sm"
+                      onClick={() =>
+                        selectMode ? leaveSelectMode() : setSelectMode(true)
+                      }
+                    >
+                      {selectMode ? t("ledger.selectDone") : t("ledger.select")}
+                    </Button>
+                  ) : null}
+                </div>
+              </div>
+              {selectedTotals.count > 0 ? (
+                <p
+                  className={cn(
+                    "privacy-amount font-serif text-5xl font-semibold leading-none tracking-[-0.02em]",
+                    dayNet > 0 && "text-success",
                   )}
-                </p>
-              </div>
-              <div className="flex shrink-0 items-center gap-1">
-                {selectedTransactions.length > 0 ? (
-                  <Button
-                    variant="link"
-                    size="sm"
-                    onClick={() =>
-                      selectMode ? leaveSelectMode() : setSelectMode(true)
-                    }
-                  >
-                    {selectMode ? t("ledger.selectDone") : t("ledger.select")}
-                  </Button>
-                ) : null}
-                {selectMode ? (
-                  <Button
-                    variant="link"
-                    size="sm"
-                    onClick={() =>
-                      setSelected((current) =>
-                        toggleSelectAll(visibleIds, current),
-                      )
-                    }
-                  >
-                    {allState === "all"
-                      ? t("ledger.clearAll")
-                      : t("calendarView.all")}
-                  </Button>
-                ) : null}
-                <Button
-                  size="sm"
-                  onClick={() => quickAdd?.open({ date: selectedDate })}
                 >
-                  <Plus size={ICON.md} weight="bold" />
-                  <span className="hidden sm:inline">{t("ledger.add")}</span>
-                </Button>
-              </div>
+                  {dayNet >= 0 ? "+" : "−"}
+                  {formatEuro(Math.abs(dayNet))}
+                </p>
+              ) : null}
+              <p className="text-sm text-muted-foreground">
+                {selectedTotals.count === 0
+                  ? t("calendarView.noTransactions")
+                  : t("ledger.entryCount", { count: selectedTotals.count })}
+                {selectedTotals.income > 0 && selectedTotals.outflow > 0 ? (
+                  <span className="privacy-sensitive">
+                    {" · "}
+                    {t("calendarView.inAndOut", {
+                      income: formatEuro(selectedTotals.income),
+                      outflow: formatEuro(selectedTotals.outflow),
+                    })}
+                  </span>
+                ) : null}
+              </p>
             </div>
 
-            {selectedTransactions.length === 0 &&
-            selectedPlanned.length === 0 ? (
-              <EmptyState
-                title={t("calendarView.emptyTitle")}
-                description={t("calendarView.emptyBody")}
-              >
-                <Button
-                  variant="pill"
-                  size="md"
-                  onClick={() => quickAdd?.open({ date: selectedDate })}
-                >
-                  {t("ledger.addTransaction")}
-                  <ButtonNub>
-                    <Plus size={ICON.md} weight="bold" />
-                  </ButtonNub>
-                </Button>
-              </EmptyState>
-            ) : (
-              <Card.Bezel
-                className="w-full"
-                innerClassName="divide-y divide-border px-2 py-1"
-              >
+            {selectedTransactions.length + selectedPlanned.length > 0 ? (
+              <div className="-mx-2.5 flex flex-col">
                 {selectedTransactions.map((tx) => {
                   const fulfilment = fulfilmentStates.get(tx.id);
                   return (
@@ -578,7 +400,7 @@ export function CalendarView({
                         selectMode ? selected.has(tx.id) : undefined
                       }
                       className={cn(
-                        "ledger-row flex w-full items-start gap-3 px-2 py-3.5 text-left transition-colors hover:bg-muted/30",
+                        "flex min-h-14 w-full items-center gap-3 rounded-control px-2.5 py-2 text-left transition-colors hover:bg-muted/60",
                         // The checkbox is what says a row is picked; the
                         // wash behind it only has to separate the picked
                         // rows from the rest, which the raised ground does.
@@ -603,11 +425,11 @@ export function CalendarView({
                             allowed to wrap to two lines, and a centred dot
                             would then float in the middle of the block
                             instead of sitting beside the first word. */}
-                        <p className="flex items-baseline gap-1.5 text-sm font-medium leading-snug">
+                        <p className="flex items-baseline gap-1.5 font-semibold leading-snug">
                           <span className="min-w-0">{tx.categories.name}</span>
                           <FulfilmentDot state={fulfilment} />
                         </p>
-                        <p className="mt-0.5 text-xs text-muted-foreground">
+                        <p className="mt-0.5 text-sm text-muted-foreground">
                           {[
                             // Ahead of "recurring": this is the newer and more
                             // specific fact about the row, and it is the one
@@ -626,8 +448,8 @@ export function CalendarView({
                       </div>
                       <span
                         className={cn(
-                          "ledger-amount privacy-amount shrink-0 font-mono text-sm font-semibold tabular-nums",
-                          TYPE_AMOUNT_CLASS[tx.categories.type],
+                          "privacy-amount shrink-0 font-semibold tabular-nums",
+                          amountClass(tx.categories.type),
                         )}
                       >
                         {amountSign(tx.categories.type)}
@@ -643,13 +465,13 @@ export function CalendarView({
                     disabled={selectMode}
                     onClick={() => setOpenPlanned(occurrence)}
                     aria-label={`${occurrence.name}, ${t(occurrence.awaited ? "ledger.awaited" : "ledger.planned")}`}
-                    className="ledger-row flex w-full items-start gap-3 px-2 py-3.5 text-left transition-colors hover:bg-muted/30 disabled:cursor-default disabled:hover:bg-transparent"
+                    className="flex min-h-14 w-full items-center gap-3 rounded-control px-2.5 py-2 text-left transition-colors hover:bg-muted/60 disabled:cursor-default disabled:hover:bg-transparent"
                   >
                     <div className="min-w-0 flex-1">
-                      <p className="text-sm font-medium leading-snug text-muted-foreground">
+                      <p className="font-semibold leading-snug text-muted-foreground">
                         {occurrence.categoryName}
                       </p>
-                      <p className="mt-0.5 text-xs text-muted-foreground">
+                      <p className="mt-0.5 text-sm text-muted-foreground">
                         {[
                           t(
                             occurrence.awaited
@@ -662,14 +484,21 @@ export function CalendarView({
                           .join(" · ")}
                       </p>
                     </div>
-                    <span className="ledger-amount privacy-amount shrink-0 font-mono text-sm font-semibold tabular-nums text-muted-foreground">
+                    <span className="privacy-amount shrink-0 font-semibold tabular-nums text-muted-foreground">
                       {amountSign(occurrence.categoryType)}
                       {formatEuro(occurrence.amount)}
                     </span>
                   </button>
                 ))}
-              </Card.Bezel>
-            )}
+              </div>
+            ) : null}
+            <button
+              type="button"
+              onClick={() => quickAdd?.open({ date: selectedDate })}
+              className={cn(PAGE_CHIP, "w-full")}
+            >
+              {t("calendarView.addThatDay")}
+            </button>
           </section>
         </FadeInItem>
       </FadeIn>
@@ -708,5 +537,107 @@ export function CalendarView({
         onDeleting={(id) => markDeleted([id])}
       />
     </>
+  );
+}
+
+type DayTotals = ReturnType<typeof computeDayTotals>;
+
+/**
+ * One day of the month: its number, and at its foot what came in and what
+ * went out. A day with nothing recorded says in the muted tone what is
+ * planned on it: what the day is expected to hold, not what it did. The day
+ * being read is the light one; today carries a ring, so both can be true.
+ */
+function DayCell({
+  day,
+  totals,
+  planned,
+  selected,
+  lit,
+  onSelect,
+  onHover,
+}: {
+  day: ReturnType<typeof buildCalendarWeeks>[number][number];
+  totals: DayTotals;
+  planned: ReturnType<typeof plannedTotals>;
+  selected: boolean;
+  /** Under the pointer in the strip above. */
+  lit: boolean;
+  onSelect: () => void;
+  onHover: () => void;
+}) {
+  const t = useT();
+  const locale = useLocale();
+  const symbol = CURRENCY_SYMBOLS[useCurrency()];
+  // A phone's cell has room for the figure or for its sign, not for both.
+  const unit = (
+    <span className="max-md:hidden">
+      {"\u00a0"}
+      {symbol}
+    </span>
+  );
+  const recorded = totals.count > 0;
+  const { income, outflow } = (recorded ? totals : planned) ?? {
+    income: 0,
+    outflow: 0,
+  };
+  const shown = day.isCurrentMonth && (income > 0 || outflow > 0);
+
+  return (
+    <button
+      type="button"
+      onClick={onSelect}
+      onMouseEnter={onHover}
+      aria-label={t("calendarView.dayLabel", {
+        day: day.day,
+        entries: recorded
+          ? t("ledger.entryCount", { count: totals.count })
+          : shown
+            ? t("ledger.planned")
+            : t("calendarView.noTransactions"),
+      })}
+      aria-pressed={selected}
+      className={cn(
+        "flex min-h-[4.5rem] min-w-0 cursor-pointer flex-col justify-between rounded-control p-1.5 text-left md:min-h-[6.25rem] md:rounded-card md:p-3.5",
+        "transition-colors duration-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+        selected
+          ? "bg-foreground text-background"
+          : day.isCurrentMonth
+            ? "bg-card hover:bg-muted"
+            : "text-muted-foreground hover:bg-card",
+        lit && !selected && "bg-muted",
+        day.isToday && !selected && "ring-2 ring-inset ring-hairline-strong",
+      )}
+    >
+      <span className="text-sm font-semibold leading-none md:text-base">
+        {day.day}
+      </span>
+      {shown ? (
+        <span
+          className={cn(
+            "privacy-amount flex flex-col text-[0.6875rem] font-medium leading-tight tabular-nums md:text-sm",
+            !recorded && !selected && "text-muted-foreground",
+          )}
+        >
+          {income > 0 ? (
+            <span
+              className={cn(
+                "truncate",
+                recorded && !selected && "text-success",
+              )}
+            >
+              +{formatShortAmount(income, locale)}
+              {unit}
+            </span>
+          ) : null}
+          {outflow > 0 ? (
+            <span className="truncate">
+              −{formatShortAmount(outflow, locale)}
+              {unit}
+            </span>
+          ) : null}
+        </span>
+      ) : null}
+    </button>
   );
 }

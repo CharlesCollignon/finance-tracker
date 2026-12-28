@@ -20,8 +20,7 @@ import {
 } from "@phosphor-icons/react";
 import { formatEuro } from "@finance/core/constants";
 import { Orb } from "@/components/brand/Orb";
-import { Card } from "@/components/ui/Card";
-import { navItems, PROPERTY_NAV_ITEM } from "@/lib/navigation";
+import { mockSurfaces } from "@/components/marketing/mocks/surfaces";
 import {
   NOTCH_CENTRE_CLASS,
   NOTCH_ITEM_ACTIVE_CLASS,
@@ -30,8 +29,8 @@ import {
   NOTCH_PILL_CLASS,
   TOPBAR_END_CLASS,
   TOPBAR_START_CLASS,
-} from "@/lib/nav-notch";
-import { NotchWing } from "@/components/layout/NotchWing";
+} from "@/components/marketing/mocks/nav-notch";
+import { NotchWing } from "@/components/marketing/mocks/NotchWing";
 import type { LandingPageId } from "@/components/marketing/landing-copy";
 import { landingSampleFor } from "@/components/marketing/landing-sample";
 import { cn } from "@/lib/utils";
@@ -216,12 +215,22 @@ export function MockCard({
   innerClassName?: string;
 }) {
   return (
-    <Card.Bezel
-      className={cn("w-full", className)}
-      innerClassName={innerClassName}
+    // Two frames, one in the other, as the app drew its cards then.
+    <div
+      className={cn(
+        "w-full rounded-shell border border-border bg-foreground/[0.04] p-1.5",
+        className,
+      )}
     >
-      {children}
-    </Card.Bezel>
+      <div
+        className={cn(
+          "h-full rounded-card bg-card shadow-bezel-inset",
+          innerClassName,
+        )}
+      >
+        {children}
+      </div>
+    </div>
   );
 }
 
@@ -249,15 +258,6 @@ export const ACTIVE_NAV: Record<LandingPageId, Key> = {
   // Journal, where each row says who added it.
   together: "nav.ledger",
 };
-
-/** The bar's surfaces, from the app's own `navItems`: Immobilier joins them
- * on its own screen, and under « Commun » Plan and Placements leave. */
-function navFor(active: Key, space: boolean) {
-  return navItems({
-    property: active === PROPERTY_NAV_ITEM.labelKey,
-    joint: space,
-  });
-}
 
 /** The « Moi · Commun » switch, the shared space lit, as `OwnerSwitch` draws
  * it in the web bar and in place of the phone's title. */
@@ -304,22 +304,13 @@ function Initial({ size }: { size: "sm" | "md" }) {
   );
 }
 
-/** The real top bar's structure — the wordmark (and, in the shared space,
- * the « Moi · Commun » switch), the notch holding the app's own `navItems`
+/** The top bar the app had before its three pages: the wordmark (and, in the
+ * shared space, the « Moi · Commun » switch), the notch holding the surfaces
  * and the add button, then « Questions », the refresh, the blur and the
- * avatar — drawn with the bar's own class strings from `lib/nav-notch` and
- * the same wings from `components/layout/NotchWing`, so the picture and the
- * thing it is a picture of cannot drift.
- *
- * Positioned over the top of `WebShell`'s pane, as the real bar is over the
- * page. The pill is still, because a picture has nowhere to slide from.
- *
- * The mock is 1200px wide, so it is drawn as the real bar is at that width:
- * five surfaces all labelled; six (with Immobilier) only the one you are in,
- * as the bar does below `xl`. */
+ * avatar. Drawn 1200px wide, over the top of `WebShell`'s pane. */
 function WebTopNav({ active, space }: { active: Key; space: boolean }) {
   const t = useT();
-  const items = navFor(active, space);
+  const items = mockSurfaces(active, space);
   return (
     <div className="absolute inset-x-0 top-0 z-10">
       <div className={TOPBAR_START_CLASS}>
@@ -495,7 +486,7 @@ const PHONE_TAB_ICONS: Partial<Record<Key, Icon>> = {
  * on top, each surface an icon over a 10px label. */
 function MobileTabBar({ active, space }: { active: Key; space: boolean }) {
   const t = useT();
-  const items = navFor(active, space);
+  const items = mockSurfaces(active, space);
   return (
     <nav className="flex h-14 shrink-0 items-stretch border-t border-hairline-strong bg-background/90">
       {items.map(({ labelKey, icon }) => {

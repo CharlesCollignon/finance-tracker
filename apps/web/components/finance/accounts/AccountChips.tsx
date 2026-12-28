@@ -282,7 +282,7 @@ export function AccountChips({
       <MotionConfig reducedMotion="user">
         <div
           ref={row}
-          className="relative flex w-full min-w-0 flex-wrap justify-center gap-2"
+          className="relative flex w-full min-w-0 flex-wrap gap-2"
           role="group"
           aria-label={t("accounts.yourAccounts")}
         >
@@ -324,12 +324,12 @@ export function AccountChips({
                   }
                 }}
                 className={cn(
-                  "account-chip min-h-11 shrink-0 select-none rounded-full border px-4 py-2 text-sm font-semibold [-webkit-touch-callout:none] lg:min-h-0",
+                  "min-h-11 shrink-0 select-none rounded-full border px-4 py-2 text-sm font-semibold [-webkit-touch-callout:none] lg:min-h-0",
                   "transition-colors duration-hover",
                   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                   active
                     ? "border-foreground bg-foreground text-background"
-                    : "border-border text-muted-foreground hover:text-foreground",
+                    : "border-transparent text-muted-foreground hover:text-foreground bg-muted/60",
                   lifted === id &&
                     "relative z-10 scale-105 cursor-grabbing ring-2 ring-primary",
                 )}

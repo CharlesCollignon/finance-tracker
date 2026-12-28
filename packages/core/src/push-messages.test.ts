@@ -278,7 +278,7 @@ describe("purchasesToConfirmNotification", () => {
     expect(nextWeek?.key).toBe("dca:2026-10-12");
     expect(nextWeek?.title).toBe("3 achats à confirmer");
     expect(nextWeek?.body).toBe(
-      "DCA CTO, DCA PEA\u00A0: dites sur Le point s'ils sont passés.",
+      "DCA CTO, DCA PEA\u00A0: dites sur Mois s'ils sont passés.",
     );
   });
 });

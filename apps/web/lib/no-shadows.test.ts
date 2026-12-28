@@ -8,7 +8,7 @@ import { describe, expect, it } from "vitest";
  * the element's rings, and `none` inside a list makes the whole declaration
  * invalid. Twelve of these sat in the tree, four of them silently erasing a
  * ring, two of those the keyboard's focus ring. An edge here is a hairline,
- * a surface step or a heavier glass weight (`lib/glass.ts`), never a shadow.
+ * a surface step or a heavier glass weight (`lib/surface.ts`), never a shadow.
  */
 
 const ROOT = join(__dirname, "..");

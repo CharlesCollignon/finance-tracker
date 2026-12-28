@@ -13,7 +13,12 @@ import { InvestmentsView } from "@/components/finance/InvestmentsView";
  * asked of all of them at once — returns, the split, the fees — is the
  * Analyse tab's.
  */
-export default async function InvestmentsPage() {
+export default async function InvestmentsPage({
+  searchParams,
+}: {
+  /** The account to arrive on, from a line of « Patrimoine ». */
+  searchParams: Promise<{ account?: string }>;
+}) {
   const user = await getAuthUser();
 
   if (!user) {
@@ -22,6 +27,7 @@ export default async function InvestmentsPage() {
 
   const base = await getPlacementsBase(user.id);
 
+  const { account } = await searchParams;
   const priceSeries = await getCachedPriceSeries(
     heldSymbols(base.portfolio),
     base.today,
@@ -39,6 +45,7 @@ export default async function InvestmentsPage() {
 
   return (
     <InvestmentsView
+      initialAccount={base.accounts.find((id) => id === account) ?? null}
       portfolio={base.portfolio}
       recurringTemplates={base.investmentTemplates}
       fundingNeeds={base.fundingNeeds}

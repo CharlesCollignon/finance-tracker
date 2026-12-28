@@ -38,7 +38,7 @@ import {
  * « Commun ».
  */
 
-/** The cards' glass, as `GLASS_CARD` paints it. */
+/** The cards' glass, the site's own. */
 export const MOCK_GLASS = "rounded-card border border-foreground/10 bg-card/60";
 
 /** A card of Le point with its round icon, name and arrow, as `Card` draws it. */

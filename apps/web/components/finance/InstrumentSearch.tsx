@@ -286,7 +286,7 @@ export function InstrumentSearch({
         <div
           className={cn(
             "flex items-start justify-between gap-3 rounded-control",
-            "border border-border bg-muted/20 p-3",
+            "bg-muted/20 p-3",
           )}
         >
           <div className="min-w-0">
@@ -301,7 +301,7 @@ export function InstrumentSearch({
             onClick={handleClear}
             className={cn(
               "flex h-9 w-9 shrink-0 items-center justify-center",
-              "rounded-full border border-border hover:bg-accent",
+              "rounded-full hover:bg-accent bg-muted/60",
             )}
             aria-label={t("common.clearInstrument")}
           >
@@ -341,7 +341,7 @@ export function InstrumentSearch({
             aria-activedescendant={active >= 0 ? optionId(active) : undefined}
             required={required}
             className={cn(
-              "h-11 w-full rounded-full border border-border bg-card",
+              "h-11 w-full rounded-full bg-card",
               "pl-10 pr-3 text-base",
             )}
           />
@@ -350,7 +350,7 @@ export function InstrumentSearch({
             <div
               className={cn(
                 "absolute z-50 mt-1 max-h-56 w-full overflow-y-auto",
-                "rounded-card border border-border bg-card p-1",
+                "rounded-card bg-card p-1",
               )}
             >
               {/* Outside the listbox, because a listbox's children are its

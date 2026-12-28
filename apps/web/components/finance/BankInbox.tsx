@@ -9,6 +9,7 @@ import {
 } from "react";
 import {
   ArrowCounterClockwise,
+  ArrowRight,
   ArrowsClockwise,
   CaretRight,
   CheckCircle,
@@ -17,6 +18,7 @@ import { Button } from "@/components/ui/Button";
 import { MobileSheet } from "@/components/ui/MobileSheet";
 import { CategoryPicker } from "@/components/finance/CategoryPicker";
 import { categoriesFor } from "@finance/core/categories";
+import { PAGE_ACTION } from "@/components/pages/parts";
 import { useToast } from "@/components/layout/ToastProvider";
 import { cn } from "@/lib/utils";
 import { useFormatCurrency } from "@/lib/use-currency";
@@ -515,43 +517,38 @@ export function BankInbox({
     return null;
   }
 
-  /* Rimmed and dotted, the same dot and the same rim as the Needs you block
-     on Month, because it is the same errand seen from its other end. */
+  /* The one thing the page asks for, as wide as what it stands over. */
   const bar = (
-    <div className="flex flex-wrap items-center justify-between gap-3 rounded-control border border-hairline-strong bg-muted px-4 py-2.5">
-      <p className="flex min-w-0 items-center gap-2.5 text-sm">
-        <span
-          aria-hidden
-          className="size-2 shrink-0 rounded-full bg-foreground"
-        />
+    <div className="flex flex-col gap-2">
+      <button
+        type="button"
+        onClick={() => setOpen(true)}
+        className={PAGE_ACTION}
+      >
         {/* One sentence rather than a bold numeral beside a fragment: French
             puts zero in the singular and agrees the verb, which a fragment
             assembled around the count cannot do. */}
-        <span className="min-w-0 text-muted-foreground">
+        <span className="min-w-0">
           {t("ledger.needsCategory", { count: items.length })}
         </span>
-      </p>
-      <div className="flex shrink-0 items-center gap-2">
-        <Button type="button" size="sm" onClick={() => setOpen(true)}>
-          {t("inbox.review")}
+        <ArrowRight size={ICON.xl} weight="bold" className="shrink-0" />
+      </button>
+      {/* "Fetch everything" reaches for the whole statement rather than the
+          recent window, which is a different job from Refresh and worth its
+          own button. */}
+      {showBackfill ? (
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          className="gap-2 self-start rounded-full"
+          disabled={pending}
+          onClick={() => run(() => syncBankFeedAction(true))}
+        >
+          <ArrowsClockwise size={ICON.sm} />
+          {pending ? t("inbox.fetching") : t("inbox.fetchEverything")}
         </Button>
-        {/* "Fetch everything" reaches for the whole statement rather than the
-            recent window, which is a different job from the header's Refresh
-            and worth its own button. */}
-        {showBackfill ? (
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            className="gap-2"
-            disabled={pending}
-            onClick={() => run(() => syncBankFeedAction(true))}
-          >
-            <ArrowsClockwise size={ICON.sm} />
-            {pending ? t("inbox.fetching") : t("inbox.fetchEverything")}
-          </Button>
-        ) : null}
-      </div>
+      ) : null}
     </div>
   );
 
@@ -572,7 +569,7 @@ export function BankInbox({
       >
         <div className="flex flex-col gap-6 md:flex-row md:gap-8">
           <section className="flex min-w-0 flex-1 flex-col gap-3">
-            <h3 className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
+            <h3 className="text-xs font-medium text-muted-foreground">
               {visible.length > 0
                 ? t("inbox.needsCategory")
                 : t("inbox.nothingWaiting")}
@@ -657,7 +654,7 @@ export function BankInbox({
                       amount: formatMoney(group.total),
                     })}
                     className={cn(
-                      "flex flex-col gap-2 rounded-control border border-border p-3 outline-none",
+                      "flex flex-col gap-2 rounded-control p-3 outline-none bg-muted/60",
                       "transition-[opacity,transform] duration-hover ease-out",
                       "focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
                       leaving.has(group.key) &&
@@ -792,7 +789,7 @@ export function BankInbox({
                     ) : null}
 
                     {expanded ? (
-                      <ul className="mt-1 flex flex-col divide-y divide-border border-t border-border">
+                      <ul className="mt-1 flex flex-col">
                         {group.rows.map((row) => (
                           <li
                             key={row.id}
@@ -864,15 +861,15 @@ export function BankInbox({
           </section>
 
           {decided.length > 0 ? (
-            <section className="flex min-w-0 flex-col gap-3 border-t border-border pt-6 md:w-80 md:shrink-0 md:border-l md:border-t-0 md:pl-8 md:pt-0">
-              <h3 className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
+            <section className="flex min-w-0 flex-col gap-3 pt-6 md:w-80 md:shrink-0 md:pl-8 md:pt-0">
+              <h3 className="text-xs font-medium text-muted-foreground">
                 {t("inbox.recentlyDecided")}
               </h3>
               <p className="text-sm text-muted-foreground">
                 {t("inbox.putOneBack")}
               </p>
 
-              <ul className="flex flex-col divide-y divide-border md:max-h-[55vh] md:overflow-y-auto">
+              <ul className="flex flex-col md:max-h-[55vh] md:overflow-y-auto">
                 {decided.map((row) => (
                   <li key={row.id} className="flex flex-col gap-1.5 py-2.5">
                     <div className="flex items-baseline justify-between gap-3">

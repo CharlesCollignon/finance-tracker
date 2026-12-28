@@ -27,10 +27,7 @@ export default function LookThroughLoading() {
       </div>
 
       {[0, 1, 2].map((index) => (
-        <div
-          key={index}
-          className="surface-card w-full rounded-card p-card border border-border"
-        >
+        <div key={index} className="w-full rounded-card p-card bg-muted/50">
           <Bone className="h-4 w-32" />
           <div className="mt-4 flex flex-col gap-3">
             <Bone className="h-3 w-full" />

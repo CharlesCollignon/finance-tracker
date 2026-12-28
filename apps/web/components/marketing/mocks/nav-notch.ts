@@ -1,27 +1,7 @@
 /**
- * The desktop nav's notch, as class strings: the tab cut from the bezel at the
- * top of the window that holds the five surfaces and the add button, the two
- * states of a row in it, and where the wordmark and the controls sit on
- * either side of it.
- *
- * Shared rather than written twice because the marketing mock draws the same
- * bar beside a screenshot of the app, and the sidebar that came before it
- * showed what happens otherwise. Its geometry was shared and its colours were
- * not, so when the app's active state moved off the accent the mock went on
- * painting the gold version for a release. Here the whole look is one set of
- * strings, and `TopNav` and `WebTopNav` both read them — with the wings in
- * `components/layout/NotchWing`, which both draw too.
- *
- * The notch is `--frame`, the bezel's colour, so it reads as the bezel
- * dipping into the page: square where it meets the bezel, where the wings
- * turn its corners into fillets, and round where it faces the page, at the
- * row's radius plus the 8px under it so the curves stay concentric. The
- * wordmark and the actions are not in notches; they sit on the page itself,
- * on the notch's row line.
- *
- * The surface you are in is a pill of Raised Surface behind the row — one
- * element, which slides to the next row when you move (`TopNav`) — and a
- * filled icon.
+ * The notch the site's mocks draw at the top of the app's window, as class
+ * strings: the bar the app had until its three pages (December 2026). It
+ * goes when the site is redrawn.
  */
 
 /** The surfaces, centred on the window: the one notch cut from the bezel.

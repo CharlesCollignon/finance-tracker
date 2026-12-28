@@ -165,8 +165,9 @@ see `LEGAL_DRAFT` in `components/marketing/legal-copy.ts`).
   That document is authority for copy on any surface, marketing included.
 - The French is written for people who are not in finance: everyday verbs and
   the words French banks use, never a finance noun where a verb will do. The
-  tabs are **Le point · Journal · Récurrents · Plan · Placements** (Overview ·
-  Ledger · Recurring · Plan · Investments). A movement is an _opération_, a
+  three pages are **Mois · Patrimoine · Demain** (Month · Wealth · Ahead), and
+  the screens behind them Journal, Placements, Immobilier, Récurrents and Plan
+  (Ledger, Investments, Property, Recurring, Plan). A movement is an _opération_, a
   recurring template an _opération récurrente_; the ledger's figures are
   _Entrées_, _Sorties_ and _Il restera en fin de mois_; committed is _Dépenses
   fixes_, money set aside _Épargne et placements_, what a month leaves _Reste

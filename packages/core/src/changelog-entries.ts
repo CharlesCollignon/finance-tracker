@@ -17,6 +17,38 @@ import type { ChangelogEntry, RoadmapItem } from "./changelog";
  */
 export const CHANGELOG: readonly ChangelogEntry[] = [
   {
+    id: "2026-12-28-web-three-pages",
+    date: "2026-12-28",
+    kind: "new",
+    platforms: ["web"],
+    fr: {
+      title: "Trois pages au lieu de cinq onglets",
+      body: "Sur le web, Pluclair tient maintenant en trois pages : Mois, ce qu’il y a sur le compte et où finit le mois ; Patrimoine, votre épargne, vos placements et vos biens réunis ; Demain, où tout cela mène et ce qui reste chaque mois. Chacune a sa couleur et un grand chiffre, et la flèche en haut d’un écran ramène à sa page.",
+      detail:
+        "Rien n’a disparu : le Journal et les catégories sont derrière Mois, Placements et Immobilier derrière Patrimoine, Récurrents et le Plan derrière Demain. « Chercher », ou Ctrl+K, mène partout. Appuyer sur le grand chiffre cache ou montre tous les montants.",
+    },
+    en: {
+      title: "Three pages instead of five tabs",
+      body: "On the web, Pluclair now fits in three pages: Month, what is in the account and where the month ends; Wealth, your savings, investments and homes together; Ahead, where it all leads and what is left each month. Each has its colour and one large figure, and the arrow at the top of a screen leads back to its page.",
+      detail:
+        "Nothing is gone: the Ledger and the categories are behind Month, Investments and Property behind Wealth, Recurring and the Plan behind Ahead. “Search”, or Ctrl+K, leads everywhere. Pressing the large figure hides or shows every amount.",
+    },
+  },
+  {
+    id: "2026-12-28-web-one-look",
+    date: "2026-12-28",
+    kind: "better",
+    platforms: ["web"],
+    fr: {
+      title: "Un seul design, plus léger",
+      body: "Plus de bordures ni de verre : de grands boutons, des chiffres plus grands, l’orange de l’orbe, et sur un grand écran la place va au détail. Le calendrier montre la journée choisie à côté du mois, « Par catégorie » s’ouvre sur des barres, et l’argent qui rentre s’écrit en vert, le reste dans la couleur du texte. « Apparence » quitte le Profil : Nuit, Papier, Bento et Console laissent la place à ce design.",
+    },
+    en: {
+      title: "One look, a lighter one",
+      body: "No more borders or glass: large buttons, larger figures, the orb’s orange, and on a wide screen the room goes to detail. The calendar shows the chosen day beside the month, “By category” opens on bars, and money coming in is written in green, the rest in the text’s colour. “Appearance” leaves the Profile: Nuit, Papier, Bento and Console make way for this look.",
+    },
+  },
+  {
     id: "2026-11-24-web-site-up-to-date",
     date: "2026-11-24",
     kind: "better",
@@ -2478,10 +2510,10 @@ export const CHANGELOG: readonly ChangelogEntry[] = [
  */
 export const CHANGELOG_STATS = {
   /** `git rev-list --count HEAD` on the branch that wrote the newest entry. */
-  commits: 1373,
+  commits: 1399,
   /** The repository's first commit. */
   since: "2026-06-15",
-  asOf: "2026-11-24",
+  asOf: "2026-12-28",
 } as const;
 
 /**

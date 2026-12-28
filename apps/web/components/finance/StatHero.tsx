@@ -18,7 +18,7 @@ interface StatHeroProps {
 }
 
 /**
- * Centred KPI block: quiet label, the screen's one figure, optional muted
+ * A screen's head: quiet label, the screen's one figure, optional muted
  * lines under it.
  *
  * There used to be a `size` prop here, where `md` set its amount in the ledger
@@ -41,16 +41,9 @@ export function StatHero({
   const figureClass = cn(FIGURE_HERO, amountClassName);
 
   return (
-    <div
-      className={cn(
-        "stat-hero flex w-full flex-col items-center text-center",
-        className,
-      )}
-    >
+    <div className={cn("flex w-full flex-col items-start", className)}>
       {label ? (
-        <p className="stat-hero-label text-sm font-medium text-muted-foreground">
-          {label}
-        </p>
+        <p className="text-sm font-medium text-muted-foreground">{label}</p>
       ) : null}
       <p className={label ? "mt-2" : undefined}>
         {animateValue !== undefined && format ? (

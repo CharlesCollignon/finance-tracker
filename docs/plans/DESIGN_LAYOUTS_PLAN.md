@@ -1,7 +1,8 @@
 # Designs that change the layout, not only the colours
 
-> The phone has no choice of design since December 2026
-> ([0030](../decisions/0030-phone-one-look.md)). This plan holds for the web.
+> **Abandoned, December 2026.** Neither app has a choice of design any more
+> ([0030](../decisions/0030-phone-one-look.md),
+> [0031](../decisions/0031-web-mirrors-the-phone.md)). Kept as a record.
 
 November 2026. « Apparence » (merged 2026-11-06, `795f517f`) lets a person
 read Pluclair in four designs — « Nuit », « Papier », « Bento », « Console » —

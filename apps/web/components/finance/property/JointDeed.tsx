@@ -62,7 +62,7 @@ export function JointDeed({
   return (
     <LazyMotion features={domAnimation} strict>
       <MotionConfig reducedMotion="user">
-        <section className="flex flex-col gap-3 rounded-control border border-border/60 p-4">
+        <section className="flex flex-col gap-3 rounded-control p-4 bg-muted/50">
           <header className="flex items-center justify-between gap-3">
             <h3 className="text-sm font-medium">{t("property.deedRow")}</h3>
             <button

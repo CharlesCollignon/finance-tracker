@@ -20,14 +20,11 @@ export default function InvestmentsLayout({
 }) {
   return (
     <>
-      <PageHeader titleKey="nav.wallets" />
-      <PageContainer>
-        <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-          <SurfaceTabs tabs={WALLET_TABS} />
-          <RefreshQuotesButton />
-        </div>
-        {children}
-      </PageContainer>
+      <PageHeader titleKey="nav.wallets">
+        <SurfaceTabs tabs={WALLET_TABS} />
+        <RefreshQuotesButton />
+      </PageHeader>
+      <PageContainer>{children}</PageContainer>
     </>
   );
 }

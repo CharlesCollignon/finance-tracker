@@ -124,7 +124,7 @@ function JoinBody({ state, token }: { state: JoinState; token: string }) {
         <Heading>{t("space.inviteUnusable")}</Heading>
         <Body>{t("space.joinUnusableBody")}</Body>
         <Button variant="outline" render={<Link href="/bearing" />}>
-          {t("nav.bearing")}
+          {t("mix.month")}
         </Button>
       </>
     );

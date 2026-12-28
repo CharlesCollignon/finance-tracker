@@ -14,7 +14,7 @@ import { createPortal } from "react-dom";
 import { CaretDown, Check, MagnifyingGlass } from "@phosphor-icons/react";
 import { useFadePresence } from "@/components/motion/use-fade-presence";
 import { cn } from "@/lib/utils";
-import { SOLID_PANEL } from "@/lib/glass";
+import { PANEL_GROUND } from "@/lib/surface";
 import { ICON } from "@/lib/icon-scale";
 import { useT } from "@/lib/locale-context";
 
@@ -29,8 +29,8 @@ import { useT } from "@/lib/locale-context";
  */
 
 export const PICKER_TRIGGER_CLASS = cn(
-  "flex h-11 w-full min-w-0 items-center gap-2 rounded-control border border-border",
-  "bg-background px-3 text-base text-foreground",
+  "flex h-11 w-full min-w-0 items-center gap-2 rounded-control",
+  "bg-input px-3 text-base text-foreground",
   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
   "disabled:cursor-not-allowed disabled:opacity-50",
 );
@@ -253,7 +253,7 @@ export function PickerShell({
                 // Above the sheets (z-60), which a picker often opens from.
                 "fixed z-[70] flex max-w-[calc(100vw-1rem)] flex-col gap-2 rounded-card p-2",
                 "min-w-[min(18rem,calc(100vw-2rem))]",
-                SOLID_PANEL,
+                PANEL_GROUND,
                 presence.leaving ? "fade-out pointer-events-none" : "fade-in",
                 panelClassName,
               )}
@@ -347,7 +347,7 @@ export function PickerSearch({
         placeholder={placeholder}
         aria-label={placeholder}
         className={cn(
-          "h-10 min-h-11 w-full rounded-full border border-border bg-background lg:min-h-0",
+          "h-10 min-h-11 w-full rounded-full bg-background lg:min-h-0",
           "pl-9 pr-3 text-sm text-foreground outline-none focus:border-foreground",
         )}
       />
@@ -583,7 +583,7 @@ export function ChoiceChips<T extends string>({
             "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
             value === option.value
               ? "border-foreground bg-foreground text-background"
-              : "border-border text-muted-foreground hover:text-foreground",
+              : "border-transparent text-muted-foreground hover:text-foreground bg-muted/60",
           )}
         >
           {option.label}

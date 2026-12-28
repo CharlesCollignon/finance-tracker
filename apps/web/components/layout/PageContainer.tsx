@@ -7,6 +7,12 @@ interface PageContainerProps {
 }
 
 /**
+ * The column every screen behind a page is set in, its head and its body:
+ * from the band's own edge, so a screen starts under the logo.
+ */
+export const PAGE_WIDTH = "w-full min-w-0 max-w-[112rem] px-4 md:px-6 lg:px-10";
+
+/**
  * Note for anyone adding a slot prop to a page.
  *
  * Children arrive here as an array and are forwarded into a single expression
@@ -19,14 +25,7 @@ interface PageContainerProps {
  */
 export function PageContainer({ children, className }: PageContainerProps) {
   return (
-    <div
-      className={cn(
-        // Kept in step with SHELL_HEADER_INNER_CLASS — see the note there.
-        "mx-auto w-full min-w-0 max-w-lg md:max-w-3xl lg:max-w-5xl xl:max-w-6xl",
-        "px-4 py-4 md:px-6 md:py-6",
-        className,
-      )}
-    >
+    <div className={cn(PAGE_WIDTH, "pb-10 pt-3 md:pb-14 md:pt-5", className)}>
       {children}
     </div>
   );

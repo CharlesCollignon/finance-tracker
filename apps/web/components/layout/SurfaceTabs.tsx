@@ -70,10 +70,7 @@ export function SurfaceTabs({ tabs, className }: SurfaceTabsProps) {
       <MotionConfig reducedMotion="user">
         <nav
           aria-label={t("common.view")}
-          className={cn(
-            "surface-tabs flex items-center gap-1 overflow-x-auto",
-            className,
-          )}
+          className={cn("flex items-center gap-1 overflow-x-auto", className)}
         >
           {tabs.map(({ href, labelKey }) => {
             const active = shown === href;
@@ -88,18 +85,16 @@ export function SurfaceTabs({ tabs, className }: SurfaceTabsProps) {
                   }
                 }}
                 className={cn(
-                  "surface-tab relative shrink-0 rounded-full px-3.5 py-1.5 text-sm font-medium",
-                  "transition-colors duration-hover",
-                  active
-                    ? "text-background"
-                    : "text-muted-foreground hover:bg-muted hover:text-foreground",
+                  "relative flex min-h-11 shrink-0 items-center rounded-full px-4 text-[0.9375rem] font-semibold md:px-5",
+                  "transition-[color,opacity] duration-hover",
+                  active ? "text-background" : "bg-secondary hover:opacity-80",
                 )}
               >
                 {active ? (
                   <m.span
                     layoutId={pillId}
                     aria-hidden
-                    className="surface-tab-pill absolute inset-0 rounded-full bg-foreground"
+                    className="absolute inset-0 rounded-full bg-foreground"
                     transition={PILL_SPRING}
                   />
                 ) : null}

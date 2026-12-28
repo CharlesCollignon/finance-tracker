@@ -39,6 +39,11 @@ export const mixFr: typeof mixEn = {
   accounts: "Comptes",
   yours: "{share} à vous",
   yourPart: "Votre part",
+  owed: "{amount} encore dus à la banque",
+  setAside: "{amount} mis de côté chaque mois",
+  line: "Ligne",
+  priceYear: "Cours sur un an",
+  gain: "Gain",
 
   inYears: {
     one: "Dans {count} an, en euros d'aujourd'hui, entre {low} et {high}",
@@ -48,6 +53,7 @@ export const mixFr: typeof mixEn = {
     one: "Dans {count} an, entre {low} et {high}",
     other: "Dans {count} ans, entre {low} et {high}",
   },
+  readAt: "{when}, entre {low} et {high}",
   today: "Aujourd'hui",
   history:
     "Au départ médian depuis 1970\u00A0; huit départs sur dix ont fini entre ces deux montants. Le passé ne promet rien.",

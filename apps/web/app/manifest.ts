@@ -29,8 +29,8 @@ export default function manifest(): MetadataRoute.Manifest {
     // while a paper light palette shipped alongside the dark one; that
     // palette is gone and --background is this near-black, so the pair had
     // been left behind and the splash flashed light into a dark app.
-    background_color: "#0a0a10",
-    theme_color: "#0a0a10",
+    background_color: "#171210",
+    theme_color: "#171210",
     categories: ["finance", "productivity"],
     icons: [
       {

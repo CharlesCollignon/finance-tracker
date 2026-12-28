@@ -35,7 +35,6 @@ import {
 import { NotificationKindRows } from "@/components/profile/NotificationKindRows";
 import { NotificationsRow } from "@/components/profile/NotificationsRow";
 import { AudienceRow } from "@/components/profile/AudienceRow";
-import { DesignPicker } from "@/components/profile/DesignPicker";
 import {
   AiAccountSection,
   type AiAccountRow,
@@ -202,22 +201,26 @@ export function ProfileView({
     <>
       <PageHeader titleKey="nav.profile" />
 
-      <PageContainer className="flex flex-col gap-6">
+      {/* Two columns once there is room for two: a row whose value sits a
+          whole desktop away from its name is a row read twice. */}
+      <PageContainer className="flex flex-col gap-6 lg:block lg:columns-2 lg:gap-6 lg:[&>*]:mb-6 lg:[&>*]:break-inside-avoid">
         {/* Who is signed in, said once at the top rather than as three rows
             the eye has to assemble. */}
         <Card.Bezel
           className="w-full"
-          innerClassName="flex flex-col items-center gap-1 p-6"
+          innerClassName="flex items-center gap-4 p-6"
         >
           <UserInitial
             initial={(fullName || email || "?").slice(0, 1).toUpperCase()}
             name={fullName || email}
             className="size-14 text-xl"
           />
-          <p className="mt-2 text-base font-semibold">
-            {fullName || t("profile.noName")}
-          </p>
-          <p className={cn("text-muted-foreground", MICRO)}>{email}</p>
+          <div className="min-w-0">
+            <p className="truncate text-xl font-semibold tracking-tight">
+              {fullName || t("profile.noName")}
+            </p>
+            <p className="truncate text-sm text-muted-foreground">{email}</p>
+          </div>
         </Card.Bezel>
 
         <ListSection title={t("profile.accountSection")}>
@@ -306,15 +309,6 @@ export function ProfileView({
             value={LOCALE_LABELS[locale]}
             onClick={switchLocale}
           />
-        </ListSection>
-
-        {/* How the app looks, right after how a figure reads. Shown open
-            rather than behind a row: four pictures say more than a name, and
-            picking one is a single tap. */}
-        <ListSection title={t("design.section")} footer={t("design.footer")}>
-          <div className="p-3">
-            <DesignPicker />
-          </div>
         </ListSection>
 
         {/* Right under the person's money: the money they share. */}

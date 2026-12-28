@@ -10,7 +10,7 @@ export const paletteFr: typeof paletteEn = {
   addCharge: "Ajouter une opération récurrente",
   ask: "Poser une question",
   ledgerMonth: "Journal · {month}",
-  bearingMonth: "Le point · {month}",
+  bearingMonth: "Mois · {month}",
   shop: "{name} · Journal",
   charge: "{name} · Récurrents",
   category: "{name} · Par catégorie",

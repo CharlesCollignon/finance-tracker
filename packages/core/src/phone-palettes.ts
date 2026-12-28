@@ -1,9 +1,11 @@
 /**
- * The phone's colours in « Le mix » (`docs/plans/PHONE_MIX_PLAN.md`): three
- * pages, each on a ground of its own, one sheet, a pile of three cards.
+ * The colours of « Le mix » (`docs/plans/PHONE_MIX_PLAN.md`): three pages,
+ * each on a ground of its own, one sheet, three cards inside Patrimoine.
  *
- * Kept here rather than in the phone app so `phone-palettes.test.ts` can
- * hold every pair that carries words to WCAG AA.
+ * The phone reads them from here; the web states them again as the
+ * `ground-*` classes of `globals.css`, held to these by
+ * `design-parity.test.ts`. Kept in core so `phone-palettes.test.ts` can hold
+ * every pair that carries words to WCAG AA.
  */
 
 /** A ground, the ink written on it, and the quieter ink for small words. */

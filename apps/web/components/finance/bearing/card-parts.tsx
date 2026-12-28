@@ -8,7 +8,7 @@ import {
   ArrowUpRight,
 } from "@phosphor-icons/react";
 import { PrivateAmount } from "@/components/layout/PrivateAmount";
-import { GLASS_CARD } from "@/lib/glass";
+import { CARD_GROUND } from "@/lib/surface";
 import { ICON } from "@/lib/icon-scale";
 import { useFormatCurrency } from "@/lib/use-currency";
 import { cn } from "@/lib/utils";
@@ -49,14 +49,14 @@ export function Card({
   return (
     <section
       className={cn(
-        GLASS_CARD,
+        CARD_GROUND,
         "flex h-full flex-col gap-4 rounded-card p-card",
         className,
       )}
     >
       <header className="card-head flex items-center justify-between gap-3">
-        <h2 className="card-title flex items-center gap-2 text-sm font-medium text-muted-foreground">
-          <span className="card-icon flex size-7 items-center justify-center rounded-full bg-muted text-foreground">
+        <h2 className="flex items-center gap-2 text-sm font-medium text-muted-foreground">
+          <span className="flex size-7 items-center justify-center rounded-full bg-muted text-foreground">
             {icon}
           </span>
           {title}
