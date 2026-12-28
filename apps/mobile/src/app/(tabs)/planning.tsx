@@ -3,7 +3,6 @@ import { RefreshControl, ScrollView, View } from "react-native";
 
 import type { TrajectoryYears } from "@finance/core/history/plan-accounts";
 import {
-  TRAJECTORY_DEFAULT_SETTINGS,
   type PlanEdits,
   type TrajectorySettings,
 } from "@finance/core/history/plan-settings";
@@ -15,27 +14,19 @@ import { FadeIn } from "@/components/motion/FadeIn";
 import { PlanAccounts } from "@/components/plan/PlanAccounts";
 import { ProgressionCard } from "@/components/plan/ProgressionCard";
 import { TrajectoryCard } from "@/components/plan/TrajectoryCard";
+import { usePlanData } from "@/components/plan/use-plan-data";
 import { usePlanReplay } from "@/components/plan/use-plan-replay";
 import { Screen } from "@/components/ui/Screen";
 import { ScreenSkeleton } from "@/components/ui/Skeleton";
 import { Text } from "@/components/ui/Text";
 import { useBankState } from "@/hooks/useBankState";
-import { useFlag } from "@/hooks/useFlag";
-import { useRefreshable } from "@/hooks/useRefreshable";
 import { hapticSuccess } from "@/lib/haptics";
 import {
-  gatherPlanBase,
-  gatherPlanWealth,
-  loadPlanEdits,
   loadSeenMilestone,
-  loadTrajectorySettings,
-  savePlanEdits,
   saveSeenMilestone,
-  saveTrajectorySettings,
   type PlanBase,
   type PlanWealth,
 } from "@/lib/plan-future-data";
-import { getJointPropertiesFor, getProperties } from "@/lib/properties";
 import { useAuth } from "@/providers/AuthProvider";
 import { useLocale, useT } from "@/providers/LocaleProvider";
 import { useTabBarClearance } from "@/theme/chrome";
@@ -56,81 +47,21 @@ import { useTabBarClearance } from "@/theme/chrome";
  */
 export default function PlanningScreen() {
   const t = useT();
-  const locale = useLocale();
   const tabBarClearance = useTabBarClearance();
   const { user } = useAuth();
   const { bank } = useBankState();
-
-  const base = useRefreshable(
-    async () => (user ? await gatherPlanBase(user.id, locale) : null),
-    [user?.id, locale],
-  );
-  // Apart, because it asks the market for prices.
-  const wealth = useRefreshable(
-    async () => (user ? await gatherPlanWealth(user.id, locale) : null),
-    [user?.id, locale],
-  );
-  // A failed price fetch leaves the screen on the savings it can see.
-  const wealthSettled = !wealth.loading || wealth.data !== null;
-  const tracksProperty = useFlag("property.track");
-  const owned = useRefreshable(
-    async () =>
-      user && tracksProperty
-        ? [
-            ...(await getProperties(user.id)).properties,
-            // The homes owned through the shared space, as this person's
-            // part of each (6c).
-            ...(await getJointPropertiesFor(user.id).catch(() => [])),
-          ]
-        : null,
-    [user?.id, tracksProperty],
-    { reads: ["properties"] },
-  );
-  const properties =
-    owned.data && owned.data.length > 0 ? owned.data : null;
-
-  const [settings, setSettings] = useState<TrajectorySettings>(
-    TRAJECTORY_DEFAULT_SETTINGS,
-  );
-  const [edits, setEdits] = useState<PlanEdits>({});
-  const [settingsUser, setSettingsUser] = useState<string | null>(null);
-  useEffect(() => {
-    if (!user) {
-      return;
-    }
-    let cancelled = false;
-    void Promise.all([
-      loadTrajectorySettings(user.id),
-      loadPlanEdits(user.id),
-    ]).then(([stored, storedEdits]) => {
-      if (!cancelled) {
-        setSettings(stored);
-        setEdits(storedEdits);
-        setSettingsUser(user.id);
-      }
-    });
-    return () => {
-      cancelled = true;
-    };
-  }, [user]);
-  const settingsReady = user !== null && settingsUser === user.id;
-
-  function changeSettings(next: TrajectorySettings) {
-    setSettings(next);
-    if (user) {
-      void saveTrajectorySettings(user.id, next);
-    }
-  }
-
-  function changeEdits(next: PlanEdits) {
-    setEdits(next);
-    if (user) {
-      void savePlanEdits(user.id, next);
-    }
-  }
-
+  const {
+    base,
+    wealth,
+    owned,
+    properties,
+    settings,
+    changeSettings,
+    edits,
+    changeEdits,
+    ready,
+  } = usePlanData();
   const data = base.data;
-  const ready = data !== null && wealthSettled && settingsReady;
 
   return (
     <Screen title={t("nav.plan")} className="pb-0">
@@ -138,7 +69,7 @@ export default function PlanningScreen() {
         <Text className="text-destructive">
           {resolveMessage(t, base.error)}
         </Text>
-      ) : !ready || !user ? (
+      ) : !ready || !user || !data ? (
         <ScreenSkeleton rows={4} />
       ) : (
         <ScrollView
