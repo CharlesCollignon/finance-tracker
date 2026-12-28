@@ -466,7 +466,7 @@ function ToggleRow({
 }) {
   const colors = useThemeColors();
   return (
-    <View className="border-t border-border py-3">
+    <View className="py-3">
       <View className="flex-row items-start gap-3">
         <View className="flex-1">
           <Text className="font-medium">{title}</Text>
@@ -513,7 +513,7 @@ function Stepper({
           accessibilityRole="button"
           accessibilityLabel={`${label} −1`}
           onPress={() => set(value - 1)}
-          className="h-10 w-10 items-center justify-center rounded-full border border-border"
+          className="h-10 w-10 items-center justify-center rounded-full bg-well"
         >
           <Ionicons name="remove" size={ICON.md} color={colors.foreground} />
         </Pressable>
@@ -527,7 +527,7 @@ function Stepper({
           accessibilityRole="button"
           accessibilityLabel={`${label} +1`}
           onPress={() => set(value + 1)}
-          className="h-10 w-10 items-center justify-center rounded-full border border-border"
+          className="h-10 w-10 items-center justify-center rounded-full bg-well"
         >
           <Ionicons name="add" size={ICON.md} color={colors.foreground} />
         </Pressable>

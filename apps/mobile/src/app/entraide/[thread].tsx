@@ -60,7 +60,6 @@ import { useLocale } from "@/providers/LocaleProvider";
 import { ICON } from "@/theme/tokens";
 import { useThemeColors } from "@/theme/useThemeColors";
 import { FADE_IN, LAYOUT } from "@/components/motion/fade";
-import { cardFrame } from "@/theme/design-blocks";
 
 /** What is being edited: the question, or one answer. */
 type Editing = { kind: "post" } | { kind: "reply"; id: number } | null;
@@ -201,21 +200,20 @@ export default function EntraideThreadScreen() {
 
   if (loading && !data) {
     return (
-      <Screen title={copy.hero.title} back={back} showRefresh={false}>
+      <Screen title={copy.hero.title} back={back}>
         <ScreenSkeleton rows={3} />
       </Screen>
     );
   }
   if (!post || !thread) {
     return (
-      <Screen title={copy.hero.title} back={back} showRefresh={false}>
+      <Screen title={copy.hero.title} back={back}>
         <View className="flex-1 justify-center">
           {error ? (
             <ScreenError message={error} onRetry={onRefresh} />
           ) : (
             <View
-              className="rounded-card border border-border bg-card/70 p-card"
-              style={cardFrame()}
+              className="rounded-card bg-card p-card"
             >
               <Text variant="muted">{copy.thread.missing}</Text>
             </View>
@@ -437,8 +435,7 @@ export default function EntraideThreadScreen() {
     <Screen
       title={copy.hero.title}
       back={back}
-      showRefresh={false}
-      className="px-0 py-0"
+      inset="none"
     >
       <KeyboardAvoidingView
         className="flex-1"
@@ -583,7 +580,7 @@ export default function EntraideThreadScreen() {
               key={`solved-${solved.id}`}
               entering={reduceMotion ? undefined : FADE_IN}
               layout={layout}
-              className="rounded-card border border-primary/40 bg-primary/5 p-1"
+              className="rounded-card bg-primary/10 p-1"
             >
               <View className="flex-row items-center gap-2 px-3 pb-1 pt-2.5">
                 <Animated.View
@@ -671,7 +668,7 @@ function ReplyItem({
     <View
       className={cn(
         "gap-2 rounded-card p-card",
-        isSolved ? "bg-card" : "border border-border bg-card/70",
+        isSolved ? "bg-card" : "bg-card",
       )}
     >
       <AuthorLine
@@ -695,7 +692,7 @@ function ReplyItem({
         {canSolve ? (
           <Button
             label={isSolved ? copy.thread.unmarkSolved : copy.thread.markSolved}
-            variant="outline"
+            variant="secondary"
             size="sm"
             onPress={onSolve}
           />
@@ -963,7 +960,7 @@ function ReplyComposer({
   }
 
   return (
-    <View className="gap-2 border-t border-border bg-background px-4 pb-6 pt-3">
+    <View className="gap-2 bg-background px-4 pb-6 pt-3">
       {handle === null && text.length > 0 ? (
         <HandleField value={typed} onChange={setTyped} copy={copy} />
       ) : null}
@@ -973,7 +970,7 @@ function ReplyComposer({
           {error}
         </Text>
       ) : null}
-      <View className="flex-row items-end gap-2 rounded-card border border-border px-3 py-1.5">
+      <View className="flex-row items-end gap-2 rounded-card bg-well px-3 py-1.5">
         <TextInput
           value={text}
           onChangeText={setText}

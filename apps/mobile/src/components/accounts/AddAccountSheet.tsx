@@ -23,7 +23,6 @@ import { NumberField } from "@/components/plan/Fields";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import { EntrySheet, SaveButton } from "@/components/sheet/EntrySheet";
 import { Text } from "@/components/ui/Text";
-import { cn } from "@/lib/cn";
 import { hapticLight, hapticSuccess } from "@/lib/haptics";
 import { addSavingsAccount, showWallet } from "@/lib/savings-accounts";
 import { useFormatCurrency } from "@/providers/CurrencyProvider";
@@ -287,7 +286,7 @@ function KindGroup({
       <Text variant="muted" accessibilityRole="header" className="text-xs">
         {title}
       </Text>
-      <View className="overflow-hidden rounded-card border border-border">
+      <View className="overflow-hidden rounded-card bg-well">
         {kinds.map((id, index) => {
           const name = t(ENVELOPE_SHORT_KEYS[id]);
           const full = t(ENVELOPE_NAME_KEYS[id]);
@@ -298,10 +297,7 @@ function KindGroup({
               accessibilityLabel={full === name ? name : `${name}, ${full}`}
               disabled={disabled}
               onPress={() => onPick(id)}
-              className={cn(
-                "min-h-14 flex-row items-center justify-between gap-3 px-4 py-2.5",
-                index > 0 && "border-t border-border",
-              )}
+              className="min-h-14 flex-row items-center justify-between gap-3 px-4 py-2.5"
             >
               <View className="min-w-0 flex-1">
                 <Text className="font-medium">{name}</Text>
@@ -341,7 +337,7 @@ export function BankChoice({
     <View
       accessibilityRole="radiogroup"
       accessibilityLabel={t("accounts.addFromBank")}
-      className="overflow-hidden rounded-card border border-border"
+      className="overflow-hidden rounded-card bg-well"
     >
       {accounts.map((account, index) => {
         const selected = account.provider_account_id === value;
@@ -354,10 +350,7 @@ export function BankChoice({
               void hapticLight();
               onChange(account.provider_account_id);
             }}
-            className={cn(
-              "min-h-12 flex-row items-center justify-between gap-3 px-4 py-2.5",
-              index > 0 && "border-t border-border",
-            )}
+            className="min-h-12 flex-row items-center justify-between gap-3 px-4 py-2.5"
           >
             <Text className="min-w-0 flex-1" numberOfLines={1}>
               {account.reported_balance === null

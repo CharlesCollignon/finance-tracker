@@ -96,7 +96,7 @@ function CardItem({
   ];
 
   return (
-    <View className="gap-3 border-t border-border pt-3">
+    <View className="gap-3 pt-3">
       <View className="flex-row items-center justify-between gap-3">
         <View className="min-w-0 flex-1">
           <Text numberOfLines={1} className="text-sm font-medium">
@@ -119,14 +119,14 @@ function CardItem({
         <View className="flex-row gap-2">
           <Button
             label={t("cards.immediate")}
-            variant="outline"
+            variant="secondary"
             className="flex-1"
             disabled={pending}
             onPress={() => void answer("immediate")}
           />
           <Button
             label={t("cards.deferred")}
-            variant="outline"
+            variant="secondary"
             className="flex-1"
             disabled={pending}
             onPress={() => setChoosingDay(true)}

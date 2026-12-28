@@ -282,7 +282,7 @@ function AddPropertyFlow({ onClose }: { onClose: () => void }) {
                 // the loan's identity here. A loan added later arrives.
                 <FadeIn
                   key={index}
-                  className={index > 0 ? "gap-5 border-t border-border pt-5" : "gap-5"}
+                  className={index > 0 ? "gap-5 pt-5" : "gap-5"}
                 >
                   {loanCount > 1 ? (
                     <View className="flex-row items-center justify-between gap-2">
@@ -313,7 +313,7 @@ function AddPropertyFlow({ onClose }: { onClose: () => void }) {
               {loanCount < MAX_LOANS ? (
                 <Button
                   label={t("property.addAnotherLoan")}
-                  variant="outline"
+                  variant="secondary"
                   onPress={addLoan}
                 />
               ) : null}

@@ -56,8 +56,8 @@ import { useAuth } from "@/providers/AuthProvider";
 import { useFormatCurrency } from "@/providers/CurrencyProvider";
 import { useLocale, useT } from "@/providers/LocaleProvider";
 import { useToast } from "@/providers/ToastProvider";
-import { COLORS, ICON } from "@/theme/tokens";
-import { currentDesign, figureFace } from "@/theme/designs";
+import { COLORS, FIGURE_FACE, ICON } from "@/theme/tokens";
+import { currentDesign } from "@/theme/designs";
 import { isLightDesign } from "@finance/core/designs";
 
 /** How long a slide stays before the next one, when nothing holds it. */
@@ -447,11 +447,11 @@ function SlideTitle({ children }: { children: string }) {
 
 /**
  * A slide's big figure: the card figure's face, at story size, in the
- * accent. A function, so it reads the design on screen (`theme/designs.ts`).
+ * accent. A function, so it reads the colours on screen (`theme/designs.ts`).
  */
 function hero() {
   return {
-    fontFamily: figureFace(),
+    fontFamily: FIGURE_FACE,
     fontSize: 64,
     lineHeight: 72,
     color: COLORS.primary,
@@ -474,7 +474,7 @@ function IntroSlide({ year }: { year: number }) {
             <Animated.Text
               key={position}
               entering={FadeInDown.delay(200 + position * 90).springify().damping(14)}
-              style={{ fontSize: 112, lineHeight: 124, color: COLORS.primary, fontFamily: figureFace() }}
+              style={{ fontSize: 112, lineHeight: 124, color: COLORS.primary, fontFamily: FIGURE_FACE }}
             >
               {digit}
             </Animated.Text>
@@ -778,9 +778,7 @@ function MilestonesSlide({ review }: { review: YearReview }) {
             entering={ZoomIn.delay(300 + position * 180).springify().damping(12)}
             className="rounded-card px-6 py-5"
             style={{
-              borderWidth: 1,
-              borderColor: "rgba(250,152,66,0.6)",
-              backgroundColor: "rgba(250,152,66,0.1)",
+              backgroundColor: "rgba(250,152,66,0.16)",
             }}
           >
             <PrivateAmount style={{ fontSize: 28, color: COLORS.primary }}>

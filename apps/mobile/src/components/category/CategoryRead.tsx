@@ -23,7 +23,6 @@ import { useLocale, useT } from "@/providers/LocaleProvider";
 import { useToast } from "@/providers/ToastProvider";
 import { ICON } from "@/theme/tokens";
 import { useThemeColors } from "@/theme/useThemeColors";
-import { cardFrame } from "@/theme/design-blocks";
 
 /**
  * A category, in words — the web's `CategoryRead`, at phone width.
@@ -113,8 +112,7 @@ export function CategoryRead({
 
   return (
     <View
-      className="gap-3 rounded-card border border-border bg-card/70 p-4"
-      style={cardFrame()}
+      className="gap-3 rounded-card bg-card p-4"
     >
       <View className="gap-1">
         <View className="flex-row items-center gap-1.5">
@@ -159,7 +157,7 @@ export function CategoryRead({
       )}
 
       {rendered && rendered.suggestions.length > 0 ? (
-        <View className="gap-2 border-t border-border pt-2">
+        <View className="gap-2 pt-2">
           {rendered.suggestions.map((row, index) => (
             <View key={index} className="flex-row items-start gap-2">
               <View className="mt-2 h-1.5 w-1.5 rounded-full bg-muted-foreground" />
@@ -171,7 +169,7 @@ export function CategoryRead({
         </View>
       ) : null}
 
-      <View className="gap-2 border-t border-border pt-2">
+      <View className="gap-2 pt-2">
         {inAnotherLanguage || rendered ? (
           <View className="flex-row items-center gap-1">
             {rendered ? <BylineMark model={readModel} /> : null}
@@ -211,7 +209,7 @@ export function CategoryRead({
             }}
             className={cn(
               "min-h-11 flex-row items-center justify-center gap-1.5 rounded-full px-4",
-              left > 0 ? "bg-primary" : "border border-border",
+              left > 0 ? "bg-primary" : "bg-foreground/20",
               (pending || left <= 0) && "opacity-60",
             )}
           >

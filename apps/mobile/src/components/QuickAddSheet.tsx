@@ -68,9 +68,7 @@ import { useCurrency, useFormatCurrency } from "@/providers/CurrencyProvider";
 import { useLocale, useT } from "@/providers/LocaleProvider";
 import { useToast } from "@/providers/ToastProvider";
 import { ICON } from "@/theme/tokens";
-import { figureFace } from "@/theme/designs";
 import { useThemeColors } from "@/theme/useThemeColors";
-import { sheetFrame } from "@/theme/design-blocks";
 import { SheetDragHandle, SheetPanel } from "@/components/ui/SheetDrag";
 
 const CURRENCY_SYMBOL: Record<string, string> = { EUR: "€", USD: "$" };
@@ -445,8 +443,8 @@ function AddPanel({
   return (
     <SheetPanel
       onClose={onClose}
-      style={[{ height: "92%" }, sheetFrame()]}
-      className="overflow-hidden rounded-t-[24px] border border-b-0 border-border bg-card"
+      style={{ height: "92%" }}
+      className="overflow-hidden rounded-t-sheet bg-card"
     >
       <KindGlow color={ink} />
 
@@ -550,7 +548,7 @@ function AddPanel({
       </View>
 
       {/* ---- the panel that answers the tile ------------------------- */}
-      <View className="mt-3.5 flex-1 border-t border-border px-4 pt-3.5">
+      <View className="mt-3.5 flex-1 px-4 pt-3.5">
         <Animated.View key={tray} entering={FADE_IN} style={{ flex: 1 }}>
           {tray === "keypad" ? (
             <Keypad onKey={handleKey} />
@@ -596,7 +594,7 @@ function AddPanel({
       ) : null}
 
       {/* ---- save, or save and keep going --------------------------- */}
-      <View className="flex-row gap-2 border-t border-border px-4 pb-6 pt-2.5">
+      <View className="flex-row gap-2 px-4 pb-6 pt-2.5">
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={t("entry.saveAnother")}
@@ -604,7 +602,7 @@ function AddPanel({
           disabled={Boolean(gap) || pending || justSaved}
           onPress={() => void save(true)}
           style={{ opacity: gap ? 0.4 : 1 }}
-          className="h-[52px] w-[52px] items-center justify-center rounded-2xl border border-hairline-strong active:bg-secondary"
+          className="h-[52px] w-[52px] items-center justify-center rounded-2xl bg-well active:bg-secondary"
         >
           <Ionicons name="add" size={ICON.xl + 2} color={colors.foreground} />
         </Pressable>
@@ -648,10 +646,10 @@ function Tile({
       accessibilityLabel={`${label}, ${value}`}
       onPress={onPress}
       style={{
-        borderColor: active ? withAlpha(ink, 0.7) : colors.border,
+        borderColor: active ? withAlpha(ink, 0.7) : "transparent",
         backgroundColor: active
           ? withAlpha(ink, 0.07)
-          : withAlpha(colors.foreground, 0.04),
+          : withAlpha(colors.foreground, 0.07),
       }}
       className="flex-1 gap-1 rounded-2xl border px-2.5 pb-2.5 pt-2 active:opacity-70"
     >
@@ -754,7 +752,6 @@ function SaveButton({
           {!gap && !pending && !justSaved ? (
             <Text
               style={{
-                fontFamily: figureFace(),
                 fontSize: 16,
                 color: colors.primaryForeground,
                 fontVariant: ["tabular-nums"],

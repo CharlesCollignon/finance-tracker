@@ -188,7 +188,7 @@ export function CategoryFormSheet({
           </View>
         </Field>
 
-        <View className="flex-row items-start gap-3 border-t border-border pt-3">
+        <View className="flex-row items-start gap-3 pt-3">
           <View className="flex-1">
             <Text className="font-medium">
               {t("categories.countsTowardBudget")}

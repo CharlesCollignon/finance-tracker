@@ -216,7 +216,7 @@ export function BiometricLockProvider({ children }: { children: ReactNode }) {
             />
             <Button
               label={t("common.usePassword")}
-              variant="outline"
+              variant="secondary"
               disabled={prompting}
               onPress={() => {
                 void signOut();

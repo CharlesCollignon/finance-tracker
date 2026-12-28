@@ -109,7 +109,7 @@ export default function AnalysisScreen() {
   ];
 
   return (
-    <Screen title={t("nav.wallets")} className="pb-0">
+    <Screen title={t("nav.wallets")} inset="scroll">
       <SurfaceTabs tabs={WALLET_TABS} className="mb-3" />
       {loading && !data ? (
         <ScreenSkeleton rows={4} />
@@ -142,7 +142,7 @@ export default function AnalysisScreen() {
 
           {/* What each account earns a year: measured for a wallet, its rate
               for a savings account. */}
-          <Card bezel innerClassName="gap-3 p-5">
+          <Card className="gap-3">
             <View className="flex-row items-baseline justify-between gap-3">
               <Text className="font-bold">{t("wallets.returnTitle")}</Text>
               {returns && wallets.length > 0 ? (
@@ -189,7 +189,7 @@ export default function AnalysisScreen() {
                 </View>
               ))}
             </View>
-            <View className="gap-1 border-t border-border pt-3">
+            <View className="gap-1 pt-3">
               {wallets.length > 0 ? (
                 <Text variant="muted" className="text-xs">
                   {t("wallets.returnBody")}
@@ -230,7 +230,7 @@ export default function AnalysisScreen() {
             <FundCostCard portfolio={kept.keptPortfolio} />
           ) : null}
           {savings.length > 0 ? (
-            <Card bezel innerClassName="gap-2 p-5">
+            <Card className="gap-2">
               {wallets.length === 0 ? (
                 <Text className="font-bold">{t("fundCost.title")}</Text>
               ) : null}

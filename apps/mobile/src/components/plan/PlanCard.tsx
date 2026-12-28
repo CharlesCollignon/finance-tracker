@@ -4,29 +4,9 @@ import { View } from "react-native";
 import { Card } from "@/components/ui/Card";
 import { Text } from "@/components/ui/Text";
 
-/**
- * One section of the Plan: the translucent card with a hairline, no shadow,
- * and a bezel for the hero only.
- */
-export function PlanCard({
-  children,
-  bezel,
-  accent = false,
-}: {
-  children: ReactNode;
-  bezel?: boolean;
-  /** Lime on « Bento » (`Card`'s `accent`): « Progression ». */
-  accent?: boolean;
-}) {
-  return bezel ? (
-    <Card bezel accent={accent} innerClassName="gap-4 p-5">
-      {children}
-    </Card>
-  ) : (
-    <Card accent={accent} className="gap-4 p-5">
-      {children}
-    </Card>
-  );
+/** One section of the Plan. */
+export function PlanCard({ children }: { children: ReactNode }) {
+  return <Card className="gap-4">{children}</Card>;
 }
 
 /** The section's name, the line under it, and anything at its right. */

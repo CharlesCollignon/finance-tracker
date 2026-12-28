@@ -207,7 +207,7 @@ export function TransactionFormModal({
         <Field label={t("transaction.date")}>
           <DateField value={occurredOn} onChange={setOccurredOn} />
           {arrivedOn ? (
-            <View className="mt-1 gap-2 rounded-2xl border border-border px-3 py-2.5">
+            <View className="mt-1 gap-2 rounded-2xl bg-well px-3 py-2.5">
               <Text variant="muted" className="text-xs">
                 {t(
                   bringsMoneyIn(transaction.categories)
@@ -223,7 +223,7 @@ export function TransactionFormModal({
                 label={t("transaction.moveBack", {
                   date: formatShortDate(arrivedOn, locale),
                 })}
-                variant="outline"
+                variant="secondary"
                 size="sm"
                 className="self-start"
                 disabled={pending}
@@ -249,7 +249,7 @@ export function TransactionFormModal({
         ) : null}
       </View>
 
-      <View className="mt-6 gap-3 border-t border-border pt-4">
+      <View className="mt-6 gap-3 pt-4">
         {/* The picture behind the row, and one payment in several parts
             (migration 079): each closes the sheet once the row has changed
             under it. */}

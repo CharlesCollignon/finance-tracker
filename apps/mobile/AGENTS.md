@@ -4,7 +4,7 @@ Read the exact versioned docs at https://docs.expo.dev/versions/v57.0.0/ before 
 
 # The phone app (`apps/mobile`)
 
-Expo SDK 57, expo-router, NativeWind, Reanimated. Dark only, French first.
+Expo SDK 57, expo-router, NativeWind, Reanimated. Portrait only, French first.
 The root `AGENTS.md` applies too. This file adds what is particular to the
 phone.
 
@@ -58,10 +58,14 @@ that area reload in place, or are marked stale until they are shown again.
 - **The three pages** read their colours from `pageColors()` at render, never
   a class: see « The Three Pages » in `DESIGN.md`. A list inside a sheet or a
   card is wired to the same `usePull` as what holds it.
-- **Designs** (Nuit, Papier, Bento, Console) on the screens behind them still
-  shape blocks through
-  `src/theme/design-blocks.ts` and `DesignProvider`. Phone radii don't change
-  per design; the web's do. The logo never changes.
+- **Designs** (Nuit, Papier, Bento, Console) are four sets of colours over one
+  layout (`theme/designs.ts`, `@finance/core/phone-palettes`). Never branch a
+  shape, a font or a layout on the design. The logo never changes.
+- **No edges.** Page, card (`bg-card`), well (`bg-well`): grounds separate
+  things. No border, divider, shadow or blur; an edge is only a state. See
+  « The No Edge Rule » in `DESIGN.md`.
+- **`Screen` is every other screen's frame**: header, way back, the orb.
+  Its padding is the `inset` prop.
 - **Native modules only load where they exist.** The Android widget
   (`src/widget/`) and the notification listener
   (`modules/notification-listener`) must not crash Expo Go, which has neither.

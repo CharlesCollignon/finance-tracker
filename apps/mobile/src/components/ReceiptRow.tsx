@@ -162,14 +162,14 @@ export function ReceiptRow({
           <>
             <Button
               label={t("transaction.receiptView")}
-              variant="outline"
+              variant="secondary"
               size="sm"
               disabled={pending}
               onPress={() => void open()}
             />
             <Button
               label={pending ? t("transaction.receiptReading") : t("transaction.receiptRead")}
-              variant="outline"
+              variant="secondary"
               size="sm"
               disabled={pending}
               onPress={() => void read()}
@@ -194,7 +194,7 @@ export function ReceiptRow({
             label={
               pending ? t("transaction.receiptAttaching") : t("transaction.receiptAttach")
             }
-            variant="outline"
+            variant="secondary"
             size="sm"
             disabled={pending}
             onPress={() => void attach()}
@@ -205,7 +205,7 @@ export function ReceiptRow({
         {stored ? t("transaction.receiptReadHint") : t("transaction.receiptKind")}
       </Text>
       {reading ? (
-        <View className="gap-2 rounded-control border border-border p-3">
+        <View className="gap-2 rounded-control bg-well p-3">
           <PrivateAmount className="text-sm">
             {t("transaction.receiptReadResult", {
               merchant: reading.merchant ?? "—",

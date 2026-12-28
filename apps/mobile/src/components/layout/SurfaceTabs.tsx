@@ -6,7 +6,6 @@ import { cn } from "@/lib/cn";
 import { hapticLight } from "@/lib/haptics";
 import { useT } from "@/providers/LocaleProvider";
 import type { Key } from "@finance/core/i18n/t";
-import { viewTab, viewTabsTrack } from "@/theme/design-blocks";
 
 export interface SurfaceTab {
   href: Href;
@@ -39,16 +38,13 @@ export function SurfaceTabs({ tabs, className }: SurfaceTabsProps) {
   return (
     <View
       accessibilityRole="tablist"
-      className={cn("flex-row items-center gap-1", className)}
-      style={viewTabsTrack()}
+      className={cn("flex-row items-center gap-2", className)}
     >
       {tabs.map((tab) => {
         const active = pathname === String(tab.href);
-        // The design's shape for it (`theme/design-blocks.ts`).
-        const look = viewTab(active);
         return (
           <Pressable
-            hitSlop={8}
+            hitSlop={{ top: 4, bottom: 4 }}
             key={String(tab.href)}
             accessibilityRole="tab"
             accessibilityState={{ selected: active }}
@@ -60,17 +56,15 @@ export function SurfaceTabs({ tabs, className }: SurfaceTabsProps) {
               router.replace(tab.href);
             }}
             className={cn(
-              "rounded-full px-3.5 py-1.5",
-              active ? "bg-foreground" : "bg-transparent",
+              "min-h-10 justify-center rounded-full px-4",
+              active ? "bg-foreground" : "bg-well",
             )}
-            style={look.frame}
           >
             <Text
               className={cn(
                 "text-sm font-medium",
                 active ? "text-background" : "text-muted-foreground",
               )}
-              style={look.label}
             >
               {t(tab.labelKey)}
             </Text>

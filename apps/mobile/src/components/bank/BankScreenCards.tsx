@@ -38,7 +38,7 @@ export function Invitation({
   ] as const;
 
   return (
-    <Card bezel innerClassName="gap-5 p-5">
+    <Card className="gap-5">
       <View className="gap-2">
         <Text className="text-xl font-semibold">
           {t("bankConnect.sheetTitle")}
@@ -51,7 +51,7 @@ export function Invitation({
         {unlocks.map((unlock) => (
           <View
             key={unlock.text}
-            className="flex-row items-start gap-3 rounded-control border border-border px-3 py-3"
+            className="flex-row items-start gap-3 rounded-control bg-well px-3 py-3"
           >
             <Ionicons
               name={unlock.icon}
@@ -115,7 +115,7 @@ export function ConsentCard() {
       <Text variant="muted" className="text-sm">
         {t("bankConnect.consentMissingBody")}
       </Text>
-      <Text className="rounded-control border border-border p-3 text-xs leading-relaxed">
+      <Text className="rounded-control bg-well p-3 text-xs leading-relaxed">
         {t("bankConnect.consentLabel")}
       </Text>
       <Button
@@ -154,7 +154,7 @@ export function ProblemCard({
           };
 
   return (
-    <Card className="gap-3" style={{ borderColor: colors.warning }}>
+    <Card className="gap-3">
       <View className="flex-row items-center gap-2">
         <Ionicons name="alert-circle" size={ICON.lg} color={colors.warning} />
         <Text className="min-w-0 flex-1 text-base font-semibold">
@@ -235,8 +235,7 @@ export function StatusCard({
       {consentDate ? (
         renewSoon ? (
           <View
-            className="gap-3 rounded-control border px-3 py-3"
-            style={{ borderColor: colors.warning }}
+            className="gap-3 rounded-control bg-warning/15 px-3 py-3"
           >
             <Text className="text-sm">
               {consentBank

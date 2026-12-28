@@ -179,7 +179,7 @@ export function ConnectBankSheet({
         />
         <SheetPanel
           onClose={() => onOpenChange(false)}
-          className="max-h-[88%] rounded-t-card border border-border bg-card p-card"
+          className="max-h-[88%] rounded-t-sheet bg-card p-card"
         >
           <SheetGrabber />
           <Text className="font-semibold" style={{ fontSize: 18 }}>
@@ -237,7 +237,7 @@ export function ConnectBankSheet({
                 {shown.href ? (
                   <Button
                     label={t("bankConnect.openSite")}
-                    variant="outline"
+                    variant="secondary"
                     size="sm"
                     className="mt-3 self-start"
                     onPress={() =>
@@ -252,7 +252,7 @@ export function ConnectBankSheet({
 
             {step === 4 ? (
               <>
-                <View className="gap-2 rounded-control border border-border p-3">
+                <View className="gap-2 rounded-control bg-well p-3">
                   {[
                     t("bankConnect.factReadOnly"),
                     t("bankConnect.factKey"),
@@ -275,7 +275,7 @@ export function ConnectBankSheet({
                     setConsented((value) => !value);
                     setProblem(null);
                   }}
-                  className="flex-row gap-3 rounded-control border border-border p-3"
+                  className="flex-row gap-3 rounded-control bg-well p-3"
                 >
                   <Ionicons
                     name={consented ? "checkbox" : "square-outline"}
@@ -295,7 +295,7 @@ export function ConnectBankSheet({
           {problem ? (
             <Text
               accessibilityRole="alert"
-              className="mt-3 rounded-control border border-destructive/40 bg-destructive/10 px-3 py-2.5 text-sm"
+              className="mt-3 rounded-control bg-destructive/10 px-3 py-2.5 text-sm"
             >
               {problem}
             </Text>
@@ -351,7 +351,7 @@ function RightFile() {
       <Text variant="muted" className="text-xs font-medium">
         {t("bankConnect.trapTitle")}
       </Text>
-      <View className="gap-2 rounded-control border border-success/50 p-3">
+      <View className="gap-2 rounded-control bg-success/10 p-3">
         <Text variant="muted" className="text-xs">
           {t("bankConnect.trapRight")}
         </Text>
@@ -365,7 +365,7 @@ function RightFile() {
           </Text>
         </View>
       </View>
-      <View className="gap-2 rounded-control border border-destructive/40 p-3">
+      <View className="gap-2 rounded-control bg-destructive/10 p-3">
         <Text variant="muted" className="text-xs">
           {t("bankConnect.trapWrong")}
         </Text>

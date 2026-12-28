@@ -38,7 +38,7 @@ export function InstrumentLogo({
   }
 
   return (
-    <View className="h-8 w-8 items-center justify-center overflow-hidden rounded-full border border-border bg-white">
+    <View className="h-8 w-8 items-center justify-center overflow-hidden rounded-full bg-white">
       <Image
         // A PNG: the CDN's default SVG is something `Image` cannot draw.
         source={{ uri: instrumentLogoUrl(symbol, { size: 128 }) }}

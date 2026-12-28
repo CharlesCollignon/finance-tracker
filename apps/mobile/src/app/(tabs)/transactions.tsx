@@ -40,7 +40,6 @@ import { MonthPicker } from "@/components/MonthPicker";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import { FadeIn } from "@/components/motion/FadeIn";
 import { AuthorBadge } from "@/components/AuthorBadge";
-import { CategoryIcon } from "@/components/CategoryIcon";
 import { PrivateAmount } from "@/components/PrivateAmount";
 import { FulfilmentDot } from "@/components/FulfilmentDot";
 import { BankInboxSheet } from "@/components/BankInboxSheet";
@@ -106,12 +105,6 @@ import {
   type LedgerTime,
   type LedgerTypeFilter,
 } from "@finance/core/ledger-view";
-import {
-  ledgerAmountFace,
-  ledgerDayHeading,
-  ledgerRow,
-  ledgerShowsIcons,
-} from "@/theme/design-blocks";
 
 type FilterType = LedgerTypeFilter;
 
@@ -491,8 +484,7 @@ export default function TransactionsScreen() {
             void hapticLight();
             setInboxChoice(true);
           }}
-          className="mt-3 min-h-14 flex-row items-center gap-2.5 rounded-control border bg-primary/5 px-4 py-3"
-          style={{ borderColor: colors.primaryRim }}
+          className="mt-3 min-h-14 flex-row items-center gap-2.5 rounded-control bg-primary/10 px-4 py-3"
         >
           <View
             className="h-2 w-2 rounded-full"
@@ -553,7 +545,7 @@ export default function TransactionsScreen() {
       {nothingAtAll ? null : (
         <>
           <View className="mt-3 flex-row items-center gap-2">
-            <View className="h-11 min-w-0 flex-1 flex-row items-center gap-2 rounded-full border border-border bg-background px-3.5">
+            <View className="h-11 min-w-0 flex-1 flex-row items-center gap-2 rounded-full bg-well px-3.5">
               <Ionicons
                 name="search-outline"
                 size={ICON.md}
@@ -601,10 +593,10 @@ export default function TransactionsScreen() {
                 setOptionsOpen((open) => !open);
               }}
               className={cn(
-                "h-11 w-11 items-center justify-center rounded-full border",
+                "h-11 w-11 items-center justify-center rounded-full",
                 optionsOpen || hiddenFilters > 0
-                  ? "border-foreground"
-                  : "border-border",
+                  ? "bg-foreground/20"
+                  : "bg-well",
               )}
             >
               <Ionicons
@@ -656,7 +648,7 @@ export default function TransactionsScreen() {
           </View>
 
           {optionsOpen ? (
-            <View className="mt-3 gap-3 rounded-card border border-border p-3">
+            <View className="mt-3 gap-3 rounded-card bg-well p-3">
               {usedCategories.length > 1 ? (
                 <ChipRow
                   label={t("ledger.filterByCategory")}
@@ -676,7 +668,7 @@ export default function TransactionsScreen() {
               <View className="flex-row flex-wrap gap-2">
                 <Button
                   label={t("ledger.importCsvShort")}
-                  variant="outline"
+                  variant="secondary"
                   size="sm"
                   icon="document-outline"
                   onPress={() => router.push("/import" as Href)}
@@ -710,7 +702,7 @@ export default function TransactionsScreen() {
               fact about the whole month and does not move with the filters,
               hence the rule before it. The count only earns its line when a
               filter is hiding something. */}
-          <View className="mt-3 border-t border-border pt-3">
+          <View className="mt-3 pt-3">
             {shownCount !== totalCount ? (
               <Text variant="muted" className="mb-2 text-xs">
                 {t("ledger.shownOfTotal", {
@@ -748,16 +740,8 @@ export default function TransactionsScreen() {
     </View>
   );
 
-  // The list in the design's shape (`theme/design-blocks.ts`): how a
-  // day is headed, how an entry is framed, whether it shows its icon, and
-  // the face of its amount.
-  const dayHeading = ledgerDayHeading();
-  const rowFrame = ledgerRow();
-  const showIcons = ledgerShowsIcons();
-  const amountFace = ledgerAmountFace();
-
   return (
-    <Screen title={t("nav.ledger")} className="pb-0" shared>
+    <Screen title={t("nav.ledger")} inset="scroll" shared>
       {/* No card around the list, as on the web's phone layout: the days run
           the full width and start right under the figures. */}
       <SectionList
@@ -775,12 +759,8 @@ export default function TransactionsScreen() {
         renderSectionHeader={({ section }) => (
           <View
             className="flex-row items-baseline justify-between gap-3 pb-1 pt-5"
-            style={dayHeading.frame}
           >
-            <Text
-              className="text-xs font-medium uppercase tracking-wider text-muted-foreground"
-              style={dayHeading.label}
-            >
+            <Text className="text-sm text-muted-foreground">
               {relativeDayLabel(section.date, formatShortDate, locale)}
             </Text>
             {/* A day's total only when it adds something: with one row it
@@ -812,7 +792,6 @@ export default function TransactionsScreen() {
             >
               <Button
                 label={t("ledger.addTransaction")}
-                variant="pill"
                 icon="add"
                 onPress={openAdd}
               />
@@ -825,7 +804,7 @@ export default function TransactionsScreen() {
             >
               <Button
                 label={t("ledger.clearFilters")}
-                variant="outline"
+                variant="secondary"
                 size="sm"
                 onPress={clearFilters}
               />
@@ -850,7 +829,6 @@ export default function TransactionsScreen() {
             />
           </>
         }
-        ItemSeparatorComponent={() => <View className="h-px bg-border" />}
         SectionSeparatorComponent={null}
         renderItem={({ item: row }) => {
           if (row.kind === "planned") {
@@ -870,17 +848,11 @@ export default function TransactionsScreen() {
                   accessibilityLabel={`${occurrence.categoryName}, ${word}`}
                   accessibilityHint={occurrence.name}
                   className="min-h-14 flex-row items-center gap-3 py-3"
-                  style={rowFrame}
                   onPress={() => {
                     void hapticLight();
                     setOpenPlanned(occurrence);
                   }}
                 >
-                  {showIcons ? (
-                    <View style={{ opacity: 0.5 }}>
-                      <CategoryIcon icon={occurrence.categoryIcon} />
-                    </View>
-                  ) : null}
                   <View className="min-w-0 flex-1">
                     <Text
                       numberOfLines={1}
@@ -943,7 +915,6 @@ export default function TransactionsScreen() {
                   "min-h-14 flex-row items-center gap-3 py-3",
                   selected.has(item.id) && "bg-primary/5",
                 )}
-                style={rowFrame}
                 onPress={() => {
                   void hapticLight();
                   setEditing(item);
@@ -961,12 +932,6 @@ export default function TransactionsScreen() {
                     setSelected((current) => toggleSelected(current, item.id))
                   }
                 />
-                {showIcons ? (
-                  <View>
-                    <CategoryIcon icon={item.categories.icon} />
-                    <AuthorBadge createdBy={item.created_by} />
-                  </View>
-                ) : null}
                 <View className="min-w-0 flex-1">
                   <View className="flex-row items-center gap-1.5">
                     {/* `shrink` because Yoga defaults flexShrink to 0 and
@@ -979,6 +944,7 @@ export default function TransactionsScreen() {
                       {item.categories.name}
                     </Text>
                     <FulfilmentDot state={fulfilment} />
+                    <AuthorBadge createdBy={item.created_by} />
                     {/* One payment in several parts, and the picture
                         behind a row (migration 079). */}
                     {item.split_group ? (
@@ -1011,7 +977,6 @@ export default function TransactionsScreen() {
                     "text-sm font-semibold",
                     TYPE_AMOUNT_CLASS[item.categories.type],
                   )}
-                  style={amountFace}
                 >
                   {`${amountSign(item.categories.type)}${formatEuro(Number(item.amount))}`}
                 </PrivateAmount>
@@ -1093,7 +1058,7 @@ function SkippedLine({
   const [open, setOpen] = useState(false);
 
   return (
-    <View className="mt-3 rounded-control border border-border">
+    <View className="mt-3 rounded-control bg-well">
       <Pressable
         accessibilityRole="button"
         accessibilityState={{ expanded: open }}
@@ -1118,7 +1083,7 @@ function SkippedLine({
         />
       </Pressable>
       {open ? (
-        <View className="gap-2 border-t border-border px-3 pb-3 pt-2.5">
+        <View className="gap-2 px-3 pb-3 pt-2.5">
           <Text variant="muted" className="text-xs">
             {t("ledger.skippedBody")}
           </Text>
@@ -1137,7 +1102,7 @@ function SkippedLine({
               </View>
               <Button
                 label={t("ledger.restore")}
-                variant="outline"
+                variant="secondary"
                 size="sm"
                 onPress={() => onRestore(entry)}
               />

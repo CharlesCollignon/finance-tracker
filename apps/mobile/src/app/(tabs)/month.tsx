@@ -30,7 +30,6 @@ import { useLocale, useT } from "@/providers/LocaleProvider";
 import { useTabBarClearance } from "@/theme/chrome";
 import { useThemeColors } from "@/theme/useThemeColors";
 import { useScreenMonth } from "@/providers/MonthProvider";
-import { cardFrame } from "@/theme/design-blocks";
 import { HomeStack } from "@/components/bearing/card-parts";
 
 /**
@@ -116,7 +115,7 @@ export default function MonthDetailScreen() {
     (data.spent.total > 0 || data.spent.trend.some((entry) => entry.total > 0));
 
   return (
-    <Screen title={t("mix.monthDetail")} className="px-4 py-0" shared>
+    <Screen title={t("mix.monthDetail")} inset="scroll" shared>
       <ScrollView
         refreshControl={
           <RefreshControl
@@ -192,8 +191,7 @@ export default function MonthDetailScreen() {
             {read && read.year === year && read.month === month && !stale ? (
               <FadeIn>
                 <View
-                  className="rounded-card border border-border bg-card/70 p-card"
-                  style={cardFrame()}
+                  className="rounded-card bg-card p-card"
                 >
                   <MonthRead
                     year={year}

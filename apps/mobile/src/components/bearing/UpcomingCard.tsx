@@ -46,7 +46,7 @@ export function UpcomingCard({ data }: { data: HomeMonth }) {
               <View
                 accessible
                 accessibilityLabel={formatShortDate(charge.occurredOn, locale)}
-                className="h-10 w-10 items-center justify-center rounded-control border border-hairline-strong"
+                className="h-10 w-10 items-center justify-center rounded-control bg-well"
               >
                 <Text
                   className={cn(

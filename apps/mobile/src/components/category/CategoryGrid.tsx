@@ -13,7 +13,6 @@ import { hapticLight } from "@/lib/haptics";
 import { useFormatCurrency } from "@/providers/CurrencyProvider";
 import { useT } from "@/providers/LocaleProvider";
 import { useThemeColors } from "@/theme/useThemeColors";
-import { cardFrame } from "@/theme/design-blocks";
 
 /**
  * Which colour a category type is drawn in: the colours its amounts carry
@@ -134,13 +133,9 @@ function CategoryTile({
         onOpen(history.categoryId);
       }}
       className={cn(
-        "min-w-0 flex-1 gap-1 rounded-card border p-row",
-        open ? "bg-muted/40" : "",
+        "min-w-0 flex-1 gap-1 rounded-card p-row",
+        open ? "bg-secondary" : "bg-card",
       )}
-      style={[
-        { borderColor: open ? colors.hairlineStrong : colors.border },
-        cardFrame(),
-      ]}
     >
       <View className="flex-row items-baseline justify-between gap-2">
         <Text numberOfLines={1} className="min-w-0 flex-1 text-sm font-medium">

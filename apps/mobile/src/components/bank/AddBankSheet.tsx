@@ -117,7 +117,7 @@ export function AddBankSheet({
         />
         <SheetPanel
           onClose={close}
-          className="max-h-[88%] rounded-t-card border border-border bg-card p-card"
+          className="max-h-[88%] rounded-t-sheet bg-card p-card"
         >
           <SheetGrabber />
           <Text className="font-semibold" style={{ fontSize: 18 }}>
@@ -169,7 +169,7 @@ export function AddBankSheet({
                     ? t("bankAccounts.addLooking")
                     : t("bankAccounts.addCheck")
                 }
-                variant="outline"
+                variant="secondary"
                 disabled={look.state === "looking"}
                 onPress={() => void lookNow()}
               />

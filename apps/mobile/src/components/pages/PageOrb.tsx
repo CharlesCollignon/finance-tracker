@@ -1,7 +1,13 @@
 import { Ionicons } from "@expo/vector-icons";
-import { useRouter, type Href } from "expo-router";
+import { usePathname, useRouter, type Href } from "expo-router";
 import { useState, type ComponentProps } from "react";
-import { Modal, Pressable, ScrollView, View } from "react-native";
+import {
+  Modal,
+  Pressable,
+  ScrollView,
+  View,
+  type ViewStyle,
+} from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { Orb } from "@/components/Orb";
@@ -22,14 +28,20 @@ interface MenuRow {
   label: string;
   /** A few words under it. */
   detail?: string;
+  /** The screen it opens: left out of the menu on that screen. */
+  href?: string;
   onPress: () => void;
 }
 
+/** The orb's own size on screen, touch included. */
+export const ORB_BUTTON = 48;
+
 /**
- * The orb, top right of every page, and the one menu it opens: what the four
- * icons of the old header did, and the account's screens.
+ * The orb, top right of every page and of every screen behind them, and the
+ * one menu it opens: what the four icons of the old header did, and the
+ * account's screens. A dot says « Nouveautés » has something not seen yet.
  */
-export function PageOrb({ top }: { top: number }) {
+export function OrbButton({ style }: { style?: ViewStyle }) {
   const t = useT();
   const { user } = useAuth();
   const { unseen } = useNouveautes(user?.id ?? null);
@@ -49,15 +61,15 @@ export function PageOrb({ top }: { top: number }) {
           void hapticLight();
           setOpen(true);
         }}
-        style={{
-          position: "absolute",
-          right: PAGE.gutter - 11,
-          top: top + PAGE.titleTop - 2,
-          width: 48,
-          height: 48,
-          alignItems: "center",
-          justifyContent: "center",
-        }}
+        style={[
+          {
+            width: ORB_BUTTON,
+            height: ORB_BUTTON,
+            alignItems: "center",
+            justifyContent: "center",
+          },
+          style,
+        ]}
       >
         <Orb size="sm" />
         {unseen.length > 0 ? (
@@ -71,14 +83,27 @@ export function PageOrb({ top }: { top: number }) {
               height: 12,
               borderRadius: 6,
               borderWidth: 2,
-              borderColor: colors.sheet.ink,
-              backgroundColor: colors.sheet.ground,
+              borderColor: colors.sheet.ground,
+              backgroundColor: colors.sheet.ink,
             }}
           />
         ) : null}
       </Pressable>
       <OrbMenu open={open} unseen={unseen.length} onClose={() => setOpen(false)} />
     </>
+  );
+}
+
+/** The orb of the three pages, which stays put while they turn. */
+export function PageOrb({ top }: { top: number }) {
+  return (
+    <OrbButton
+      style={{
+        position: "absolute",
+        right: PAGE.gutter - 11,
+        top: top + PAGE.titleTop - 2,
+      }}
+    />
   );
 }
 
@@ -93,6 +118,7 @@ function OrbMenu({
 }) {
   const t = useT();
   const router = useRouter();
+  const pathname = usePathname();
   const insets = useSafeAreaInsets();
   const { signOut } = useAuth();
   const { hidden, toggle } = usePrivacy();
@@ -107,6 +133,7 @@ function OrbMenu({
       key: "ask",
       icon: "sparkles-outline",
       label: t("ask.title"),
+      href: "/ask",
       onPress: to("/ask"),
     },
     {
@@ -135,6 +162,7 @@ function OrbMenu({
       key: "import",
       icon: "document-attach-outline",
       label: t("statements.heading"),
+      href: "/import",
       onPress: to("/import"),
     },
     {
@@ -143,18 +171,21 @@ function OrbMenu({
       label: t("nav.nouveautes"),
       detail:
         unseen > 0 ? t("nav.nouveautesUnseen", { count: unseen }) : undefined,
+      href: "/nouveautes",
       onPress: to("/nouveautes"),
     },
     {
       key: "entraide",
       icon: "chatbubbles-outline",
       label: t("nav.entraide"),
+      href: "/entraide",
       onPress: to("/entraide"),
     },
     {
       key: "profile",
       icon: "settings-outline",
       label: t("nav.profile"),
+      href: "/profile",
       onPress: to("/profile"),
     },
     {
@@ -194,7 +225,9 @@ function OrbMenu({
             paddingBottom: insets.bottom + 16,
           }}
         >
-          {rows.map((row) => (
+          {rows
+            .filter((row) => row.href !== pathname)
+            .map((row) => (
             <Pressable
               key={row.key}
               accessibilityRole="button"

@@ -40,7 +40,6 @@ import { useLocale } from "@/providers/LocaleProvider";
 import { ICON } from "@/theme/tokens";
 import { useThemeColors } from "@/theme/useThemeColors";
 import { FADE_IN, FADE_OUT } from "@/components/motion/fade";
-import { cardFrame } from "@/theme/design-blocks";
 
 /** How long the title rests before « Déjà demandé ? » looks. */
 const SEARCH_AFTER_MS = 450;
@@ -145,8 +144,7 @@ export default function NewEntraidePostScreen() {
     <Screen
       title={copy.hero.title}
       back={{ label: words.cancel, onPress: () => router.back() }}
-      showRefresh={false}
-      className="px-0 py-0"
+      inset="none"
     >
       <KeyboardAvoidingView
         className="flex-1"
@@ -188,8 +186,7 @@ export default function NewEntraidePostScreen() {
             <Animated.View
               entering={reduceMotion ? undefined : FADE_IN}
               exiting={reduceMotion ? undefined : FADE_OUT}
-              className="gap-1.5 rounded-card border border-border bg-card/70 p-3"
-              style={cardFrame()}
+              className="gap-1.5 rounded-card bg-card p-3"
             >
               <Text variant="label" className="px-1 pb-1">
                 {words.already}

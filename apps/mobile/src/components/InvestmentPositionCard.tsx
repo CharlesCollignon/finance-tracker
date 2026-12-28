@@ -20,7 +20,6 @@ import { useFormatCurrency } from "@/providers/CurrencyProvider";
 import { useThemeColors } from "@/theme/useThemeColors";
 import { TYPE } from "@/theme/tokens";
 import { useLocale, useT } from "@/providers/LocaleProvider";
-import { positionTile } from "@/theme/design-blocks";
 
 interface InvestmentPositionCardProps {
   item: InvestmentPositionItem;
@@ -68,8 +67,7 @@ export function InvestmentPositionCard({
       accessibilityRole="button"
       accessibilityLabel={t("wallets.editPosition", { name: item.name })}
       onPress={onEdit}
-      className="gap-3 overflow-hidden rounded-card border border-border bg-card/70 p-4 active:opacity-70"
-      style={positionTile()}
+      className="gap-3 overflow-hidden rounded-card bg-card p-4 active:opacity-70"
     >
       <View className="flex-row items-center gap-3">
         <InstrumentLogo

@@ -99,7 +99,7 @@ export function ReportSheet({
         />
         <SheetPanel
           onClose={close}
-          className="max-h-[90%] rounded-t-card border border-border bg-card"
+          className="max-h-[90%] rounded-t-sheet bg-card"
         >
           <View className="items-center pt-3">
             <SheetGrabber />
@@ -116,7 +116,7 @@ export function ReportSheet({
                   color={colors.foreground}
                 />
                 <Text className="text-center">{copy.report.sent}</Text>
-                <Button label={copy.report.close} variant="outline" onPress={close} />
+                <Button label={copy.report.close} variant="secondary" onPress={close} />
               </View>
             ) : (
               <>
@@ -136,10 +136,10 @@ export function ReportSheet({
                           setReason(rule);
                         }}
                         className={cn(
-                          "min-h-11 flex-row items-center gap-3 rounded-control border px-3",
+                          "min-h-11 flex-row items-center gap-3 rounded-control px-3",
                           chosen
-                            ? "border-foreground/30 bg-foreground/10"
-                            : "border-border",
+                            ? "bg-foreground/20"
+                            : "bg-well",
                         )}
                       >
                         <Ionicons

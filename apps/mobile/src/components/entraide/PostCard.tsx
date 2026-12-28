@@ -9,7 +9,6 @@ import { cn } from "@/lib/cn";
 import { hapticSelection } from "@/lib/haptics";
 import { ICON } from "@/theme/tokens";
 import { useThemeColors } from "@/theme/useThemeColors";
-import { cardFrame } from "@/theme/design-blocks";
 
 /**
  * Who wrote it and when: a pseudonym, the « Pluclair » mark on the owner's
@@ -38,7 +37,7 @@ export function AuthorLine({
         </Text>
       ) : null}
       {isPluclair ? (
-        <View className="flex-row items-center gap-1 rounded-full border border-border bg-foreground/5 px-2 py-0.5">
+        <View className="flex-row items-center gap-1 rounded-full bg-foreground/5 px-2 py-0.5">
           <Ionicons
             name="checkmark-done-circle"
             size={ICON.xs}
@@ -81,8 +80,7 @@ export function PostCard({
         void hapticSelection();
         onOpen();
       }}
-      className="gap-2 rounded-card border border-border bg-card/70 p-card active:bg-card"
-      style={cardFrame()}
+      className="gap-2 rounded-card bg-card p-card active:bg-card"
     >
       <View className="flex-row flex-wrap items-center gap-2">
         <Text variant="label">{copy.kinds[post.kind]}</Text>

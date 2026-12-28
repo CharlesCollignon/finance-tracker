@@ -45,7 +45,7 @@ export function RecentlyDecided({
   }
 
   return (
-    <View className="gap-2 border-t border-border pt-5">
+    <View className="gap-2 pt-5">
       <Text variant="label">{t("inbox.recentlyDecided")}</Text>
       <Text variant="muted" className="text-sm">
         {t("inbox.putOneBack")}
@@ -70,10 +70,7 @@ export function RecentlyDecided({
           return (
             <View
               key={group.key}
-              className={cn(
-                "gap-1 py-3",
-                index > 0 && "border-t border-border",
-              )}
+              className="gap-1 py-3"
             >
               <View className="flex-row items-start justify-between gap-3">
                 <Text className="min-w-0 flex-1 text-sm">{group.name}</Text>

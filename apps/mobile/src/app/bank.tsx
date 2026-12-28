@@ -1,7 +1,6 @@
 import { useCallback, useMemo, useState } from "react";
-import { Pressable, RefreshControl, ScrollView, View } from "react-native";
+import { RefreshControl, ScrollView, View } from "react-native";
 import { useRouter } from "expo-router";
-import { Ionicons } from "@expo/vector-icons";
 import { consentIsCurrent } from "@finance/core/bank-consent";
 import {
   awaitingRole,
@@ -25,7 +24,6 @@ import { getBankAccounts, getCards } from "@/lib/queries";
 import { getSavingsState } from "@/lib/savings-accounts";
 import { useAuth } from "@/providers/AuthProvider";
 import { useT } from "@/providers/LocaleProvider";
-import { ICON } from "@/theme/tokens";
 import { useThemeColors } from "@/theme/useThemeColors";
 import {
   ConsentCard,
@@ -141,24 +139,11 @@ export default function BankScreen() {
   return (
     <Screen
       title={t("pages.bank")}
-      showLogo={false}
-      headerActions={
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={t("categories.back")}
-          hitSlop={8}
-          onPress={() =>
-            router.canGoBack() ? router.back() : router.replace("/")
-          }
-          className="h-9 w-9 items-center justify-center rounded-control"
-        >
-          <Ionicons
-            name="chevron-back"
-            size={ICON.xl}
-            color={colors.foreground}
-          />
-        </Pressable>
-      }
+      back={{
+        label: t("categories.back"),
+        onPress: () =>
+          router.canGoBack() ? router.back() : router.replace("/"),
+      }}
     >
       {!bank || (loading && !accounts) ? (
         <ScreenSkeleton rows={4} />

@@ -42,7 +42,6 @@ import { useLocale, useT } from "@/providers/LocaleProvider";
 import { ICON } from "@/theme/tokens";
 import { useThemeColors } from "@/theme/useThemeColors";
 import { FADE_IN, LAYOUT } from "@/components/motion/fade";
-import { cardFrame } from "@/theme/design-blocks";
 
 type KindFilter = "all" | ChangeKind;
 
@@ -113,7 +112,6 @@ export default function NouveautesScreen() {
     <Screen
       title={t("nouveautes.title")}
       back={{ label: t("nouveautes.back"), onPress: () => router.back() }}
-      showRefresh={false}
     >
       <ScrollView contentContainerClassName="gap-3 px-4 pb-16 pt-4">
         <SegmentedControl
@@ -177,10 +175,9 @@ export default function NouveautesScreen() {
             {feed.roadmap.map((item) => (
               <View
                 key={item.id}
-                className="gap-1.5 rounded-card border border-border bg-card/70 p-card"
-                style={cardFrame()}
+                className="gap-1.5 rounded-card bg-card p-card"
               >
-                <View className="h-3 w-3 rounded-full border border-dashed border-foreground/50" />
+                <View className="h-3 w-3 rounded-full bg-foreground/25" />
                 <Text variant="head" className="pt-2">
                   {item[locale].title}
                 </Text>
@@ -204,7 +201,7 @@ export default function NouveautesScreen() {
             onPress={() =>
               void WebBrowser.openBrowserAsync(`${WEB_APP_URL}/nouveautes`)
             }
-            className="mt-4 min-h-11 flex-row items-center justify-center gap-2 rounded-full border border-border"
+            className="mt-4 min-h-11 flex-row items-center justify-center gap-2 rounded-full bg-well"
           >
             <Text className="text-sm font-medium">
               {t("nouveautes.onSite")}
@@ -253,10 +250,9 @@ function EntryCard({
       disabled={!text.detail}
       onPress={onToggle}
       className={cn(
-        "overflow-hidden rounded-card border bg-card/70 p-card",
-        entry.featured ? "border-foreground/15" : "border-border",
+        "overflow-hidden rounded-card p-card",
+        entry.featured ? "bg-secondary" : "bg-card",
       )}
-      style={cardFrame()}
     >
       {fresh ? (
         <View className="absolute bottom-4 left-0 top-4 w-0.5 rounded-full bg-success" />

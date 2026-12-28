@@ -1,27 +1,27 @@
 import { vars } from "nativewind";
 import { Appearance } from "react-native";
 import { DESIGN_PALETTES } from "@finance/core/design-palettes";
-import { PHONE_NUIT } from "@finance/core/phone-palettes";
+import { PHONE_NEUTRALS } from "@finance/core/phone-palettes";
 import {
   DEFAULT_DESIGN,
   isLightDesign,
   type Design,
 } from "@finance/core/designs";
 
-import { COLORS, TYPE } from "@/theme/tokens";
+import { COLORS } from "@/theme/tokens";
 
 /**
  * The design the phone is drawn in (`packages/core/src/designs.ts`).
  *
- * A design restates the palette and the face figures are set in; nothing
- * else moves, and the logo least of all — the orb keeps its own colours
+ * On the phone a design is a set of colours and nothing else: one layout, one
+ * figure face. The logo moves least of all — the orb keeps its own colours
  * (`components/Orb.tsx`) and the wordmark its own face (Orbit).
  *
  * Two kinds of call site read the palette, and each is reached its own way:
  *
  * - classes (`bg-card`, `text-primary`) read CSS variables, which
  *   `designVars` restates on the root view for everything under it;
- * - code (`useThemeColors()`, `COLORS.x`, `TYPE.hero`) reads the objects in
+ * - code (`useThemeColors()`, `COLORS.x`) reads the objects in
  *   `theme/tokens.ts`, which `applyDesign` rewrites in place.
  *
  * Both are read while rendering, and a change of design remounts the
@@ -29,18 +29,18 @@ import { COLORS, TYPE } from "@/theme/tokens";
  */
 
 /**
- * « Nuit »'s values, kept before any design rewrites `COLORS`: the web's,
- * with the neutrals taken warm on the phone, beside its pages' oranges.
+ * « Nuit » as `COLORS` is written, kept before any design rewrites it, then
+ * every design's neutrals as the phone takes them, beside its pages
+ * (`PHONE_NEUTRALS`).
  */
-const NUIT = { ...COLORS, ...PHONE_NUIT };
+const NUIT = { ...COLORS };
 
-/** The face figures (`TYPE.hero`, `TYPE.figure`) are set in, per design. */
-const FIGURE_FACES: Record<Design, string> = {
-  nuit: "Fraunces-SemiBold",
-  papier: "Newsreader-SemiBold",
-  bento: "BricolageGrotesque-Bold",
-  console: "IBMPlexMono-Medium",
-};
+function paletteOf(design: Design): Record<keyof typeof NUIT, string> {
+  return {
+    ...(design === "nuit" ? NUIT : DESIGN_PALETTES[design]),
+    ...PHONE_NEUTRALS[design],
+  };
+}
 
 let current: Design = DEFAULT_DESIGN;
 
@@ -49,23 +49,15 @@ export function currentDesign(): Design {
   return current;
 }
 
-/** The face a large figure is set in, in the design on screen. */
-export function figureFace(): string {
-  return FIGURE_FACES[current];
-}
-
 /**
- * Rewrite the palette and the figure face for this design, and tell the
- * system which keyboard and dialogs to draw. Call before the tree that reads
+ * Rewrite the palette for this design, and tell the system which keyboard
+ * and dialogs to draw. Call before the tree that reads
  * them renders: at boot, and before the remount a change triggers.
  */
 export function applyDesign(design: Design): void {
   current = design;
-  const palette = design === "nuit" ? NUIT : DESIGN_PALETTES[design];
   // `COLORS` is declared `as const` for its readers; this is the one writer.
-  Object.assign(COLORS as Record<keyof typeof NUIT, string>, palette);
-  TYPE.hero.fontFamily = FIGURE_FACES[design];
-  TYPE.figure.fontFamily = FIGURE_FACES[design];
+  Object.assign(COLORS as Record<keyof typeof NUIT, string>, paletteOf(design));
   Appearance.setColorScheme(isLightDesign(design) ? "light" : "dark");
 }
 
@@ -91,10 +83,9 @@ const VARS = new Map<Design, ReturnType<typeof vars>>();
 export function designVars(design: Design): ReturnType<typeof vars> {
   let style = VARS.get(design);
   if (!style) {
-    const palette = design === "nuit" ? NUIT : DESIGN_PALETTES[design];
     style = vars(
       Object.fromEntries(
-        Object.entries(palette).map(([key, value]) => [
+        Object.entries(paletteOf(design)).map(([key, value]) => [
           variable(key),
           channels(value),
         ]),

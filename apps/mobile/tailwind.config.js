@@ -70,24 +70,22 @@ module.exports = {
         // been 0.14 while the imperative token was 0.16 — the same class-vs-JS
         // split the border above it already had to be fixed for.
         "hairline-strong": "rgb(var(--hairline-strong) / 0.16)",
+        // What sets something apart inside a card or on the page, now that
+        // nothing has an edge: a wash of the ink, so it shows on any ground.
+        well: "rgb(var(--foreground) / 0.07)",
       },
       borderRadius: {
         DEFAULT: "10px",
         sm: "6px",
         md: "10px",
         lg: "12px",
-        // Surfaces, named by role rather than by size. A plain card was 16px
-        // and a bezelled one 22px inside a 28px shell, so the two forms of the
-        // same component did not agree with each other. Both are `card` now,
-        // and `shell` stays concentric with it: 26 outer − 6 of bezel padding
-        // leaves exactly the 20 the inner surface uses.
-        card: "20px",
-        shell: "26px",
-        // The third role, so the size-named steps above stop being the only
-        // way to say "this is a thing you press". Same 10px `DEFAULT` and
-        // `md` already carry; naming it is what lets the call sites stop
-        // choosing between three spellings of one number.
-        control: "10px",
+        // Surfaces, named by role rather than by size (`theme/tokens.ts`
+        // states the same three for style props, and a test holds them
+        // together): what sits on a page, what comes up over it, and what a
+        // finger presses inside either.
+        card: "24px",
+        sheet: "34px",
+        control: "16px",
         none: "0px",
       },
 
@@ -102,13 +100,7 @@ module.exports = {
       },
       fontFamily: {
         sans: ["InstrumentSans-Regular"],
-        serif: ["Fraunces-Regular"],
-        // The figure weight. Matches web's `font-semibold` on the same face,
-        // which is what keeps one amount looking like one amount across the
-        // two clients.
-        "serif-semibold": ["Fraunces-SemiBold"],
         mono: ["IBMPlexMono-Regular"],
-        "mono-medium": ["IBMPlexMono-Medium"],
         logo: ["Orbit"],
       },
     },

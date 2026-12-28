@@ -16,12 +16,10 @@ import { Text } from "@/components/ui/Text";
 import { cn } from "@/lib/cn";
 import { usePrivacy } from "@/providers/PrivacyProvider";
 import { hapticWarning } from "@/lib/haptics";
-import { ICON } from "@/theme/tokens";
-import { figureFace } from "@/theme/designs";
+import { FIGURE_FACE, ICON } from "@/theme/tokens";
 import { useThemeColors } from "@/theme/useThemeColors";
 
 import { withAlpha } from "../add/kind-ink";
-import { sheetFrame } from "@/theme/design-blocks";
 import { SheetDragHandle, SheetPanel } from "@/components/ui/SheetDrag";
 
 /**
@@ -81,8 +79,8 @@ export function EntrySheet({
         />
         <SheetPanel
           onClose={onClose}
-          style={[{ maxHeight: "92%" }, sheetFrame()]}
-          className="overflow-hidden rounded-t-[24px] border border-b-0 border-border bg-card"
+          style={{ maxHeight: "92%" }}
+          className="overflow-hidden rounded-t-sheet bg-card"
         >
           {ink ? <KindGlow color={ink} /> : null}
           <SheetDragHandle>
@@ -140,7 +138,7 @@ export function EntrySheet({
             {children}
           </ScrollView>
           {footer ? (
-            <View className="border-t border-border px-4 pb-6 pt-2.5">
+            <View className="px-4 pb-6 pt-2.5">
               {footer}
             </View>
           ) : null}
@@ -209,16 +207,16 @@ export function FigureInput({
           adjustsFontSizeToFit
           minimumFontScale={0.5}
           style={{
-            fontFamily: figureFace(),
-            fontSize: 54,
-            letterSpacing: -1.8,
+            fontFamily: FIGURE_FACE,
+            fontSize: 68,
+            letterSpacing: -1.3,
             color,
             fontVariant: ["tabular-nums"],
           }}
         >
-          {sign ? <RNText style={{ fontSize: 30 }}>{sign}</RNText> : null}
+          {sign ? <RNText style={{ fontSize: 38 }}>{sign}</RNText> : null}
           {empty ? "0" : value}
-          <RNText style={{ fontSize: 28 }}>{` ${symbol}`}</RNText>
+          <RNText style={{ fontSize: 34 }}>{` ${symbol}`}</RNText>
         </RNText>
         <View
           style={{
@@ -287,9 +285,9 @@ export function FigureValue({
         adjustsFontSizeToFit
         minimumFontScale={0.5}
         style={{
-          fontFamily: figureFace(),
-          fontSize: 48,
-          letterSpacing: -1.6,
+          fontFamily: FIGURE_FACE,
+          fontSize: 60,
+          letterSpacing: -1.2,
           color: ink,
           fontVariant: ["tabular-nums"],
         }}
@@ -371,7 +369,6 @@ export function SaveButton({
         {figure ? (
           <Text
             style={{
-              fontFamily: figureFace(),
               fontSize: 16,
               color: disabled
                 ? colors.mutedForeground
@@ -427,10 +424,9 @@ export function DangerAction({
   }
   return (
     <View
-      className="gap-3 rounded-2xl border p-3.5"
+      className="gap-3 rounded-2xl p-3.5"
       style={{
-        borderColor: withAlpha(colors.destructive, 0.4),
-        backgroundColor: withAlpha(colors.destructive, 0.06),
+        backgroundColor: withAlpha(colors.destructive, 0.12),
       }}
     >
       <Text className="text-sm">{explanation}</Text>
@@ -453,7 +449,7 @@ export function DangerAction({
           accessibilityRole="button"
           disabled={pending}
           onPress={() => setAsking(false)}
-          className="h-11 flex-1 items-center justify-center rounded-xl border border-border active:bg-secondary"
+          className="h-11 flex-1 items-center justify-center rounded-xl bg-well active:bg-secondary"
         >
           <Text className="text-sm font-medium">{cancelLabel}</Text>
         </Pressable>

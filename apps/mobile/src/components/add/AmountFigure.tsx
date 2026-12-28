@@ -13,8 +13,8 @@ import { DURATION } from "@finance/core/motion";
 import type { CategoryType } from "@finance/core/types/database";
 
 import { useLocale, useT } from "@/providers/LocaleProvider";
+import { FIGURE_FACE } from "@/theme/tokens";
 import { useThemeColors } from "@/theme/useThemeColors";
-import { figureFace } from "@/theme/designs";
 
 import { KIND_INK, withAlpha } from "./kind-ink";
 
@@ -107,17 +107,17 @@ export function AmountFigure({
           adjustsFontSizeToFit
           minimumFontScale={0.5}
           style={{
-            fontFamily: figureFace(),
-            fontSize: 60,
-            letterSpacing: -2,
+            fontFamily: FIGURE_FACE,
+            fontSize: 76,
+            letterSpacing: -1.5,
             color,
             fontVariant: ["tabular-nums"],
           }}
         >
-          <RNText style={{ fontSize: 34 }}>{amountSign(kind)}</RNText>
+          <RNText style={{ fontSize: 44 }}>{amountSign(kind)}</RNText>
           {display.integer}
-          <RNText style={{ fontSize: 30 }}>{display.fraction}</RNText>
-          <RNText style={{ fontSize: 30 }}>{` ${symbol}`}</RNText>
+          <RNText style={{ fontSize: 38 }}>{display.fraction}</RNText>
+          <RNText style={{ fontSize: 38 }}>{` ${symbol}`}</RNText>
         </RNText>
       </Animated.View>
     </Pressable>

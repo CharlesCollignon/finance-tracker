@@ -5,7 +5,6 @@ import { SheetPanel } from "@/components/ui/SheetDrag";
 import { SheetGrabber } from "@/components/ui/SheetGrabber";
 import { Text } from "@/components/ui/Text";
 import { useT } from "@/providers/LocaleProvider";
-import { sheetFrame } from "@/theme/design-blocks";
 
 interface PickerSheetProps {
   open: boolean;
@@ -53,8 +52,7 @@ export function PickerSheet({
         />
         <SheetPanel
           onClose={onClose}
-          className="max-h-[80%] rounded-t-card border border-border bg-card pb-8"
-          style={sheetFrame()}
+          className="max-h-[80%] rounded-t-sheet bg-card pb-8"
         >
           <View className="items-center pt-3">
             <SheetGrabber />

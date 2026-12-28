@@ -14,12 +14,10 @@ import { AccountName, BankHeading } from "@/components/bank/BankAccountsSection"
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { Text } from "@/components/ui/Text";
-import { cn } from "@/lib/cn";
 import { hapticSuccess } from "@/lib/haptics";
 import { fileBankAccounts } from "@/lib/mutations";
 import { useT } from "@/providers/LocaleProvider";
 import { useToast } from "@/providers/ToastProvider";
-import { useThemeColors } from "@/theme/useThemeColors";
 
 /**
  * The accounts nobody has said anything about yet — every account of a
@@ -31,7 +29,6 @@ import { useThemeColors } from "@/theme/useThemeColors";
  */
 export function NewAccountsCard({ accounts }: { accounts: BankAccount[] }) {
   const t = useT();
-  const colors = useThemeColors();
   const { toast } = useToast();
   const [pending, setPending] = useState(false);
   // Only what the user changed; every other account shows its proposal, so
@@ -79,7 +76,7 @@ export function NewAccountsCard({ accounts }: { accounts: BankAccount[] }) {
   }
 
   return (
-    <Card className="gap-4" style={{ borderColor: colors.primaryRim }}>
+    <Card className="gap-4">
       <View className="gap-1">
         <Text className="text-base font-semibold">
           {t("bankAccounts.newTitle", { count: accounts.length })}
@@ -96,13 +93,10 @@ export function NewAccountsCard({ accounts }: { accounts: BankAccount[] }) {
             consentValidUntil={group.consentValidUntil}
             followed={false}
           />
-          {group.accounts.map((account, index) => (
+          {group.accounts.map((account) => (
             <View
               key={account.provider_account_id}
-              className={cn(
-                "gap-2.5 py-3",
-                index < group.accounts.length - 1 && "border-b border-border",
-              )}
+              className="gap-2.5 py-3"
             >
               <AccountName account={account} />
               <AccountRoleEditor

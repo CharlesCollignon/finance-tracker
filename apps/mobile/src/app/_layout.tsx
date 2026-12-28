@@ -222,33 +222,19 @@ export const unstable_settings = {
 export default function RootLayout() {
   const [fontsLoaded, fontError] = useFonts({
     Orbit: require("../../assets/fonts/OrbitMaxenceDuterne-Regular.otf"),
-    // Two static instances rather than the variable font that used to sit
-    // here. React Native cannot set variation axes, so a variable Fraunces
-    // renders only its default location — and this file's default was
-    // wght 900 / opsz 9, which is why `font-serif` had been drawing Black
-    // text at the smallest optical size despite being named Regular. Both
-    // are instanced at opsz 48, the middle of the range TYPE.figure (32) and
-    // TYPE.hero (56) actually render at.
-    "Fraunces-Regular": require("../../assets/fonts/Fraunces-Regular.ttf"),
-    "Fraunces-SemiBold": require("../../assets/fonts/Fraunces-SemiBold.ttf"),
-    // Static instances again, one per weight, for the reason given above:
+    // Static instances, one per weight: React Native cannot set a variable
+    // font's axes, and would draw only its default.
     // `font-medium`, `font-semibold` and `font-bold` are turned into these
     // families by `sansWeightFace` (src/lib/text-class.ts).
     "InstrumentSans-Regular": require("../../assets/fonts/InstrumentSans-Regular.ttf"),
     "InstrumentSans-Medium": require("../../assets/fonts/InstrumentSans-Medium.ttf"),
     "InstrumentSans-SemiBold": require("../../assets/fonts/InstrumentSans-SemiBold.ttf"),
     "InstrumentSans-Bold": require("../../assets/fonts/InstrumentSans-Bold.ttf"),
-    // The condensed cut (width 75 %) the pages' large figures are set in
-    // (`theme/pages.ts`): 84 pt, and a six-figure amount still fits.
+    // The condensed cut (width 75 %) every large figure is set in
+    // (`FIGURE_FACE`): 84 pt, and a six-figure amount still fits. The narrow
+    // no-break space French puts between thousands was added to it.
     "InstrumentSansCondensed-SemiBold": require("../../assets/fonts/InstrumentSansCondensed-SemiBold.ttf"),
     "IBMPlexMono-Regular": require("../../assets/fonts/IBMPlexMono-Regular.ttf"),
-    "IBMPlexMono-Medium": require("../../assets/fonts/IBMPlexMono-Medium.ttf"),
-    // The figure faces of the other designs (`theme/designs.ts`), static
-    // instances for the same reason as Fraunces: « Papier » sets figures in
-    // Newsreader, « Bento » in Bricolage Grotesque. « Console » uses the mono
-    // already above.
-    "Newsreader-SemiBold": require("../../assets/fonts/Newsreader-SemiBold.ttf"),
-    "BricolageGrotesque-Bold": require("../../assets/fonts/BricolageGrotesque-Bold.ttf"),
   });
 
   const fontsReady = fontsLoaded || fontError != null;

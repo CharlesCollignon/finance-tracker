@@ -28,7 +28,7 @@ export function EventsCard({ events }: { events: InvestmentEvent[] }) {
   const summary = useMemo(() => summariseEvents(events), [events]);
 
   return (
-    <Card bezel innerClassName="gap-3 p-5">
+    <Card className="gap-3">
       <View className="gap-1">
         <Text className="font-bold">{t("events.cardTitle")}</Text>
         <Text variant="muted" className="text-xs">
@@ -44,7 +44,7 @@ export function EventsCard({ events }: { events: InvestmentEvent[] }) {
         const fees = summary.fees.filter((row) => row.year === year);
         const uncovered = gains.reduce((sum, row) => sum + row.uncoveredSells, 0);
         return (
-          <View key={year} className="gap-2 border-t border-border pt-3">
+          <View key={year} className="gap-2 pt-3">
             <Text className="text-sm font-medium">{String(year)}</Text>
             {gains.map((row) => (
               <View key={`gain-${row.wallet}`} className="gap-0.5">

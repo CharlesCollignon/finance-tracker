@@ -40,7 +40,6 @@ import {
   setListenedPackages,
   waitingCount,
 } from "../../modules/notification-listener";
-import { cardFrame } from "@/theme/design-blocks";
 
 /**
  * « Les notifications de votre banque » (Android, behind `listener.android`;
@@ -170,7 +169,7 @@ export default function BankNotificationsScreen() {
 
   if (Platform.OS !== "android" || !listenerAvailable) {
     return (
-      <Screen title={t("listener.title")} back={back} showRefresh={false}>
+      <Screen title={t("listener.title")} back={back}>
         <EmptyState title={t("listener.notHere")} description={t("listener.notHereBody")} />
       </Screen>
     );
@@ -179,7 +178,7 @@ export default function BankNotificationsScreen() {
   const chosenAccountId = account?.kind === "existing" ? account.providerAccountId : null;
 
   return (
-    <Screen title={t("listener.title")} back={back} showRefresh={false} className="px-0 py-0">
+    <Screen title={t("listener.title")} back={back} inset="none">
       <ScrollView contentContainerClassName="gap-4 px-4 pb-24 pt-4">
         {error ? <ScreenError message={error} onRetry={refresh} /> : null}
 
@@ -189,8 +188,7 @@ export default function BankNotificationsScreen() {
 
         {/* The access. */}
         <View
-          className="gap-3 rounded-card border border-border bg-card/70 p-card"
-          style={cardFrame()}
+          className="gap-3 rounded-card bg-card p-card"
         >
           <View className="flex-row items-center gap-2">
             <Ionicons
@@ -206,7 +204,7 @@ export default function BankNotificationsScreen() {
           <View className="flex-row">
             <Button
               label={t("listener.openSettings")}
-              variant={enabled ? "outline" : "default"}
+              variant={enabled ? "secondary" : "default"}
               size="sm"
               onPress={() => openListenerSettings()}
             />
@@ -215,8 +213,7 @@ export default function BankNotificationsScreen() {
 
         {/* The apps. */}
         <View
-          className="gap-2 rounded-card border border-border bg-card/70 p-card"
-          style={cardFrame()}
+          className="gap-2 rounded-card bg-card p-card"
         >
           <Text variant="head">{t("listener.appsTitle")}</Text>
           {apps.length === 0 ? (
@@ -254,8 +251,7 @@ export default function BankNotificationsScreen() {
 
         {/* The account. */}
         <View
-          className="gap-2 rounded-card border border-border bg-card/70 p-card"
-          style={cardFrame()}
+          className="gap-2 rounded-card bg-card p-card"
         >
           <Text variant="head">{t("listener.accountTitle")}</Text>
           {accounts === null ? null : accounts.length === 0 ? (
@@ -288,8 +284,7 @@ export default function BankNotificationsScreen() {
 
         {/* Reading. */}
         <View
-          className="gap-2 rounded-card border border-border bg-card/70 p-card"
-          style={cardFrame()}
+          className="gap-2 rounded-card bg-card p-card"
         >
           <Text variant="muted" className="text-sm">
             {t("listener.waiting", { count: waiting })}

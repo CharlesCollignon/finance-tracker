@@ -39,7 +39,6 @@ import type {
 
 import { CalendarGrid } from "@/components/calendar/CalendarGrid";
 import { CalendarPulse } from "@/components/calendar/CalendarPulse";
-import { CategoryIcon } from "@/components/CategoryIcon";
 import { FulfilmentDot } from "@/components/FulfilmentDot";
 import { MonthPicker } from "@/components/MonthPicker";
 import { PlannedOccurrenceSheet } from "@/components/PlannedOccurrenceSheet";
@@ -85,7 +84,6 @@ import {
 } from "@/lib/queries";
 import { useScreenMonth } from "@/providers/MonthProvider";
 import { useOwner } from "@/providers/OwnerProvider";
-import { ledgerAmountFace, ledgerShowsIcons } from "@/theme/design-blocks";
 
 /** Stable identity, so the derived selection keeps a steady reference. */
 const EMPTY_SELECTION: ReadonlySet<string> = new Set();
@@ -465,13 +463,12 @@ export default function CalendarScreen() {
             >
               <Button
                 label={t("ledger.addTransaction")}
-                variant="pill"
                 icon="add"
                 onPress={() => quickAdd?.open({ date: effectiveSelected })}
               />
             </EmptyState>
           ) : (
-            <Card bezel innerClassName="px-2 py-1">
+            <Card flush className="px-3 py-2">
               {dayTxs.map((tx, index) => {
                 const fulfilment = fulfilmentStates.get(tx.id);
                 return (
@@ -518,7 +515,6 @@ export default function CalendarScreen() {
                     }}
                     className={cn(
                       "flex-row items-start gap-3 px-2 py-3.5",
-                      index > 0 && "border-t border-border",
                       selectMode && selectedIds.has(tx.id) && "bg-primary/5",
                     )}
                   >
@@ -534,9 +530,6 @@ export default function CalendarScreen() {
                           )
                         }
                       />
-                    ) : null}
-                    {ledgerShowsIcons() ? (
-                      <CategoryIcon icon={tx.categories.icon} />
                     ) : null}
                     <View className="min-w-0 flex-1">
                       <View className="flex-row items-center gap-1.5">
@@ -577,7 +570,6 @@ export default function CalendarScreen() {
                         "font-sans tabular-nums text-sm font-semibold",
                         TYPE_AMOUNT_CLASS[tx.categories.type],
                       )}
-                      style={ledgerAmountFace()}
                     >
                       {`${amountSign(tx.categories.type)}${formatEuro(Number(tx.amount))}`}
                     </PrivateAmount>
@@ -595,18 +587,9 @@ export default function CalendarScreen() {
                     void hapticLight();
                     setOpenPlanned(occurrence);
                   }}
-                  className={cn(
-                    "flex-row items-start gap-3 px-2 py-3.5",
-                    (dayTxs.length > 0 || index > 0) &&
-                      "border-t border-border",
-                  )}
+                  className="flex-row items-start gap-3 px-2 py-3.5"
                   style={selectMode ? { opacity: 0.4 } : undefined}
                 >
-                  {ledgerShowsIcons() ? (
-                    <View style={{ opacity: 0.5 }}>
-                      <CategoryIcon icon={occurrence.categoryIcon} />
-                    </View>
-                  ) : null}
                   <View className="min-w-0 flex-1">
                     <Text
                       numberOfLines={1}

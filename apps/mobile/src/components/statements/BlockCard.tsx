@@ -25,7 +25,6 @@ import { hapticSelection } from "@/lib/haptics";
 import { ICON } from "@/theme/tokens";
 import { useThemeColors } from "@/theme/useThemeColors";
 import { FADE_IN, FADE_OUT, LAYOUT } from "@/components/motion/fade";
-import { cardFrame } from "@/theme/design-blocks";
 
 export interface BlockChoice {
   account: AccountChoice;
@@ -101,13 +100,13 @@ function ReadLines({ block, direction }: { block: StatementBlock; direction: "ou
         <Animated.View
           entering={reduceMotion ? undefined : FADE_IN}
           exiting={reduceMotion ? undefined : FADE_OUT}
-          className="rounded-control border border-border"
+          className="rounded-control bg-well"
         >
-          {shown.map((line, at) => {
+          {shown.map((line) => {
             const out = block.signUnknown ? direction === "out" : line.creditDebitIndicator === "DBIT";
             const amount = Number(line.amount);
             return (
-              <View key={line.id} className={at === 0 ? "flex-row items-baseline gap-3 px-3 py-2" : "flex-row items-baseline gap-3 border-t border-border px-3 py-2"}>
+              <View key={line.id} className="flex-row items-baseline gap-3 px-3 py-2">
                 <Text variant="micro" className="w-14">
                   {line.bookingDate ? formatDayMonth(line.bookingDate, locale) : ""}
                 </Text>
@@ -121,7 +120,7 @@ function ReadLines({ block, direction }: { block: StatementBlock; direction: "ou
             );
           })}
           {block.lines.length > shown.length ? (
-            <Text variant="micro" className="border-t border-border px-3 py-2">
+            <Text variant="micro" className="px-3 py-2">
               {t("statements.moreLines", { count: block.lines.length - shown.length })}
             </Text>
           ) : null}
@@ -182,8 +181,7 @@ export function BlockCard({
   return (
     <Animated.View
       entering={reduceMotion ? undefined : FADE_IN}
-      className="gap-4 rounded-card border border-border bg-card/70 p-card"
-      style={cardFrame()}
+      className="gap-4 rounded-card bg-card p-card"
     >
       <View className="flex-row items-start gap-3">
         <View className="h-10 w-10 items-center justify-center rounded-full bg-muted">

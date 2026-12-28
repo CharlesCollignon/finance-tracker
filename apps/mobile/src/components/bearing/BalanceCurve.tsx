@@ -423,7 +423,7 @@ function Readout({
   return (
     <View
       pointerEvents="none"
-      className="absolute top-0 rounded-control border border-border bg-secondary px-2.5 py-1.5"
+      className="absolute top-0 rounded-control bg-secondary px-2.5 py-1.5"
       style={{ left: x, width: BOX }}
     >
       <Text numberOfLines={1} className="text-sm font-semibold tabular-nums">
@@ -433,7 +433,7 @@ function Readout({
         {date}
       </Text>
       {lines.length > 0 ? (
-        <View className="mt-1 gap-0.5 border-t border-border pt-1">
+        <View className="mt-1 gap-0.5 pt-1">
           {lines.map((line, index) => (
             <Text key={index} variant="muted" numberOfLines={1} style={{ fontSize: 11 }}>
               {line}

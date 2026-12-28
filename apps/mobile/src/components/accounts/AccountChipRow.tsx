@@ -20,7 +20,6 @@ import { Text } from "@/components/ui/Text";
 import { cn } from "@/lib/cn";
 import { hapticSelection } from "@/lib/haptics";
 import { useT } from "@/providers/LocaleProvider";
-import { accountChip } from "@/theme/design-blocks";
 
 /** How long a finger rests on a chip before it lifts; a tap is shorter. */
 const HOLD_MS = 350;
@@ -192,8 +191,6 @@ function Chip({
   onDrop?: (dx: number) => void;
   onStep?: (by: number) => void;
 }) {
-  // The design's chip (`theme/design-blocks.ts`).
-  const look = accountChip(selected);
   const dx = useSharedValue(0);
   const lift = useSharedValue(0);
 
@@ -248,7 +245,7 @@ function Chip({
     <GestureDetector gesture={Gesture.Exclusive(drag, tap)}>
       <Animated.View
         layout={reduceMotion ? undefined : LAYOUT}
-        style={[look.frame, style]}
+        style={style}
         onLayout={(event) => onLayoutWidth?.(event.nativeEvent.layout.width)}
         accessible
         accessibilityRole={onLift ? "radio" : "button"}
@@ -265,20 +262,22 @@ function Chip({
             onStep?.(1);
           }
         }}
-        hitSlop={{ top: 8, bottom: 8 }}
+        hitSlop={{ top: 4, bottom: 4 }}
         className={cn(
-          "h-8 justify-center rounded-full border px-3",
-          selected ? "border-foreground bg-foreground" : "border-border",
-          lifted && "border-primary",
+          "h-10 justify-center rounded-full px-4",
+          lifted ? "bg-primary" : selected ? "bg-foreground" : "bg-well",
         )}
       >
         <Text
           numberOfLines={1}
           className={cn(
-            "text-xs font-medium",
-            selected ? "text-background" : "text-muted-foreground",
+            "text-sm font-medium",
+            lifted
+              ? "text-primary-foreground"
+              : selected
+                ? "text-background"
+                : "text-muted-foreground",
           )}
-          style={look.label}
         >
           {label}
         </Text>

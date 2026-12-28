@@ -20,7 +20,6 @@ import { Screen } from "@/components/ui/Screen";
 import { ScreenSkeleton } from "@/components/ui/Skeleton";
 import { Text } from "@/components/ui/Text";
 import { useRefreshable } from "@/hooks/useRefreshable";
-import { cn } from "@/lib/cn";
 import { hapticLight, hapticSuccess, hapticWarning } from "@/lib/haptics";
 import {
   addFilingRule,
@@ -119,22 +118,11 @@ export default function RulesScreen() {
   return (
     <Screen
       title={t("rules.title")}
-      headerActions={
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={t("categories.back")}
-          hitSlop={8}
-          onPress={() => router.back()}
-          className="h-9 w-9 items-center justify-center rounded-control"
-        >
-          <Ionicons
-            name="chevron-back"
-            size={ICON.xl}
-            color={colors.foreground}
-          />
-        </Pressable>
-      }
-      showLogo={false}
+      back={{
+        label: t("categories.back"),
+        onPress: () =>
+          router.back(),
+      }}
     >
       {loading && !data ? (
         <ScreenSkeleton rows={4} />
@@ -219,7 +207,6 @@ export default function RulesScreen() {
           ) : (
             <Button
               label={t("rules.add")}
-              variant="pill"
               size="lg"
               icon="add"
               onPress={() => {
@@ -236,16 +223,13 @@ export default function RulesScreen() {
             />
           ) : (
             <FadeIn>
-              <Card bezel innerClassName="px-2 py-1">
+              <Card flush className="px-3 py-2">
                 {rules.map((rule, index) => {
                   const category = byId.get(rule.categoryId);
                   return (
                     <View
                       key={rule.id}
-                      className={cn(
-                        "min-h-16 flex-row items-center gap-3 px-2 py-3",
-                        index > 0 && "border-t border-border",
-                      )}
+                      className="min-h-16 flex-row items-center gap-3 px-2 py-3"
                     >
                       <View className="h-9 w-9 items-center justify-center rounded-full bg-muted">
                         <Ionicons
@@ -299,7 +283,7 @@ export default function RulesScreen() {
                           words: rule.words,
                         })}
                         onPress={() => setConfirming(rule)}
-                        className="h-11 w-11 items-center justify-center rounded-full border border-border"
+                        className="h-11 w-11 items-center justify-center rounded-full bg-well"
                       >
                         <Ionicons
                           name="trash-outline"

@@ -102,7 +102,7 @@ export function WeightBars({
           </Pressable>
 
           {open ? (
-            <View className="gap-3 border-t border-border pt-3">
+            <View className="gap-3 pt-3">
               {rest.map((row) => (
                 <Row key={row.id} row={row} largest={largest} locale={locale} />
               ))}

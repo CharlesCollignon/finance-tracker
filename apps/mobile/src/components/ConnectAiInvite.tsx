@@ -11,7 +11,6 @@ import { useT } from "@/providers/LocaleProvider";
 import { ICON } from "@/theme/tokens";
 import { useThemeColors } from "@/theme/useThemeColors";
 import { FADE_IN } from "@/components/motion/fade";
-import { cardFrame } from "@/theme/design-blocks";
 
 /** Where the invitation leads: Profile, with the connect row open. */
 const CONNECT_HREF = "/profile?ai=connect";
@@ -96,9 +95,8 @@ export function ConnectAiInvite({
       entering={FADE_IN}
       className={cn(
         "gap-4",
-        !bare && "rounded-card border border-border bg-card/70 p-card",
+        !bare && "rounded-card bg-card p-card",
       )}
-      style={bare ? undefined : cardFrame()}
     >
       <View className="flex-row items-start gap-3">
         <Animated.View
@@ -114,7 +112,6 @@ export function ConnectAiInvite({
       </View>
       <AiSetupSteps />
       <Button
-        variant="pill"
         icon="arrow-forward"
         label={t("aiAccount.ctaButton")}
         onPress={go}

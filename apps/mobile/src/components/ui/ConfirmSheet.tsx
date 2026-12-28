@@ -4,7 +4,6 @@ import { Button } from "@/components/ui/Button";
 import { Text } from "@/components/ui/Text";
 import { useT } from "@/providers/LocaleProvider";
 import { resolveMessage } from "@finance/core/i18n/t";
-import { panelFrame } from "@/theme/design-blocks";
 
 interface ConfirmSheetProps {
   open: boolean;
@@ -50,8 +49,7 @@ export function ConfirmSheet({
           onPress={onCancel}
         />
         <View
-          className="w-full max-w-sm rounded-card p-card border border-border bg-card"
-          style={panelFrame()}
+          className="w-full max-w-sm rounded-sheet p-6 bg-card"
         >
           <Text className="font-semibold" style={{ fontSize: 17 }}>
             {title}
@@ -68,8 +66,7 @@ export function ConfirmSheet({
                   ? t("common.working")
                   : (confirmLabel ?? t("common.delete"))
               }
-              variant="outline"
-              className={destructive ? "border-destructive" : undefined}
+              variant={destructive ? "danger" : "default"}
               disabled={pending}
               onPress={onConfirm}
             />

@@ -77,7 +77,7 @@ export default function PropertyScreen() {
     100;
 
   return (
-    <Screen title={t("nav.property")} className="pb-0" shared>
+    <Screen title={t("nav.property")} inset="scroll" shared>
       {loading && !data ? (
         <ScreenSkeleton rows={2} />
       ) : error ? (
@@ -141,7 +141,7 @@ export default function PropertyScreen() {
               ))}
               <Button
                 label={t("property.add")}
-                variant="outline"
+                variant="secondary"
                 onPress={() => setAdding(true)}
               />
             </>
@@ -177,7 +177,7 @@ function PropertyCard({
       // A press answers by giving a little, and comes back.
       style={({ pressed }) => ({ transform: [{ scale: pressed ? 0.985 : 1 }] })}
     >
-      <Card bezel innerClassName="gap-3">
+      <Card className="gap-3">
         <View className="gap-0.5">
           <Text numberOfLines={1} className="font-semibold" style={{ fontSize: 17 }}>
             {property.name}

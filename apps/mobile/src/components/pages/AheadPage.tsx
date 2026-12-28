@@ -44,7 +44,6 @@ import { useLocale, useT } from "@/providers/LocaleProvider";
 import { useOwner } from "@/providers/OwnerProvider";
 import { useToast } from "@/providers/ToastProvider";
 import {
-  condensedAmount,
   figureStyle,
   PAGE,
   pageColors,
@@ -432,7 +431,7 @@ function LeftEachMonth({
           maxFontSizeMultiplier={1.2}
           style={[figureStyle(38), { color: colors.sheet.ink }]}
         >
-          {condensedAmount(whole(rollup.left))}
+          {whole(rollup.left)}
         </PrivateAmount>
       </View>
       {segments.length > 0 ? (

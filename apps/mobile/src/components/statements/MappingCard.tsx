@@ -7,7 +7,6 @@ import { ChoiceChips } from "@/components/pickers/ChoiceChips";
 import { Button } from "@/components/ui/Button";
 import { Text } from "@/components/ui/Text";
 import { useT } from "@/providers/LocaleProvider";
-import { cardFrame } from "@/theme/design-blocks";
 
 /**
  * The rare file whose columns could not be told apart, on the phone: its
@@ -53,14 +52,13 @@ export function MappingCard({
 
   return (
     <View
-      className="gap-4 rounded-card border border-border bg-card/70 p-card"
-      style={cardFrame()}
+      className="gap-4 rounded-card bg-card p-card"
     >
       <Text className="text-sm font-medium">{t("statements.columns")}</Text>
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} className="rounded-control border border-border">
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} className="rounded-control bg-well">
         <View>
           {table.slice(0, 4).map((row, at) => (
-            <View key={at} className={at === 0 && mapping.header ? "flex-row bg-muted" : "flex-row border-t border-border"}>
+            <View key={at} className={at === 0 && mapping.header ? "flex-row bg-muted" : "flex-row"}>
               {Array.from({ length: width }, (_, column) => (
                 <Text key={column} numberOfLines={1} className="w-28 px-3 py-2 text-xs">
                   {row[column] ?? ""}

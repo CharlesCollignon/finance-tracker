@@ -58,7 +58,7 @@ export function JointDeed({
   ];
 
   return (
-    <View className="gap-3 rounded-control border border-border p-4">
+    <View className="gap-3 rounded-control bg-well p-4">
       <View className="flex-row items-center justify-between gap-3">
         <Text className="text-sm font-medium">{t("property.deedRow")}</Text>
         <Pressable

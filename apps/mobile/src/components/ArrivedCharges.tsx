@@ -160,7 +160,7 @@ export function ArrivedCharges({
   return (
     <View accessibilityLabel={t("common.arrivedCharges")}>
       {waiting.length > 0 ? (
-        <View className="flex-row items-center justify-between gap-3 border-b border-border px-4 py-2">
+        <View className="flex-row items-center justify-between gap-3 px-4 py-2">
           <Text className="min-w-0 flex-1 text-xs font-medium uppercase tracking-wider text-muted-foreground">
             {t("fulfilment.askTitle", { count: waiting.length })}
           </Text>
@@ -174,7 +174,7 @@ export function ArrivedCharges({
               }}
               hitSlop={6}
               className={cn(
-                "min-h-9 flex-row items-center gap-1.5 rounded-full border border-border px-3",
+                "min-h-9 flex-row items-center gap-1.5 rounded-full bg-well px-3",
                 pending && "opacity-60",
               )}
             >
@@ -196,10 +196,7 @@ export function ArrivedCharges({
         return (
           <View
             key={proposal.key}
-            className={cn(
-              "gap-2 px-4 py-3",
-              index < waiting.length - 1 && "border-b border-border",
-            )}
+            className="gap-2 px-4 py-3"
           >
             <View className="flex-row flex-wrap items-baseline gap-x-2">
               <Text className="text-sm font-medium">{proposal.label}</Text>

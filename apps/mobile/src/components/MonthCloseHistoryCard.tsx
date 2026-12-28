@@ -122,7 +122,7 @@ export function MonthCloseHistoryCard({
         </Text>
       </View>
 
-      <View className="gap-2 rounded-control border border-border p-3">
+      <View className="gap-2 rounded-control bg-well p-3">
         <Text className="text-sm font-medium">
           {t("monthCloseHistory.readingDayHeading")}
         </Text>
@@ -135,7 +135,7 @@ export function MonthCloseHistoryCard({
               key={day}
               label={String(day)}
               size="sm"
-              variant={day === closeDay ? "default" : "outline"}
+              variant={day === closeDay ? "default" : "secondary"}
               disabled={pending}
               onPress={() => void saveCloseDay(day)}
             />
@@ -144,7 +144,7 @@ export function MonthCloseHistoryCard({
       </View>
 
       {history.length > 0 || unrecordedCap !== null ? (
-        <View className="gap-2 rounded-control border border-border p-3">
+        <View className="gap-2 rounded-control bg-well p-3">
           <Text className="text-sm font-medium">
             {t("common.unrecordedAllowance")}
           </Text>
@@ -175,7 +175,7 @@ export function MonthCloseHistoryCard({
                   amount: formatEuro(suggested),
                 })}
                 size="sm"
-                variant="outline"
+                variant="secondary"
                 disabled={pending}
                 onPress={() => void saveCap(suggested)}
               />
@@ -205,7 +205,7 @@ export function MonthCloseHistoryCard({
             return (
               <View
                 key={row.monthKey}
-                className="flex-row items-baseline justify-between gap-3 border-b border-border py-2"
+                className="flex-row items-baseline justify-between gap-3 py-2"
               >
                 <View className="min-w-0 flex-1">
                   <Text className="text-sm font-medium">{row.label}</Text>

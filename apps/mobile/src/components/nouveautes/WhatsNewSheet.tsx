@@ -19,7 +19,6 @@ import {
 import { useAuth } from "@/providers/AuthProvider";
 import { useLocale, useT } from "@/providers/LocaleProvider";
 import { FADE_IN } from "@/components/motion/fade";
-import { sheetFrame } from "@/theme/design-blocks";
 
 /** How many changes the sheet lists before « Tout voir » takes over. */
 const SHOWN = 4;
@@ -84,8 +83,7 @@ export function WhatsNewSheet() {
           <Pressable
             accessible={false}
             onPress={(event) => event.stopPropagation()}
-            className="gap-3 rounded-t-card border border-border bg-card px-4 pb-10 pt-3"
-            style={sheetFrame()}
+            className="gap-3 rounded-t-sheet bg-card px-4 pb-10 pt-3"
           >
             <SheetGrabber />
             <Text variant="title">{t("nouveautes.whatsNewTitle")}</Text>
@@ -96,7 +94,7 @@ export function WhatsNewSheet() {
                 <Animated.View
                   key={entry.id}
                   entering={reduceMotion ? undefined : FADE_IN}
-                  className="flex-row gap-3 rounded-card border border-border bg-background/40 p-3"
+                  className="flex-row gap-3 rounded-card bg-well p-3"
                 >
                   <View className="mt-1.5 h-2 w-2 rounded-full bg-success" />
                   <View className="flex-1 gap-0.5">
@@ -122,7 +120,7 @@ export function WhatsNewSheet() {
               <Pressable
                 accessibilityRole="button"
                 onPress={() => close(false)}
-                className="min-h-11 items-center justify-center rounded-full border border-border px-5"
+                className="min-h-11 items-center justify-center rounded-full bg-well px-5"
               >
                 <Text className="text-sm font-medium">
                   {t("nouveautes.whatsNewClose")}

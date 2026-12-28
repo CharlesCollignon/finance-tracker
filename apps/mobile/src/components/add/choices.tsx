@@ -9,8 +9,8 @@ import { useThemeColors } from "@/theme/useThemeColors";
 import { withAlpha } from "./kind-ink";
 
 /**
- * A choice inside the Add sheet: a hairline when idle; once chosen, a rim and
- * a faint wash in the colour of the kind of money being entered, so what has
+ * A choice inside the Add sheet: a faint ground when idle; once chosen, a rim and
+ * a wash in the colour of the kind of money being entered, so what has
  * been decided reads as belonging to this entry.
  */
 export function Chip({
@@ -38,8 +38,10 @@ export function Chip({
         }
       }}
       style={{
-        borderColor: selected ? withAlpha(ink, 0.7) : COLORS.border,
-        backgroundColor: selected ? withAlpha(ink, 0.1) : "transparent",
+        borderColor: selected ? withAlpha(ink, 0.7) : "transparent",
+        backgroundColor: selected
+          ? withAlpha(ink, 0.12)
+          : withAlpha(COLORS.foreground, 0.07),
       }}
       className={cn(
         "min-h-10 items-center justify-center rounded-full border px-4 active:opacity-70",
@@ -91,13 +93,7 @@ export function Segmented<T extends string>({
               }
             }}
             style={
-              selected
-                ? {
-                    backgroundColor: colors.secondary,
-                    borderColor: colors.border,
-                    borderWidth: 1,
-                  }
-                : { borderWidth: 1, borderColor: "transparent" }
+              selected ? { backgroundColor: colors.secondary } : undefined
             }
             className="h-9 flex-1 items-center justify-center rounded-[9px]"
           >

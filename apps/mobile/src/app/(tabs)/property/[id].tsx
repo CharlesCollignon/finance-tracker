@@ -83,7 +83,7 @@ import { usePages } from "@/providers/PagesProvider";
 import { useFormatCurrency } from "@/providers/CurrencyProvider";
 import { useLocale, useT } from "@/providers/LocaleProvider";
 import { useToast } from "@/providers/ToastProvider";
-import { ICON } from "@/theme/tokens";
+import { ICON, TYPE } from "@/theme/tokens";
 import { useTabBarClearance } from "@/theme/chrome";
 import { useThemeColors } from "@/theme/useThemeColors";
 
@@ -232,7 +232,7 @@ export default function PropertyDetailScreen() {
         contentContainerStyle={{ paddingBottom: tabBarClearance }}
       >
         <FadeIn>
-        <Card bezel innerClassName="gap-5">
+        <Card className="gap-5">
           <View className="items-center gap-1">
             <Text variant="muted" className="text-center text-xs">
               {[
@@ -250,7 +250,10 @@ export default function PropertyDetailScreen() {
             <AnimatedAmount
               value={position.netValue}
               format={format}
-              className="text-3xl font-semibold"
+              // The page's one figure, in the figures' face.
+              style={{ ...TYPE.hero, fontSize: 48 }}
+              numberOfLines={1}
+              adjustsFontSizeToFit
             />
             {partOwned ? (
               <Text variant="muted" className="text-xs">
@@ -344,10 +347,10 @@ export default function PropertyDetailScreen() {
             ) : null}
           </View>
 
-          <View className="gap-3 border-t border-border pt-4">
+          <View className="gap-3 pt-4">
             <Button
               label={t("property.edit")}
-              variant="outline"
+              variant="secondary"
               size="sm"
               onPress={() => setEditing(true)}
             />
@@ -401,7 +404,7 @@ export default function PropertyDetailScreen() {
           )}
           <Button
             label={t("property.addLoan")}
-            variant="outline"
+            variant="secondary"
             onPress={() => setLoanSheet({ loan: null })}
           />
         </View>
@@ -415,7 +418,7 @@ export default function PropertyDetailScreen() {
           {attached.length === 0 ? (
             <Text variant="muted">{t("property.templatesNone")}</Text>
           ) : (
-            <Card innerClassName="p-0">
+            <Card flush>
               {attached.map((template, index) => (
                 <TemplateRow key={template.id} template={template} first={index === 0} />
               ))}
@@ -527,7 +530,7 @@ function LoanCard({
   }
 
   return (
-    <Card bezel innerClassName="gap-4">
+    <Card className="gap-4">
       <View className="gap-0.5">
         <View className="flex-row flex-wrap items-center gap-2">
           <Text className="font-semibold">{loan.label}</Text>
@@ -597,7 +600,7 @@ function LoanCard({
         ) : null}
       </View>
 
-      <View className="gap-3 rounded-control border border-border p-3">
+      <View className="gap-3 rounded-control bg-well p-3">
         <DebitLine
           loanId={loan.id}
           debit="payment"
@@ -648,7 +651,7 @@ function LoanCard({
         ) : null}
       </View>
 
-      <Button label={t("property.editLoan")} variant="outline" size="sm" onPress={onEdit} />
+      <Button label={t("property.editLoan")} variant="secondary" size="sm" onPress={onEdit} />
       <KnownOutstandingEditor loan={loan} today={today} />
 
       <Pressable
@@ -699,7 +702,7 @@ function ScheduleByYear({ schedule }: { schedule: readonly LoanPayment[] }) {
       <Text variant="muted" className="text-xs">
         {t("property.scheduleNote")}
       </Text>
-      <View className="flex-row border-b border-border py-1.5">
+      <View className="flex-row py-1.5">
         <Text variant="muted" className="w-14 text-xs">
           {t("property.scheduleYear")}
         </Text>
@@ -714,7 +717,7 @@ function ScheduleByYear({ schedule }: { schedule: readonly LoanPayment[] }) {
         </Text>
       </View>
       {[...years].map(([year, sum]) => (
-        <View key={year} className="flex-row border-b border-border py-1.5">
+        <View key={year} className="flex-row py-1.5">
           <Text className="w-14 text-xs font-medium">{year}</Text>
           <PrivateAmount className="flex-1 text-right text-xs">
             {format(cents(sum.paid))}
@@ -878,7 +881,7 @@ function KnownOutstandingEditor({ loan, today }: { loan: PropertyLoan; today: st
       <View className="gap-2">
         <Button
           label={t("property.knownUpdate")}
-          variant="outline"
+          variant="secondary"
           size="sm"
           onPress={() => setOpen(true)}
         />
@@ -911,7 +914,7 @@ function KnownOutstandingEditor({ loan, today }: { loan: PropertyLoan; today: st
   }
 
   return (
-    <View className="gap-3 rounded-control border border-border p-3">
+    <View className="gap-3 rounded-control bg-well p-3">
       <TextField
         label={t("property.knownAmount")}
         value={amount}
@@ -975,7 +978,7 @@ function OwnValueEditor({
   if (!open) {
     return (
       <View className="gap-2">
-        <Button label={label} variant="outline" size="sm" onPress={() => setOpen(true)} />
+        <Button label={label} variant="secondary" size="sm" onPress={() => setOpen(true)} />
         {hasOwn ? (
           <ActionButton
             label={t("property.ownValueClear")}
@@ -1049,7 +1052,7 @@ function TemplateRow({ template, first }: { template: AttachedTemplate; first: b
       className={
         first
           ? "flex-row items-center gap-3 px-4 py-3 active:bg-muted/30"
-          : "flex-row items-center gap-3 border-t border-border px-4 py-3 active:bg-muted/30"
+          : "flex-row items-center gap-3 px-4 py-3 active:bg-muted/30"
       }
     >
       <View className="min-w-0 flex-1">
@@ -1104,7 +1107,7 @@ function ActionButton({
   return (
     <Button
       label={pending ? t("common.working") : label}
-      variant="outline"
+      variant="secondary"
       size="sm"
       disabled={pending}
       onPress={() => {

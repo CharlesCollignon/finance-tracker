@@ -64,7 +64,7 @@ export function ProgressionCard({
   const lit = run !== null && run.streak > 0;
 
   return (
-    <PlanCard accent>
+    <PlanCard>
       <PlanCardHeader title={t("trajectory.progressionTitle")} />
 
       {reached.length > 0 ? (
@@ -147,7 +147,7 @@ export function ProgressionCard({
         </View>
       ) : null}
 
-      <View className="gap-2 border-t border-border pt-3">
+      <View className="gap-2 pt-3">
         <View className="flex-row items-baseline justify-between gap-3">
           <Text className="text-sm font-medium">
             {t("trajectory.cushionLabel")}
@@ -189,7 +189,7 @@ export function ProgressionCard({
         )}
       </View>
 
-      <View className="gap-1 border-t border-border pt-3">
+      <View className="gap-1 pt-3">
         <View className="flex-row items-center gap-2">
           <Ionicons
             name={lit ? "flame" : "flame-outline"}

@@ -141,7 +141,7 @@ export function WalletPlanPanel({
   }
 
   return (
-    <Card bezel innerClassName="gap-3 p-5">
+    <Card className="gap-3">
       <View className="flex-row items-center justify-between">
         <Text className="font-bold">{t("position.allocation")}</Text>
         <Pressable
@@ -225,7 +225,7 @@ export function WalletPlanPanel({
       )}
 
       {!editing && allocation.needsRebalance && split.length > 0 ? (
-        <View className="border-t border-border pt-3">
+        <View className="pt-3">
           <Text variant="muted" className="text-sm">
             {`${t("position.nextContributionBefore")} `}
             <PrivateAmount className="text-sm text-foreground">
@@ -248,7 +248,7 @@ export function WalletPlanPanel({
       ) : null}
 
       {!editing && allocation.targetCoverage === 0 ? (
-        <Text variant="muted" className="border-t border-border pt-3 text-sm">
+        <Text variant="muted" className="pt-3 text-sm">
           {t("position.noTargetHint")}
         </Text>
       ) : null}

@@ -101,7 +101,7 @@ export function PurchasesToConfirm({
         count: waiting.length,
       })}
     >
-      <View className="gap-0.5 border-b border-border px-4 py-2">
+      <View className="gap-0.5 px-4 py-2">
         <Text className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
           {t("fulfilment.purchaseTitle", { count: waiting.length })}
         </Text>
@@ -115,10 +115,7 @@ export function PurchasesToConfirm({
         return (
           <View
             key={purchase.key}
-            className={cn(
-              "gap-2 px-4 py-3",
-              index < waiting.length - 1 && "border-b border-border",
-            )}
+            className="gap-2 px-4 py-3"
           >
             <View className="flex-row flex-wrap items-baseline gap-x-2">
               <Text className="text-sm font-medium">{purchase.label}</Text>
@@ -163,7 +160,7 @@ export function PurchasesToConfirm({
                           );
                         }}
                         className={cn(
-                          "min-h-11 justify-center rounded-full border border-border px-4",
+                          "min-h-11 justify-center rounded-full bg-well px-4",
                           pending && "opacity-60",
                         )}
                       >

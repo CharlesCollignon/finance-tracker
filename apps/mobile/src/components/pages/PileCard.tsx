@@ -16,7 +16,6 @@ import { Text } from "@/components/ui/Text";
 import { hapticLight } from "@/lib/haptics";
 import { useT } from "@/providers/LocaleProvider";
 import {
-  condensedAmount,
   figureSize,
   figureStyle,
   PAGE,
@@ -76,7 +75,7 @@ export function PileCard({
     active,
   });
   const room = width - PAGE.gutter * 2;
-  const text = amount === null ? "" : condensedAmount(amount);
+  const text = amount === null ? "" : amount;
   const size = figureSize(text, room);
   const small = SMALL / size;
   const measured = useSharedValue(0);

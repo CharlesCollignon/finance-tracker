@@ -87,11 +87,21 @@ describe("design tokens, web against phone", () => {
     expect(web.get("shell-radius")).toBe("26px");
     expect(web.get("spacing-card")).toBe("20px");
     expect(web.get("spacing-row")).toBe("12px");
+  });
+
+  it("states the phone's own radii the same way twice", () => {
+    // « Le mix » rounds more than the web does; what must agree is the class
+    // and the token, which neither file can import from the other.
     const radius =
       /export const RADIUS = \{([\s\S]*?)\}/.exec(phoneTokens)?.[1] ?? "";
-    expect(radius).toMatch(/control:\s*10\b/);
-    expect(radius).toMatch(/card:\s*20\b/);
-    expect(radius).toMatch(/shell:\s*26\b/);
+    const classes = read("apps/mobile/tailwind.config.js");
+    for (const role of ["control", "card", "sheet"]) {
+      const token = new RegExp(`\\b${role}: (\\d+),`).exec(radius)?.[1];
+      const named = new RegExp(`\\b${role}: "(\\d+)px",`, "g");
+      const values = [...classes.matchAll(named)].map((match) => match[1]);
+      expect(token, role).toBeDefined();
+      expect(values, role).toContain(token);
+    }
   });
 });
 

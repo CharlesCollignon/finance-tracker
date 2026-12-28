@@ -66,7 +66,6 @@ import { useLocale, useT } from "@/providers/LocaleProvider";
 import { useOwner } from "@/providers/OwnerProvider";
 import type { Translate } from "@finance/core/i18n/t";
 import { FADE_IN } from "@/components/motion/fade";
-import { cardFrame } from "@/theme/design-blocks";
 
 /** Income first, as on the web: it is what the other three are paid from. */
 const GROUP_ORDER: CategoryType[] = [
@@ -292,7 +291,7 @@ export default function RecurringScreen() {
   }));
 
   return (
-    <Screen title={t("nav.charges")} className="pb-0" shared>
+    <Screen title={t("nav.charges")} inset="scroll" shared>
       {loading && !data ? (
         <ScreenSkeleton rows={5} />
       ) : error ? (
@@ -307,8 +306,7 @@ export default function RecurringScreen() {
         >
           {remindersPrompt ? (
             <View
-              className="gap-3 rounded-card border border-border p-4"
-              style={cardFrame()}
+              className="gap-3 rounded-card bg-well p-4"
             >
               <View className="gap-1">
                 <Text className="text-sm font-medium">
@@ -410,7 +408,6 @@ export default function RecurringScreen() {
             >
               <Button
                 label={t("charges.addCharge")}
-                variant="pill"
                 icon="add"
                 onPress={() => openCreate()}
               />
@@ -434,10 +431,9 @@ export default function RecurringScreen() {
 }
 
 /**
- * A kind's way in, above its card, as on the web: a thin card in outline
- * only, that takes shape under the finger — its border drawn, its ground
- * filled, its cross a quarter turned — and opens the Add sheet on a charge
- * of that kind.
+ * A kind's way in, above its card: a thin well that fills under the finger,
+ * its cross a quarter turned, and opens the Add sheet on a charge of that
+ * kind.
  */
 function ColumnAdd({
   type,
@@ -479,12 +475,9 @@ function ColumnAdd({
       {({ pressed }) => (
         <View
           className={cn(
-            "h-11 items-center justify-center rounded-card border",
-            pressed ? "bg-card" : "border-dashed",
+            "h-12 items-center justify-center rounded-full",
+            pressed ? "bg-foreground/10" : "bg-well",
           )}
-          style={{
-            borderColor: pressed ? colors.hairlineStrong : colors.border,
-          }}
         >
           <Animated.View style={crossStyle}>
             <Ionicons
@@ -519,7 +512,7 @@ function BrokerTransferHeader({
   const t = useT();
   const formatEuro = useFormatCurrency();
   return (
-    <View className="flex-row items-center justify-between gap-3 rounded-control border border-border px-3 py-2">
+    <View className="flex-row items-center justify-between gap-3 rounded-control bg-well px-3 py-2">
       <View className="min-w-0 flex-1">
         <Text className="text-sm font-medium">
           {t("dcaTransfer.headerTitle")}
@@ -575,8 +568,7 @@ function GroupCard({
 
   return (
     <View
-      className="rounded-card border border-border bg-card px-4 pb-1 pt-4"
-      style={cardFrame()}
+      className="rounded-card bg-card px-4 pb-1 pt-4"
     >
       <View className="flex-row items-baseline justify-between gap-3 pb-2">
         <Text className="text-sm font-medium">{label}</Text>
@@ -607,10 +599,7 @@ function GroupCard({
           return (
             <View
               key={item.id}
-              className={cn(
-                "flex-row items-center gap-3 py-3",
-                index > 0 && "border-t border-border",
-              )}
+              className="flex-row items-center gap-3 py-3"
             >
               <View
                 className="min-w-0 flex-1"
@@ -660,10 +649,10 @@ function GroupCard({
                   onPress={() => onFund(item)}
                   hitSlop={6}
                   className={cn(
-                    "mt-1.5 flex-row items-center gap-1 self-start rounded-full border px-2 py-0.5",
+                    "mt-1.5 flex-row items-center gap-1 self-start rounded-full px-2.5 py-1",
                     item.funded_by_transfer
-                      ? "border-transparent bg-muted"
-                      : "border-dashed border-border",
+                      ? "bg-foreground/15"
+                      : "bg-well",
                   )}
                 >
                   {/* Keyed by the answer, so each press lands with a pop. */}
@@ -753,7 +742,7 @@ function GroupCard({
                     <Badge
                       label={t("recurring.off")}
                       size="sm"
-                      variant="outline"
+                      variant="surface"
                       className="rounded-full"
                     />
                   )}

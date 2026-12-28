@@ -228,7 +228,7 @@ export function AiAccountSection({
               <Text variant="micro">{t("aiAccount.disconnectBlurb")}</Text>
               <Button
                 label={t("aiAccount.disconnect")}
-                variant="outline"
+                variant="secondary"
                 disabled={pending}
                 onPress={() => void disconnect()}
               />

@@ -1,18 +1,17 @@
 import { Link } from "expo-router";
 import { useEffect, useState } from "react";
-import { AccessibilityInfo, Pressable, StyleSheet, View } from "react-native";
+import { AccessibilityInfo, Pressable, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import Animated from "react-native-reanimated";
 
 import { Orb } from "@/components/Orb";
-import { Blur } from "@/components/ui/Blur";
 import { Button } from "@/components/ui/Button";
 import { Screen } from "@/components/ui/Screen";
 import { Text } from "@/components/ui/Text";
 import { hapticSuccess } from "@/lib/haptics";
 import { useAuth } from "@/providers/AuthProvider";
 import { useT } from "@/providers/LocaleProvider";
-import { ICON, RADIUS } from "@/theme/tokens";
+import { ICON } from "@/theme/tokens";
 import { useThemeColors } from "@/theme/useThemeColors";
 import { resolveMessage } from "@finance/core/i18n/t";
 import { FADE_IN, FADE_OUT } from "@/components/motion/fade";
@@ -76,26 +75,18 @@ export function CheckInbox({
   }
 
   return (
-    <Screen showPrivacyToggle={false} showAccountMenu={false} showLogo={false}>
+    <Screen menu={false}>
       <View className="flex-1 justify-center">
         <View className="items-center gap-3 pb-8">
           <Orb size="login" />
           <Text className="font-logo text-4xl text-foreground">Pluclair</Text>
         </View>
-
-        <Blur
-          style={{
-            borderRadius: RADIUS.card,
-            overflow: "hidden",
-            borderWidth: StyleSheet.hairlineWidth,
-            borderColor: colors.border,
-          }}
-        >
+        <View>
           <Animated.View
             entering={FADE_IN}
             className="items-center gap-4 p-5"
           >
-            <View className="h-20 w-20 items-center justify-center rounded-full border border-primary/30 bg-accent">
+            <View className="h-20 w-20 items-center justify-center rounded-full bg-accent">
               {/* Keyed by the sends: each mail sent again flies the
                   envelope off and lands a new one. */}
               <Animated.View
@@ -130,7 +121,7 @@ export function CheckInbox({
 
             <View className="w-full">
               <Button
-                variant="outline"
+                variant="secondary"
                 label={
                   pending
                     ? t("auth.resendingConfirmation")
@@ -195,7 +186,7 @@ export function CheckInbox({
               </View>
             </View>
           </Animated.View>
-        </Blur>
+        </View>
       </View>
     </Screen>
   );

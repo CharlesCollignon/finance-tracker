@@ -26,7 +26,7 @@ interface PickerTriggerProps {
 
 /**
  * A field that opens a picker: the choice, and a chevron that says there is
- * more behind it. The same height, border and ground as `Input`, so a form
+ * more behind it. The same height and ground as `Input`, so a form
  * mixing typed fields and chosen ones reads as one column.
  */
 export function PickerTrigger({
@@ -56,7 +56,7 @@ export function PickerTrigger({
         onPress();
       }}
       className={cn(
-        "min-h-12 w-full flex-row items-center gap-2 rounded-control border border-border bg-background px-4 py-2",
+        "min-h-12 w-full flex-row items-center gap-2 rounded-control bg-well px-4 py-2",
         disabled && "opacity-50",
         className,
       )}

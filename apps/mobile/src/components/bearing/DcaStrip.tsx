@@ -97,7 +97,7 @@ export function DcaStrip({
   }
 
   return (
-    <View className="rounded-control border border-border">
+    <View className="rounded-control bg-well">
       <Pressable
         accessibilityRole="button"
         accessibilityState={{ expanded: unfolded }}
@@ -154,7 +154,7 @@ export function DcaStrip({
       </Pressable>
 
       {unfolded ? (
-        <View className="gap-2.5 border-t border-border px-3 py-3">
+        <View className="gap-2.5 px-3 py-3">
           <PrivateAmount className="text-xs text-muted-foreground">
             {describeDcaNeed(dca.need, t, locale)}
           </PrivateAmount>
@@ -167,7 +167,7 @@ export function DcaStrip({
           ) : null}
 
           {asking ? (
-            <View className="gap-2 rounded-control border border-border p-2.5">
+            <View className="gap-2 rounded-control bg-well p-2.5">
               <View className="flex-row flex-wrap items-baseline gap-x-1.5">
                 <Text className="text-sm">
                   {t("dcaTransfer.bankSaw", {

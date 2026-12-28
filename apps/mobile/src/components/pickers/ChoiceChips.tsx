@@ -55,9 +55,9 @@ export function ChoiceChips<T extends string>({
               }
             }}
             className={cn(
-              "min-h-11 items-center justify-center rounded-full border px-4",
+              "min-h-11 items-center justify-center rounded-full px-4",
               fill && "flex-1",
-              selected ? "border-foreground bg-foreground" : "border-border",
+              selected ? "bg-foreground" : "bg-well",
             )}
           >
             <Text

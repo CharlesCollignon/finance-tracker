@@ -307,7 +307,7 @@ export default function ProfileScreen() {
         showsVerticalScrollIndicator={false}
       >
         {/* Who is signed in, before anything that can be changed about them. */}
-        <Card bezel innerClassName="items-center gap-1 py-6">
+        <Card className="items-center gap-1 py-6">
           <View className="mb-2 h-16 w-16 items-center justify-center rounded-full bg-primary">
             <Text
               className="font-sans text-2xl font-bold text-primary-foreground"
@@ -414,7 +414,7 @@ export default function ProfileScreen() {
             more than a name, and a choice is one tap. */}
         <ListSection
           title={t("design.section")}
-          footer={t("design.footer")}
+          footer={t("mix.colours.footer")}
         >
           <DesignPicker />
         </ListSection>
@@ -545,7 +545,7 @@ export default function ProfileScreen() {
                   />
                   <Button
                     label={t("profile.deleteAllMyData")}
-                    variant="outline"
+                    variant="secondary"
                     disabled={pending}
                     onPress={() => void handleDeleteData()}
                   />

@@ -80,7 +80,7 @@ export function DisconnectSheet({
         />
         <SheetPanel
           onClose={close}
-          className="gap-4 rounded-t-card border border-border bg-card p-card"
+          className="gap-4 rounded-t-sheet bg-card p-card"
         >
           <SheetGrabber />
           <View className="gap-1.5">
@@ -106,12 +106,11 @@ export function DisconnectSheet({
                     setDeleteImported(option.value);
                   }}
                   className={cn(
-                    "min-h-14 flex-row items-center gap-3 rounded-control border px-3 py-2.5",
-                    selected ? "bg-secondary" : "border-border",
+                    "min-h-14 flex-row items-center gap-3 rounded-control border-2 px-3 py-2.5",
+                    selected
+                      ? "border-foreground bg-well"
+                      : "border-transparent bg-well",
                   )}
-                  style={
-                    selected ? { borderColor: colors.foreground } : undefined
-                  }
                 >
                   <Ionicons
                     name={selected ? "radio-button-on" : "radio-button-off"}
@@ -137,9 +136,8 @@ export function DisconnectSheet({
                   ? t("common.working")
                   : t("bankConnect.confirmDisconnect")
               }
-              variant="outline"
+              variant="danger"
               size="lg"
-              className="border-destructive"
               disabled={pending}
               onPress={() => void confirm()}
             />

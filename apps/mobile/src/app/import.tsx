@@ -61,7 +61,6 @@ import { useToast } from "@/providers/ToastProvider";
 import { ICON } from "@/theme/tokens";
 import { useThemeColors } from "@/theme/useThemeColors";
 import { FADE_IN } from "@/components/motion/fade";
-import { cardFrame } from "@/theme/design-blocks";
 
 /** A statement bigger than this is not one. */
 const MAX_FILE_BYTES = 10 * 1024 * 1024;
@@ -451,8 +450,7 @@ export default function ImportScreen() {
     <Screen
       title={t("pages.import")}
       back={{ label: t("nav.ledger"), onPress: () => (router.canGoBack() ? router.back() : router.replace("/transactions" as Href)) }}
-      showRefresh={false}
-      className="px-0 py-0"
+      inset="none"
     >
       <ScrollView contentContainerClassName="gap-4 px-4 pb-24 pt-4" keyboardShouldPersistTaps="handled">
         {stage.kind === "start" ? (
@@ -471,8 +469,7 @@ export default function ImportScreen() {
               onDismissed={(itemId) => setDismissed((current) => [...current, itemId])}
             />
             <View
-              className="gap-4 rounded-card border border-border bg-card/70 p-card"
-              style={cardFrame()}
+              className="gap-4 rounded-card bg-card p-card"
             >
               <Text variant="title">{t("statements.heading")}</Text>
               <Text variant="muted" className="leading-5">
@@ -483,7 +480,7 @@ export default function ImportScreen() {
                 accessibilityLabel={t("statements.choose")}
                 disabled={pending}
                 onPress={() => void pickFile()}
-                className="items-center gap-3 rounded-card border-2 border-dashed border-border px-4 py-8 active:bg-foreground/5"
+                className="items-center gap-3 rounded-card bg-well px-4 py-8 active:bg-foreground/10"
               >
                 <Ionicons name="document-attach-outline" size={36} color={colors.mutedForeground} />
                 <Text className="text-sm font-medium">
@@ -505,8 +502,7 @@ export default function ImportScreen() {
 
             {listenerOn ? (
               <View
-                className="gap-2 rounded-card border border-border bg-card/70 p-card"
-                style={cardFrame()}
+                className="gap-2 rounded-card bg-card p-card"
               >
                 <View className="flex-row items-center gap-2">
                   <Ionicons name="notifications-outline" size={ICON.md} color={colors.primary} />
@@ -518,7 +514,7 @@ export default function ImportScreen() {
                 <View className="flex-row">
                   <Button
                     label={t("listener.open")}
-                    variant="outline"
+                    variant="secondary"
                     size="sm"
                     onPress={() => router.push("/bank-notifications" as Href)}
                   />
@@ -528,8 +524,7 @@ export default function ImportScreen() {
 
             {imports.length > 0 ? (
               <View
-                className="gap-1 rounded-card border border-border bg-card/70 p-card"
-                style={cardFrame()}
+                className="gap-1 rounded-card bg-card p-card"
               >
                 <Text variant="head" className="pb-1">
                   {t("statements.history")}
@@ -542,7 +537,7 @@ export default function ImportScreen() {
                     (item.bank && isBankId(item.bank) ? BANK_NAMES[item.bank] : t("statements.statement"));
                   const undoable = !item.undoneAt && now - new Date(item.createdAt).getTime() < UNDO_DAYS * 86_400_000;
                   return (
-                    <View key={item.id} className="min-h-14 flex-row items-center gap-3 border-t border-border py-2">
+                    <View key={item.id} className="min-h-14 flex-row items-center gap-3 py-2">
                       <View className="flex-1 gap-0.5">
                         <Text numberOfLines={1} className={item.undoneAt ? "text-sm text-muted-foreground line-through" : "text-sm"}>
                           {name}
@@ -593,8 +588,7 @@ export default function ImportScreen() {
               />
             ) : statement.blocks.length === 0 && scanReason ? (
               <View
-                className="gap-5 rounded-card border border-border bg-card/70 p-card"
-                style={cardFrame()}
+                className="gap-5 rounded-card bg-card p-card"
               >
                 <ScanOffer
                   reason={scanReason}
@@ -606,8 +600,7 @@ export default function ImportScreen() {
               </View>
             ) : statement.blocks.length === 0 ? (
               <View
-                className="gap-4 rounded-card border border-border bg-card/70 p-card"
-                style={cardFrame()}
+                className="gap-4 rounded-card bg-card p-card"
               >
                 <View className="flex-row items-start gap-2">
                   <Ionicons name="alert-circle-outline" size={ICON.lg} color={colors.foreground} />
@@ -659,8 +652,7 @@ export default function ImportScreen() {
         {stage.kind === "done" ? (
           <Animated.View
             entering={reduceMotion ? undefined : FADE_IN}
-            className="items-start gap-4 rounded-card border border-border bg-card/70 p-card"
-            style={cardFrame()}
+            className="items-start gap-4 rounded-card bg-card p-card"
           >
             <Animated.View entering={reduceMotion ? undefined : FADE_IN}>
               <Ionicons name="checkmark-circle" size={44} color={colors.success} />
@@ -684,7 +676,7 @@ export default function ImportScreen() {
             ) : null}
             <Button
               label={queue.length > 0 ? t("statements.nextFile", { count: queue.length }) : t("statements.another")}
-              variant="outline"
+              variant="secondary"
               onPress={next}
             />
             {stage.importIds.length > 0 ? (

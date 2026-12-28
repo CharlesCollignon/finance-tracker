@@ -168,7 +168,7 @@ export function BankImport({
   }
 
   return (
-    <Card bezel innerClassName="gap-4 p-5" accessibilityLiveRegion="polite">
+    <Card className="gap-4" accessibilityLiveRegion="polite">
       <View className="gap-1">
         <Text className="text-base font-semibold">
           {done ? t("bankConnect.importDone") : t("bankConnect.importTitle")}
@@ -196,7 +196,7 @@ export function BankImport({
             />
             <Button
               label={t("bankConnect.checkAgain")}
-              variant="outline"
+              variant="secondary"
               disabled={checking}
               onPress={start}
             />
@@ -209,7 +209,7 @@ export function BankImport({
           {accounts.map((account) => (
             <View
               key={account.id}
-              className="min-h-11 flex-row items-center justify-between gap-3 rounded-control border border-border px-3 py-2.5"
+              className="min-h-11 flex-row items-center justify-between gap-3 rounded-control bg-well px-3 py-2.5"
             >
               <View className="min-w-0 flex-1 flex-row items-center gap-2.5">
                 {account.state === "done" ? (
@@ -269,7 +269,7 @@ export function BankImport({
           ) : null}
           <Button
             label={t("bankConnect.toBearing")}
-            variant={pending > 0 ? "outline" : "default"}
+            variant={pending > 0 ? "secondary" : "default"}
             onPress={() => router.navigate("/" as Href)}
           />
         </View>
