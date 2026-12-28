@@ -1,7 +1,8 @@
 # 0029. The phone is three pages, one layout, four sets of colours
 
 - **Date:** 2026-12-28
-- **Status:** Accepted
+- **Status:** Accepted; its four sets of colours superseded by
+  [0030](0030-phone-one-look.md)
 - **See also:** `docs/plans/PHONE_MIX_PLAN.md`, [0012](0012-arrivals-fade.md),
   [0016](0016-four-designs-own-layouts.md), [0017](0017-property-own-tab.md)
 

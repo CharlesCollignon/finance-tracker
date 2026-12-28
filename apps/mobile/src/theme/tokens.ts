@@ -6,33 +6,32 @@ import type { TextStyle } from "react-native";
  */
 
 /**
- * The palette on screen: « Nuit »'s as written here, the default.
+ * The phone's one palette, for the screens behind the three pages; the pages
+ * have their own grounds beside it (`@finance/core/phone-palettes`).
  *
- * Another design chosen in the profile rewrites these values in place
- * before anything draws (`applyDesign` in `theme/designs.ts`; the other
- * designs' values are `@finance/core/design-palettes`). Read them while
- * rendering, never into a module-level constant, or a screen keeps the
- * design it was first drawn in.
+ * The web's « Nuit » with its neutrals warmed: its blue near-black, beside the
+ * pages' oranges, read as another app. The colours that mean something —
+ * success, info, destructive, warning — stay the web's, and a test holds them
+ * to it (`design-parity.test.ts`). `global.css` states these same values for
+ * the classes; the same test holds the two together.
  */
 export const COLORS = {
-  // Surfaces stay the cool near-black they were; only the accent is warm.
-  // Orange since 2026-10-26, with the orb. At 9:1 on this ground it reads as
-  // text too, and needs no rim.
-  background: "#0a0a10",
-  foreground: "#ececf1",
-  card: "#131320",
-  cardForeground: "#ececf1",
-  primary: "#fa9842",
-  primaryHover: "#fbb26a",
-  primaryForeground: "#0a0a10",
-  primaryInk: "#fa9842",
-  primaryRim: "#fa9842",
-  secondary: "#1c1c2b",
-  secondaryForeground: "#ececf1",
-  muted: "#1c1c2b",
-  mutedForeground: "#9b9bad",
-  accent: "#281e15",
-  accentForeground: "#ececf1",
+  background: "#171210",
+  foreground: "#fff7f0",
+  // A shade off the ground: nothing has an edge, so a card shows by this alone.
+  card: "#241c18",
+  cardForeground: "#fff7f0",
+  primary: "#fa9f55",
+  primaryHover: "#fbb67d",
+  primaryForeground: "#1c120b",
+  primaryInk: "#fa9f55",
+  primaryRim: "#fa9f55",
+  secondary: "#3a302a",
+  secondaryForeground: "#fff7f0",
+  muted: "#3a302a",
+  mutedForeground: "#b5a9a1",
+  accent: "#3b2715",
+  accentForeground: "#fff7f0",
   success: "#34d399",
   successForeground: "#0a0a10",
   info: "#22d3ee",
@@ -45,8 +44,8 @@ export const COLORS = {
   // was orange while the accent was gold; the two traded places on 2026-10-26.
   warning: "#fbbd23",
   warningForeground: "#0a0a10",
-  border: "rgba(236,236,241,0.10)",
-  hairlineStrong: "rgba(236,236,241,0.16)",
+  border: "rgba(255,247,240,0.10)",
+  hairlineStrong: "rgba(255,247,240,0.16)",
 } as const;
 
 /**
@@ -61,18 +60,6 @@ export const CHART_COLORS = [
   "#43acc7",
   "#968d88",
 ] as const;
-
-/**
- * The palette, whatever scheme is asked for.
- *
- * The argument survives so the dozen call sites that thread a scheme through
- * from React Navigation and ECharts do not all have to change, and so the
- * seam is still there if a second palette is ever wanted. It is deliberately
- * ignored: one palette, one answer.
- */
-export function colorsForScheme(_scheme?: "light" | "dark" | null | undefined) {
-  return COLORS;
-}
 
 /**
  * Icon sizes. Vector icons took ten different inline literals across the app

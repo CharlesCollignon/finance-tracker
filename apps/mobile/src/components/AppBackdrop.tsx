@@ -2,7 +2,7 @@ import { createContext, useContext, type ReactNode } from "react";
 import { View } from "react-native";
 
 /**
- * The ground the screens behind the pages sit on: flat, in every design.
+ * The ground the screens behind the pages sit on: flat.
  *
  * « Nuit » was lit until December 2026, three violet lights and an orange
  * one drawn in SVG after the web's bloom. « Le mix » took them off the

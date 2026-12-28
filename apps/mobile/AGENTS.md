@@ -55,12 +55,12 @@ that area reload in place, or are marked stale until they are shown again.
 - **Entry sheets** are built on `src/components/sheet/EntrySheet.tsx`
   (`FigureInput`, `Field`, `SaveButton`, `DangerAction`). Don't build a new
   sheet frame.
-- **The three pages** read their colours from `pageColors()` at render, never
-  a class: see « The Three Pages » in `DESIGN.md`. A list inside a sheet or a
+- **The three pages** read their colours from `PHONE_PALETTE`
+  (`@finance/core/phone-palettes`), never a class: see « The Three Pages » in `DESIGN.md`. A list inside a sheet or a
   card is wired to the same `usePull` as what holds it.
-- **Designs** (Nuit, Papier, Bento, Console) are four sets of colours over one
-  layout (`theme/designs.ts`, `@finance/core/phone-palettes`). Never branch a
-  shape, a font or a layout on the design. The logo never changes.
+- **One look.** The web's choice of designs does not exist on the phone
+  (`docs/decisions/0030-phone-one-look.md`). A colour changes in
+  `theme/tokens.ts` and `global.css` together. The logo never changes.
 - **No edges.** Page, card (`bg-card`), well (`bg-well`): grounds separate
   things. No border, divider, shadow or blur; an edge is only a state. See
   « The No Edge Rule » in `DESIGN.md`.

@@ -1,13 +1,12 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { DESIGN_PALETTES } from "./design-palettes";
 
 /**
- * The web and the phone keep their design tokens in three places — the web's
- * `globals.css`, the phone's `global.css` (channels, for Tailwind's alpha
- * modifiers) and the phone's `theme/tokens.ts` (for call sites a class cannot
- * reach). They had drifted apart before; this fails the moment one of them
+ * The phone states its palette twice — `global.css` (channels, for Tailwind's
+ * alpha modifiers) and `theme/tokens.ts` (for call sites a class cannot
+ * reach) — and shares with the web's `globals.css` the colours that mean
+ * something. They had drifted apart before; this fails the moment one of them
  * moves without the others, value by value.
  */
 
@@ -64,17 +63,17 @@ describe("design tokens, web against phone", () => {
     expect(tokens.size).toBeGreaterThan(20);
   });
 
-  it("gives every colour the phone defines the web's value", () => {
-    for (const [name, value] of phone) {
-      expect(web.has(name), `--${name} is missing on the web`).toBe(true);
-      expect(value, `--${name}`).toBe(channels(web.get(name)!));
+  it("states the phone's palette the same way twice", () => {
+    expect([...tokens.keys()].sort()).toEqual([...phone.keys()].sort());
+    for (const [name, value] of tokens) {
+      expect(channels(value), name).toBe(phone.get(name));
     }
   });
 
-  it("keeps tokens.ts in step with the same palette", () => {
-    for (const [name, value] of tokens) {
-      expect(web.has(name), `${name} is missing on the web`).toBe(true);
-      expect(channels(value), name).toBe(channels(web.get(name)!));
+  it("gives a colour that means something the web's value", () => {
+    for (const name of ["success", "info", "destructive", "warning"]) {
+      expect(web.has(name), `--${name} is missing on the web`).toBe(true);
+      expect(phone.get(name), `--${name}`).toBe(channels(web.get(name)!));
     }
   });
 
@@ -103,34 +102,4 @@ describe("design tokens, web against phone", () => {
       expect(values, role).toContain(token);
     }
   });
-});
-
-/** One design's block on the web, `:root[data-design="…"]`, as a map. */
-function designBlock(design: string): Map<string, string> {
-  const start = webCss.indexOf(`:root[data-design="${design}"]`);
-  const end = webCss.indexOf("}", start);
-  return cssVars(start < 0 ? "" : webCss.slice(start, end));
-}
-
-describe("design tokens, per design, web against phone", () => {
-  for (const [design, palette] of Object.entries(DESIGN_PALETTES)) {
-    it(`gives « ${design} » the same colours on both`, () => {
-      const block = designBlock(design);
-      expect(block.size, `no block for ${design} on the web`).toBeGreaterThan(
-        10,
-      );
-      for (const [key, value] of Object.entries(palette)) {
-        const name = key.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
-        // What the block does not restate, it takes from « Nuit ».
-        const onWeb = block.get(name) ?? web.get(name);
-        expect(onWeb, `--${name} in ${design}`).toBeDefined();
-        expect(channels(value), `${design} ${name}`).toBe(channels(onWeb!));
-        if (value.startsWith("rgba")) {
-          expect(onWeb!.replace(/\s+/g, ""), `${design} ${name} alpha`).toMatch(
-            /,0\.1(6|0?)\)$/,
-          );
-        }
-      }
-    });
-  }
 });

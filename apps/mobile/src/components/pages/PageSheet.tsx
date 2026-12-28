@@ -9,7 +9,8 @@ import Animated, {
 import { RowsProvider } from "@/components/pages/SwipeRow";
 import { hapticLight } from "@/lib/haptics";
 import { useT } from "@/providers/LocaleProvider";
-import { PAGE, pageColors } from "@/theme/pages";
+import { PHONE_PALETTE } from "@finance/core/phone-palettes";
+import { PAGE } from "@/theme/pages";
 
 /** The strip at the sheet's top that says it can be pulled. */
 export const HANDLE_HEIGHT = 34;
@@ -44,7 +45,7 @@ export function PageSheet({
   children: ReactNode;
 }) {
   const t = useT();
-  const colors = pageColors();
+  const colors = PHONE_PALETTE;
   const slide = useAnimatedStyle(() => ({
     transform: [
       { translateY: restY - (restY - raisedY) * progress.get() },

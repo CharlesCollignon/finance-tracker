@@ -125,13 +125,13 @@ shade off it, and nothing drawn around anything.
 
 It is still the web's ledger. The same words, the same figures, the same
 colours for the same kinds of money. It no longer shares the web's material
-(glass, hairlines, bezels) nor its layout per design: on the phone the four
-designs are four sets of colours over one layout.
+(glass, hairlines, bezels) nor its choice of designs: the phone has one look
+([0030](../../docs/decisions/0030-phone-one-look.md)).
 
 **Key Characteristics:**
 
 - Grounds separate things. No border, no divider, no shadow, no translucency
-- One layout, four sets of colours: Nuit, Papier, Bento, Console
+- One look: the orb's oranges, and a warm near-black behind them
 - One condensed face for the large figures, so an amount is big and still fits
 - Round, tall controls: a button is a pill of 48 or more
 - One header on every screen, and one menu, behind the orb
@@ -146,9 +146,8 @@ figure each.
 - **Colour is the page.** Each has its own flat ground, and each card of the
   pile its own. No border, no shadow, no translucency: grounds separate
   things. Nothing is coloured to decorate.
-- **One layout, four sets of colours.** Nuit, Papier, Bento and Console only
-  change the values in `@finance/core/phone-palettes`, read with
-  `pageColors()`. Its tests hold every ink to AA on its ground.
+- **The colours** are `PHONE_PALETTE` (`@finance/core/phone-palettes`), the
+  orb's own ramp. Its tests hold every ink to AA on its ground.
 - **The figure** is Instrument Sans condensed at 84, smaller when the amount
   is long, never under 40 (`figureSize`). The file in `assets/fonts` carries a
   narrow no-break space of its own, which the released font lacks: keep it if
@@ -166,11 +165,10 @@ figure each.
 
 ## Colors
 
-Four sets, one per design. Each starts from the web's palette
-(`@finance/core/designs`) and restates its neutrals in `PHONE_NEUTRALS`
-(`@finance/core/phone-palettes`), whose tests hold the inks to AA on the
-ground, on a card, on a raised surface and in a well. The hex values below and
-in the front matter are « Nuit », the default.
+One dark palette, stated twice: `src/theme/tokens.ts` for code and
+`src/global.css` for classes, held together by a test (`design-parity`).
+Another (`phone-palettes`) holds the inks to AA on the ground, on a card, on a
+raised surface and in a well.
 
 ### Primary
 
@@ -212,11 +210,10 @@ fell to 5.4.
 
 ### Named Rules
 
-**The Chosen Design Rule.** The system's light or dark setting is ignored:
-the design picks the colours, and « Nuit » is what `src/global.css` states
-before one is chosen. Do not add a `dark:` variant or a scheme-conditional
-token. A screen reads colours from classes and `useThemeColors()`; the three
-pages from `pageColors()`.
+**The One Palette Rule.** The app is dark whatever the phone is set to:
+`userInterfaceStyle: "dark"` in app.json, `Appearance.setColorScheme("dark")`
+at boot, and values on `:root` with no `prefers-color-scheme` branch. The
+screens read classes and `useThemeColors()`; the three pages `PHONE_PALETTE`.
 
 **The Shared Meaning Rule.** What a colour means is the web's: the four kinds
 of money, the amber of a pending decision, the red of what cannot be undone.
@@ -232,7 +229,7 @@ colour.
 **UI Face:** Instrument Sans, four static files (`InstrumentSans-Regular`,
 `-Medium`, `-SemiBold`, `-Bold`)
 **Figure Face:** Instrument Sans condensed
-(`InstrumentSansCondensed-SemiBold`, `FIGURE_FACE`), in every design
+(`InstrumentSansCondensed-SemiBold`, `FIGURE_FACE`)
 **Raw Data Face:** IBM Plex Mono — only for text read out of a file, such as
 the CSV preview on the import screen
 **Logo Face:** Orbit
@@ -365,8 +362,7 @@ them together. They are the phone's own and do not follow the web's.
 - **Character:** Tactile and confident — the press is acknowledged immediately
   and precisely, and the gesture stops there.
 - **Variants:** default (the accent), secondary (a wash of the ink), ghost
-  (nothing), danger (solid red: a wash of it fell under AA on Papier and
-  Bento).
+  (nothing), danger (solid red).
 - **Shape:** always a pill, 44, 48 or 56 tall. An icon trails the label.
 
 ### Chips and segments
@@ -406,6 +402,13 @@ screen. The orb's menu leaves out the screen it is opened from.
 A screen behind a page (`(tabs)/month`, `/calendar`, `/investments`…) pads its
 scroll content with `useTabBarClearance()`. `PagesProvider` says which page a
 screen is behind.
+
+### Signing in and unlocking
+
+The two doors look alike: the ground, the orb at its largest, the wordmark,
+and pills of 56. Signing in has its fields between them and scrolls when it
+does not fit. The lock screen (`components/auth/LockScreen.tsx`) has nothing
+else, its two ways in at the foot, under the thumb.
 
 ### The Orb
 
@@ -566,7 +569,6 @@ shortening.
 - **Do** separate things with a ground or with room.
 - **Do** set a screen's or a card's figure in `TYPE.hero` or `TYPE.figure`
   and every other amount in Instrument Sans, all with tabular digits.
-- **Do** check a new surface in the four sets of colours, two of them light.
 - **Do** put a row of filters on one line that scrolls sideways (`ChipRow`),
   never a wrapping block of chips.
 - **Do** colour amounts by category type through `@finance/core`.
@@ -583,9 +585,9 @@ shortening.
 ### Don't:
 
 - **Don't** draw a border, a divider, a shadow or a blur.
-- **Don't** give a design its own shape, face or layout on the phone. Colours
-  only.
-- **Don't** write a colour in a component: Papier and Bento are light.
+- **Don't** add a light palette, a second design or a scheme-conditional
+  token.
+- **Don't** write a colour in a component: take it from the palette.
 - **Don't** set a line height on a display size; Android clips the tall glyphs.
 - **Don't** build a percentage or a sign by hand. Every number goes through
   `Intl` (`formatPercentLabel`, `formatSignedPercentOf`): French writes

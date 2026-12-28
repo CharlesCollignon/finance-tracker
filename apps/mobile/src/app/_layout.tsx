@@ -13,6 +13,7 @@ import {
 import { StatusBar } from "expo-status-bar";
 import * as SplashScreen from "expo-splash-screen";
 import { useEffect } from "react";
+import { Appearance } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 
@@ -34,36 +35,33 @@ import { ToastProvider } from "@/providers/ToastProvider";
 import { useNotificationRouting } from "@/lib/notification-routing";
 import { useQuickActionRouting } from "@/lib/quick-action-routing";
 import { useWidgetSync } from "@/widget/useWidgetSync";
-import { DesignProvider, useDesign } from "@/providers/DesignProvider";
 import { registerApkUpdateCheck } from "@/lib/apk-update";
-import { currentDesign } from "@/theme/designs";
-import { isLightDesign } from "@finance/core/designs";
 import { COLORS } from "@/theme/tokens";
 import { DURATION } from "@finance/core/motion";
 
 SplashScreen.preventAutoHideAsync();
 
+// The app is dark whatever the phone is set to: the system's keyboard and
+// dialogs, and the half of a `dark:` variant NativeWind picks.
+Appearance.setColorScheme("dark");
+
 /**
- * The navigators' own ground, the design's rather than React Navigation's
- * light grey. Every screen paints its own background, but the container under
- * them showed through for a frame on each change of screen — the white flash
- * between tabs and on opening a property. Built while rendering, from the
- * palette `applyDesign` has just written, so it follows the design.
+ * The navigators' own ground, ours rather than React Navigation's light grey.
+ * Every screen paints its own background, but the container under them showed
+ * through for a frame on each change of screen — the white flash between tabs
+ * and on opening a property.
  */
-function navigationTheme() {
-  return {
-    ...DarkTheme,
-    dark: !isLightDesign(currentDesign()),
-    colors: {
-      ...DarkTheme.colors,
-      background: COLORS.background,
-      card: COLORS.background,
-      border: COLORS.border,
-      primary: COLORS.primary,
-      text: COLORS.foreground,
-    },
-  };
-}
+const NAVIGATION_THEME = {
+  ...DarkTheme,
+  colors: {
+    ...DarkTheme.colors,
+    background: COLORS.background,
+    card: COLORS.background,
+    border: COLORS.border,
+    primary: COLORS.primary,
+    text: COLORS.foreground,
+  },
+};
 
 function RootNavigator({ fontsReady }: { fontsReady: boolean }) {
   const { session, initializing } = useAuth();
@@ -87,12 +85,6 @@ function RootNavigator({ fontsReady }: { fontsReady: boolean }) {
   useEffect(() => {
     void registerApkUpdateCheck();
   }, []);
-
-  // The design, for the key below. The colour scheme NativeWind resolves
-  // `dark:` variants from is set by `applyDesign` with it — pinned to the
-  // design rather than read from the phone, which would otherwise draw the
-  // light half of every variant over a dark palette, or the reverse.
-  const { design } = useDesign();
 
   const inOnboarding = pathname.startsWith("/onboarding");
   const inAuthGroup = segments[0] === "(auth)";
@@ -142,16 +134,12 @@ function RootNavigator({ fontsReady }: { fontsReady: boolean }) {
     return null;
   }
 
-  // Keyed by the design: a change remounts every screen, so each one reads
-  // the palette and figure face again rather than keeping the ones it
-  // rendered with (`theme/designs.ts`).
   return (
-    <ThemeProvider key={design} value={navigationTheme()}>
-      {/* Glyphs that read on the design's ground: dark over paper and grey,
-          light over the two dark designs. Before the screens, so that one
+    <ThemeProvider value={NAVIGATION_THEME}>
+      {/* Light glyphs over the dark ground. Before the screens, so that one
           setting its own — the three pages do, each on its colour — is set
           after it and wins. */}
-      <StatusBar style={isLightDesign(design) ? "dark" : "light"} />
+      <StatusBar style="light" />
       <Stack
         screenOptions={{
           headerShown: false,
@@ -252,8 +240,6 @@ export default function RootLayout() {
                 than falling back to English, so a consumer mounted above this
                 line takes the first render down to the ErrorBoundary, and
                 RootNavigator never gets to hide the splash screen. */}
-            {/* The design, before anything draws: see the provider. */}
-            <DesignProvider>
             <LocaleProvider>
               <BiometricLockProvider>
                 <PrivacyProvider>
@@ -276,7 +262,6 @@ export default function RootLayout() {
                 </PrivacyProvider>
               </BiometricLockProvider>
             </LocaleProvider>
-            </DesignProvider>
           </AuthProvider>
         </ErrorBoundary>
       </SafeAreaProvider>

@@ -18,7 +18,8 @@ import { useT } from "@/providers/LocaleProvider";
 import { PAGES, usePages } from "@/providers/PagesProvider";
 import { useQuickAdd } from "@/providers/QuickAddProvider";
 import { DOCK_HEIGHT } from "@/theme/chrome";
-import { PAGE, pageColors } from "@/theme/pages";
+import { PHONE_PALETTE } from "@finance/core/phone-palettes";
+import { PAGE } from "@/theme/pages";
 
 /** How faint a page's name is when another is in view: still AA as text. */
 const FAINT = 0.62;
@@ -37,7 +38,7 @@ export function Dock({ waiting }: { waiting: readonly boolean[] }) {
   const t = useT();
   const insets = useSafeAreaInsets();
   const { position, current, goTo } = usePages();
-  const colors = pageColors();
+  const colors = PHONE_PALETTE;
   const narrow = useWindowDimensions().width < NARROW;
 
   return (
@@ -134,7 +135,7 @@ function PageName({
 function AddButton() {
   const t = useT();
   const quickAdd = useQuickAdd();
-  const colors = pageColors();
+  const colors = PHONE_PALETTE;
   const scale = useSharedValue(1);
   const lift = useSharedValue(0);
   const style = useAnimatedStyle(() => ({

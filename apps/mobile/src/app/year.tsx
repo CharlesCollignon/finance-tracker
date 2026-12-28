@@ -57,8 +57,6 @@ import { useFormatCurrency } from "@/providers/CurrencyProvider";
 import { useLocale, useT } from "@/providers/LocaleProvider";
 import { useToast } from "@/providers/ToastProvider";
 import { COLORS, FIGURE_FACE, ICON } from "@/theme/tokens";
-import { currentDesign } from "@/theme/designs";
-import { isLightDesign } from "@finance/core/designs";
 
 /** How long a slide stays before the next one, when nothing holds it. */
 const SLIDE_MS = 6500;
@@ -106,7 +104,7 @@ export default function YearScreen() {
 
   return (
     <View style={{ flex: 1, backgroundColor: COLORS.background }}>
-      <StatusBar style={isLightDesign(currentDesign()) ? "dark" : "light"} />
+      <StatusBar style="light" />
       {error ? (
         <View className="flex-1 justify-center px-4">
           <ScreenError message={error} onRetry={onRefresh} />

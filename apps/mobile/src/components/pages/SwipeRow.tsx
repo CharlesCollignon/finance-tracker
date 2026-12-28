@@ -21,7 +21,8 @@ import { usePagerGesture } from "@/components/pages/PagerContext";
 import { Text } from "@/components/ui/Text";
 import { hapticSelection } from "@/lib/haptics";
 import { useT } from "@/providers/LocaleProvider";
-import { PAGE, pageColors, settleTo } from "@/theme/pages";
+import { PHONE_PALETTE } from "@finance/core/phone-palettes";
+import { PAGE, settleTo } from "@/theme/pages";
 
 /** How far a row is pulled to show both of its buttons. */
 const OPEN = 216;
@@ -84,7 +85,7 @@ export function SwipeRow({
   const rows = useContext(RowsContext);
   const pager = usePagerGesture();
   const reduce = useReducedMotion();
-  const colors = pageColors();
+  const colors = PHONE_PALETTE;
   const x = useSharedValue(0);
   const from = useSharedValue(0);
   const [shown, setShown] = useState(false);
