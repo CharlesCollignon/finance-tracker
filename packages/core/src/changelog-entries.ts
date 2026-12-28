@@ -17,6 +17,24 @@ import type { ChangelogEntry, RoadmapItem } from "./changelog";
  */
 export const CHANGELOG: readonly ChangelogEntry[] = [
   {
+    id: "2026-12-28-site-new-look",
+    date: "2026-12-28",
+    kind: "better",
+    platforms: ["web"],
+    fr: {
+      title: "Le site prend les couleurs de l’application",
+      body: "pluclair.com est refait de haut en bas : de grands aplats de couleur, une seule chose à la fois, et des morceaux de l’application à essayer sur place. Faites glisser un solde, avancez dans les années d’un prêt, touchez un commerce pour voir où il se range. Les textes ont été réécrits aussi, pour parler plus simplement.",
+      detail:
+        "Toutes les pages y passent : l’accueil, les fonctionnalités, Télécharger, Nouveautés, le blog, Entraide et À propos. Les chiffres sont ceux d’une personne inventée, les mêmes d’une page à l’autre. Pour les conditions d’utilisation et la confidentialité, seule la mise en page change, pas le texte.",
+    },
+    en: {
+      title: "The site takes the app’s colours",
+      body: "pluclair.com has been redone from top to bottom: large flat colours, one thing at a time, and pieces of the app to try on the spot. Slide a balance, move through the years of a loan, tap a shop to see where it is filed. The words were rewritten too, to speak more simply.",
+      detail:
+        "Every page is in it: the home page, the features, Download, What’s new, the blog, Entraide and About. The figures belong to a made-up person, the same from one page to the next. For the terms of use and the privacy policy only the layout changes, not the text.",
+    },
+  },
+  {
     id: "2026-12-28-phone-three-pages",
     date: "2026-12-28",
     kind: "new",
@@ -2662,7 +2680,7 @@ export const CHANGELOG: readonly ChangelogEntry[] = [
  */
 export const CHANGELOG_STATS = {
   /** `git rev-list --count HEAD` on the branch that wrote the newest entry. */
-  commits: 1419,
+  commits: 1429,
   /** The repository's first commit. */
   since: "2026-06-15",
   asOf: "2026-12-28",
