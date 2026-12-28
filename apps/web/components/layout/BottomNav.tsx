@@ -28,6 +28,7 @@ export function BottomNav({
 
   return (
     <nav
+      aria-label={t("nav.main")}
       className={cn(
         "fixed inset-x-0 bottom-0 z-50 md:hidden",
         "px-4 pb-[calc(var(--shell-bottom-nav-inset)+env(safe-area-inset-bottom,0px))]",

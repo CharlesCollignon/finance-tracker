@@ -78,8 +78,6 @@ describe("design tokens, web against phone", () => {
   });
 
   it("uses the same radii and spacing", () => {
-    // « Nuit »'s corners; `--radius-card` and `--radius-shell` read them, so
-    // the other designs can restate them.
     expect(web.get("radius-card")).toBe("var(--card-radius)");
     expect(web.get("radius-shell")).toBe("var(--shell-radius)");
     expect(web.get("card-radius")).toBe("20px");

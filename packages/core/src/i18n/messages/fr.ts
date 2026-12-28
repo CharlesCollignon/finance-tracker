@@ -90,8 +90,6 @@ export const fr: Messages = {
 
     waiting: "{count} en attente",
     main: "Navigation principale",
-    command: "Noter « 23,45 courses », chercher, ou aller à…",
-    shortcuts: "G puis une lettre mène à une rubrique.",
     nouveautes: "Nouveautés",
     nouveautesUnseen: "{count} à découvrir",
     entraide: "Entraide",
@@ -1587,29 +1585,6 @@ export const fr: Messages = {
     installHint: "Android vous demande de confirmer la mise à jour — la première fois, aussi d’autoriser Pluclair à installer des applications.",
     failed: "Le téléchargement n’a pas abouti. Vous pouvez la récupérer sur le site.",
     fromSite: "Télécharger depuis le site",
-  },
-
-  design: {
-    section: "Apparence",
-    settingLabel: "Design",
-    footer:
-      "Change les couleurs et les polices, rien d'autre. Le logo et les écrans restent les mêmes.",
-    nuit: {
-      name: "Nuit",
-      hint: "Sombre, éclairé par derrière. L'original.",
-    },
-    papier: {
-      name: "Papier",
-      hint: "Clair, comme un registre sur papier.",
-    },
-    bento: {
-      name: "Bento",
-      hint: "Clair, des tuiles blanches aux coins arrondis.",
-    },
-    console: {
-      name: "Console",
-      hint: "Noir, des chiffres en chasse fixe.",
-    },
   },
 
   locale: {

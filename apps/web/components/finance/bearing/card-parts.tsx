@@ -55,8 +55,8 @@ export function Card({
       )}
     >
       <header className="card-head flex items-center justify-between gap-3">
-        <h2 className="card-title flex items-center gap-2 text-sm font-medium text-muted-foreground">
-          <span className="card-icon flex size-7 items-center justify-center rounded-full bg-muted text-foreground">
+        <h2 className="flex items-center gap-2 text-sm font-medium text-muted-foreground">
+          <span className="flex size-7 items-center justify-center rounded-full bg-muted text-foreground">
             {icon}
           </span>
           {title}

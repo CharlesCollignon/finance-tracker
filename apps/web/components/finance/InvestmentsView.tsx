@@ -238,7 +238,7 @@ export function InvestmentsView({
                 {visibleFunding.map((tag) => (
                   <li
                     key={tag.id}
-                    className="dca-chip flex items-baseline gap-1.5 rounded-full border border-border px-3 py-1 text-xs text-muted-foreground sm:text-sm"
+                    className="flex items-baseline gap-1.5 rounded-full border border-border px-3 py-1 text-xs text-muted-foreground sm:text-sm"
                   >
                     <span>{accountShortName(tag.id, locale)}</span>
                     <span className="privacy-amount font-mono font-medium text-foreground tabular-nums">
@@ -303,7 +303,7 @@ export function InvestmentsView({
                     type="button"
                     onClick={() => setAddOpen(true)}
                     className={cn(
-                      "account-chip flex min-h-11 shrink-0 items-center gap-1.5 rounded-full border border-border px-4 py-2 text-sm text-muted-foreground lg:min-h-0",
+                      "flex min-h-11 shrink-0 items-center gap-1.5 rounded-full border border-border px-4 py-2 text-sm text-muted-foreground lg:min-h-0",
                       "transition-colors duration-hover hover:bg-muted hover:text-foreground",
                       "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                     )}

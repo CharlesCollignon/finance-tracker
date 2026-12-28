@@ -133,13 +133,6 @@ export const en = {
     waiting: "{count} waiting",
     /** The name of the bar of surfaces, for screen readers. */
     main: "Main navigation",
-    /**
-     * « Console »'s command bar: a field that opens the palette, where an
-     * amount and a word add an entry and a name goes to a page.
-     */
-    command: "Add « 23.45 groceries », search, or go to…",
-    /** « Console »'s line under its surfaces: how the shortcuts work. */
-    shortcuts: "G then a letter goes to a surface.",
     /** « Nouveautés », in the account menus of both apps. */
     nouveautes: "What's new",
     /** How many changes this account has not seen yet. */
@@ -2000,34 +1993,6 @@ export const en = {
      */
     showAmounts: "Show amounts",
     hideAmounts: "Hide amounts",
-  },
-
-  /**
-   * The design the app is read in (`packages/core/src/designs.ts`), from the
-   * profile's « Apparence » section on both apps. The names are the designs'
-   * own and are not translated.
-   */
-  design: {
-    section: "Appearance",
-    settingLabel: "Design",
-    footer:
-      "Changes colours and type only. The logo and every screen stay the same.",
-    nuit: {
-      name: "Nuit",
-      hint: "Dark, lit from behind. The original.",
-    },
-    papier: {
-      name: "Papier",
-      hint: "Light, like a ledger on paper.",
-    },
-    bento: {
-      name: "Bento",
-      hint: "Light, white tiles and round corners.",
-    },
-    console: {
-      name: "Console",
-      hint: "Black, figures in a fixed-width face.",
-    },
   },
 
   /** Updating the APK from inside the app (`apps/mobile/src/lib/apk-update.ts`). */

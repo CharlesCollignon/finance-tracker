@@ -1,7 +1,8 @@
 import type { ReactNode } from "react";
 import { AccountLabelProvider } from "@/components/layout/AccountLabel";
 import { AppBackdrop } from "@/components/layout/AppBackdrop";
-import { ShellNav } from "@/components/layout/shells/ShellNav";
+import { BottomNav } from "@/components/layout/BottomNav";
+import { TopNav } from "@/components/layout/TopNav";
 import { StatementDropTarget } from "@/components/finance/statements/StatementDropTarget";
 import { PageEnter } from "@/components/motion/PageEnter";
 import {
@@ -53,22 +54,20 @@ export function AppShell({
           {/* Outside the scrolling column and fixed to the viewport, so the veil
           stays put while content moves over it. */}
           <AppBackdrop />
-          {/* The navigation, in the reader's design. */}
-          <ShellNav
+          <TopNav
             displayName={displayName}
             initial={initial}
             nouveautes={nouveautes}
             badges={badges}
             showProperty={showProperty}
           />
+          <BottomNav badges={badges} showProperty={showProperty} />
           {/* From `md` the notch and the bar either side of it are fixed over the
           page, not in its flow, so the page starts a bezel and a notch down
           to begin below them. */}
           <div
             className={cn(
-              // `app-main`: the other designs make room for their own
-              // navigation instead of the notch (`globals.css`).
-              "app-main flex min-w-0 flex-1 flex-col",
+              "flex min-w-0 flex-1 flex-col",
               "md:pt-[calc(var(--shell-edge)+var(--shell-notch-height))]",
               // The scrollbar's room is on the right; the same on the left
               // keeps the page centred in the frame rather than in the window.
