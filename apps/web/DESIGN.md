@@ -423,7 +423,8 @@ borders and no dividers.
 ### Add Sheet
 
 The one sheet behind every « + ». It rises from the bottom on Mois' ground,
-600px wide, everything at its left; every other sheet stands on the dark one.
+600px wide, everything at its left; every other sheet stands on the dark one a step up
+(`ground-raised`), so it shows over a dark screen.
 Its order (November 2026, at the owner's ask for entry
 that is "minimalist and professional" and "helps the user in the inputs"). It
 asks in the order a person knows things: the **kind of money** first

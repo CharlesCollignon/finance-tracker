@@ -136,7 +136,7 @@ export function MobileSheet({
         aria-labelledby="mobile-sheet-title"
         className={cn(
           "relative z-10 w-full overflow-y-auto",
-          ground ?? "ground-sheet",
+          ground ?? "ground-sheet ground-raised",
           "max-h-[90dvh] max-w-lg",
           // Sheets that list rows to read need more than a phone's width once
           // there is a desktop to spend: a bank description is long, and the

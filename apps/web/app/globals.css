@@ -368,6 +368,17 @@ html:has(.marketing-shell),
     color: var(--foreground);
     color-scheme: dark;
   }
+
+  /* A sheet over the page: the dark ground a step up, or it would not show
+     over a screen that already stands on it. */
+  .ground-raised {
+    --background: #2b221d;
+    --card: #372c26;
+    --popover: #372c26;
+    --secondary: #463a33;
+    --muted: #463a33;
+    --input: #463a33;
+  }
 }
 
 /* The page under the shell, so an overscroll shows the ground it is on. */
