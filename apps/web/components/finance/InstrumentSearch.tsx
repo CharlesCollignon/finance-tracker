@@ -80,7 +80,7 @@ export function InstrumentSearch({
   const containerRef = useRef<HTMLDivElement>(null);
   const listRef = useRef<HTMLUListElement>(null);
   const [query, setQuery] = useState(name || "");
-  const [results, setResults] = useState<InstrumentSearchResult[]>([]);
+  const [found, setFound] = useState<InstrumentSearchResult[]>([]);
   const [open, setOpen] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -88,7 +88,7 @@ export function InstrumentSearch({
   /** Which option `aria-activedescendant` points at; -1 is none. */
   const [active, setActive] = useState(-1);
   /**
-   * The query `results` actually answer, so the list can tell "nothing
+   * The query `found` actually answers, so the list can tell "nothing
    * matched" from "nothing has been asked yet".
    *
    * The search is debounced 300ms and `loading` only goes up when the request
@@ -118,6 +118,8 @@ export function InstrumentSearch({
    */
   const heldBack = kind === "partial-isin" || kind === "wrong-isin";
   const expanded = open && (searchable || heldBack);
+  // What an earlier query found is no answer to one that was never sent.
+  const results = heldBack ? [] : found;
 
   const reportUnpriced = useEffectEvent((asked: string) => {
     if (isIsinQuery(asked)) {
@@ -141,10 +143,10 @@ export function InstrumentSearch({
       }
 
       if ("error" in response) {
-        setResults([]);
+        setFound([]);
         setError(response.error);
       } else {
-        setResults(response.data);
+        setFound(response.data);
         if (response.data.length === 0) {
           reportUnpriced(query);
         }
@@ -201,7 +203,7 @@ export function InstrumentSearch({
     onSelect(instrument);
     setQuery(instrument.name);
     setSelectedIsin(instrument.isin ?? null);
-    setResults([]);
+    setFound([]);
     close();
   }
 
@@ -209,7 +211,7 @@ export function InstrumentSearch({
     onClear();
     setQuery("");
     setSelectedIsin(null);
-    setResults([]);
+    setFound([]);
     setError(null);
     setActive(-1);
     setSettled(null);
