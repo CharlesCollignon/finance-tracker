@@ -44,77 +44,78 @@ export function AppHeader({
       <div className="relative flex h-[var(--shell-header-height)] items-center justify-between gap-3 px-4 md:px-6 lg:px-10">
         <div className="flex min-w-0 items-center gap-3 lg:gap-5">
           <AppMenu displayName={displayName} nouveautes={nouveautes} />
-          <OwnerSwitch />
+          <nav
+            aria-label={t("nav.main")}
+            className="hidden items-center gap-1 md:flex"
+          >
+            {PAGES.map((page) => {
+              const active = here === page;
+              return (
+                <Link
+                  key={page.href}
+                  href={page.href}
+                  aria-current={active ? "page" : undefined}
+                  className={cn(
+                    "flex h-12 items-center gap-2 rounded-full px-4 text-base font-semibold lg:px-6 lg:text-[1.1875rem]",
+                    "transition-colors duration-hover",
+                    active
+                      ? "bg-foreground text-background"
+                      : "hover:bg-secondary",
+                    FOCUS,
+                  )}
+                >
+                  {t(page.labelKey)}
+                  {page.name === "month" ? (
+                    <NavCount
+                      count={waiting}
+                      className={
+                        active
+                          ? "bg-background text-foreground"
+                          : "bg-foreground text-background"
+                      }
+                    />
+                  ) : null}
+                </Link>
+              );
+            })}
+          </nav>
         </div>
 
-        <nav
-          aria-label={t("nav.main")}
-          className="absolute left-1/2 hidden -translate-x-1/2 items-center gap-1 md:flex"
-        >
-          {PAGES.map((page) => {
-            const active = here === page;
-            return (
-              <Link
-                key={page.href}
-                href={page.href}
-                aria-current={active ? "page" : undefined}
+        <div className="flex shrink-0 items-center gap-2">
+          <OwnerSwitch />
+          {quickAdd ? (
+            <>
+              <button
+                type="button"
+                onClick={quickAdd.openPalette}
+                aria-label={t("mix.search")}
+                title={t("mix.search")}
                 className={cn(
-                  "flex h-12 items-center gap-2 rounded-full px-4 text-base font-semibold lg:px-6 lg:text-[1.1875rem]",
-                  "transition-colors duration-hover",
-                  active
-                    ? "bg-foreground text-background"
-                    : "hover:bg-secondary",
+                  "flex h-12 min-w-12 cursor-pointer items-center justify-center gap-2 rounded-full bg-secondary px-3 text-base font-semibold xl:px-5",
+                  "transition-opacity duration-hover hover:opacity-80",
                   FOCUS,
                 )}
               >
-                {t(page.labelKey)}
-                {page.name === "month" ? (
-                  <NavCount
-                    count={waiting}
-                    className={
-                      active
-                        ? "bg-background text-foreground"
-                        : "bg-foreground text-background"
-                    }
-                  />
-                ) : null}
-              </Link>
-            );
-          })}
-        </nav>
-
-        {quickAdd ? (
-          <div className="flex shrink-0 items-center gap-2">
-            <button
-              type="button"
-              onClick={quickAdd.openPalette}
-              aria-label={t("mix.search")}
-              title={t("mix.search")}
-              className={cn(
-                "flex h-12 min-w-12 cursor-pointer items-center justify-center gap-2 rounded-full bg-secondary px-3 text-base font-semibold xl:px-5",
-                "transition-opacity duration-hover hover:opacity-80",
-                FOCUS,
-              )}
-            >
-              <MagnifyingGlass size={ICON.lg} weight="bold" />
-              <span className="hidden xl:inline">{t("mix.search")}</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => quickAdd.open()}
-              aria-label={t("add.open")}
-              title={t("add.open")}
-              className={cn(
-                "hidden h-12 min-w-12 cursor-pointer items-center justify-center gap-2 rounded-full bg-primary px-3 text-base font-semibold text-primary-foreground md:flex xl:px-5",
-                "transition-colors duration-hover hover:bg-primary-hover",
-                FOCUS,
-              )}
-            >
-              <Plus size={ICON.lg} weight="bold" />
-              <span className="hidden xl:inline">{t("ledger.add")}</span>
-            </button>
-          </div>
-        ) : null}
+                <MagnifyingGlass size={ICON.lg} weight="bold" />
+                <span className="hidden xl:inline">{t("mix.search")}</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => quickAdd.open()}
+                aria-label={t("add.open")}
+                title={t("add.open")}
+                className={cn(
+                  "hidden h-12 min-w-12 cursor-pointer items-center justify-center gap-2 rounded-full bg-primary px-3 text-base font-semibold text-primary-foreground md:flex xl:px-5",
+                  "transition-colors duration-hover hover:bg-primary-hover",
+                  FOCUS,
+                )}
+              >
+                <Plus size={ICON.lg} weight="bold" />
+                <span className="hidden xl:inline">{t("ledger.add")}</span>
+              </button>
+            </>
+          ) : null}
+        </div>
       </div>
     </header>
   );

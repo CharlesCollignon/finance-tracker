@@ -126,6 +126,12 @@
   --chart-3: #9fd08b;
   --chart-4: #43acc7;
   --chart-5: #968d88;
+  /* Where a month's income goes: the charges in the ground's own brown, the
+     two ways of setting money aside in their cards' colours. */
+  --flow-expense: #6d594d;
+  --flow-savings: #ffcfa6;
+  --flow-investment: #d4601f;
+  --flow-left: #b5a9a1;
   --shadow-bezel-inset: none;
   color-scheme: dark;
 }
@@ -235,6 +241,10 @@ html:has(.marketing-shell),
   --chart-3: #9fd08b;
   --chart-4: #43acc7;
   --chart-5: #968d88;
+  --flow-expense: var(--destructive);
+  --flow-savings: var(--primary);
+  --flow-investment: var(--info);
+  --flow-left: var(--chart-5);
   --shadow-bezel-inset: inset 0 1px 1px rgba(255, 246, 230, 0.08);
   color-scheme: dark;
   --font-serif: var(--font-fraunces), ui-serif, Georgia, serif;
@@ -663,6 +673,11 @@ html[data-privacy="on"] .privacy-sensitive {
 html[data-privacy="on"] .page-figure .privacy-amount {
   display: inline-block;
   filter: blur(0.2em);
+}
+
+/* A bar filled by a share says it as well as the figure does. */
+html[data-privacy="on"] .privacy-share {
+  display: none;
 }
 
 /* Hero logo: a slow float, since the artwork itself no longer moves. */

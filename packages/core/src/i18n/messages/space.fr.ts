@@ -25,7 +25,7 @@ export const spaceFr: typeof spaceEn = {
 
   shareRow: "Partage des dépenses",
   shareHint:
-    "Ce que chacun prend des dépenses communes, pour «\u00A0Avec ma part du commun\u00A0» sur Le point. Le même pour vous deux.",
+    "Ce que chacun prend des dépenses communes, pour «\u00A0Avec ma part du commun\u00A0» sur Mois. Le même pour vous deux.",
   shareYou: "Vous {part}",
   sharePartner: "{name} {part}",
   shareLess: "Moins pour moi",

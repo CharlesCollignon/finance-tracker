@@ -26,7 +26,7 @@ export const spaceEn = {
 
   shareRow: "Split of the spending",
   shareHint:
-    "What each of you takes of the shared spending, for « With my share » on Le point. The same for you both.",
+    "What each of you takes of the shared spending, for « With my share » on Month. The same for you both.",
   shareYou: "You {part}",
   sharePartner: "{name} {part}",
   shareLess: "Less for me",

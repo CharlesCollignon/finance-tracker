@@ -314,8 +314,8 @@ export const fr: Messages = {
     planned: "À venir",
     awaited: "Pas encore passé",
     toConfirm: {
-      one: "{count} mouvement à confirmer sur Le point",
-      other: "{count} mouvements à confirmer sur Le point",
+      one: "{count} mouvement à confirmer sur Mois",
+      other: "{count} mouvements à confirmer sur Mois",
     },
     receivedOn: "Reçu le {date}",
     paidOn: "Débité le {date}",
@@ -857,7 +857,7 @@ export const fr: Messages = {
     progress: "Progression de la configuration",
     welcomeTitle: "Bienvenue sur Pluclair",
     welcomeBody:
-      "Deux minutes maintenant, et Le point affichera de vrais chiffres au lieu de zéros.",
+      "Deux minutes maintenant, et Mois affichera de vrais chiffres au lieu de zéros.",
     currencyTitle: "Dans quelle devise pensez-vous\u00A0?",
     currencyBody:
       "Tous les montants de l'application sont affichés ainsi. Vous pourrez changer plus tard dans Profil.",
@@ -1965,12 +1965,12 @@ export const fr: Messages = {
     },
     dca: {
       title: "{name}\u00A0: c'est passé\u00A0?",
-      body: "L'achat de {amount} prévu le {date} attend votre réponse sur Le point.",
+      body: "L'achat de {amount} prévu le {date} attend votre réponse sur Mois.",
       titleSeveral: {
         one: "{count} achat à confirmer",
         other: "{count} achats à confirmer",
       },
-      bodySeveral: "{names}\u00A0: dites sur Le point s'ils sont passés.",
+      bodySeveral: "{names}\u00A0: dites sur Mois s'ils sont passés.",
     },
     bigCharge: {
       title: "Demain\u00A0: {name}",

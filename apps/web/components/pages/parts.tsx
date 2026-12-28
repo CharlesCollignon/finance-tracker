@@ -65,8 +65,9 @@ export function PageFigure({
           { "--figure-fit": `${(98 / ems).toFixed(2)}cqw` } as CSSProperties
         }
         className={cn(
-          "page-figure -ml-[0.03em] block max-w-full cursor-pointer whitespace-nowrap rounded-control text-left font-serif font-semibold leading-[0.95] tracking-[-0.025em]",
-          "text-[length:min(var(--figure-fit),clamp(4.75rem,22cqw,11.5rem))]",
+          "page-figure -ml-[0.03em] block max-w-full cursor-pointer whitespace-nowrap rounded-control text-left font-serif font-semibold tracking-[-0.025em]",
+          // The leading after the size: a size resets it.
+          "text-[length:min(var(--figure-fit),clamp(4.75rem,22cqw,11.5rem))] leading-[0.95]",
           negative && "text-destructive",
           FOCUS,
         )}

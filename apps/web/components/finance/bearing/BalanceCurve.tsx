@@ -117,7 +117,6 @@ export function BalanceCurve({
         lastRecorded < points.length - 1
           ? path(Math.max(0, lastRecorded), points.length - 1)
           : "",
-      area: `${path(0, points.length - 1)} L${SPAN},${(y(min) * SPAN).toFixed(1)} L0,${(y(min) * SPAN).toFixed(1)} Z`,
       zeroY: min < 0 && max > 0 ? y(0) * SPAN : null,
       todayIndex,
     };
@@ -187,27 +186,6 @@ export function BalanceCurve({
               className="absolute inset-0 h-full w-full overflow-visible"
               aria-hidden
             >
-              <defs>
-                <linearGradient
-                  id={`${titleId}-wash`}
-                  x1="0"
-                  x2="0"
-                  y1="0"
-                  y2="1"
-                >
-                  <stop
-                    offset="0%"
-                    stopColor="var(--primary)"
-                    stopOpacity="0.16"
-                  />
-                  <stop
-                    offset="100%"
-                    stopColor="var(--primary)"
-                    stopOpacity="0"
-                  />
-                </linearGradient>
-              </defs>
-
               {geometry.zeroY !== null ? (
                 <line
                   x1={0}
@@ -220,11 +198,6 @@ export function BalanceCurve({
                 />
               ) : null}
 
-              <path
-                d={geometry.area}
-                fill={`url(#${titleId}-wash)`}
-                className="fade-in"
-              />
               {geometry.solid ? (
                 <path
                   d={geometry.solid}

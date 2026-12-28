@@ -52,6 +52,8 @@ import { WalletPanel } from "@/components/finance/investments/WalletPanel";
 import type { InvestmentEvent } from "@finance/core/investment-events";
 
 interface InvestmentsViewProps {
+  /** The account to open on; the first one without it. */
+  initialAccount?: AccountId | null;
   portfolio: InvestmentPortfolioSummary;
   recurringTemplates: RecurringTemplateWithCategory[];
   fundingNeeds: WalletFundingNeed[];
@@ -83,6 +85,7 @@ interface InvestmentsViewProps {
  * at all for the LDDS they do have.
  */
 export function InvestmentsView({
+  initialAccount = null,
   portfolio,
   recurringTemplates,
   fundingNeeds,
@@ -99,7 +102,7 @@ export function InvestmentsView({
   const locale = useLocale();
   const formatEuro = useFormatCurrency();
   const { toast } = useToast();
-  const [chosen, setChosen] = useState<AccountId | null>(null);
+  const [chosen, setChosen] = useState<AccountId | null>(initialAccount);
   const [addOpen, setAddOpen] = useState(false);
   // The account chosen, while it is still there; else the first one.
   const selected =

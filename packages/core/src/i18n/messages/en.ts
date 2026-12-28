@@ -424,8 +424,8 @@ export const en = {
      * the line in the Ledger that leads there.
      */
     toConfirm: {
-      one: "{count} movement to confirm on Overview",
-      other: "{count} movements to confirm on Overview",
+      one: "{count} movement to confirm on Month",
+      other: "{count} movements to confirm on Month",
     },
     receivedOn: "Received on {date}",
     paidOn: "Debited on {date}",
@@ -1085,7 +1085,7 @@ export const en = {
     progress: "Setup progress",
     welcomeTitle: "Welcome to Pluclair",
     welcomeBody:
-      "Two minutes now and the Overview will have real numbers in it instead of zeros.",
+      "Two minutes now and Month will have real numbers in it instead of zeros.",
     currencyTitle: "Which currency do you think in?",
     currencyBody:
       "Every amount in the app is shown this way. You can change it later in Profile.",
@@ -2550,12 +2550,12 @@ export const en = {
     },
     dca: {
       title: "{name}: did it go through?",
-      body: "The {amount} purchase planned for {date} is waiting for your answer on Overview.",
+      body: "The {amount} purchase planned for {date} is waiting for your answer on Month.",
       titleSeveral: {
         one: "{count} purchase to confirm",
         other: "{count} purchases to confirm",
       },
-      bodySeveral: "{names}: say on Overview whether they went through.",
+      bodySeveral: "{names}: say on Month whether they went through.",
     },
     bigCharge: {
       title: "Tomorrow: {name}",

@@ -1,21 +1,9 @@
 import { redirect } from "next/navigation";
+import { todayIsoLocal } from "@finance/core/constants";
 import { getAuthUser } from "@/lib/auth/get-user";
 import { getOwner } from "@/lib/owner";
-import { getCategories } from "@/lib/queries/categories";
-import {
-  getRecordedThisMonth,
-  getRecurringTemplates,
-} from "@/lib/queries/finance";
-import {
-  getDebitedWalletCategories,
-  getRecurringProposals,
-  hasBankFeed,
-  hasFeedLines,
-} from "@/lib/queries/bank";
-import { todayIsoLocal } from "@finance/core/constants";
-import { isFlagOn } from "@finance/core/flags";
-import { getFlags } from "@/lib/flags";
-import { getPropertyNames } from "@/lib/queries/properties";
+import { getRecurringProposals, hasFeedLines } from "@/lib/queries/bank";
+import { readRecurring } from "@/lib/queries/recurring";
 import { RecurringView } from "@/components/finance/RecurringView";
 
 interface RecurringPageProps {
@@ -35,50 +23,27 @@ export default async function RecurringPage({
   const owner = await getOwner();
   const ownerId = owner?.ownerId ?? user.id;
 
-  const [
-    templates,
-    categories,
-    bankFed,
-    feedShown,
-    recordedThisMonth,
-    params,
-    flags,
-  ] = await Promise.all([
-      getRecurringTemplates(ownerId),
-      getCategories(ownerId),
-      hasBankFeed(ownerId),
-      // Any line at all, a statement's as much as the bank's.
-      hasFeedLines(ownerId),
-      // What editing a charge asks about: the days it is already recorded on
-      // this month.
-      getRecordedThisMonth(ownerId),
-      searchParams,
-      getFlags(),
-    ]);
-  // What a charge can belong to, for an account that keeps properties.
-  const properties = isFlagOn(flags, "property.track")
-    ? await getPropertyNames(ownerId)
-    : [];
-
-  // Only worth asking where there are lines to read it out of — the bank's
-  // or a statement's. Without any, the transactions are the user's own
-  // typing, and they already know what repeats.
-  // Only a bank can have debited a wallet from the account.
-  const [proposals, debited] = await Promise.all([
-    feedShown ? getRecurringProposals(ownerId, todayIsoLocal()) : [],
-    bankFed ? getDebitedWalletCategories(ownerId) : [],
+  const [data, proposals, params] = await Promise.all([
+    readRecurring(ownerId),
+    // Only worth asking where there are lines to read it out of, the bank's
+    // or a statement's. Without any, the transactions are the user's own
+    // typing, and they already know what repeats.
+    hasFeedLines(ownerId).then((shown) =>
+      shown ? getRecurringProposals(ownerId, todayIsoLocal()) : [],
+    ),
+    searchParams,
   ]);
 
   return (
     <RecurringView
-      templates={templates}
-      categories={categories}
+      templates={data.templates}
+      categories={data.categories}
       proposals={proposals}
-      recordedThisMonth={recordedThisMonth}
+      recordedThisMonth={data.recorded}
       // A planned row's "Edit the charge" lands here with the editor open.
       initialEditId={params.edit}
-      properties={properties}
-      debitedCategoryIds={debited}
+      properties={data.properties}
+      debitedCategoryIds={data.debited}
     />
   );
 }

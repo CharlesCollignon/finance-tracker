@@ -165,7 +165,7 @@ export function MonthFace({ data }: { data: BearingMonth }) {
             <PrivateAmount>{format(balance.start)}</PrivateAmount>
           </Fact>
         ) : null}
-        <p className="px-1 text-sm text-muted-foreground">{caption}</p>
+        <p className="text-sm text-muted-foreground">{caption}</p>
       </div>
 
       {/* With several current accounts, the figure read from the bank taken

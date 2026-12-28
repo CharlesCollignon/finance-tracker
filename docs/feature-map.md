@@ -33,15 +33,16 @@ shown.
 
 ## Features
 
-### Le point — the home screen (`bearing`)
+### Mois — the first of the three pages (`bearing`)
 
 Where the month stands: the balance, what is spent, what is still to come,
 what has arrived, the « À faire » strip, the weekly recap, the month read,
 the month close, setup steps and moments.
 
 - **Web:** `/bearing` (`/bearing?close=1` opens the month close).
-  `components/finance/bearing/` (`BearingMonthView`, `MonthReadSlot`,
-  `RecapSlot`), `MonthCloseSheet`, `ArrivedCharges`, `PurchasesToConfirm`.
+  `components/pages/` (`MonthPage`, `MonthFace`, `MonthSheet`, `parts`),
+  `components/finance/bearing/` (`BalanceCurve`, `MonthReadSlot`,
+  `RecapSlot`…), `MonthCloseSheet`, `ArrivedCharges`, `PurchasesToConfirm`.
 - **Phone:** the page « Mois » (`pages/MonthPage`, what waits in
   `pages/MonthAsks`) and, behind it, « Le mois en détail » (`(tabs)/month`).
   `components/bearing/` (`BalanceCard`, `SpentCard`, `UpcomingCard`, `WhereItWentCard`, `TodoStrip`, `TrustCard`,
@@ -92,7 +93,8 @@ They fill each month by themselves and are matched to bank lines. Includes
 suggestions found in the bank's history, and the DCA transfer to the broker
 kept under the hood.
 
-- **Web:** `/recurring` (`RecurringView`, `RecurringForm`,
+- **Web:** the sheet of « Demain », `/ahead` (`pages/AheadPage`);
+  `/recurring` (`RecurringView`, `RecurringForm`,
   `RecurringProposals`, `DcaStrip`, `PlannedOccurrenceSheet`).
 - **Phone:** the sheet of « Demain » (`pages/AheadPage`), `(tabs)/recurring` (`RecurringFormModal`, `RecurringProposals`,
   `WhereItGoes`).
@@ -115,7 +117,9 @@ Savings accounts and investment accounts (PEA, CTO, crypto, assurance-vie,
 PER) as tiles, with positions that follow confirmed purchases, broker
 operations, returns, fund costs and what the funds are made of.
 
-- **Web:** `/investments` (`InvestmentsView`, `investments/`, `accounts/`,
+- **Web:** the cards of « Patrimoine », `/wealth` (`pages/WealthPage`,
+  `lib/queries/wealth`); `/investments` (`/investments?account=pea` opens an
+  account; `InvestmentsView`, `investments/`, `accounts/`,
   `InvestmentPositionSheet`, `PeaCard`), `/investments/analysis`
   (`analysis/AnalysisView`, `analysis/HoldingsCard` « Toutes vos lignes »,
   `FundCostCard`, `AllocationCard`), `/investments/look-through`
@@ -147,7 +151,8 @@ value from DVF sales and the INSEE index, the price history since the
 purchase, rental, a share of a joint home.
 Behind the `property.track` flag (on by default).
 
-- **Web:** `/property` (`property/PropertyList`), `/property/[id]`
+- **Web:** a card of « Patrimoine », `/wealth` (`pages/WealthPage`);
+  `/property` (`property/PropertyList`), `/property/[id]`
   (`property/PropertyDetail`, `PriceHistoryCard`, `JointDeed`).
 - **Phone:** a card of « Patrimoine » (`pages/WealthPage`), `(tabs)/property/index`, `(tabs)/property/[id]`
   (`components/property/`, with its `PriceHistoryCard`).
@@ -168,7 +173,8 @@ Where the accounts lead: « Votre trajectoire » replayed on market history
 since 1970, « Vos comptes » (editable growth per account), « Progression »
 (milestones, cushion, run).
 
-- **Web:** `/plan` (`plan/PlanView` and its cards).
+- **Web:** « Demain » at rest, `/ahead` (`pages/AheadPage`); `/plan`
+  (`plan/PlanView` and its cards).
 - **Phone:** « Demain » at rest (`pages/AheadPage`), `(tabs)/planning` (`components/plan/`: `TrajectoryCard`,
   `PlanAccounts`, `ProgressionCard`, `use-plan-replay`).
 - **Core:** `history/` (`replay`, `mix`, `plan-accounts`, `plan-figures`,

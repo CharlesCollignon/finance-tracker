@@ -1,11 +1,12 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import type { PropertyRead } from "@finance/data/properties";
 import { ConnectBankInvite } from "@/components/finance/bank/ConnectBankInvite";
 import { CARD_GROUND } from "@/lib/surface";
 import { useT } from "@/lib/locale-context";
 import type { PlanBase, PlanWealth } from "@/lib/queries/plan";
+import { useSettled } from "@/lib/use-settled";
 import { cn } from "@/lib/utils";
 import { PlanAccounts } from "./PlanAccounts";
 import {
@@ -142,35 +143,6 @@ function withGrowths(
         : { ...read, property: { ...read.property, yearly_growth: growth } };
     }) ?? null
   );
-}
-
-/**
- * A promise's value without suspending: `done` turns true when it settles,
- * and a rejection reads as null, as `gatherPlanWealth` itself does.
- */
-function useSettled<T>(promise: Promise<T | null>): {
-  done: boolean;
-  value: T | null;
-} {
-  const [settled, setSettled] = useState<{
-    promise: Promise<T | null>;
-    value: T | null;
-  } | null>(null);
-
-  useEffect(() => {
-    let live = true;
-    promise.then(
-      (value) => live && setSettled({ promise, value }),
-      () => live && setSettled({ promise, value: null }),
-    );
-    return () => {
-      live = false;
-    };
-  }, [promise]);
-
-  return settled?.promise === promise
-    ? { done: true, value: settled.value }
-    : { done: false, value: null };
 }
 
 /** A card's shape while what it needs is on its way. */

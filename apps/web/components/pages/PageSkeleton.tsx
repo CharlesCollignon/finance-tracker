@@ -37,3 +37,21 @@ export function PageSkeleton({ rows }: { rows: number }) {
     />
   );
 }
+
+/** Patrimoine before its figures: the figure, and the three cards' grounds. */
+export function WealthSkeleton() {
+  return (
+    <div aria-hidden className="flex min-w-0 flex-1 flex-col">
+      <div className="px-4 pb-8 pt-1 md:px-6 lg:px-10 lg:pb-10">
+        <Bone className="mb-1 h-12 w-40 rounded-full" />
+        <Bone className="mt-3 h-24 w-3/5 md:h-36" />
+        <Bone className="mt-5 h-6 w-72" />
+      </div>
+      <div className="flex min-h-80 flex-1 flex-col max-lg:[&>*+*]:-mt-[2.125rem] lg:flex-row lg:pl-4 lg:[&>*+*]:-ml-[2.125rem]">
+        <div className="ground-savings flex-1 rounded-t-shell" />
+        <div className="ground-property flex-1 rounded-t-shell" />
+        <div className="ground-investments flex-1 rounded-t-shell" />
+      </div>
+    </div>
+  );
+}
