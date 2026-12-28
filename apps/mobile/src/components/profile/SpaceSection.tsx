@@ -291,7 +291,7 @@ export function SpaceSection({ selfName }: { selfName: string }) {
                 {/* The rows first: once out, they cannot be read. */}
                 <Button
                   label={t("space.export")}
-                  variant="outline"
+                  variant="secondary"
                   disabled={pending}
                   onPress={() => void exportRows()}
                 />

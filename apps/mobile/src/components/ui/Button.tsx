@@ -1,4 +1,4 @@
-import { Pressable, Text, View, type PressableProps } from "react-native";
+import { Pressable, Text, type PressableProps } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import type { ComponentProps, ReactNode } from "react";
 import Animated, {
@@ -13,11 +13,10 @@ import { cn } from "@/lib/cn";
 import { ICON, type COLORS } from "@/theme/tokens";
 import { useThemeColors } from "@/theme/useThemeColors";
 import { DURATION } from "@finance/core/motion";
-import { buttonFrame, buttonLabelFace } from "@/theme/design-blocks";
 
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
 
-type Variant = "default" | "secondary" | "outline" | "ghost" | "pill";
+type Variant = "default" | "secondary" | "ghost" | "danger";
 type Size = "sm" | "md" | "lg";
 
 export interface ButtonProps extends PressableProps {
@@ -25,57 +24,49 @@ export interface ButtonProps extends PressableProps {
   variant?: Variant;
   size?: Size;
   className?: string;
-  /** Trailing icon chip; the web pill puts a nub here. */
+  /** After the label. */
   icon?: ComponentProps<typeof Ionicons>["name"];
   /** Before the label: the writer's mark, on a button that spends a call. */
   leading?: ReactNode;
 }
 
-// The rim on the gold variants matches the fill, and that is correct rather
-// than an oversight: the 1.7:1 this once guarded against was gold on the light
-// ground, which no longer exists. On today's ground the fill is ~10:1 and the
-// edge holds on its own. The token stays so the edge can be given contrast
-// again without touching a call site.
+// Fills, never edges: the accent, a wash of the ink, nothing at all, and the
+// red for what cannot be taken back.
 const CONTAINER: Record<Variant, string> = {
-  default: "bg-primary border border-primary-rim rounded-control",
-  secondary: "bg-secondary rounded-control",
-  outline: "bg-transparent border border-border rounded-control",
-  ghost: "bg-transparent rounded-control",
-  pill: "bg-primary border border-primary-rim rounded-full",
+  default: "bg-primary",
+  secondary: "bg-foreground/10",
+  ghost: "bg-transparent",
+  danger: "bg-destructive",
 };
 
 const LABEL: Record<Variant, string> = {
   default: "text-primary-foreground",
-  secondary: "text-secondary-foreground",
-  outline: "text-foreground",
+  secondary: "text-foreground",
   ghost: "text-foreground",
-  pill: "text-primary-foreground",
+  danger: "text-destructive-foreground",
 };
 
 /**
- * The trailing nub's icon takes the same ink as the label above it. It had been
- * a hardcoded warm brown, which is the one colour in the button that no theme
- * token could move.
+ * The trailing icon takes the same ink as the label beside it.
  */
 const ICON_INK: Record<Variant, keyof typeof COLORS> = {
   default: "primaryForeground",
-  secondary: "secondaryForeground",
-  outline: "foreground",
+  secondary: "foreground",
   ghost: "foreground",
-  pill: "primaryForeground",
+  danger: "destructiveForeground",
 };
 
 const PADDING: Record<Size, string> = {
-  sm: "px-3 py-1.5",
-  md: "px-4 py-2.5",
-  lg: "px-6 py-3",
+  sm: "min-h-11 px-4 py-2",
+  md: "min-h-12 px-5 py-2.5",
+  lg: "min-h-14 px-6 py-3",
 };
 
-/** Web's scale; vertical padding stays a touch larger for finger targets. */
+/** Read at arm's length, on a button as tall as a finger is wide. */
 const LABEL_SIZE: Record<Size, string> = {
   sm: "text-sm",
-  md: "text-sm",
-  lg: "text-base",
+  md: "text-base",
+  lg: "text-lg",
 };
 
 export function Button({
@@ -99,13 +90,11 @@ export function Button({
     <AnimatedPressable
       accessibilityRole="button"
       disabled={disabled}
-      style={[buttonFrame(), animatedStyle]}
+      style={animatedStyle}
       className={cn(
-        "flex-row items-center justify-center gap-2",
+        "flex-row items-center justify-center gap-2 rounded-full",
         CONTAINER[variant],
-        // The pill's trailing nub sits inside its own end padding, as on web.
-        variant === "pill" && icon ? "py-1.5 pl-5 pr-1.5" : PADDING[size],
-        variant !== "pill" || !icon ? PADDING[size] : "",
+        PADDING[size],
         disabled && "opacity-50",
         className,
       )}
@@ -124,18 +113,16 @@ export function Button({
       {leading}
       <Text
         className={cn("font-semibold", LABEL[variant], LABEL_SIZE[size])}
-        style={[sansWeightFace("font-semibold"), buttonLabelFace()]}
+        style={sansWeightFace("font-semibold")}
       >
         {label}
       </Text>
       {icon ? (
-        <View className="h-8 w-8 items-center justify-center rounded-full bg-black/10">
-          <Ionicons
-            name={icon}
-            size={ICON.md}
-            color={colors[ICON_INK[variant]]}
-          />
-        </View>
+        <Ionicons
+          name={icon}
+          size={ICON.xl}
+          color={colors[ICON_INK[variant]]}
+        />
       ) : null}
     </AnimatedPressable>
   );

@@ -199,7 +199,7 @@ export function MonthsCard({
           void hapticLight();
           onToggleDetails();
         }}
-        className="-mx-1 min-h-12 flex-row items-center justify-between gap-3 border-t border-border px-1 pt-3"
+        className="-mx-1 min-h-12 flex-row items-center justify-between gap-3 px-1 pt-3"
       >
         <Text className="text-sm font-medium">
           {t(

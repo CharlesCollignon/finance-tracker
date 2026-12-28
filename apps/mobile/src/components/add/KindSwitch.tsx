@@ -77,8 +77,6 @@ export function KindSwitch({
               width: segment,
               borderRadius: 9,
               backgroundColor: colors.secondary,
-              borderWidth: 1,
-              borderColor: colors.border,
             },
             pill,
           ]}

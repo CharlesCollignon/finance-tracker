@@ -203,7 +203,7 @@ export function MomentumCard({
               void hapticLight();
               setMonthsOpen((open) => !open);
             }}
-            className="min-h-11 flex-row items-center justify-between gap-3 rounded-control border border-border px-3 py-2.5"
+            className="min-h-11 flex-row items-center justify-between gap-3 rounded-control bg-well px-3 py-2.5"
           >
             <View className="flex-row items-center gap-2">
               <Ionicons
@@ -230,7 +230,7 @@ export function MomentumCard({
               void hapticLight();
               router.push("/investments" as Href);
             }}
-            className="min-h-11 flex-row items-center justify-between gap-3 rounded-control border border-border px-3 py-2.5"
+            className="min-h-11 flex-row items-center justify-between gap-3 rounded-control bg-well px-3 py-2.5"
           >
             <View className="flex-row items-center gap-2">
               <Ionicons
@@ -325,7 +325,7 @@ function CloseDue({
           : t("monthClose.inviteBare");
 
   return (
-    <View className="gap-3 rounded-control border border-border p-3">
+    <View className="gap-3 rounded-control bg-well p-3">
       <View className="gap-1">
         {streak > 0 ? (
           <Text className="text-sm font-medium">
@@ -364,7 +364,6 @@ function CloseDue({
             ? t("monthClose.setStartingBalance")
             : t("monthClose.closeTheMonth")
         }
-        variant="pill"
         icon="arrow-forward"
         className="self-start"
         onPress={onOpen}

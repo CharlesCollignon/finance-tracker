@@ -64,7 +64,7 @@ export default function PlanningScreen() {
   const data = base.data;
 
   return (
-    <Screen title={t("nav.plan")} className="pb-0">
+    <Screen title={t("nav.plan")} inset="scroll">
       {base.error && !data ? (
         <Text className="text-destructive">
           {resolveMessage(t, base.error)}

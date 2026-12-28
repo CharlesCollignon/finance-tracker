@@ -30,6 +30,7 @@ import { useLocale, useT } from "@/providers/LocaleProvider";
 import { useToast } from "@/providers/ToastProvider";
 
 import { TextField } from "./fields";
+import { TYPE } from "@/theme/tokens";
 
 const SERIES_KEYS: Record<RentSeries, Key> = {
   app: "property.askingSeriesApp",
@@ -72,7 +73,7 @@ export function RentalSection({
         {t("property.rentalTitle")}
       </Text>
 
-      <Card bezel innerClassName="gap-4">
+      <Card className="gap-4">
         {figures.rent > 0 ? (
           <>
             <View className="gap-0.5">
@@ -81,7 +82,7 @@ export function RentalSection({
                   ? t("property.cashFlowLeaves")
                   : t("property.cashFlowCosts")}
               </Text>
-              <PrivateAmount className="text-3xl font-semibold">
+              <PrivateAmount style={TYPE.figure}>
                 {format(Math.abs(figures.cashFlow))}
               </PrivateAmount>
             </View>
@@ -181,7 +182,7 @@ function RentEditor({
     return (
       <Button
         label={t("property.rentAdd")}
-        variant="outline"
+        variant="secondary"
         size="sm"
         onPress={() => setOpen(true)}
       />

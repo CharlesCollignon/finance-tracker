@@ -21,7 +21,6 @@ import { ScreenSkeleton } from "@/components/ui/Skeleton";
 import { ScreenError } from "@/components/ScreenError";
 import { Text } from "@/components/ui/Text";
 import { useRefreshable } from "@/hooks/useRefreshable";
-import { cn } from "@/lib/cn";
 import { useDeletedToast } from "@/hooks/useDeletedToast";
 import { hapticLight, hapticWarning } from "@/lib/haptics";
 import { deleteCategory, setCategoryArchived } from "@/lib/mutations";
@@ -118,22 +117,11 @@ export default function CategoriesScreen() {
   return (
     <Screen
       title={t("pages.categories")}
-      headerActions={
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={t("categories.back")}
-          hitSlop={8}
-          onPress={() => router.back()}
-          className="h-9 w-9 items-center justify-center rounded-control"
-        >
-          <Ionicons
-            name="chevron-back"
-            size={ICON.xl}
-            color={colors.foreground}
-          />
-        </Pressable>
-      }
-      showLogo={false}
+      back={{
+        label: t("categories.back"),
+        onPress: () =>
+          router.back(),
+      }}
     >
       {loading && categories.length === 0 ? (
         <ScreenSkeleton rows={6} />
@@ -152,7 +140,6 @@ export default function CategoriesScreen() {
           </Text>
           <Button
             label={t("categories.addCategory")}
-            variant="pill"
             size="lg"
             icon="add"
             onPress={() => {
@@ -170,7 +157,7 @@ export default function CategoriesScreen() {
               void hapticLight();
               router.push("/rules" as Href);
             }}
-            className="min-h-14 flex-row items-center gap-3 rounded-control border border-border px-4 py-3"
+            className="min-h-14 flex-row items-center gap-3 rounded-control bg-well px-4 py-3"
           >
             <Ionicons
               name="funnel-outline"
@@ -197,7 +184,6 @@ export default function CategoriesScreen() {
             >
               <Button
                 label={t("categories.newCategory")}
-                variant="pill"
                 icon="add"
                 onPress={() => {
                   setEditing(null);
@@ -211,16 +197,13 @@ export default function CategoriesScreen() {
                 <Text variant="label" className="mb-2 tracking-wide">
                   {categoryTypeLabels(locale)[group.type]}
                 </Text>
-                <Card bezel innerClassName="px-2 py-1">
+                <Card flush className="px-3 py-2">
                   {group.categories.map((category, index) => {
                     const notCounting = notCountingKey(category);
                     return (
                       <View
                         key={category.id}
-                        className={cn(
-                          "min-h-16 flex-row items-center gap-3 px-2 py-3",
-                          index > 0 && "border-t border-border",
-                        )}
+                        className="min-h-16 flex-row items-center gap-3 px-2 py-3"
                       >
                         <Pressable
                           accessibilityRole="button"
@@ -251,14 +234,14 @@ export default function CategoriesScreen() {
                                   <Badge
                                     label={t(notCounting)}
                                     size="sm"
-                                    variant="outline"
+                                    variant="surface"
                                   />
                                 ) : null}
                                 {category.archived ? (
                                   <Badge
                                     label={t("categories.archived")}
                                     size="sm"
-                                    variant="outline"
+                                    variant="surface"
                                   />
                                 ) : null}
                               </View>
@@ -363,7 +346,7 @@ function RowAction({
       accessibilityRole="button"
       accessibilityLabel={label}
       onPress={onPress}
-      className="h-11 w-11 items-center justify-center rounded-full border border-border"
+      className="h-11 w-11 items-center justify-center rounded-full bg-well"
     >
       <Ionicons name={icon} size={ICON.md} color={colors.foreground} />
     </Pressable>

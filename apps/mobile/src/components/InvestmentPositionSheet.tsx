@@ -231,7 +231,7 @@ export function InvestmentPositionSheet({
         ) : null}
       </View>
 
-      <View className="mt-6 border-t border-border pt-4">
+      <View className="mt-6 pt-4">
         <DangerAction
           label={t("position.removePosition")}
           explanation={t("position.removeConfirmBody")}

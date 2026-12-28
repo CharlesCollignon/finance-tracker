@@ -87,8 +87,8 @@ export function BankGuide({ initialBank = null }: { initialBank?: BankId | null 
                     setBank(id);
                   }}
                   className={cn(
-                    "min-h-10 flex-row items-center gap-2 rounded-full border px-3",
-                    chosen ? "border-foreground/30 bg-foreground/10" : "border-border",
+                    "min-h-10 flex-row items-center gap-2 rounded-full px-3",
+                    chosen ? "bg-foreground/20" : "bg-well",
                   )}
                 >
                   {id === "other" ? null : (

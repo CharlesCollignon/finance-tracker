@@ -14,7 +14,6 @@ import { hapticLight } from "@/lib/haptics";
 import { useT } from "@/providers/LocaleProvider";
 import { usePrivacy } from "@/providers/PrivacyProvider";
 import {
-  condensedAmount,
   figureSize,
   figureStyle,
   PAGE,
@@ -64,9 +63,8 @@ export function PageFace({
   const t = useT();
   const { hidden, toggle } = usePrivacy();
   const room = width - PAGE.gutter * 2;
-  const written = (amount: number) => condensedAmount(format(amount));
   // One size whatever the finger reads, so the figure does not breathe.
-  const size = figureSize(written(value ?? 0), room);
+  const size = figureSize(format(value ?? 0), room);
   const style = [figureStyle(size), { color: surface.ink }];
 
   const still = useSharedValue(0);
@@ -130,13 +128,13 @@ export function PageFace({
             {reading === null || reading === undefined ? (
               <AnimatedAmount
                 value={value}
-                format={written}
+                format={format}
                 style={style}
                 numberOfLines={1}
               />
             ) : (
               <PrivateAmount style={style} numberOfLines={1}>
-                {written(reading)}
+                {format(reading)}
               </PrivateAmount>
             )}
           </Pressable>

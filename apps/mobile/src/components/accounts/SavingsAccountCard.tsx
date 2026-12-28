@@ -106,7 +106,7 @@ export function SavingsAccountCard({
   const fill = ceiling ? Math.min(1, balance.balance / ceiling) : 0;
 
   return (
-    <Card bezel innerClassName="gap-4 p-5">
+    <Card className="gap-4">
       <View className="gap-0.5">
         <Text accessibilityRole="header" className="text-base font-semibold">
           {name}
@@ -122,7 +122,7 @@ export function SavingsAccountCard({
         <AnimatedAmount
           value={balance.balance}
           format={formatEuro}
-          style={[TYPE.hero, { fontSize: 34 }]}
+          style={[TYPE.hero, { fontSize: 44 }]}
           numberOfLines={1}
           adjustsFontSizeToFit
         />
@@ -284,11 +284,11 @@ export function SavingsAccountCard({
         </Text>
       ) : null}
 
-      <View className="flex-row flex-wrap gap-2 border-t border-border pt-4">
+      <View className="flex-row flex-wrap gap-2 pt-4">
         {!linked ? (
           <Button
             label={t("accounts.updateBalance")}
-            variant="outline"
+            variant="secondary"
             size="sm"
             onPress={() => open("balance")}
           />
@@ -296,7 +296,7 @@ export function SavingsAccountCard({
         {ownRate ? (
           <Button
             label={t("accounts.editRate")}
-            variant="outline"
+            variant="secondary"
             size="sm"
             onPress={() => open("rate")}
           />
@@ -304,7 +304,7 @@ export function SavingsAccountCard({
         {linked ? (
           <Button
             label={t("accounts.unlinkBank")}
-            variant="outline"
+            variant="secondary"
             size="sm"
             disabled={pending}
             onPress={() =>
@@ -314,7 +314,7 @@ export function SavingsAccountCard({
         ) : bankAccounts.length > 0 ? (
           <Button
             label={t("accounts.linkBank")}
-            variant="outline"
+            variant="secondary"
             size="sm"
             onPress={() => open("bank")}
           />

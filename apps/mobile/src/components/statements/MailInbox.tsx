@@ -19,7 +19,6 @@ import { useToast } from "@/providers/ToastProvider";
 import { ICON } from "@/theme/tokens";
 import { useThemeColors } from "@/theme/useThemeColors";
 import { FADE_IN, FADE_OUT, LAYOUT } from "@/components/motion/fade";
-import { cardFrame } from "@/theme/design-blocks";
 
 /** How long a forwarding code is worth showing. */
 const CODE_FRESH_MS = 60 * 60 * 1000;
@@ -65,8 +64,7 @@ export function MailWaiting({
     <Animated.View
       entering={reduceMotion ? undefined : FADE_IN}
       layout={reduceMotion ? undefined : LAYOUT}
-      className="gap-2 rounded-card border border-border bg-card/70 p-card"
-      style={cardFrame()}
+      className="gap-2 rounded-card bg-card p-card"
     >
       <View className="flex-row items-center gap-2 pb-1">
         <Ionicons name="mail-open-outline" size={ICON.md} color={colors.primary} />
@@ -80,7 +78,7 @@ export function MailWaiting({
             key={item.id}
             entering={reduceMotion ? undefined : FADE_IN}
             exiting={reduceMotion ? undefined : FADE_OUT}
-            className="gap-2 border-t border-border py-3"
+            className="gap-2 py-3"
           >
             <View className="gap-0.5">
               <Text className="text-sm font-medium">
@@ -191,8 +189,7 @@ export function MailInbox({ view: initial, onView }: { view: InboxView; onView?:
   return (
     <Animated.View
       layout={reduceMotion ? undefined : LAYOUT}
-      className="gap-5 rounded-card border border-border bg-card/70 p-card"
-      style={cardFrame()}
+      className="gap-5 rounded-card bg-card p-card"
     >
       <View className="flex-row items-start gap-3">
         <Animated.View
@@ -226,7 +223,7 @@ export function MailInbox({ view: initial, onView }: { view: InboxView; onView?:
         <>
           <View className="gap-2">
             <Text className="text-sm font-medium">{t("statements.mailAddress")}</Text>
-            <View className="rounded-control border border-border bg-background px-3 py-2">
+            <View className="rounded-control bg-well px-3 py-2">
               <Text selectable className="font-mono text-sm">
                 {view.address}
               </Text>
@@ -234,7 +231,7 @@ export function MailInbox({ view: initial, onView }: { view: InboxView; onView?:
             <Button
               label={t("statements.mailShare")}
               icon="share-outline"
-              variant="outline"
+              variant="secondary"
               size="sm"
               onPress={() => {
                 void hapticLight();
@@ -247,7 +244,7 @@ export function MailInbox({ view: initial, onView }: { view: InboxView; onView?:
             <Animated.View
               entering={reduceMotion ? undefined : FADE_IN}
               accessibilityLiveRegion="polite"
-              className="gap-2 rounded-control border border-primary/40 bg-accent p-4"
+              className="gap-2 rounded-control bg-accent p-4"
             >
               <Text className="text-sm font-medium">{t("statements.mailCodeTitle")}</Text>
               <Text selectable className="font-mono text-2xl tracking-widest">

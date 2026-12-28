@@ -4,7 +4,6 @@ import {
   KeyboardAvoidingView,
   Platform,
   Pressable,
-  StyleSheet,
   TextInput,
   View,
 } from "react-native";
@@ -13,11 +12,10 @@ import Animated from "react-native-reanimated";
 
 import { Orb } from "@/components/Orb";
 import { Button } from "@/components/ui/Button";
-import { Blur } from "@/components/ui/Blur";
 import { Input } from "@/components/ui/Input";
 import { Screen } from "@/components/ui/Screen";
 import { Text } from "@/components/ui/Text";
-import { ICON, RADIUS } from "@/theme/tokens";
+import { ICON } from "@/theme/tokens";
 import { useThemeColors } from "@/theme/useThemeColors";
 import { validateAuthInput, validateSignUpInput } from "@/lib/mutations";
 import { useAuth } from "@/providers/AuthProvider";
@@ -125,7 +123,7 @@ export function AuthForm({
   }
 
   return (
-    <Screen showPrivacyToggle={false} showAccountMenu={false} showLogo={false}>
+    <Screen menu={false}>
       <KeyboardAvoidingView
         className="flex-1 justify-center"
         behavior={Platform.OS === "ios" ? "padding" : undefined}
@@ -134,15 +132,7 @@ export function AuthForm({
           <Orb size="login" />
           <Text className="font-logo text-4xl text-foreground">Pluclair</Text>
         </View>
-
-        <Blur
-          style={{
-            borderRadius: RADIUS.card,
-            overflow: "hidden",
-            borderWidth: StyleSheet.hairlineWidth,
-            borderColor: colors.border,
-          }}
-        >
+        <View>
           <View className="items-stretch gap-4 p-5">
             <Text className="text-center text-2xl font-bold">{title}</Text>
             <View className="gap-1.5">
@@ -202,7 +192,7 @@ export function AuthForm({
                   accessibilityState={{ selected: reveal }}
                   hitSlop={8}
                   onPress={() => setReveal((value) => !value)}
-                  className="h-12 w-12 items-center justify-center rounded-control border border-border"
+                  className="h-12 w-12 items-center justify-center rounded-control bg-well"
                 >
                   <Ionicons
                     name={reveal ? "eye-off-outline" : "eye-outline"}
@@ -281,7 +271,7 @@ export function AuthForm({
 
             <Button
               label={t("auth.withGoogleContinue")}
-              variant="outline"
+              variant="secondary"
               disabled={submitting}
               onPress={handleGoogle}
             />
@@ -289,7 +279,7 @@ export function AuthForm({
             {showPasskey ? (
               <Button
                 label={t("auth.withPasskey")}
-                variant="outline"
+                variant="secondary"
                 disabled={submitting}
                 onPress={handlePasskey}
               />
@@ -302,7 +292,7 @@ export function AuthForm({
               </Link>
             </View>
           </View>
-        </Blur>
+        </View>
       </KeyboardAvoidingView>
     </Screen>
   );

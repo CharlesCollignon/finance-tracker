@@ -67,7 +67,7 @@ export function OwnerSwitch() {
     <View
       accessibilityRole="radiogroup"
       accessibilityLabel={t("space.switchLabel")}
-      className="flex-row items-center rounded-full border border-border p-0.5"
+      className="flex-row items-center rounded-full bg-well p-0.5"
       style={{ backgroundColor: colors.muted }}
     >
       {slot ? (
@@ -81,8 +81,6 @@ export function OwnerSwitch() {
               left: 0,
               borderRadius: RADIUS.pill,
               backgroundColor: colors.background,
-              borderWidth: 1,
-              borderColor: colors.border,
             },
             thumb,
           ]}

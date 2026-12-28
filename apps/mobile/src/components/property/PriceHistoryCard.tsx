@@ -35,7 +35,7 @@ export function PriceHistoryCard({ history }: { history: PriceHistory }) {
   const change = formatSignedPercentOf(history.change, locale);
 
   return (
-    <Card bezel innerClassName="gap-4">
+    <Card className="gap-4">
       <Text className="font-semibold" style={{ fontSize: 17 }}>
         {t("property.historyTitle")}
       </Text>
@@ -75,7 +75,7 @@ export function PriceHistoryCard({ history }: { history: PriceHistory }) {
         </View>
       </View>
 
-      <View className="flex-row flex-wrap gap-y-3 border-t border-border pt-4">
+      <View className="flex-row flex-wrap gap-y-3 pt-4">
         <Figure label={t("property.historyPaid")} value={format(history.paid)} />
         <Figure
           label={t("property.historyCarried", { quarter: quarterLabel(last.quarter, locale) })}

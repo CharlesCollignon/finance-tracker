@@ -6,6 +6,7 @@ import {
 } from "@finance/core/phone-palettes";
 
 import { currentDesign } from "@/theme/designs";
+import { FIGURE_FACE } from "@/theme/tokens";
 
 /**
  * The measures and colours of « Le mix »: the three pages, their sheet and
@@ -38,9 +39,6 @@ export const PAGE = {
   strip: 88,
 } as const;
 
-/** The face of the pages' large figures. */
-export const CONDENSED = "InstrumentSansCondensed-SemiBold";
-
 /** The largest a figure is set, and how small a long one may get. */
 const FIGURE_MAX = 84;
 const FIGURE_MIN = 40;
@@ -70,18 +68,9 @@ export function figureSize(text: string, width: number): number {
   return Math.max(FIGURE_MIN, Math.min(FIGURE_MAX, fits));
 }
 
-/**
- * An amount as the condensed face can write it: it has no narrow no-break
- * space, which French puts between thousands, and a borrowed one is twice
- * as wide.
- */
-export function condensedAmount(text: string): string {
-  return text.replace(/\u202f/g, "\u00a0");
-}
-
 export function figureStyle(size: number): TextStyle {
   return {
-    fontFamily: CONDENSED,
+    fontFamily: FIGURE_FACE,
     fontSize: size,
     letterSpacing: size * -0.02,
     fontVariant: ["tabular-nums"],

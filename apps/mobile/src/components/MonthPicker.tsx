@@ -109,7 +109,7 @@ export function MonthPicker({
                 void hapticLight();
                 onChange(current.year, current.month);
               }}
-              className="rounded-full border border-border px-2.5 py-0.5"
+              className="rounded-full bg-well px-2.5 py-0.5"
             >
               <Text className="text-xs font-medium text-muted-foreground">
                 {t("common.backToThisMonth")}
@@ -152,7 +152,7 @@ function ArrowButton({
       accessibilityRole="button"
       accessibilityLabel={label}
       onPress={onPress}
-      className="h-11 w-11 items-center justify-center rounded-full border border-border"
+      className="h-11 w-11 items-center justify-center rounded-full bg-well"
     >
       <Ionicons name={icon} size={ICON.md} color={colors.foreground} />
     </Pressable>
@@ -196,7 +196,7 @@ export function MonthGrid({
         />
         <SheetPanel
           onClose={onClose}
-          className="rounded-t-card border border-border bg-card p-card pb-10"
+          className="rounded-t-sheet bg-card p-card pb-10"
         >
           <SheetGrabber />
           <View className="mb-4 flex-row items-center justify-between">
@@ -230,10 +230,10 @@ export function MonthGrid({
                     onPick(shownYear, m);
                   }}
                   className={cn(
-                    "h-12 items-center justify-center rounded-control border",
+                    "h-12 items-center justify-center rounded-control",
                     selected
-                      ? "border-foreground bg-foreground"
-                      : "border-border",
+                      ? "bg-foreground"
+                      : "bg-well",
                   )}
                   style={{ width: "23%" }}
                 >

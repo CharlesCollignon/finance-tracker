@@ -20,7 +20,6 @@ import { DOCK_HEIGHT } from "@/theme/chrome";
 import { useThemeColors } from "@/theme/useThemeColors";
 import { ICON } from "@/theme/tokens";
 import { useLocale, useT } from "@/providers/LocaleProvider";
-import { panelFrame } from "@/theme/design-blocks";
 
 /** Tall enough to browse, short enough to leave the warning on screen. */
 const PICKER_MAX_HEIGHT = 220;
@@ -106,9 +105,8 @@ export function SelectionBar({
         accessibilityLabel={t("selectionBar.regionMobile", {
           count: summary.count,
         })}
-        // No shadow, as everywhere: the strong hairline lifts it instead.
-        className="gap-3 rounded-card p-row border border-hairline-strong bg-card"
-        style={panelFrame()}
+        // No shadow, as everywhere: a lighter ground lifts it off the rows.
+        className="gap-3 rounded-card p-row bg-secondary"
       >
         {confirming ? (
           <>
@@ -122,14 +120,14 @@ export function SelectionBar({
                     ? t("selectionBar.deleting")
                     : t("selectionBar.confirmDelete")
                 }
-                variant="outline"
-                className="flex-1 border-destructive"
+                variant="danger"
+                className="flex-1"
                 disabled={pending}
                 onPress={onDelete}
               />
               <Button
                 label={t("selectionBar.cancel")}
-                variant="outline"
+                variant="secondary"
                 className="flex-1"
                 disabled={pending}
                 onPress={() => setConfirming(false)}
@@ -144,7 +142,7 @@ export function SelectionBar({
 
             <ScrollView
               style={{ maxHeight: PICKER_MAX_HEIGHT }}
-              className="rounded-control border border-border"
+              className="rounded-control bg-well"
               keyboardShouldPersistTaps="handled"
             >
               {groups.map((group) => (
@@ -196,7 +194,7 @@ export function SelectionBar({
                       ? t("selectionBar.confirmMove")
                       : t("selectionBar.move")
                 }
-                variant="outline"
+                variant="secondary"
                 className="flex-1"
                 disabled={pending || !target}
                 onPress={() => {
@@ -206,7 +204,7 @@ export function SelectionBar({
               />
               <Button
                 label={t("selectionBar.cancel")}
-                variant="outline"
+                variant="secondary"
                 className="flex-1"
                 disabled={pending}
                 onPress={close}
@@ -239,16 +237,15 @@ export function SelectionBar({
             <View className="flex-row items-center gap-2">
               <Button
                 label={t("selectionBar.move")}
-                variant="outline"
+                variant="secondary"
                 size="sm"
                 disabled={pending}
                 onPress={() => setChoosing(true)}
               />
               <Button
                 label={t("selectionBar.delete")}
-                variant="outline"
+                variant="danger"
                 size="sm"
-                className="border-destructive"
                 disabled={pending}
                 onPress={() => setConfirming(true)}
               />
@@ -293,8 +290,8 @@ export function RowCheckbox({
       hitSlop={8}
       onPress={onPress}
       className={cn(
-        "h-6 w-6 items-center justify-center rounded-control border",
-        checked ? "border-primary bg-primary" : "border-border bg-background",
+        "h-6 w-6 items-center justify-center rounded-lg",
+        checked ? "bg-primary" : "bg-foreground/15",
       )}
     >
       {checked ? (

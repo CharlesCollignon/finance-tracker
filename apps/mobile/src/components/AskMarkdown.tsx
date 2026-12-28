@@ -99,16 +99,13 @@ export function AskMarkdown({
                 key={index}
                 horizontal
                 showsHorizontalScrollIndicator={false}
-                className="rounded-control border border-border"
+                className="rounded-control bg-well"
               >
                 <View>
                   {[block.header, ...block.rows].map((row, at) => (
                     <View
                       key={at}
-                      className={cn(
-                        "flex-row",
-                        at === 0 ? "bg-muted" : "border-t border-border",
-                      )}
+                      className={at === 0 ? "flex-row bg-muted" : "flex-row"}
                     >
                       {row.map((cell, column) => (
                         <Text

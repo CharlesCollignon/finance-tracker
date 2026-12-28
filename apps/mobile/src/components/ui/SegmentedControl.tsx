@@ -12,7 +12,6 @@ import { hapticSelection } from "@/lib/haptics";
 import { useThemeColors } from "@/theme/useThemeColors";
 import { RADIUS } from "@/theme/tokens";
 import { DURATION } from "@finance/core/motion";
-import { segmented } from "@/theme/design-blocks";
 
 export interface Segment<T extends string> {
   value: T;
@@ -50,8 +49,6 @@ export function SegmentedControl<T extends string>({
   className,
 }: SegmentedControlProps<T>) {
   const colors = useThemeColors();
-  // The design's track, pill and labels (`theme/design-blocks.ts`).
-  const look = segmented();
   const [width, setWidth] = useState(0);
 
   const index = Math.max(
@@ -79,10 +76,9 @@ export function SegmentedControl<T extends string>({
       accessibilityLabel={label}
       onLayout={onLayout}
       className={cn(
-        "flex-row rounded-full border border-border p-1",
+        "flex-row rounded-full bg-well p-1",
         className,
       )}
-      style={look.track}
     >
       {slot > 0 ? (
         <Animated.View
@@ -95,9 +91,8 @@ export function SegmentedControl<T extends string>({
               left: 4,
               width: slot - 8,
               borderRadius: RADIUS.pill,
-              backgroundColor: colors.secondary,
+              backgroundColor: colors.foreground,
             },
-            look.pill,
             pill,
           ]}
         />
@@ -123,17 +118,16 @@ export function SegmentedControl<T extends string>({
               void hapticSelection();
               onChange(segment.value);
             }}
-            className="flex-1 items-center justify-center py-1.5"
+            className="flex-1 items-center justify-center py-2.5"
           >
             <Text
               variant="micro"
               numberOfLines={1}
               className={cn(
                 "font-semibold",
-                selected ? "text-foreground" : "text-muted-foreground",
+                selected ? "text-background" : "text-muted-foreground",
                 segment.disabled && "opacity-40",
               )}
-              style={look.label}
             >
               {segment.label}
             </Text>

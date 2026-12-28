@@ -12,7 +12,6 @@ import { useLocale, useT } from "@/providers/LocaleProvider";
 import { TYPE } from "@/theme/tokens";
 import { useThemeColors } from "@/theme/useThemeColors";
 import { DeltaChip, Pill } from "@/components/bearing/card-parts";
-import { accentTile, cardFrame } from "@/theme/design-blocks";
 
 /* ------------------------------------------------------------ the balance */
 
@@ -97,8 +96,7 @@ export function BalanceCard({ data }: { data: HomeMonth }) {
 
   return (
     <View
-      className="gap-5 rounded-card border border-border bg-card/70 p-card"
-      style={[cardFrame(), accentTile()]}
+      className="gap-5 rounded-card bg-card p-card"
     >
       <View className="gap-1.5">
         <Text className="text-sm font-medium text-muted-foreground">

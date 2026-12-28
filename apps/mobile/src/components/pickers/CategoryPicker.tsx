@@ -147,7 +147,7 @@ export function CategoryPicker({
               leading={
                 <CategoryIcon
                   icon={category.icon}
-                  className="h-8 w-8 border-0 bg-muted"
+                  className="h-8 w-8 bg-muted"
                 />
               }
             />
@@ -167,7 +167,7 @@ export function CategoryPicker({
           chosen ? (
             <CategoryIcon
               icon={chosen.icon}
-              className="h-7 w-7 border-0 bg-muted"
+              className="h-7 w-7 bg-muted"
             />
           ) : null
         }

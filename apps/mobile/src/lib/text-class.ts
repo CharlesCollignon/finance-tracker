@@ -44,17 +44,39 @@ export function withoutTextColor(className: string): string {
 }
 
 /*
+ * The same trap for sizes and faces: `text-2xl` is emitted before
+ * `text-base`, and `font-logo` before `font-sans`, so a title written over
+ * the body variant came out the size and in the face of body copy.
+ */
+const FACE = /^font-(sans|mono|logo)$/;
+
+/** Drops the variant's own size or face where the caller names one. */
+export function withoutNamed(base: string, className?: string): string {
+  const own = className?.split(/\s+/) ?? [];
+  const sized = own.some(
+    (token) => SIZE.test(token) || ARBITRARY_SIZE.test(token),
+  );
+  const faced = own.some((token) => FACE.test(token));
+  return base
+    .split(" ")
+    .filter(
+      (token) => !(sized && SIZE.test(token)) && !(faced && FACE.test(token)),
+    )
+    .join(" ");
+}
+
+/*
  * The sans weights, by family name.
  *
  * React Native draws the exact family it is given and does not pick a weight
  * from `fontWeight`: with one Regular file registered, `font-semibold` was
  * either ignored or faked by thickening the strokes. So each weight is its
  * own static file (`src/app/_layout.tsx`), and a weight class is turned into
- * the family that has it. Text set in another face — serif figures, the logo,
+ * the family that has it. Text set in another face — a figure, the logo,
  * anything mono — is left to its own class.
  */
 const OTHER_FACE =
-  /(^|\s)font-(serif|serif-semibold|mono|mono-medium|logo)(\s|$)/;
+  /(^|\s)font-(mono|logo)(\s|$)/;
 const WEIGHT_FACE: readonly [RegExp, string][] = [
   [/(^|\s)font-(bold|extrabold|black)(\s|$)/, "InstrumentSans-Bold"],
   [/(^|\s)font-semibold(\s|$)/, "InstrumentSans-SemiBold"],

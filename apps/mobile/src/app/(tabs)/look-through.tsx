@@ -34,7 +34,7 @@ export default function LookThroughScreen() {
     );
 
   return (
-    <Screen title={t("nav.wallets")} className="pb-0">
+    <Screen title={t("nav.wallets")} inset="scroll">
       <SurfaceTabs tabs={WALLET_TABS} className="mb-3" />
       {loading && !data ? (
         <ScreenSkeleton rows={4} />

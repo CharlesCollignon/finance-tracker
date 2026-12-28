@@ -50,7 +50,7 @@ export function ChipRow<T extends string>({
               accessibilityRole="radio"
               accessibilityState={{ selected }}
               accessibilityLabel={option.label}
-              hitSlop={{ top: 8, bottom: 8 }}
+              hitSlop={{ top: 4, bottom: 4 }}
               onPress={() => {
                 if (!selected) {
                   void hapticSelection();
@@ -58,14 +58,14 @@ export function ChipRow<T extends string>({
                 }
               }}
               className={cn(
-                "h-8 justify-center rounded-full border px-3",
-                selected ? "border-foreground bg-foreground" : "border-border",
+                "h-10 justify-center rounded-full px-4",
+                selected ? "bg-foreground" : "bg-well",
               )}
             >
               <Text
                 numberOfLines={1}
                 className={cn(
-                  "text-xs font-medium",
+                  "text-sm font-medium",
                   selected ? "text-background" : "text-muted-foreground",
                 )}
               >

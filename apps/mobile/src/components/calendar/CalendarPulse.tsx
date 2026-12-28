@@ -98,7 +98,7 @@ export function CalendarPulse({
   }
 
   return (
-    <View className="gap-5 border-b border-border pb-6">
+    <View className="gap-5 pb-6">
       <View className="flex-row items-end justify-between gap-4">
         <View className="min-w-0 flex-1">
           <Text className="font-semibold capitalize" style={{ fontSize: 17 }}>

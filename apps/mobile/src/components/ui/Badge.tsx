@@ -3,7 +3,7 @@ import { Text, View, type ViewProps } from "react-native";
 import { sansWeightFace } from "@/lib/text-class";
 import { cn } from "@/lib/cn";
 
-type Variant = "default" | "outline" | "solid" | "surface";
+type Variant = "default" | "solid" | "surface";
 type Size = "sm" | "md" | "lg";
 
 export interface BadgeProps extends ViewProps {
@@ -14,17 +14,15 @@ export interface BadgeProps extends ViewProps {
 }
 
 const CONTAINER: Record<Variant, string> = {
-  default: "bg-muted rounded-control",
-  outline: "border border-border bg-transparent rounded-control",
-  solid: "bg-foreground rounded-control",
+  default: "bg-well rounded-full",
+  solid: "bg-foreground rounded-full",
   // Neutral, as on the web: gold is kept for what can be pressed or must
   // be noticed, and a status pill on every row is neither.
-  surface: "bg-secondary rounded-control",
+  surface: "bg-foreground/10 rounded-full",
 };
 
 const LABEL: Record<Variant, string> = {
   default: "text-muted-foreground",
-  outline: "text-foreground",
   solid: "text-background",
   surface: "text-foreground",
 };

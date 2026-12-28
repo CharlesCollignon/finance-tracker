@@ -112,7 +112,7 @@ export function FindingBand({
       )}
 
       {note !== null || rerankWritable ? (
-        <View className="gap-2 border-t border-border pt-2">
+        <View className="gap-2 pt-2">
           {note ? (
             <Text variant="muted" className="text-xs">
               {note}
@@ -129,7 +129,7 @@ export function FindingBand({
               }}
               className={cn(
                 "min-h-11 flex-row items-center justify-center gap-1.5 self-start rounded-full px-4",
-                left > 0 ? "bg-primary" : "border border-border",
+                left > 0 ? "bg-primary" : "bg-foreground/20",
                 (pending || left <= 0) && "opacity-60",
               )}
             >
@@ -196,10 +196,7 @@ function FindingRow({
         void hapticLight();
         onOpen(finding.categoryId);
       }}
-      className={cn(
-        "flex-row items-baseline gap-3 py-2.5 active:bg-muted/40",
-        !last && "border-b border-border",
-      )}
+      className="flex-row items-baseline gap-3 py-2.5 active:bg-muted/40"
     >
       <Text className="text-sm font-medium">{finding.categoryName}</Text>
       <View className="min-w-0 flex-1">

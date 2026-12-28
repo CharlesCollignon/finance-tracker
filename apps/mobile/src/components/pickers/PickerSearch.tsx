@@ -24,7 +24,7 @@ export function PickerSearch({
   const colors = useThemeColors();
 
   return (
-    <View className="h-11 flex-row items-center gap-2 rounded-full border border-border bg-background px-3.5">
+    <View className="h-11 flex-row items-center gap-2 rounded-full bg-well px-3.5">
       <Ionicons
         name="search-outline"
         size={ICON.md}

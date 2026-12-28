@@ -109,7 +109,7 @@ export function DateField({
         onPress={() => setOpen(true)}
         className={cn(
           "min-h-12 flex-row items-center justify-between gap-2 rounded-control",
-          "border border-border bg-background px-3",
+          "bg-well px-3",
         )}
       >
         <Text className={cn("text-base", !display && "text-muted-foreground")}>

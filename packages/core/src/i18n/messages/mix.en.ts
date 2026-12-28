@@ -70,4 +70,13 @@ export const mixEn = {
     "Two minutes now, and the Month page will show real figures instead of zeros.",
   leftJoint: "Left each month",
   removeRecurring: "Delete “{name}”?",
+
+  /** The four designs, on the phone: colours, over one layout. */
+  colours: {
+    footer: "Changes the colours, nothing else. The logo stays the same.",
+    nuit: "Dark, the orb's orange.",
+    papier: "Light, sienna on paper.",
+    bento: "Light, lime and blue.",
+    console: "Near black, orange as the accent.",
+  },
 };

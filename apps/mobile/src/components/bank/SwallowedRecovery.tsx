@@ -4,7 +4,6 @@ import { View } from "react-native";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { Text } from "@/components/ui/Text";
-import { cn } from "@/lib/cn";
 import { hapticSuccess } from "@/lib/haptics";
 import { reopenSwallowedFeedItems } from "@/lib/mutations";
 import { useT } from "@/providers/LocaleProvider";
@@ -55,7 +54,7 @@ export function SwallowedRecovery({
   }
 
   return (
-    <Card className={cn("border-destructive/40", className)}>
+    <Card className={className}>
       <View className="gap-3">
         <Text className="font-semibold">
           {t("swallowed.title", { count })}

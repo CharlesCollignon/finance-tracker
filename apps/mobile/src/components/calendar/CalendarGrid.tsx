@@ -16,14 +16,7 @@ import { Text } from "@/components/ui/Text";
 import { cn } from "@/lib/cn";
 import { hapticLight } from "@/lib/haptics";
 import { useLocale, useT } from "@/providers/LocaleProvider";
-import { useThemeColors } from "@/theme/useThemeColors";
 import { TYPE_AMOUNT_CLASS } from "@finance/core/category-styles";
-import {
-  calDayCell,
-  calDayNumeral,
-  calTodayMark,
-  calWeekRow,
-} from "@/theme/design-blocks";
 
 interface CalendarGridProps {
   weeks: CalendarDay[][];
@@ -78,7 +71,7 @@ function CellAmount({
  * recorded shows what is planned for it, muted — what the day is expected to
  * hold, not what it did.
  *
- * Today is an inset hairline and the day being read is a raised ground, so
+ * Today's number is on a disc and the day being read is on a ground, so
  * both can be true at once and neither spends the accent on a grid that
  * repeats it forty-two times.
  */
@@ -93,14 +86,12 @@ export function CalendarGrid({
 }: CalendarGridProps) {
   const t = useT();
   const locale = useLocale();
-  const colors = useThemeColors();
 
   return (
-    // Flat and edge to edge, as the web draws it at phone width: no card,
-    // no corners, the days divided by hairlines and the selection a raised
-    // ground.
-    <View className="-mx-4">
-      <View className="flex-row border-b border-border/40">
+    // Edge to edge and without a rule: the space between the days divides
+    // them, and only the day being read has a ground.
+    <View className="-mx-2">
+      <View className="flex-row">
         {weekdayShortMondayFirst(locale).map((name, index) => (
           <Text
             key={`${name}-${index}`}
@@ -117,11 +108,7 @@ export function CalendarGrid({
       {weeks.map((week, weekIndex) => (
         <View
           key={weekIndex}
-          className={cn(
-            "flex-row",
-            weekIndex < weeks.length - 1 && "border-b border-border/40",
-          )}
-          style={calWeekRow()}
+          className="flex-row"
         >
           {week.map((day, dayIndex) => {
             const totals = computeDayTotals(
@@ -153,35 +140,30 @@ export function CalendarGrid({
                   onSelect(day.date);
                 }}
                 className={cn(
-                  "min-h-16 flex-1 p-1.5",
-                  dayIndex < week.length - 1 && "border-r border-border/40",
-                  selected && "bg-muted",
+                  "min-h-[68px] flex-1 items-center rounded-2xl px-0.5 py-1.5",
+                  selected && "bg-foreground/15",
                   // Lit from the strip above, as the finger would.
-                  !selected && day.date === litDate && "bg-muted/30",
+                  !selected && day.date === litDate && "bg-well",
                 )}
-                // The design's cell (`theme/design-blocks.ts`).
-                style={calDayCell(selected, day.isCurrentMonth)}
               >
-                {day.isToday ? (
-                  <View
-                    pointerEvents="none"
-                    className="absolute inset-0 border"
-                    style={[
-                      { borderColor: colors.hairlineStrong },
-                      calTodayMark(),
-                    ]}
-                  />
-                ) : null}
-                <Text
+                <View
                   className={cn(
-                    "text-xs font-semibold",
-                    !day.isCurrentMonth && "text-muted-foreground",
+                    "h-7 min-w-7 items-center justify-center rounded-full px-1",
+                    day.isToday && "bg-foreground",
                   )}
-                  style={calDayNumeral(day.isToday)}
                 >
-                  {String(day.day)}
-                </Text>
-                <View className="mt-auto">
+                  <Text
+                    className={cn(
+                      "text-sm font-semibold",
+                      day.isToday
+                        ? "text-background"
+                        : !day.isCurrentMonth && "text-muted-foreground",
+                    )}
+                  >
+                    {String(day.day)}
+                  </Text>
+                </View>
+                <View className="mt-auto items-center">
                   {totals.income > 0 ? (
                     <CellAmount
                       sign="+"

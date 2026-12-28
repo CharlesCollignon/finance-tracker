@@ -5,88 +5,72 @@ import { SafeAreaView } from "react-native-safe-area-context";
 
 import { cn } from "@/lib/cn";
 import { AppBackdrop, useSharedBackdrop } from "@/components/AppBackdrop";
-import { FadeIn } from "@/components/motion/FadeIn";
-import { AccountMenu } from "@/components/layout/AccountMenu";
-import { Orb } from "@/components/Orb";
+import { OrbButton } from "@/components/pages/PageOrb";
 import { OwnerSwitch } from "@/components/OwnerSwitch";
-import { PrivacyToggle } from "@/components/PrivacyToggle";
-import { RefreshButton } from "@/components/RefreshButton";
-import { AskButton } from "@/components/AskButton";
 import { Text } from "@/components/ui/Text";
 import { hapticLight } from "@/lib/haptics";
 import { CHROME_MAX_FONT_SCALE, useChromeFontScale } from "@/theme/chrome";
-import { ICON } from "@/theme/tokens";
 import { useThemeColors } from "@/theme/useThemeColors";
 import { useT } from "@/providers/LocaleProvider";
 import { useOwner } from "@/providers/OwnerProvider";
 import { usePagesOrNull } from "@/providers/PagesProvider";
-import { headerBar, headerTitleFace } from "@/theme/design-blocks";
+
+const INSET = {
+  page: "px-4 pb-4 pt-2",
+  scroll: "px-4 pt-2",
+  none: "",
+} as const;
 
 export interface ScreenProps {
   title?: string;
   children?: ReactNode;
-  className?: string;
-  /** Extra controls in the header band, left of the privacy toggle. */
-  headerActions?: ReactNode;
-  /** Show privacy eye on the right (default true when title set). */
-  showPrivacyToggle?: boolean;
   /**
-   * Show the bank refresh on the right. On by default, and absent by itself
-   * when there is nothing to refresh — no signed-in session, or a build with
-   * no web app to ask through.
+   * The air around the content: a page's own; a page whose list runs on under
+   * the dock; or none, for one whose parts bring theirs. A prop and not a
+   * class: `px-0` over `px-4` loses to it, and six screens were set in twice.
    */
-  showRefresh?: boolean;
-  /** Account monogram sits right of the eye; off for the auth screens. */
-  showAccountMenu?: boolean;
-  /** The orb beside the title; off for the auth screens, which show their own. */
-  showLogo?: boolean;
+  inset?: keyof typeof INSET;
   /**
-   * A screen pushed over another: a back chevron where the orb sits, left of
-   * the title, as a navigation bar puts it. A screen behind the three pages
-   * has one without asking, back to its page.
+   * The orb and its menu, at the end of the header. Off where there is no
+   * account yet: signing in, setting up.
+   */
+  menu?: boolean;
+  /**
+   * A screen pushed over another: a back chevron left of the title. A screen
+   * behind the three pages has one without asking, back to its page.
    */
   back?: { label: string; onPress: () => void };
   /**
    * A screen both a person and their shared space have: for someone in a
-   * space, « Moi · Commun » takes the title's place — the tab bar already
-   * names the screen.
+   * space, « Moi · Commun » takes the title's place.
    */
   shared?: boolean;
 }
 
 /** At the system's default text size; it grows with the setting below. */
-const HEADER_HEIGHT = 56;
+const HEADER_HEIGHT = 60;
 
-const TITLE_SIZE = 18;
-
-/**
- * Space held for the right-hand controls: refresh + eye + account, plus
- * breathing room. Reserved explicitly rather than measured, for the reason
- * the comment in the header explains — and it has to grow when a control is
- * added, or the title starts negotiating width with it again.
- */
-// Four controls since « Questions » joined the refresh, the blur and the
-// account menu.
-const ACTIONS_WIDTH = 180;
+const TITLE_SIZE = 22;
 
 /**
- * Standard screen shell, mirroring the web PageHeader + PageContainer: title
- * on the left, mark centred, actions on the right, then the page body.
+ * The shell of every screen that is not one of the three pages: one header,
+ * the way back, the name, and the orb that opens the one menu. No band and
+ * no rule under it: the header is the top of the page.
  *
  * The title sets its font size through `style` rather than a text-* class.
  * Tailwind's size utilities also set lineHeight, and on Android that clipped
  * the taller glyphs of this font; leaving lineHeight unset lets the platform
  * use the font's own metrics.
+ *
+ * Nothing here fades in. The navigators already fade one screen into the
+ * next, and a second fade over a whole screen could stop short of its end and
+ * leave everything on it dimmed.
  */
 export function Screen({
   title,
   children,
-  className,
-  headerActions,
-  showPrivacyToggle = true,
-  showRefresh = true,
-  showAccountMenu = true,
-  showLogo = true,
+  inset = "page",
+  menu = true,
   back: ownBack,
   shared = false,
 }: ScreenProps) {
@@ -100,22 +84,9 @@ export function Screen({
   const switchShown = shared && space !== null;
   // Under the tabs, the backdrop is the navigator's, drawn once.
   const sharedBackdrop = useSharedBackdrop();
-  /*
-   * The band is a fixed height holding text that the user can scale, so it
-   * grows with the setting rather than cropping the title — the same bound the
-   * tab bar uses. The title is capped to match; past that the band would eat
-   * the screen to serve one line of chrome.
-   */
-  const fontScale = useChromeFontScale();
-  const headerHeight = Math.round(HEADER_HEIGHT * fontScale);
-
-  const showHeader =
-    Boolean(title) ||
-    Boolean(back) ||
-    showPrivacyToggle ||
-    showAccountMenu ||
-    showLogo ||
-    Boolean(headerActions);
+  // The band is a fixed height holding text the user can scale, so it grows
+  // with the setting, up to the bound the title is capped to.
+  const headerHeight = Math.round(HEADER_HEIGHT * useChromeFontScale());
 
   return (
     <SafeAreaView
@@ -124,53 +95,38 @@ export function Screen({
     >
       {/* First child, so everything below paints over it. */}
       {sharedBackdrop ? null : <AppBackdrop />}
-      {showHeader ? (
+      {title || back || menu ? (
         <View
-          className="border-b border-border"
-          style={[{ height: headerHeight }, headerBar()]}
+          className="flex-row items-center gap-1 pl-4 pr-2"
+          style={{ height: headerHeight }}
         >
-          {/*
-            All three zones are positioned absolutely rather than laid out as a
-            flex row. The title had been shrinking to a few characters on one
-            screen and not others, which is what row negotiation does when some
-            sibling reports an unexpected width. Reserving the actions' width
-            explicitly takes that negotiation out of the picture entirely.
-          */}
-          {/* The orb, then the title, as on the web's header at phone
-              width. The mark used to sit centred between the title and the
-              actions, where it competed with both for the same band. */}
-          <View
-            className="absolute inset-y-0 left-4 flex-row items-center gap-2.5"
-            style={{ right: ACTIONS_WIDTH }}
-          >
-            {back ? (
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel={back.label}
-                hitSlop={12}
-                onPress={() => {
-                  void hapticLight();
-                  back.onPress();
-                }}
-                className="-ml-1.5 h-9 w-9 items-center justify-center rounded-control"
-              >
-                <Ionicons
-                  name="chevron-back"
-                  size={ICON.xl}
-                  color={colors.foreground}
-                />
-              </Pressable>
-            ) : showLogo ? (
-              <Orb size="sm" />
-            ) : null}
-            {/* A long name — a property's own — shrinks a little before it
-                gives up its end. */}
+          {back ? (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={back.label}
+              onPress={() => {
+                void hapticLight();
+                back.onPress();
+              }}
+              className="-ml-3 h-12 w-11 items-center justify-center rounded-full active:opacity-60"
+            >
+              <Ionicons
+                name="chevron-back"
+                size={26}
+                color={colors.foreground}
+              />
+            </Pressable>
+          ) : null}
+          {/* A long name — a property's own — shrinks a little before it
+              gives up its end. */}
+          <View className="min-w-0 flex-1 flex-row items-center">
             {switchShown ? (
               <OwnerSwitch />
             ) : (
               <Text
-                className="min-w-0 shrink font-sans text-foreground"
-                style={[{ fontSize: TITLE_SIZE }, headerTitleFace()]}
+                accessibilityRole="header"
+                className="min-w-0 shrink font-semibold"
+                style={{ fontSize: TITLE_SIZE }}
                 maxFontSizeMultiplier={CHROME_MAX_FONT_SCALE}
                 numberOfLines={1}
                 adjustsFontSizeToFit
@@ -180,19 +136,10 @@ export function Screen({
               </Text>
             )}
           </View>
-
-          <View className="absolute inset-y-0 right-4 flex-row items-center gap-2">
-            {headerActions}
-            {/* « Questions », beside the refresh, on every screen of the
-                app — the account menu says it is one. */}
-            {showAccountMenu ? <AskButton /> : null}
-            {showRefresh ? <RefreshButton /> : null}
-            {showPrivacyToggle ? <PrivacyToggle /> : null}
-            {showAccountMenu ? <AccountMenu /> : null}
-          </View>
+          {menu ? <OrbButton /> : null}
         </View>
       ) : null}
-      <FadeIn className={cn("flex-1 px-4 py-4", className)}>{children}</FadeIn>
+      <View className={cn("flex-1", INSET[inset])}>{children}</View>
     </SafeAreaView>
   );
 }

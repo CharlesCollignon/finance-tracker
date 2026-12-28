@@ -54,7 +54,6 @@ import { useOwner } from "@/providers/OwnerProvider";
 import { ICON } from "@/theme/tokens";
 import { useThemeColors } from "@/theme/useThemeColors";
 import { FADE_OUT, LAYOUT } from "@/components/motion/fade";
-import { sheetFrame } from "@/theme/design-blocks";
 
 interface BankInboxSheetProps {
   open: boolean;
@@ -487,7 +486,7 @@ export function BankInboxSheet({
         {backfill ? (
           <Button
             label={fetching ? t("inbox.fetching") : t("inbox.fetchEverything")}
-            variant="outline"
+            variant="secondary"
             size="sm"
             icon="cloud-download-outline"
             className="self-start"
@@ -563,7 +562,7 @@ export function BankInboxSheet({
         onUndo={undo}
       />
 
-      <Button label={t("inbox.done")} variant="outline" onPress={close} />
+      <Button label={t("inbox.done")} variant="secondary" onPress={close} />
     </View>
   );
 
@@ -583,8 +582,7 @@ export function BankInboxSheet({
         />
         <SheetPanel
           onClose={close}
-          className="max-h-[90%] rounded-t-card border border-border bg-card px-card pt-3"
-          style={sheetFrame()}
+          className="max-h-[90%] rounded-t-sheet bg-card px-card pt-3"
         >
           <SheetGrabber />
           <View className="mb-3 flex-row items-center justify-between gap-3">

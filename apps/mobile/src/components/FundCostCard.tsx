@@ -61,7 +61,7 @@ export function FundCostCard({ portfolio }: FundCostCardProps) {
   const saving = savingAtCheapest(summary);
 
   return (
-    <Card bezel innerClassName="gap-2 p-5">
+    <Card className="gap-2">
       <View className="flex-row flex-wrap items-baseline justify-between gap-2">
         <Text className="font-bold">{t("fundCost.title")}</Text>
         {summary.weightedAverage !== null ? (
@@ -91,11 +91,11 @@ export function FundCostCard({ portfolio }: FundCostCardProps) {
             )} ${t("fundCost.overYears", { years: HORIZON_YEARS })}`}
           </Text>
 
-          <View className="mt-1 border-t border-border">
+          <View className="mt-1">
             {priced.map((row) => (
               <View
                 key={row.positionId}
-                className="flex-row items-baseline justify-between gap-3 border-b border-border py-2"
+                className="flex-row items-baseline justify-between gap-3 py-2"
               >
                 <Text numberOfLines={1} className="flex-1 text-sm">
                   {row.name}
@@ -136,7 +136,7 @@ export function FundCostCard({ portfolio }: FundCostCardProps) {
       {summary.missingCount > 0 ? (
         <Text
           variant="muted"
-          className="mt-1 border-t border-border pt-2 text-xs"
+          className="mt-1 pt-2 text-xs"
         >
           {`${t("fundCost.missingCharge", { count: summary.missingCount })}${
             summary.uncoveredValue > 0

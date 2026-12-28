@@ -10,7 +10,6 @@ import { dismissYearReview } from "@/lib/mutations";
 import { useLocale, useT } from "@/providers/LocaleProvider";
 import { ICON } from "@/theme/tokens";
 import { useThemeColors } from "@/theme/useThemeColors";
-import { cardFrame } from "@/theme/design-blocks";
 
 /**
  * January's card on Le point, as on the web: « Votre année » is ready. It
@@ -27,8 +26,7 @@ export function YearReadyCard({ year }: { year: number }) {
   }
   return (
     <View
-      className="gap-3 rounded-card border border-border bg-card/70 p-card"
-      style={cardFrame()}
+      className="gap-3 rounded-card bg-card p-card"
     >
       <View className="flex-row items-start gap-3">
         <View className="h-8 w-8 items-center justify-center rounded-full bg-primary">

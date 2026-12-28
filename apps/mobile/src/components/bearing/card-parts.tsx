@@ -1,9 +1,4 @@
-import {
-  Children,
-  isValidElement,
-  type ComponentProps,
-  type ReactNode,
-} from "react";
+import type { ComponentProps, ReactNode } from "react";
 import { Pressable, View, type StyleProp, type ViewStyle } from "react-native";
 import { useRouter, type Href } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
@@ -16,7 +11,6 @@ import { useFormatCurrency } from "@/providers/CurrencyProvider";
 import { ICON } from "@/theme/tokens";
 import { useThemeColors } from "@/theme/useThemeColors";
 import { FADE_IN } from "@/components/motion/fade";
-import { cardFrame, cardHeading, homeStack } from "@/theme/design-blocks";
 
 /**
  * What Le point's cards are made of on the phone: the card itself, the
@@ -51,26 +45,18 @@ export function HomeCard({
 }) {
   const router = useRouter();
   const colors = useThemeColors();
-  // The design's heading (`theme/design-blocks.ts`).
-  const heading = cardHeading();
 
   return (
     <View
-      className="gap-4 rounded-card border border-border bg-card/70 p-card"
-      style={cardFrame()}
+      className="gap-4 rounded-card bg-card p-card"
     >
       <View className="flex-row items-center justify-between gap-3">
         <View className="min-w-0 flex-1 flex-row items-center gap-2">
-          {heading.showIcon ? (
-            <View className="h-7 w-7 items-center justify-center rounded-full bg-muted">
-              <Ionicons name={icon} size={ICON.sm} color={colors.foreground} />
-            </View>
-          ) : null}
+          <Ionicons name={icon} size={ICON.lg} color={colors.mutedForeground} />
           <Text
             accessibilityRole="header"
             numberOfLines={1}
             className="shrink text-sm font-medium text-muted-foreground"
-            style={heading.title}
           >
             {title}
           </Text>
@@ -144,8 +130,8 @@ export function Pill({
   return (
     <View
       className={cn(
-        "flex-row items-center gap-1.5 rounded-full border px-3 py-1.5",
-        tone === "danger" ? "border-destructive/40" : "border-border",
+        "flex-row items-center gap-1.5 rounded-full px-3 py-1.5",
+        tone === "danger" ? "bg-destructive/15" : "bg-well",
       )}
     >
       {dot ? (
@@ -184,12 +170,7 @@ export function GrowBar({ ratio, color }: { ratio: number; color: string }) {
   );
 }
 
-/**
- * Le point's column of cards, spaced as the design spaces it
- * (`homeStack`): « Console » joins the cards into one ruled column, each
- * one's top hairline laid over the last one's bottom, so the line between
- * two is one hairline rather than two.
- */
+/** The month's column of cards, one gap between each. */
 export function HomeStack({
   style,
   children,
@@ -197,20 +178,5 @@ export function HomeStack({
   style?: StyleProp<ViewStyle>;
   children: ReactNode;
 }) {
-  const { gap, joined } = homeStack();
-  const items = Children.toArray(children).filter(isValidElement);
-  return (
-    <View style={[{ gap }, style]}>
-      {joined
-        ? items.map((item, index) => (
-            <View
-              key={item.key ?? index}
-              style={index > 0 ? { marginTop: -1 } : undefined}
-            >
-              {item}
-            </View>
-          ))
-        : items}
-    </View>
-  );
+  return <View style={[{ gap: 12 }, style]}>{children}</View>;
 }

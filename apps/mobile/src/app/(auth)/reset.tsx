@@ -5,20 +5,16 @@ import {
   KeyboardAvoidingView,
   Platform,
   Pressable,
-  StyleSheet,
   View,
 } from "react-native";
 
 import { Orb } from "@/components/Orb";
-import { Blur } from "@/components/ui/Blur";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { Screen } from "@/components/ui/Screen";
 import { Text } from "@/components/ui/Text";
 import { useAuth } from "@/providers/AuthProvider";
 import { useT } from "@/providers/LocaleProvider";
-import { RADIUS } from "@/theme/tokens";
-import { useThemeColors } from "@/theme/useThemeColors";
 import { resolveMessage } from "@finance/core/i18n/t";
 import { resetRequestSchema } from "@finance/core/validations/finance";
 
@@ -31,7 +27,6 @@ import { resetRequestSchema } from "@finance/core/validations/finance";
  */
 export default function ResetScreen() {
   const t = useT();
-  const colors = useThemeColors();
   const { requestPasswordReset } = useAuth();
   const [email, setEmail] = useState("");
   const [pending, setPending] = useState(false);
@@ -66,7 +61,7 @@ export default function ResetScreen() {
   }
 
   return (
-    <Screen showPrivacyToggle={false} showAccountMenu={false} showLogo={false}>
+    <Screen menu={false}>
       <KeyboardAvoidingView
         className="flex-1 justify-center"
         behavior={Platform.OS === "ios" ? "padding" : undefined}
@@ -75,15 +70,7 @@ export default function ResetScreen() {
           <Orb size="login" />
           <Text className="font-logo text-4xl text-foreground">Pluclair</Text>
         </View>
-
-        <Blur
-          style={{
-            borderRadius: RADIUS.card,
-            overflow: "hidden",
-            borderWidth: StyleSheet.hairlineWidth,
-            borderColor: colors.border,
-          }}
-        >
+        <View>
           <View className="items-stretch gap-4 p-5">
             <Text
               accessibilityRole="header"
@@ -160,7 +147,7 @@ export default function ResetScreen() {
               </Link>
             </View>
           </View>
-        </Blur>
+        </View>
       </KeyboardAvoidingView>
     </Screen>
   );

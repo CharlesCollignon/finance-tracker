@@ -51,8 +51,7 @@ export function ImportInvite({ className }: { className?: string }) {
   return (
     <Animated.View
       entering={reduceMotion ? undefined : FADE_IN}
-      className={cn("flex-row items-center gap-3 rounded-control border bg-primary/5 px-3 py-3", className)}
-      style={{ borderColor: colors.primaryRim }}
+      className={cn("flex-row items-center gap-3 rounded-control bg-primary/10 px-3 py-3", className)}
     >
       <View className="h-8 w-8 items-center justify-center rounded-full bg-primary">
         <Ionicons name="document-attach-outline" size={ICON.md} color={colors.primaryForeground} />

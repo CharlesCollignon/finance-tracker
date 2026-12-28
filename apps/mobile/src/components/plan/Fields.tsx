@@ -71,7 +71,7 @@ export function NumberField({
       <Text variant="muted" numberOfLines={1} className="text-xs">
         {label}
       </Text>
-      <View className="min-h-12 flex-row items-center rounded-control border border-border bg-background px-3">
+      <View className="min-h-12 flex-row items-center rounded-control bg-well px-3">
         <TextInput
           accessibilityLabel={label}
           keyboardType="decimal-pad"

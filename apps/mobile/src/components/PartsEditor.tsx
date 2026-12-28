@@ -118,7 +118,7 @@ export function PartsEditor({
         </Text>
         <Button
           label={t("transaction.unsplit")}
-          variant="outline"
+          variant="secondary"
           disabled={pending}
           onPress={() => void unsplit()}
         />
@@ -130,7 +130,7 @@ export function PartsEditor({
     return (
       <Button
         label={t("transaction.split")}
-        variant="outline"
+        variant="secondary"
         onPress={() => {
           void hapticLight();
           setOpen(true);
@@ -140,7 +140,7 @@ export function PartsEditor({
   }
 
   return (
-    <View className="gap-3 rounded-control border border-border p-3">
+    <View className="gap-3 rounded-control bg-well p-3">
       <Text className="text-sm font-medium">{t("transaction.splitTitle")}</Text>
       <Text variant="muted" className="text-xs">
         {t("transaction.splitHint")}
@@ -215,7 +215,7 @@ export function PartsEditor({
         />
         <Button
           label={t("transaction.cancel")}
-          variant="outline"
+          variant="secondary"
           disabled={pending}
           onPress={() => setOpen(false)}
         />

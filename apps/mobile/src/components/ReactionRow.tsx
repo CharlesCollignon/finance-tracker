@@ -73,8 +73,8 @@ export function ReactionRow<K extends ReactionKind>({
                 void onReact(kind).then(({ ok }) => setFailed(!ok));
               }}
               className={cn(
-                "min-h-11 flex-row items-center gap-1.5 rounded-full border px-3",
-                mine ? "border-foreground/20 bg-foreground/10" : "border-border",
+                "min-h-11 flex-row items-center gap-1.5 rounded-full px-3",
+                mine ? "bg-foreground/20" : "bg-well",
               )}
             >
               <Animated.View

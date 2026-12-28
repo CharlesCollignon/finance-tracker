@@ -659,7 +659,7 @@ export function LoanFields({
       )}
 
       {preview ? (
-        <View className="gap-1 rounded-control border border-border p-3">
+        <View className="gap-1 rounded-control bg-well p-3">
           <Text className="text-base font-medium">
             {t("property.preview", { amount: format(preview.outlay) })}
           </Text>
@@ -736,7 +736,7 @@ function AddressSearch({
 
   if (value) {
     return (
-      <View className="min-h-12 flex-row items-center gap-3 rounded-control border border-border bg-background px-3">
+      <View className="min-h-12 flex-row items-center gap-3 rounded-control bg-well px-3">
         <Ionicons name="location-outline" size={ICON.md} color={colors.foreground} />
         <Text numberOfLines={1} className="min-w-0 flex-1 text-sm">
           {value.label}
@@ -779,7 +779,7 @@ function AddressSearch({
         </Text>
       ) : null}
       {current && current.matches.length > 0 ? (
-        <View className="overflow-hidden rounded-control border border-border">
+        <View className="overflow-hidden rounded-control bg-well">
           {current.matches.map((match, index) => (
             <Pressable
               key={`${match.citycode}-${match.label}`}
@@ -787,7 +787,7 @@ function AddressSearch({
               onPress={() => onChange(match)}
               className={
                 index > 0
-                  ? "min-h-11 flex-row items-center gap-2 border-t border-border px-3"
+                  ? "min-h-11 flex-row items-center gap-2 px-3"
                   : "min-h-11 flex-row items-center gap-2 px-3"
               }
             >

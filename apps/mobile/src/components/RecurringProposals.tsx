@@ -19,7 +19,6 @@ import {
 import { useFormatCurrency } from "@/providers/CurrencyProvider";
 import { useLocale, useT } from "@/providers/LocaleProvider";
 import { useToast } from "@/providers/ToastProvider";
-import { useThemeColors } from "@/theme/useThemeColors";
 
 /**
  * Standing charges the statement implies, offered where they belong — the
@@ -40,7 +39,6 @@ export function RecurringProposals({
   const locale = useLocale();
   const { toast } = useToast();
   const formatMoney = useFormatCurrency();
-  const colors = useThemeColors();
   const [pending, setPending] = useState(false);
   const [gone, setGone] = useState<ReadonlySet<string>>(new Set());
   // For a purchase paid in several times whose line did not say: the count
@@ -89,8 +87,7 @@ export function RecurringProposals({
 
   return (
     <View
-      className="mb-3 gap-2 rounded-control border border-dashed p-3"
-      style={{ borderColor: colors.hairlineStrong }}
+      className="mb-3 gap-2 rounded-control bg-well p-3"
     >
       <Text variant="muted" className="text-xs">
         {t("recurringProposals.lead", { count: visible.length })}
@@ -99,7 +96,7 @@ export function RecurringProposals({
       {visible.map((proposal) => (
         <View
           key={proposal.key}
-          className="gap-1.5 rounded-control border border-border p-2"
+          className="gap-1.5 rounded-control bg-well p-2"
         >
           <View className="flex-row items-baseline justify-between gap-2">
             <Text numberOfLines={1} className="min-w-0 flex-1 text-sm font-medium">

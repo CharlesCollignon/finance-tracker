@@ -144,7 +144,7 @@ export function MonthRead({
   }
 
   return (
-    <Card bezel innerClassName="gap-4 p-5">
+    <Card className="gap-4">
       <View className="gap-1">
         <View className="flex-row items-center gap-1.5">
           <Ionicons
@@ -189,7 +189,7 @@ export function MonthRead({
               and a reader should still be able to tell which lines are
               measurements and which are opinions. */}
           {rendered.suggestions.length > 0 ? (
-            <View className="gap-2 border-t border-border pt-3">
+            <View className="gap-2 pt-3">
               <Text className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
                 {t("monthRead.suggestionsHeading")}
               </Text>
@@ -210,7 +210,7 @@ export function MonthRead({
         </Text>
       )}
 
-      <View className="gap-2 border-t border-border pt-3">
+      <View className="gap-2 pt-3">
         {freshness ? <Standing freshness={freshness} /> : null}
         {inAnotherLanguage ? (
           <Text variant="micro" className="text-muted-foreground">
@@ -254,7 +254,7 @@ export function MonthRead({
             }}
             className={cn(
               "min-h-11 flex-row items-center justify-center gap-1.5 rounded-full px-4",
-              left > 0 ? "bg-primary" : "border border-border",
+              left > 0 ? "bg-primary" : "bg-foreground/20",
               (pending || left <= 0) && "opacity-60",
             )}
           >

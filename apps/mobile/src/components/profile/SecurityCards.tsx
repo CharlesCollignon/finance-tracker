@@ -120,7 +120,7 @@ export function PasskeysPanel() {
       )}
       <Button
         label={pending ? t("passkeys.working") : t("passkeys.add")}
-        variant="outline"
+        variant="secondary"
         disabled={pending}
         onPress={() => {
           void onAdd();

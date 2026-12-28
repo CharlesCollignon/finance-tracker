@@ -44,7 +44,7 @@ export function PeaCard({ invested, plan }: PeaCardProps) {
   );
 
   return (
-    <Card bezel innerClassName="gap-3 p-5">
+    <Card className="gap-3">
       <Text className="font-bold">PEA</Text>
 
       <View className="flex-row flex-wrap items-baseline justify-between gap-2">
@@ -125,7 +125,7 @@ function PeaOpenedField({
   }
 
   return (
-    <View className="gap-2 border-t border-border pt-3">
+    <View className="gap-2 pt-3">
       {editing ? (
         <>
           <Text className="text-sm font-medium">{t("position.openedOn")}</Text>
@@ -140,7 +140,7 @@ function PeaOpenedField({
             />
             <Button
               label={t("position.cancel")}
-              variant="outline"
+              variant="secondary"
               size="sm"
               className="flex-1"
               disabled={pending}

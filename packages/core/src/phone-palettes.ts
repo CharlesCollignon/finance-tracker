@@ -92,26 +92,46 @@ export const PHONE_PALETTES: Record<Design, PhonePalette> = {
 };
 
 /**
- * « Nuit »'s neutrals on the phone, laid over `COLORS`
- * (`apps/mobile/src/theme/tokens.ts`): the web's near-black is blue, and
- * beside the pages' oranges it read as another app. Same steps, warm.
+ * The neutrals of each design on the phone, laid over the web's (`COLORS` in
+ * `apps/mobile/src/theme/tokens.ts`, `DESIGN_PALETTES`), for the screens
+ * behind the pages. Nothing there has an edge, so a card must show by its
+ * ground alone: where the web's two grounds sit too close, they move apart.
  */
-export const PHONE_NUIT: Partial<DesignPalette> = {
-  background: "#171210",
-  foreground: "#fff7f0",
-  card: "#241c18",
-  cardForeground: "#fff7f0",
-  primary: "#fa9f55",
-  primaryHover: "#fbb67d",
-  primaryForeground: "#1c120b",
-  primaryInk: "#fa9f55",
-  primaryRim: "#fa9f55",
-  secondary: "#3a302a",
-  secondaryForeground: "#fff7f0",
-  muted: "#3a302a",
-  mutedForeground: "#b5a9a1",
-  accent: "#3b2715",
-  accentForeground: "#fff7f0",
-  border: "rgba(255,247,240,0.10)",
-  hairlineStrong: "rgba(255,247,240,0.16)",
+export const PHONE_NEUTRALS: Record<Design, Partial<DesignPalette>> = {
+  // The web's near-black is blue, and beside the pages' oranges it read as
+  // another app. Same steps, warm.
+  nuit: {
+    background: "#171210",
+    foreground: "#fff7f0",
+    card: "#241c18",
+    cardForeground: "#fff7f0",
+    primary: "#fa9f55",
+    primaryHover: "#fbb67d",
+    primaryForeground: "#1c120b",
+    primaryInk: "#fa9f55",
+    primaryRim: "#fa9f55",
+    secondary: "#3a302a",
+    secondaryForeground: "#fff7f0",
+    muted: "#3a302a",
+    mutedForeground: "#b5a9a1",
+    accent: "#3b2715",
+    accentForeground: "#fff7f0",
+    border: "rgba(255,247,240,0.10)",
+    hairlineStrong: "rgba(255,247,240,0.16)",
+  },
+  // The page a shade deeper, so the lighter card lifts off it.
+  papier: {
+    background: "#ece4d4",
+    secondary: "#e2d9c6",
+    muted: "#e2d9c6",
+    mutedForeground: "#5a5349",
+  },
+  // White tiles on grey already do.
+  bento: {},
+  console: {
+    card: "#1a1a1a",
+    secondary: "#2a2a2a",
+    muted: "#2a2a2a",
+    mutedForeground: "#9f9f9f",
+  },
 };

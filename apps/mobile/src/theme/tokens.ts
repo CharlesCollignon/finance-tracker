@@ -74,11 +74,6 @@ export function colorsForScheme(_scheme?: "light" | "dark" | null | undefined) {
   return COLORS;
 }
 
-/** Soft elevation — no brutalist offset shadows. */
-export const SOFT_SHADOW = {
-  boxShadow: "0px 1px 2px 0px rgba(0,0,0,0.06)",
-} as const;
-
 /**
  * Icon sizes. Vector icons took ten different inline literals across the app
  * (11, 12, 13, 14, 15, 16, 18, 20, 22, 28), which is enough spread that no two
@@ -102,36 +97,31 @@ export const SOFT_SHADOW = {
  * a right-aligned column of them never settles.
  */
 /**
- * The face the display sizes are set in.
- *
- * Named here rather than as a `font-serif-semibold` class at the call site so
- * that one token carries the whole treatment — face, size, tracking and digit
- * metric — and a figure cannot pick up three of the four. React Native takes
- * the exact registered family and does not synthesise a weight from
- * `fontWeight`, so the semibold instance has to be asked for by name; see the
- * note in `src/app/_layout.tsx` about why these are static instances.
+ * The face every large figure is set in, whatever the colours: the condensed
+ * cut the three pages use, where an amount can be large and still fit. Named
+ * in one token with the size and the tracking, so a figure cannot pick up
+ * some of the treatment and miss the rest. React Native takes the exact
+ * registered family (`src/app/_layout.tsx`).
  */
-const FIGURE_FACE = "Fraunces-SemiBold";
+export const FIGURE_FACE = "InstrumentSansCondensed-SemiBold";
 
 export const TYPE: Record<"hero" | "figure" | "micro", TextStyle> = {
-  /** The one figure that owns a screen. Month on hand, portfolio total. */
+  /** The one figure that owns a screen. */
   hero: {
     fontFamily: FIGURE_FACE,
-    // The web's hero at phone width: 2.75rem, tracking -0.035em.
-    fontSize: 44,
-    letterSpacing: -1.5,
+    fontSize: 60,
+    letterSpacing: -1.2,
     fontVariant: ["tabular-nums"],
   },
   /** Card-level amounts, one step under the hero. */
   figure: {
     fontFamily: FIGURE_FACE,
-    // The web's card figure at phone width: text-2xl, tracking -0.035em.
-    fontSize: 24,
-    letterSpacing: -0.85,
+    fontSize: 32,
+    letterSpacing: -0.5,
     fontVariant: ["tabular-nums"],
   },
   /** Timestamps, units, the line under a figure. */
-  micro: { fontSize: 11 },
+  micro: { fontSize: 12 },
 };
 
 /** Digits that hold their column. Spread onto any Text showing an amount. */
@@ -151,11 +141,11 @@ export const TABULAR: TextStyle = { fontVariant: ["tabular-nums"] };
  */
 export const RADIUS = {
   /** Buttons, inputs, chips, menu rows — anything you press. */
-  control: 10,
+  control: 16,
   /** A surface holding content. */
-  card: 20,
-  /** A surface holding cards, concentric with `card`. */
-  shell: 26,
+  card: 24,
+  /** What comes up over a screen: a sheet's top corners, a dialog. */
+  sheet: 34,
   /** Fully round: a bar's fill, a dot, the quick-add button. */
   pill: 999,
 } as const;

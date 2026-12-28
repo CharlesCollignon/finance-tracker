@@ -87,7 +87,7 @@ export function TrajectoryCard({
   });
 
   return (
-    <PlanCard bezel>
+    <PlanCard>
       <PlanCardHeader title={t("trajectory.title")} />
       <SegmentedControl
         label={t("trajectory.horizonLabel")}

@@ -17,7 +17,6 @@ import { useFormatCurrency } from "@/providers/CurrencyProvider";
 import { useLocale, useT } from "@/providers/LocaleProvider";
 import { ICON, TYPE } from "@/theme/tokens";
 import { useThemeColors } from "@/theme/useThemeColors";
-import { heroLabelFace } from "@/theme/design-blocks";
 
 /**
  * Every placement at once, in two lines at the top of the screen: what it is
@@ -70,7 +69,7 @@ export function PlacementsSummary({
     invested > 0 || savingsTotal > 0 || streak > 0 || next !== null || monthly > 0;
 
   return (
-    <Card accent className="gap-4 px-4 py-3">
+    <Card className="gap-4 px-4 py-3">
       <Pressable
         disabled={!hasMore}
         accessibilityRole="button"
@@ -82,14 +81,14 @@ export function PlacementsSummary({
         className="flex-row items-center gap-3 active:opacity-70"
       >
         <View className="min-w-0 flex-1">
-          <Text variant="muted" className="text-xs" style={heroLabelFace()}>
+          <Text variant="muted" className="text-xs">
             {t("wallets.summaryTitle")}
           </Text>
           <AnimatedAmount
             value={marketValue}
             startFrom={0}
             format={formatEuro}
-            style={[TYPE.figure, { fontSize: 20 }]}
+            style={TYPE.figure}
             numberOfLines={1}
             adjustsFontSizeToFit
           />
@@ -156,7 +155,7 @@ export function PlacementsSummary({
             ) : null}
 
             {streak > 0 || next || monthly > 0 ? (
-              <View className="gap-2.5 border-t border-border pt-4">
+              <View className="gap-2.5 pt-4">
                 {streak > 0 ? (
                   <View className="flex-row items-center gap-2.5">
                     <View className="h-7 w-7 items-center justify-center rounded-full bg-primary">

@@ -103,7 +103,7 @@ export function NotePanel({
             className={
               index === 0
                 ? "min-h-14 flex-row items-center gap-3 py-2 active:opacity-70"
-                : "min-h-14 flex-row items-center gap-3 border-t border-border py-2 active:opacity-70"
+                : "min-h-14 flex-row items-center gap-3 py-2 active:opacity-70"
             }
           >
             <View className="h-9 w-9 items-center justify-center rounded-xl bg-foreground/5">

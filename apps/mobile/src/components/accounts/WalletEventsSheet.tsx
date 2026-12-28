@@ -40,7 +40,6 @@ import { useLocale, useT } from "@/providers/LocaleProvider";
 import { useToast } from "@/providers/ToastProvider";
 import { ICON } from "@/theme/tokens";
 import { useThemeColors } from "@/theme/useThemeColors";
-import { cardFrame } from "@/theme/design-blocks";
 
 /** The same ceiling as a statement: a broker's year is a few hundred lines. */
 const MAX_FILE_BYTES = 10 * 1024 * 1024;
@@ -257,11 +256,11 @@ export function WalletEventsSheet({
             </Text>
 
             {/* The broker's file. */}
-            <View className="gap-2 rounded-card border border-border p-4" style={cardFrame()}>
+            <View className="gap-2 rounded-card bg-well p-4">
               <View className="flex-row">
                 <Button
                   label={pending && !reading ? t("events.importing") : t("events.importFile")}
-                  variant="outline"
+                  variant="secondary"
                   size="sm"
                   icon="document-text-outline"
                   disabled={pending}
@@ -275,7 +274,7 @@ export function WalletEventsSheet({
                 <Text className="text-sm text-destructive">{problem}</Text>
               ) : null}
               {reading ? (
-                <View className="gap-2 border-t border-border pt-3">
+                <View className="gap-2 pt-3">
                   <Text className="text-sm">
                     {t("events.importRead", { count: reading.events.length })}
                     {reading.skipped > 0
@@ -323,7 +322,7 @@ export function WalletEventsSheet({
 
             {/* One typed by hand. */}
             {draft ? (
-              <View className="gap-3 rounded-card border border-border p-4" style={cardFrame()}>
+              <View className="gap-3 rounded-card bg-well p-4">
                 <Text className="text-sm font-medium">{t("events.new")}</Text>
                 <View className="gap-1">
                   <Text className="text-xs font-semibold text-muted-foreground">{t("events.kind")}</Text>
@@ -440,10 +439,7 @@ export function WalletEventsSheet({
                 {events.map((event, index) => (
                   <View
                     key={event.id}
-                    className={cn(
-                      "flex-row items-center justify-between gap-3 py-2",
-                      index > 0 && "border-t border-border",
-                    )}
+                    className="flex-row items-center justify-between gap-3 py-2"
                   >
                     <View className="flex-1 gap-0.5">
                       <Text className="text-sm" numberOfLines={1}>

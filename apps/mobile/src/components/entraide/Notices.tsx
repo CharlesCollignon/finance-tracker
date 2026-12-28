@@ -33,7 +33,7 @@ export function DecisionNotice({
   return (
     <View
       accessibilityRole="summary"
-      className="flex-row items-start gap-3 rounded-control border border-border bg-foreground/5 px-4 py-3"
+      className="flex-row items-start gap-3 rounded-control bg-foreground/5 px-4 py-3"
     >
       <Ionicons
         name="eye-off-outline"

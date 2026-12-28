@@ -106,7 +106,7 @@ export function BankAccountsSection({
       {onAddBank ? (
         <Button
           label={t("bankAccounts.addBank")}
-          variant="outline"
+          variant="secondary"
           className="self-start"
           onPress={onAddBank}
         />
@@ -147,7 +147,7 @@ export function BankHeading({
   const warn = followed && renew !== null;
 
   return (
-    <View className="gap-0.5 border-b border-border pb-2">
+    <View className="gap-0.5 pb-2">
       <Text className="text-sm font-semibold">
         {bank ?? t("bankAccounts.otherBank")}
       </Text>
@@ -279,7 +279,7 @@ function KnownAccountRow({
 
   return (
     <View
-      className={cn("gap-2.5 py-3", !last && "border-b border-border")}
+      className="gap-2.5 py-3"
     >
       <AccountName account={account} />
       {/* Never answered for and unreadable: nothing to decide until it can

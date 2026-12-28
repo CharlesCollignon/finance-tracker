@@ -106,7 +106,7 @@ export default function JoinScreen() {
       {stage.kind === "loading" ? (
         <ScreenSkeleton rows={2} />
       ) : (
-        <Card bezel innerClassName="items-center gap-4 px-6 py-8">
+        <Card className="items-center gap-4 px-6 py-8">
           {stage.kind === "open" ? (
             <>
               <Pair
@@ -124,7 +124,6 @@ export default function JoinScreen() {
                 {t("space.joinBody", { name: stage.invite.invitedBy })}
               </Body>
               <Button
-                variant="pill"
                 size="lg"
                 icon="arrow-forward"
                 label={joined ? t("space.joined") : t("space.join")}
@@ -141,19 +140,19 @@ export default function JoinScreen() {
             <>
               <Heading>{t("space.inviteUnusable")}</Heading>
               <Body>{t("space.joinUnusableBody")}</Body>
-              <Button variant="outline" label={t("mix.month")} onPress={home} />
+              <Button variant="secondary" label={t("mix.month")} onPress={home} />
             </>
           ) : stage.kind === "here" ? (
             <>
               <Heading>{t("space.joinAlreadyHere")}</Heading>
-              <Button variant="pill" icon="arrow-forward" label={t("space.joinOpen")} onPress={home} />
+              <Button icon="arrow-forward" label={t("space.joinOpen")} onPress={home} />
             </>
           ) : (
             <>
               <Heading>{t("space.alreadyInOne")}</Heading>
               <Body>{t("space.joinElsewhereBody")}</Body>
               <Button
-                variant="outline"
+                variant="secondary"
                 label={t("nav.profile")}
                 onPress={() => router.replace("/profile" as Href)}
               />

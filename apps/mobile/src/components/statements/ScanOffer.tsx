@@ -92,7 +92,7 @@ export function ScanOffer({
       {aiAccount ? (
         <Animated.View
           entering={reduceMotion ? undefined : FADE_IN}
-          className="gap-3 rounded-control border border-primary/30 bg-accent p-4"
+          className="gap-3 rounded-control bg-accent p-4"
         >
           <View className="flex-row items-center gap-2">
             <Animated.View entering={reduceMotion ? undefined : FADE_IN}>

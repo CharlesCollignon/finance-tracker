@@ -82,7 +82,7 @@ export function ReviewCategoryChooser({
           accessibilityLabel={t("reviewScreens.back")}
           hitSlop={8}
           onPress={onBack}
-          className="h-11 w-11 items-center justify-center rounded-full border border-border"
+          className="h-11 w-11 items-center justify-center rounded-full bg-well"
         >
           <Ionicons
             name="chevron-back"
@@ -101,7 +101,7 @@ export function ReviewCategoryChooser({
       </View>
 
       {categories.length > 8 ? (
-        <View className="flex-row items-center gap-2 rounded-full border border-border bg-background px-3.5">
+        <View className="flex-row items-center gap-2 rounded-full bg-well px-3.5">
           <Ionicons
             name="search-outline"
             size={ICON.md}
@@ -133,8 +133,8 @@ export function ReviewCategoryChooser({
                   accessibilityLabel={category.name}
                   onPress={() => pick(category.id)}
                   className={cn(
-                    "min-h-11 flex-row items-center gap-2 rounded-full border px-3 py-2",
-                    active ? "border-foreground bg-secondary" : "border-border",
+                    "min-h-11 flex-row items-center gap-2 rounded-full border-2 px-3 py-2",
+                    active ? "border-foreground bg-well" : "border-transparent bg-well",
                   )}
                 >
                   <CategoryIcon icon={category.icon} className="h-6 w-6" />
@@ -159,8 +159,8 @@ export function ReviewCategoryChooser({
                 accessibilityLabel={category.name}
                 onPress={() => pick(category.id)}
                 className={cn(
-                  "min-h-12 flex-row items-center gap-3 rounded-control border px-3 py-2",
-                  active ? "border-foreground bg-secondary" : "border-border",
+                  "min-h-12 flex-row items-center gap-3 rounded-control border-2 px-3 py-2",
+                  active ? "border-foreground bg-well" : "border-transparent bg-well",
                 )}
               >
                 <CategoryIcon icon={category.icon} />

@@ -69,10 +69,9 @@ export function ConnectBankInvite({
     <>
       <View
         className={cn(
-          "flex-row flex-wrap items-center gap-3 rounded-control border bg-primary/5 px-4 py-3",
+          "flex-row flex-wrap items-center gap-3 rounded-control bg-primary/10 px-4 py-3",
           className,
         )}
-        style={{ borderColor: colors.primaryRim }}
       >
         <View className="h-8 w-8 items-center justify-center rounded-full bg-primary">
           <Ionicons

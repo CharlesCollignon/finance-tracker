@@ -294,9 +294,7 @@ export default function OnboardingScreen() {
   return (
     <Screen
       title={t("common.setUp")}
-      showPrivacyToggle={false}
-      showAccountMenu={false}
-      showLogo={false}
+      menu={false}
     >
       <ScrollView
         contentContainerClassName="gap-4 pb-28"
@@ -367,7 +365,7 @@ export default function OnboardingScreen() {
               </Text>
             </View>
 
-            <Card bezel innerClassName="gap-3 p-5">
+            <Card className="gap-3">
               <Text className="text-base font-semibold">
                 {t("onboarding.currencyTitle")}
               </Text>
@@ -387,10 +385,10 @@ export default function OnboardingScreen() {
                         setCurrency(code);
                       }}
                       className={cn(
-                        "flex-1 rounded-control border px-4 py-3",
+                        "flex-1 rounded-control border-2 px-4 py-3",
                         selected
-                          ? "border-foreground bg-secondary"
-                          : "border-border bg-background",
+                          ? "border-foreground bg-well"
+                          : "border-transparent bg-well",
                       )}
                     >
                       <Text className="text-center text-sm font-semibold">
@@ -419,7 +417,7 @@ export default function OnboardingScreen() {
               <Text variant="muted">{t("onboarding.incomeBody")}</Text>
             </View>
 
-            <Card bezel innerClassName="gap-3 p-5">
+            <Card className="gap-3">
               <Text className="text-sm font-medium">
                 {t("recurring.descriptionOptional")}
               </Text>
@@ -533,7 +531,7 @@ export default function OnboardingScreen() {
               <Text variant="muted">{t("onboarding.expensesBody")}</Text>
             </View>
 
-            <Card bezel innerClassName="gap-3 p-5">
+            <Card className="gap-3">
               <Text className="text-sm font-medium">
                 {t("recurring.descriptionOptional")}
               </Text>
@@ -557,10 +555,10 @@ export default function OnboardingScreen() {
                       accessibilityState={{ selected }}
                       onPress={() => setExpenseName(category.id)}
                       className={cn(
-                        "flex-row items-center gap-2 rounded-full border px-3 py-2",
+                        "flex-row items-center gap-2 rounded-full border-2 px-3 py-2",
                         selected
-                          ? "border-foreground bg-secondary"
-                          : "border-border bg-background",
+                          ? "border-foreground bg-well"
+                          : "border-transparent bg-well",
                       )}
                     >
                       <CategoryIcon icon={category.icon} className="h-6 w-6" />
@@ -592,7 +590,7 @@ export default function OnboardingScreen() {
                 label={
                   pending ? t("onboarding.adding") : t("onboarding.addThisOne")
                 }
-                variant="outline"
+                variant="secondary"
                 disabled={pending || !expenseName || !expenseAmount.trim()}
                 onPress={handleExpense}
               />
@@ -637,7 +635,7 @@ export default function OnboardingScreen() {
               <Text variant="muted">{t("bankConnect.notConnectedBody")}</Text>
             </View>
 
-            <Card bezel innerClassName="gap-2 p-5">
+            <Card className="gap-2">
               <Text className="text-sm">{t("bankConnect.factReadOnly")}</Text>
               <Text variant="muted" className="text-sm">
                 {t("bankConnect.priceNote")}

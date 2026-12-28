@@ -88,7 +88,7 @@ function CategoryButton({
         void hapticLight();
         onPress();
       }}
-      className="min-h-11 flex-row items-center gap-2 rounded-control border border-border px-3 py-2"
+      className="min-h-11 flex-row items-center gap-2 rounded-control bg-well px-3 py-2"
     >
       {category ? (
         <CategoryIcon icon={category.icon} className="h-6 w-6" />
@@ -150,7 +150,7 @@ export function ReviewGroupCard({
         entries,
         amount: formatEuro(group.total),
       })}
-      className="gap-3 rounded-control border border-border p-3"
+      className="gap-3 rounded-control bg-well p-3"
     >
       <View className="flex-row items-start justify-between gap-3">
         {single ? (
@@ -250,7 +250,7 @@ export function ReviewGroupCard({
       ) : null}
 
       {expanded && !single ? (
-        <View className="border-t border-border">
+        <View>
           {group.rows.map((row, index) => {
             const rowChoice = choices[row.id] ?? "";
             const rowCategory = categories.find(
@@ -260,10 +260,7 @@ export function ReviewGroupCard({
             return (
               <View
                 key={row.id}
-                className={cn(
-                  "gap-2 py-3",
-                  index > 0 && "border-t border-border",
-                )}
+                className="gap-2 py-3"
               >
                 <View className="flex-row items-start justify-between gap-3">
                   <View className="min-w-0 flex-1">
@@ -286,7 +283,7 @@ export function ReviewGroupCard({
                 <View className="flex-row items-center gap-2">
                   <Button
                     label={t("inbox.add")}
-                    variant="outline"
+                    variant="secondary"
                     size="sm"
                     className="flex-1"
                     disabled={!rowChoice}

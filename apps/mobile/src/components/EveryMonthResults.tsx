@@ -83,7 +83,7 @@ export function EveryMonthResults({
   }
 
   return (
-    <View className="mt-2 gap-1 border-t border-border pt-4">
+    <View className="mt-2 gap-1 pt-4">
       <Text
         accessibilityRole="header"
         variant="muted"

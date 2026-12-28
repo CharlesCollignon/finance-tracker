@@ -116,7 +116,7 @@ export function PlanAccounts({
   }
 
   return (
-    <View className="gap-3 border-t border-border pt-4">
+    <View className="gap-3 pt-4">
       <View className="gap-1">
         <Text accessibilityRole="header" className="text-base font-semibold">
           {t("trajectory.accountsTitle")}
@@ -295,7 +295,7 @@ export function PlanAccounts({
           ))
         : null}
 
-      <View className="flex-row flex-wrap items-baseline justify-between gap-x-3 gap-y-1 border-t border-border pt-3">
+      <View className="flex-row flex-wrap items-baseline justify-between gap-x-3 gap-y-1 pt-3">
         <Text className="text-sm font-semibold">
           {t("trajectory.totalLine")}
         </Text>
@@ -332,7 +332,7 @@ function Row({
   children: ReactNode;
 }) {
   return (
-    <View className="gap-3 rounded-control border border-border p-3">
+    <View className="gap-3 rounded-control bg-well p-3">
       <View className="gap-0.5">
         <Text className="text-sm font-medium">{name}</Text>
         {notes.map((note) => (
@@ -503,7 +503,7 @@ function SourcesFold() {
   const colors = useThemeColors();
   const [open, setOpen] = useState(false);
   return (
-    <View className="border-t border-border">
+    <View>
       <Pressable
         accessibilityRole="button"
         accessibilityState={{ expanded: open }}

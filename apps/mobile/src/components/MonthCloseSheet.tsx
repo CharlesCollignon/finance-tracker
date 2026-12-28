@@ -345,8 +345,7 @@ export function MonthCloseSheet({
                                 DURATION.count,
                               )
                         }
-                        className="mt-2 flex-row items-center gap-1.5 rounded-full border px-3 py-1.5"
-                        style={{ borderColor: colors.primaryRim }}
+                        className="mt-2 flex-row items-center gap-1.5 rounded-full bg-primary/15 px-3 py-1.5"
                       >
                         <Ionicons
                           name="flame"
@@ -408,7 +407,7 @@ export function MonthCloseSheet({
                 </View>
                 )}
 
-                <View className="rounded-2xl border border-border bg-foreground/[0.03] px-3.5 py-2.5">
+                <View className="rounded-2xl bg-foreground/[0.03] px-3.5 py-2.5">
                   <Figure
                     label={t("monthClose.cameIn")}
                     value={formatEuro(result.flows.income)}

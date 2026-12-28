@@ -16,7 +16,6 @@ import { cn } from "@/lib/cn";
 import { resolveMessage } from "@finance/core/i18n/t";
 import { useT } from "@/providers/LocaleProvider";
 import { FADE_IN, FADE_OUT } from "@/components/motion/fade";
-import { panelFrame } from "@/theme/design-blocks";
 
 type ToastVariant = "default" | "success" | "error";
 
@@ -52,15 +51,15 @@ const VISIBLE_MS = 3500;
 const ACTIONABLE_MS = 8000;
 
 const SURFACE: Record<ToastVariant, string> = {
-  default: "bg-card",
-  // The web's success: the neutral fill with a green edge, not a gold slab.
-  success: "bg-secondary border border-success/40",
+  // The ink as the ground: it stands off any screen without an edge.
+  default: "bg-foreground",
+  success: "bg-foreground",
   error: "bg-destructive",
 };
 
 const LABEL: Record<ToastVariant, string> = {
-  default: "text-foreground",
-  success: "text-foreground",
+  default: "text-background",
+  success: "text-background",
   error: "text-destructive-foreground",
 };
 
@@ -130,10 +129,9 @@ export function ToastProvider({ children }: { children: ReactNode }) {
             exiting={FADE_OUT}
             pointerEvents={entry.action ? "box-none" : "none"}
             className={cn(
-              "w-full max-w-sm flex-row items-center gap-3 rounded-card border border-border px-4 py-3",
+              "w-full max-w-sm flex-row items-center gap-3 rounded-card px-5 py-3.5",
               SURFACE[entry.variant],
             )}
-            style={panelFrame()}
           >
             <Text
               className={cn("flex-1 text-sm font-medium", LABEL[entry.variant])}

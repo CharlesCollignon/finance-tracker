@@ -503,7 +503,7 @@ function RecurringFormBody({
       />
 
       {follows ? (
-        <View className="mb-4 rounded-control border border-border p-3">
+        <View className="mb-4 rounded-control bg-well p-3">
           <Text className="text-base font-semibold">
             {t("recurring.followsPurchasesNow", {
               amount: formatEuro(Number(template.amount)),
@@ -733,8 +733,8 @@ function RecurringFormBody({
                         accessibilityLabel={monthShort(month, locale)}
                         onPress={() => togglePickedMonth(month)}
                         className={cn(
-                          "min-h-11 w-[22%] items-center justify-center rounded-full border",
-                          on ? "border-foreground bg-secondary" : "border-border",
+                          "min-h-11 w-[22%] items-center justify-center rounded-full border-2",
+                          on ? "border-foreground bg-well" : "border-transparent bg-well",
                         )}
                       >
                         <Text
@@ -845,7 +845,7 @@ function RecurringFormBody({
       {isEditing ? (
         // Behind a second press, as on the web: deleting a recurring entry
         // also takes away what it had written ahead of today.
-        <View className="mt-2 border-t border-border pt-4">
+        <View className="mt-2 pt-4">
           <DangerAction
             label={t("recurring.delete")}
             explanation={t("recurring.deleteExplanation")}
@@ -912,8 +912,8 @@ function ThisMonthChoice({
             accessibilityHint={option.hint}
             onPress={() => onChange(next)}
             className={cn(
-              "min-h-12 rounded-control border px-4 py-3",
-              chosen ? "border-foreground bg-secondary" : "border-border",
+              "min-h-12 rounded-control border-2 px-4 py-3",
+              chosen ? "border-foreground bg-well" : "border-transparent bg-well",
             )}
           >
             <Text className="text-sm font-semibold">{option.label}</Text>

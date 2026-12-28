@@ -1,4 +1,4 @@
-import { Children, cloneElement, isValidElement, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import { Pressable, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 
@@ -8,7 +8,6 @@ import { cn } from "@/lib/cn";
 import { hapticSelection } from "@/lib/haptics";
 import { useThemeColors } from "@/theme/useThemeColors";
 import { ICON } from "@/theme/tokens";
-import { sectionLabelFace } from "@/theme/design-blocks";
 
 /**
  * The settings row, and the group it sits in.
@@ -39,8 +38,6 @@ export interface ListRowProps {
   /** Deletions read in the destructive colour, icon included. */
   destructive?: boolean;
   disabled?: boolean;
-  /** Set by ListSection so the group's last row draws no divider. */
-  last?: boolean;
   /** Revealed under the row — an editor, a confirmation, a sub-list. */
   expanded?: ReactNode;
 }
@@ -55,7 +52,6 @@ export function ListRow({
   onPress,
   destructive,
   disabled,
-  last,
   expanded,
 }: ListRowProps) {
   const colors = useThemeColors();
@@ -124,9 +120,6 @@ export function ListRow({
       )}
 
       {expanded ? <View className="px-5 pb-4">{expanded}</View> : null}
-
-      {/* Inset to the label, so the icon column reads as one strip. */}
-      {!last ? <View className="ml-14 h-px bg-border" /> : null}
     </View>
   );
 }
@@ -141,21 +134,15 @@ export function ListSection({
   footer?: string;
   children: ReactNode;
 }) {
-  const rows = Children.toArray(children).filter(isValidElement);
-
   return (
     <View className="gap-2">
       {title ? (
-        <Text variant="label" className="px-1" style={sectionLabelFace()}>
+        <Text variant="label" className="px-1">
           {title}
         </Text>
       ) : null}
-      <Card bezel innerClassName="overflow-hidden p-0">
-        {rows.map((row, index) =>
-          cloneElement(row as React.ReactElement<ListRowProps>, {
-            last: index === rows.length - 1,
-          }),
-        )}
+      <Card flush className="py-1.5">
+        {children}
       </Card>
       {footer ? (
         <Text variant="micro" className="px-1">

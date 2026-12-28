@@ -194,7 +194,7 @@ export default function InvestmentsScreen() {
   }
 
   return (
-    <Screen title={t("nav.wallets")} className="pb-0">
+    <Screen title={t("nav.wallets")} inset="scroll">
       {/* The accounts, their analysis and what the funds are made of, as
           the web's strip. */}
       <SurfaceTabs tabs={WALLET_TABS} className="mb-3" />
@@ -312,7 +312,7 @@ export default function InvestmentsScreen() {
                 ) : null}
               </View>
               {activeItems.length === 0 ? (
-                <Card bezel innerClassName="px-4 py-1">
+                <Card flush className="px-card py-2">
                   <View className="gap-1 py-4">
                     <Text variant="muted" className="text-sm">
                       {t("wallets.noItems")}
@@ -342,7 +342,7 @@ export default function InvestmentsScreen() {
               <View className="mt-3 flex-row flex-wrap gap-2">
                 <Button
                   label={t("position.addItem")}
-                  variant="outline"
+                  variant="secondary"
                   size="sm"
                   onPress={() => setNewPositionIn(activeWallet)}
                 />
@@ -361,7 +361,7 @@ export default function InvestmentsScreen() {
                         })}`
                       : t("events.open")
                   }
-                  variant="outline"
+                  variant="secondary"
                   size="sm"
                   onPress={() => setEventsWallet(activeWallet)}
                 />

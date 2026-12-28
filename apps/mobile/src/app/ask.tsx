@@ -272,7 +272,7 @@ export default function AskScreen() {
         onPress: () =>
           router.canGoBack() ? router.back() : router.replace("/" as Href),
       }}
-      className="px-0 py-0"
+      inset="none"
     >
       <KeyboardAvoidingView
         className="flex-1"
@@ -290,8 +290,8 @@ export default function AskScreen() {
             accessibilityRole="button"
             onPress={() => setCurrentId(null)}
             className={cn(
-              "flex-row items-center gap-1 rounded-full border border-border px-3 py-1.5",
-              currentId === null && "bg-muted",
+              "min-h-10 flex-row items-center gap-1 rounded-full px-4",
+              currentId === null ? "bg-foreground/20" : "bg-well",
             )}
           >
             <Ionicons name="add" size={ICON.sm} color={colors.foreground} />
@@ -305,8 +305,8 @@ export default function AskScreen() {
               onPress={() => setCurrentId(conversation.id)}
               onLongPress={() => void remove(conversation.id)}
               className={cn(
-                "max-w-52 rounded-full border border-border px-3 py-1.5",
-                conversation.id === currentId && "bg-muted",
+                "min-h-10 max-w-52 justify-center rounded-full px-4",
+                conversation.id === currentId ? "bg-foreground/20" : "bg-well",
               )}
             >
               <Text numberOfLines={1} className="text-sm">
@@ -350,7 +350,7 @@ export default function AskScreen() {
               <Text variant="muted" className="text-center text-sm">
                 {t("ask.intro")}
               </Text>
-              <View className="flex-row flex-wrap justify-center gap-2">
+              <View className="w-full gap-2">
                 {SUGGESTIONS.map((key) => (
                   <Animated.View
                     key={key}
@@ -360,7 +360,7 @@ export default function AskScreen() {
                       accessibilityRole="button"
                       disabled={!canAsk}
                       onPress={() => void ask(t(key))}
-                      className="rounded-full border border-border px-3 py-1.5"
+                      className="min-h-12 justify-center rounded-control bg-well px-4 py-3"
                       style={{ opacity: canAsk ? 1 : 0.5 }}
                     >
                       <Text className="text-sm">{t(key)}</Text>
@@ -400,8 +400,8 @@ export default function AskScreen() {
         </ScrollView>
 
         {writable ? (
-          <View className="gap-1.5 border-t border-border px-4 pb-6 pt-3">
-            <View className="flex-row items-end gap-2 rounded-card border border-border px-3 py-1.5">
+          <View className="gap-1.5 px-4 pb-6 pt-3">
+            <View className="flex-row items-end gap-2 rounded-card bg-well px-3 py-1.5">
               <TextInput
                 value={draft}
                 onChangeText={setDraft}
@@ -500,8 +500,8 @@ function StepChip({ tool, working }: { tool: AskChatTool; working: boolean }) {
     <Animated.View entering={FADE_IN}>
       <View
         className={cn(
-          "flex-row items-center gap-1.5 rounded-full border border-border px-2.5 py-1",
-          working && "bg-muted",
+          "flex-row items-center gap-1.5 rounded-full px-2.5 py-1",
+          working ? "bg-foreground/20" : "bg-well",
         )}
       >
         <Ionicons
@@ -651,14 +651,11 @@ function AnswerBody({ body }: { body: Exclude<AskAnswerBody, AskChatBody> }) {
         <Text className="text-sm font-medium">
           {t("ask.searchHeading", { count: body.count, query: body.query })}
         </Text>
-        <View className="rounded-control border border-border">
+        <View className="rounded-control bg-well">
           {body.rows.map((row, index) => (
             <View
               key={`${row.occurredOn}-${index}`}
-              className={cn(
-                "flex-row items-center justify-between gap-3 px-3 py-2",
-                index > 0 && "border-t border-border",
-              )}
+              className="flex-row items-center justify-between gap-3 px-3 py-2"
             >
               <View className="min-w-0 flex-1">
                 <Text numberOfLines={1} className="text-sm">

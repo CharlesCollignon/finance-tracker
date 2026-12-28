@@ -17,7 +17,6 @@ import { dismissSetupStep, saveBalanceReading } from "@/lib/mutations";
 import { useAuth } from "@/providers/AuthProvider";
 import { useLocale, useT } from "@/providers/LocaleProvider";
 import { useToast } from "@/providers/ToastProvider";
-import { cardFrame } from "@/theme/design-blocks";
 
 /**
  * Le point's setup card, as on the web: the one next thing the app needs to
@@ -72,8 +71,7 @@ export function SetupCard({
   if (step === "bank") {
     return (
       <View
-        className="gap-3 rounded-card border border-border bg-card/70 p-card"
-        style={cardFrame()}
+        className="gap-3 rounded-card bg-card p-card"
       >
         <ConnectBankInvite surface="bearing" bank={bank} />
         {laterButton}
@@ -110,8 +108,7 @@ export function SetupCard({
 
   return (
     <View
-      className="gap-3 rounded-card border border-border bg-card/70 p-card"
-      style={cardFrame()}
+      className="gap-3 rounded-card bg-card p-card"
     >
       <View className="gap-1">
         <Text accessibilityRole="header" className="text-base font-semibold">
@@ -161,8 +158,7 @@ function BalanceStep({ laterButton }: { laterButton: ReactNode }) {
 
   return (
     <View
-      className="gap-3 rounded-card border border-border bg-card/70 p-card"
-      style={cardFrame()}
+      className="gap-3 rounded-card bg-card p-card"
     >
       <View className="gap-1">
         <Text accessibilityRole="header" className="text-base font-semibold">

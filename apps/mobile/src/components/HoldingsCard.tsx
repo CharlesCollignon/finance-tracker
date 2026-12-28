@@ -66,7 +66,7 @@ export function HoldingsCard({
   }
 
   return (
-    <Card bezel innerClassName="gap-3 p-5">
+    <Card className="gap-3">
       <Text className="font-bold">{t("wallets.holdingsTitle")}</Text>
       {anyPrices ? (
         <SegmentedControl
@@ -99,7 +99,7 @@ export function HoldingsCard({
               ]
                 .filter(Boolean)
                 .join(", ")}
-              className="gap-2 border-t border-border py-3"
+              className="gap-2 py-3"
             >
               <View className="flex-row items-center gap-3">
                 <InstrumentLogo symbol={row.instrumentSymbol} fallbackIcon={row.icon} />
@@ -163,7 +163,7 @@ export function HoldingsCard({
         })}
       </View>
 
-      <Text variant="muted" className="border-t border-border pt-3 text-xs">
+      <Text variant="muted" className="pt-3 text-xs">
         {t("wallets.holdingsNote")}
       </Text>
     </Card>

@@ -14,7 +14,6 @@ import type { Locale } from "@finance/core/i18n/locale";
 import { FadeIn } from "@/components/motion/FadeIn";
 import { PrivateAmount } from "@/components/PrivateAmount";
 import { Text } from "@/components/ui/Text";
-import { cn } from "@/lib/cn";
 import { hapticLight, hapticSelection } from "@/lib/haptics";
 import { useFormatCurrency } from "@/providers/CurrencyProvider";
 import { useT } from "@/providers/LocaleProvider";
@@ -24,7 +23,6 @@ import { useThemeColors } from "@/theme/useThemeColors";
 
 import { useCategoryTone } from "./CategoryGrid";
 import { CategoryRead } from "./CategoryRead";
-import { cardFrame } from "@/theme/design-blocks";
 
 /**
  * One category, opened in place — the web's `CategoryPanel`. Holds every
@@ -74,8 +72,7 @@ export function CategoryPanel({
   return (
     <FadeIn>
       <View
-        className="gap-4 rounded-card border p-card"
-        style={[{ borderColor: colors.hairlineStrong }, cardFrame()]}
+        className="gap-4 rounded-card bg-card p-card"
       >
         <View className="flex-row items-start justify-between gap-3">
           <View className="min-w-0 flex-1 gap-0.5">
@@ -140,10 +137,7 @@ export function CategoryPanel({
             {behind.map((entry, index) => (
               <View
                 key={entry.id}
-                className={cn(
-                  "flex-row items-baseline justify-between gap-3 py-1.5",
-                  index < behind.length - 1 && "border-b border-border",
-                )}
+                className="flex-row items-baseline justify-between gap-3 py-1.5"
               >
                 <Text numberOfLines={1} className="min-w-0 flex-1 text-sm">
                   {entry.note ?? entry.occurredOn}

@@ -53,7 +53,7 @@ export function AiWelcomeStep({ onDone }: { onDone: () => void }) {
           {AI_BRANDS.map((brand) => (
             <View
               key={brand}
-              className="h-10 w-10 items-center justify-center rounded-full border border-border bg-card"
+              className="h-10 w-10 items-center justify-center rounded-full bg-card"
             >
               <AiMark brand={brand} size={20} />
             </View>
@@ -63,7 +63,7 @@ export function AiWelcomeStep({ onDone }: { onDone: () => void }) {
         <Text variant="muted">{t("aiAccount.welcomeBody")}</Text>
       </View>
 
-      <Card bezel innerClassName="gap-3 p-5">
+      <Card className="gap-3">
         <Text className="text-sm">{t("aiAccount.welcomeHow")}</Text>
         <Text className="text-sm">{t("aiAccount.welcomeCost")}</Text>
         <Text variant="micro">{t("aiAccount.consentSent")}</Text>

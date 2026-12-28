@@ -73,7 +73,7 @@ export function SplitEditor({
       <View className="flex-row items-center gap-3">
         <Button
           label="−"
-          variant="outline"
+          variant="secondary"
           size="sm"
           accessibilityLabel={t("space.shareLess")}
           disabled={share <= 0}
@@ -92,7 +92,7 @@ export function SplitEditor({
         </View>
         <Button
           label="+"
-          variant="outline"
+          variant="secondary"
           size="sm"
           accessibilityLabel={t("space.shareMore")}
           disabled={share >= 1}

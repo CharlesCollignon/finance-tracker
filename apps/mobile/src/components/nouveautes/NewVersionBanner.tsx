@@ -119,7 +119,7 @@ export function NewVersionBanner() {
     <Animated.View
       entering={FADE_IN}
       exiting={FADE_OUT}
-      className="gap-3 rounded-card border border-success/30 bg-success/10 p-card"
+      className="gap-3 rounded-card bg-success/10 p-card"
     >
       <View className="flex-row items-center gap-2">
         <Ionicons name="sparkles-outline" size={ICON.md} color={colors.foreground} />
@@ -182,7 +182,7 @@ export function NewVersionBanner() {
               setLater(apk.version);
               void setApkLater(apk.version);
             }}
-            className="min-h-11 items-center justify-center rounded-full border border-border px-5"
+            className="min-h-11 items-center justify-center rounded-full bg-well px-5"
           >
             <Text className="text-sm font-medium">
               {t("nouveautes.updateLater")}

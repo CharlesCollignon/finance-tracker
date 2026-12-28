@@ -286,7 +286,7 @@ export function LookThroughView({ data }: { data: LookThroughData }) {
             >
               <Button
                 label={t("lookThrough.caveats.goToPositions")}
-                variant="outline"
+                variant="secondary"
                 size="sm"
                 className="self-start"
                 onPress={() => {
@@ -314,7 +314,7 @@ export function LookThroughView({ data }: { data: LookThroughData }) {
                       ? t("lookThrough.readingOne")
                       : t("lookThrough.readAll")
                   }
-                  variant="outline"
+                  variant="secondary"
                   size="sm"
                   icon="refresh-outline"
                   className="self-start"
@@ -409,7 +409,7 @@ export function LookThroughView({ data }: { data: LookThroughData }) {
                   <Badge
                     label={t("walletRead.stale")}
                     size="sm"
-                    variant="outline"
+                    variant="surface"
                   />
                 ) : null}
                 {canReview && !account ? (
@@ -435,14 +435,14 @@ export function LookThroughView({ data }: { data: LookThroughData }) {
               </View>
 
               {rendered.suggestions.length > 0 ? (
-                <View className="gap-3 border-t border-border pt-4">
+                <View className="gap-3 pt-4">
                   {rendered.suggestions.map((row) => (
                     <View key={row.isin} className="gap-1">
                       <View className="flex-row flex-wrap items-center gap-2">
                         <Text className="text-sm font-semibold">
                           {row.name}
                         </Text>
-                        <Badge label={row.symbol} size="sm" variant="outline" />
+                        <Badge label={row.symbol} size="sm" variant="surface" />
                         <Badge
                           label={INVESTMENT_WALLET_LABELS[row.wallet]}
                           size="sm"
@@ -458,7 +458,7 @@ export function LookThroughView({ data }: { data: LookThroughData }) {
             </View>
           )}
 
-          <View className="gap-1 border-t border-border pt-3">
+          <View className="gap-1 pt-3">
             {footing.map((line) => (
               <Text key={line} variant="micro">
                 {line}
@@ -503,7 +503,7 @@ export function LookThroughView({ data }: { data: LookThroughData }) {
               showRestLabel={t("lookThrough.showRest")}
               hideRestLabel={t("lookThrough.hideRest")}
             />
-            <View className="flex-row gap-3 border-t border-border pt-3">
+            <View className="flex-row gap-3 pt-3">
               <Bias
                 label={t("lookThrough.franceShare")}
                 share={lookThrough.regions.france}
@@ -580,7 +580,7 @@ export function LookThroughView({ data }: { data: LookThroughData }) {
             </View>
 
             {lookThrough.constituentOverlaps.length > 0 ? (
-              <View className="gap-2 border-t border-border pt-3">
+              <View className="gap-2 pt-3">
                 {lookThrough.constituentOverlaps.map((overlap) => (
                   <Text key={overlap.positionIds.join("-")} className="text-sm">
                     {t("lookThrough.sharedCompanies", {

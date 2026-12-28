@@ -196,7 +196,7 @@ export function PlannedOccurrenceSheet({
         outcome ? (
           <Button
             label={t("common.close")}
-            variant="outline"
+            variant="secondary"
             size="lg"
             disabled={pending}
             onPress={close}
@@ -217,10 +217,8 @@ export function PlannedOccurrenceSheet({
           date,
         })}
       >
-        {/* Dashed, as on the web: a thing expected, not a thing done. */}
         <View
-          className="mt-2 flex-row items-center gap-2 rounded-full border border-dashed py-1 pl-1 pr-3"
-          style={{ borderColor: colors.hairlineStrong }}
+          className="mt-2 flex-row items-center gap-2 rounded-full bg-well py-1 pl-1 pr-3"
         >
           <View className="h-7 w-7 items-center justify-center rounded-full bg-foreground/5">
             <CategoryGlyph
@@ -244,10 +242,9 @@ export function PlannedOccurrenceSheet({
 
       {outcome ? (
         <View
-          className="mt-6 flex-row items-center gap-2 rounded-2xl border px-3 py-3"
+          className="mt-6 flex-row items-center gap-2 rounded-2xl px-3 py-3"
           style={{
-            borderColor: withAlpha(colors.success, 0.4),
-            backgroundColor: withAlpha(colors.success, 0.06),
+            backgroundColor: withAlpha(colors.success, 0.12),
           }}
         >
           <Ionicons
@@ -285,7 +282,7 @@ export function PlannedOccurrenceSheet({
           ) : null}
           <Button
             label={t("planned.skip")}
-            variant="outline"
+            variant="secondary"
             size="lg"
             disabled={pending}
             onPress={() => void skip()}

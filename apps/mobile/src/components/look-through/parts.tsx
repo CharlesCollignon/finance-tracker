@@ -44,7 +44,7 @@ export function Section({
 }) {
   const colors = useThemeColors();
   return (
-    <Card bezel innerClassName="gap-4 p-5">
+    <Card className="gap-4">
       <View className="flex-row items-center gap-2">
         <Ionicons
           name={icon}
@@ -83,7 +83,7 @@ export function Uncovered({
     return null;
   }
   return (
-    <View className="gap-2 border-t border-border pt-3">
+    <View className="gap-2 pt-3">
       <Text className="text-sm font-semibold">{heading}</Text>
       <Text variant="muted" className="text-sm">
         {body}

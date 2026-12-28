@@ -8,6 +8,7 @@ import { cn } from "@/lib/cn";
 import {
   hasTextColor,
   sansWeightFace,
+  withoutNamed,
   withoutTextColor,
 } from "@/lib/text-class";
 import { TABULAR, TYPE } from "@/theme/tokens";
@@ -29,10 +30,10 @@ export interface TextProps extends RNTextProps {
 }
 
 /*
- * Each variant sets exactly one text-size utility. Layering a second one at a
- * call site (className="text-lg" over a variant's text-base) leaves font size
- * and line height to resolve from different rules, which clipped the header
- * title on Android.
+ * Each variant sets exactly one text-size utility, and gives it up when the
+ * call site names its own: two sizes on one text leave font size and line
+ * height to the stylesheet's order, which clipped the header title on
+ * Android.
  */
 const VARIANTS: Record<Variant, string> = {
   body: "font-sans text-base text-foreground",
@@ -77,7 +78,7 @@ export function Text({
     ? withoutTextColor(VARIANTS[variant])
     : VARIANTS[variant];
 
-  const classes = cn(base, className);
+  const classes = cn(withoutNamed(base, className), className);
   // A figure is one line that shrinks to fit rather than a figure that
   // wraps ("1 281,84 / €"), unless the call site asks for something else.
   const display = variant === "hero" || variant === "figure";
