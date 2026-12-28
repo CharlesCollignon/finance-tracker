@@ -16,7 +16,6 @@ import Animated, {
 } from "react-native-reanimated";
 import { scheduleOnRN } from "react-native-worklets";
 
-import { hapticLight } from "@/lib/haptics";
 
 /**
  * A sheet that follows the finger down and closes when let go far or fast
@@ -25,8 +24,7 @@ import { hapticLight } from "@/lib/haptics";
  * `SheetPanel` is the sheet itself; `SheetDragHandle` is the part you take
  * it by: the grabber and the title row, so the body's own scrolling never
  * fights the drag. Dragged up, the sheet gives a little and comes back;
- * dragged down past the line, a tick says letting go will close it. Below
- * the line it springs home.
+ * let go past the line it closes, and above it, it comes home.
  *
  * Closing slides the sheet out and calls `onClose`; the sheet comes back
  * into place a moment later, out of sight once its Modal has faded — or in
@@ -72,7 +70,6 @@ export function SheetPanel({
 export function SheetDragHandle({ children }: { children: ReactNode }) {
   const drag = useContext(DragContext);
   const { height } = useWindowDimensions();
-  const past = useSharedValue(false);
   if (!drag) {
     return <>{children}</>;
   }
@@ -84,20 +81,10 @@ export function SheetDragHandle({ children }: { children: ReactNode }) {
     .failOffsetX([-24, 24])
     // A little above and below the handle counts too: it is a thin target.
     .hitSlop({ top: 12, bottom: 8 })
-    .onStart(() => {
-      past.set(false);
-    })
     .onUpdate((event) => {
       const dy = event.translationY;
       // Upwards it gives a little, then holds.
       y.set(dy >= 0 ? dy : -Math.min(24, Math.sqrt(-dy) * 2.4));
-      const beyond = dy > line;
-      if (beyond !== past.get()) {
-        past.set(beyond);
-        if (beyond) {
-          scheduleOnRN(hapticLight);
-        }
-      }
     })
     .onEnd((event) => {
       const close =

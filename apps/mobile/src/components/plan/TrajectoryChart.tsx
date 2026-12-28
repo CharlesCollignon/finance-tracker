@@ -7,7 +7,6 @@ import { niceTicks } from "@finance/core/year-ahead";
 
 import { FADE_IN } from "@/components/motion/fade";
 import { Text } from "@/components/ui/Text";
-import { hapticSelection } from "@/lib/haptics";
 import { useThemeColors } from "@/theme/useThemeColors";
 
 const HEIGHT = 184;
@@ -97,7 +96,6 @@ export function TrajectoryChart({
     const year = Math.floor(index / 12);
     if (lastYear.current !== year) {
       lastYear.current = year;
-      void hapticSelection();
     }
     onActive(index);
   }

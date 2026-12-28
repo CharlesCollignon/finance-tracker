@@ -15,7 +15,6 @@ import {
   listImportAccounts,
 } from "@/lib/bank-connect";
 import { notifyDataChanged } from "@/lib/data-version";
-import { hapticSuccess } from "@/lib/haptics";
 import { reviewAsk } from "@/lib/review-ask";
 import { useT } from "@/providers/LocaleProvider";
 import { ICON } from "@/theme/tokens";
@@ -126,7 +125,6 @@ export function BankImport({
     setPending(waiting);
     if (rows.every((row) => row.state === "done")) {
       await finishBankImport();
-      void hapticSuccess();
       setDone(true);
     }
     // Every account that came in announced itself as it landed, so every

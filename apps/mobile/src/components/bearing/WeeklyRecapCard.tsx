@@ -9,7 +9,6 @@ import { monthLong } from "@finance/core/i18n/calendar-names";
 import { weeklyRecapLines, type WeeklyRecap } from "@finance/core/weekly-recap";
 
 import { Text } from "@/components/ui/Text";
-import { hapticLight } from "@/lib/haptics";
 import { dismissWeeklyRecap } from "@/lib/mutations";
 import { useFormatCurrency } from "@/providers/CurrencyProvider";
 import { useLocale, useT } from "@/providers/LocaleProvider";
@@ -46,7 +45,6 @@ export function WeeklyRecapCard({ recap }: { recap: WeeklyRecap }) {
   });
 
   function dismiss() {
-    void hapticLight();
     setGone(true);
     void dismissWeeklyRecap(recap.weekOf, locale);
   }

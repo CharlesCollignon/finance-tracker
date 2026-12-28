@@ -6,7 +6,6 @@ import Animated, { useReducedMotion } from "react-native-reanimated";
 import { PrivateAmount } from "@/components/PrivateAmount";
 import { Text } from "@/components/ui/Text";
 import { cn } from "@/lib/cn";
-import { hapticLight } from "@/lib/haptics";
 import { useFormatCurrency } from "@/providers/CurrencyProvider";
 import { ICON } from "@/theme/tokens";
 import { useThemeColors } from "@/theme/useThemeColors";
@@ -67,10 +66,7 @@ export function HomeCard({
             accessibilityRole="link"
             accessibilityLabel={hrefLabel ?? title}
             hitSlop={6}
-            onPress={() => {
-              void hapticLight();
-              router.push(href as Href);
-            }}
+            onPress={() => router.push(href as Href)}
             className="h-9 w-9 items-center justify-center rounded-full"
           >
             <Ionicons

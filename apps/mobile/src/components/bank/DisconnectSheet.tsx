@@ -7,7 +7,6 @@ import { SheetGrabber } from "@/components/ui/SheetGrabber";
 import { Text } from "@/components/ui/Text";
 import { disconnectBank } from "@/lib/bank-connect";
 import { cn } from "@/lib/cn";
-import { hapticLight, hapticSuccess } from "@/lib/haptics";
 import { useT } from "@/providers/LocaleProvider";
 import { useToast } from "@/providers/ToastProvider";
 import { ICON } from "@/theme/tokens";
@@ -45,7 +44,6 @@ export function DisconnectSheet({
       toast(result.error, "error");
       return;
     }
-    void hapticSuccess();
     setDeleteImported(false);
     onOpenChange(false);
     toast(t("bankConnect.disconnected"), "success");
@@ -101,10 +99,7 @@ export function DisconnectSheet({
                   accessibilityRole="radio"
                   accessibilityState={{ selected, disabled: pending }}
                   disabled={pending}
-                  onPress={() => {
-                    void hapticLight();
-                    setDeleteImported(option.value);
-                  }}
+                  onPress={() => setDeleteImported(option.value)}
                   className={cn(
                     "min-h-14 flex-row items-center gap-3 rounded-control border-2 px-3 py-2.5",
                     selected

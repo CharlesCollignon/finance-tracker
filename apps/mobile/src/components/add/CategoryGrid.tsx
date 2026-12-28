@@ -5,7 +5,6 @@ import type { Category, CategoryType } from "@finance/core/types/database";
 
 import { CategoryGlyph } from "@/components/CategoryIcon";
 import { Text } from "@/components/ui/Text";
-import { hapticSelection } from "@/lib/haptics";
 import { useT } from "@/providers/LocaleProvider";
 import { useThemeColors } from "@/theme/useThemeColors";
 
@@ -82,10 +81,7 @@ export function CategoryGrid({
                 accessibilityRole="radio"
                 accessibilityState={{ selected }}
                 accessibilityLabel={category.name}
-                onPress={() => {
-                  void hapticSelection();
-                  onChange(category.id);
-                }}
+                onPress={() => onChange(category.id)}
                 style={{ width: "25%" }}
                 className="items-center gap-1.5 px-0.5 pb-3 active:opacity-70"
               >

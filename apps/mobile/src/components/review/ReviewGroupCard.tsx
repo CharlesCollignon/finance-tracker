@@ -10,7 +10,6 @@ import { PrivateAmount } from "@/components/PrivateAmount";
 import { Button } from "@/components/ui/Button";
 import { Text } from "@/components/ui/Text";
 import { cn } from "@/lib/cn";
-import { hapticLight } from "@/lib/haptics";
 import type { PendingFeedRow } from "@/lib/queries";
 import { useFormatCurrency } from "@/providers/CurrencyProvider";
 import { useLocale, useT } from "@/providers/LocaleProvider";
@@ -84,10 +83,7 @@ function CategoryButton({
       accessibilityRole="button"
       accessibilityLabel={label}
       accessibilityHint={category?.name}
-      onPress={() => {
-        void hapticLight();
-        onPress();
-      }}
+      onPress={() => onPress()}
       className="min-h-11 flex-row items-center gap-2 rounded-control bg-well px-3 py-2"
     >
       {category ? (
@@ -169,10 +165,7 @@ export function ReviewGroupCard({
             accessibilityHint={
               expanded ? t("inboxGroups.hideRows") : t("inboxGroups.showRows")
             }
-            onPress={() => {
-              void hapticLight();
-              onToggle();
-            }}
+            onPress={() => onToggle()}
             className="min-w-0 flex-1 flex-row items-start gap-1.5"
           >
             <Ionicons
@@ -230,10 +223,7 @@ export function ReviewGroupCard({
           accessibilityLabel={t("rules.always")}
           accessibilityHint={t("rules.alwaysHint", { words: always.words })}
           hitSlop={6}
-          onPress={() => {
-            void hapticLight();
-            always.onToggle();
-          }}
+          onPress={() => always.onToggle()}
           className="min-h-11 flex-row items-start gap-2 py-1"
         >
           <Ionicons

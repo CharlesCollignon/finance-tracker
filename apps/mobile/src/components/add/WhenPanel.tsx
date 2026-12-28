@@ -19,7 +19,6 @@ import type { CategoryType } from "@finance/core/types/database";
 import { DateField } from "@/components/ui/DateField";
 import { Input } from "@/components/ui/Input";
 import { Text } from "@/components/ui/Text";
-import { hapticSelection } from "@/lib/haptics";
 import { useLocale, useT } from "@/providers/LocaleProvider";
 import { ICON } from "@/theme/tokens";
 import { useThemeColors } from "@/theme/useThemeColors";
@@ -370,7 +369,6 @@ function MonthGrid({
   ];
   const [pickedYear, pickedMonth, pickedDay] = picked.split("-").map(Number);
   const step = (by: number) => {
-    void hapticSelection();
     setShown(({ year, month }) => {
       const next = new Date(year, month - 1 + by, 1);
       return { year: next.getFullYear(), month: next.getMonth() + 1 };
@@ -478,7 +476,6 @@ function ToggleRow({
           accessibilityLabel={title}
           value={value}
           onValueChange={(next) => {
-            void hapticSelection();
             onChange(next);
           }}
           trackColor={{ false: colors.secondary, true: ink }}
@@ -502,7 +499,6 @@ function Stepper({
 }) {
   const colors = useThemeColors();
   const set = (next: number) => {
-    void hapticSelection();
     onChange(Math.min(31, Math.max(1, next)));
   };
   return (

@@ -13,7 +13,6 @@ import { Card } from "@/components/ui/Card";
 import { Text } from "@/components/ui/Text";
 import { rerankFindings } from "@/lib/category-screen";
 import { cn } from "@/lib/cn";
-import { hapticLight, hapticSuccess } from "@/lib/haptics";
 import { useFormatCurrency } from "@/providers/CurrencyProvider";
 import { useT } from "@/providers/LocaleProvider";
 import { useToast } from "@/providers/ToastProvider";
@@ -80,9 +79,6 @@ export function FindingBand({
     if (outcome.writesLeft !== null) {
       setLeft(outcome.writesLeft);
     }
-    if (outcome.written) {
-      void hapticSuccess();
-    }
     if (outcome.message) {
       toast(outcome.message, outcome.written ? "success" : "error");
     }
@@ -124,7 +120,6 @@ export function FindingBand({
               accessibilityState={{ disabled: pending || left <= 0 }}
               disabled={pending || left <= 0}
               onPress={() => {
-                void hapticLight();
                 void rerank();
               }}
               className={cn(
@@ -192,10 +187,7 @@ function FindingRow({
     <Pressable
       accessibilityRole="button"
       accessibilityState={{ expanded: open }}
-      onPress={() => {
-        void hapticLight();
-        onOpen(finding.categoryId);
-      }}
+      onPress={() => onOpen(finding.categoryId)}
       className="flex-row items-baseline gap-3 py-2.5 active:bg-muted/40"
     >
       <Text className="text-sm font-medium">{finding.categoryName}</Text>

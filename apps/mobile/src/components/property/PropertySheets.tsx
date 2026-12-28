@@ -19,7 +19,6 @@ import { Button } from "@/components/ui/Button";
 import { ChipRow } from "@/components/ui/ChipRow";
 import { EntrySheet } from "@/components/sheet/EntrySheet";
 import { Text } from "@/components/ui/Text";
-import { hapticLight, hapticSuccess, hapticWarning } from "@/lib/haptics";
 import {
   addPropertyWithLoans,
   requestMarketReading,
@@ -142,7 +141,6 @@ function AddPropertyFlow({ onClose }: { onClose: () => void }) {
         );
     setErrors(stepErrors);
     if (Object.keys(stepErrors).length > 0) {
-      void hapticWarning();
       return;
     }
     if (step === 2 && !drafts[0].firstPayment && property.purchasedOn) {
@@ -160,7 +158,6 @@ function AddPropertyFlow({ onClose }: { onClose: () => void }) {
           (property.purchasedOn ? aMonthAfter(property.purchasedOn) : ""),
       );
     }
-    void hapticLight();
     setLoanCount(loanCount + 1);
   }
 
@@ -178,7 +175,6 @@ function AddPropertyFlow({ onClose }: { onClose: () => void }) {
       );
       if (Object.keys(loanErrors).length > 0) {
         setErrors(loanErrors);
-        void hapticWarning();
         return;
       }
     }
@@ -197,10 +193,8 @@ function AddPropertyFlow({ onClose }: { onClose: () => void }) {
     setPending(false);
     if (!result.success) {
       setErrors({ form: result.error });
-      void hapticWarning();
       return;
     }
-    void hapticSuccess();
     void requestMarketReading(result.propertyId);
     const name = property.name.trim();
     toast(
@@ -370,7 +364,6 @@ function EditPropertyForm({
     const parsed = propertySchema.safeParse(draft.payload);
     if (!parsed.success) {
       setErrors(errorsByField(parsed.error.issues));
-      void hapticWarning();
       return;
     }
     setErrors({});
@@ -379,10 +372,8 @@ function EditPropertyForm({
     setPending(false);
     if (!result.success) {
       setErrors({ form: result.error });
-      void hapticWarning();
       return;
     }
-    void hapticSuccess();
     // A new place, kind or area is a new reading.
     void requestMarketReading(result.propertyId);
     toast(t("property.saved"));
@@ -453,7 +444,6 @@ function LoanForm({
   async function save() {
     if (!draft.parsed.success) {
       setErrors(errorsByField(draft.parsed.error.issues));
-      void hapticWarning();
       return;
     }
     setErrors({});
@@ -472,10 +462,8 @@ function LoanForm({
     setPending(false);
     if (!result.success) {
       setErrors({ form: result.error });
-      void hapticWarning();
       return;
     }
-    void hapticSuccess();
     toast(
       loan
         ? t("property.loanSaved")

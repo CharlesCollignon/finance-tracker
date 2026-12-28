@@ -22,7 +22,6 @@ import { ScreenError } from "@/components/ScreenError";
 import { Text } from "@/components/ui/Text";
 import { useRefreshable } from "@/hooks/useRefreshable";
 import { useDeletedToast } from "@/hooks/useDeletedToast";
-import { hapticLight, hapticWarning } from "@/lib/haptics";
 import { deleteCategory, setCategoryArchived } from "@/lib/mutations";
 import { getCategories } from "@/lib/queries";
 import { useToast } from "@/providers/ToastProvider";
@@ -110,7 +109,6 @@ export default function CategoriesScreen() {
       toast(result.error, "error");
       return;
     }
-    void hapticWarning();
     toastDeleted(t("categories.deleted"), result.undo);
   }
 
@@ -153,10 +151,7 @@ export default function CategoriesScreen() {
           <Pressable
             accessibilityRole="link"
             accessibilityLabel={t("rules.link")}
-            onPress={() => {
-              void hapticLight();
-              router.push("/rules" as Href);
-            }}
+            onPress={() => router.push("/rules" as Href)}
             className="min-h-14 flex-row items-center gap-3 rounded-control bg-well px-4 py-3"
           >
             <Ionicons
@@ -211,7 +206,6 @@ export default function CategoriesScreen() {
                             name: category.name,
                           })}
                           onPress={() => {
-                            void hapticLight();
                             setEditing(category);
                             setFormOpen(true);
                           }}
@@ -255,7 +249,6 @@ export default function CategoriesScreen() {
                               name: category.name,
                             })}
                             onPress={() => {
-                              void hapticLight();
                               setEditing(category);
                               setFormOpen(true);
                             }}
@@ -284,10 +277,7 @@ export default function CategoriesScreen() {
                             label={t("categories.deleteNamed", {
                               name: category.name,
                             })}
-                            onPress={() => {
-                              void hapticLight();
-                              setConfirming(category);
-                            }}
+                            onPress={() => setConfirming(category)}
                           />
                         </View>
                       </View>

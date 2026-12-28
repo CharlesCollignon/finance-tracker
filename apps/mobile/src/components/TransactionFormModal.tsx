@@ -30,7 +30,6 @@ import {
   updateTransaction,
 } from "@/lib/mutations";
 import { useDeletedToast } from "@/hooks/useDeletedToast";
-import { hapticSuccess, hapticWarning } from "@/lib/haptics";
 import { useFormatCurrency } from "@/providers/CurrencyProvider";
 import { useLocale, useT } from "@/providers/LocaleProvider";
 import { useToast } from "@/providers/ToastProvider";
@@ -114,7 +113,6 @@ export function TransactionFormModal({
       setError(result.error);
       return;
     }
-    void hapticSuccess();
     toast(t("transaction.saved"), "success");
     onClose();
   }
@@ -144,7 +142,6 @@ export function TransactionFormModal({
       setError(result.error);
       return;
     }
-    void hapticWarning();
     toastDeleted(t("transaction.deleted"), result.undo);
     onClose();
   }

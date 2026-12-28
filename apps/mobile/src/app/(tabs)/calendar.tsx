@@ -63,7 +63,6 @@ import { ScreenError } from "@/components/ScreenError";
 import { Text } from "@/components/ui/Text";
 import { cn } from "@/lib/cn";
 import { useDeletedToast } from "@/hooks/useDeletedToast";
-import { hapticLight, hapticSuccess, hapticWarning } from "@/lib/haptics";
 import { useRefreshable } from "@/hooks/useRefreshable";
 import { useQuickAdd } from "@/providers/QuickAddProvider";
 import { useToast } from "@/providers/ToastProvider";
@@ -303,7 +302,6 @@ export default function CalendarScreen() {
       return;
     }
 
-    void hapticWarning();
     toastDeleted(t("ledger.deleted", { count: result.deleted }), result.undo);
     leaveSelectMode();
   }
@@ -330,7 +328,6 @@ export default function CalendarScreen() {
       return;
     }
 
-    void hapticSuccess();
     const name =
       categories.find((category) => category.id === categoryId)?.name ??
       t("ledger.theNewCategory");
@@ -494,7 +491,6 @@ export default function CalendarScreen() {
                         : undefined
                     }
                     onPress={() => {
-                      void hapticLight();
                       if (selectMode) {
                         setSelected((current) =>
                           toggleSelected(current, tx.id),
@@ -504,7 +500,6 @@ export default function CalendarScreen() {
                       setEditing(tx);
                     }}
                     onLongPress={() => {
-                      void hapticLight();
                       if (!selectMode) {
                         setRowSelection({
                           date: effectiveSelected,
@@ -583,10 +578,7 @@ export default function CalendarScreen() {
                   accessibilityLabel={`${occurrence.categoryName}, ${t(occurrence.awaited ? "ledger.awaited" : "ledger.planned")}`}
                   accessibilityHint={occurrence.name}
                   disabled={selectMode}
-                  onPress={() => {
-                    void hapticLight();
-                    setOpenPlanned(occurrence);
-                  }}
+                  onPress={() => setOpenPlanned(occurrence)}
                   className="flex-row items-start gap-3 px-2 py-3.5"
                   style={selectMode ? { opacity: 0.4 } : undefined}
                 >

@@ -19,7 +19,6 @@ import { scheduleOnRN } from "react-native-worklets";
 
 import { usePagerGesture } from "@/components/pages/PagerContext";
 import { Text } from "@/components/ui/Text";
-import { hapticSelection } from "@/lib/haptics";
 import { useT } from "@/providers/LocaleProvider";
 import { PHONE_PALETTE } from "@finance/core/phone-palettes";
 import { PAGE, settleTo } from "@/theme/pages";
@@ -104,12 +103,6 @@ export function SwipeRow({
   );
 
   const pan = useMemo(() => {
-    const land = (isOpen: boolean) => {
-      setShown(isOpen);
-      if (isOpen) {
-        void hapticSelection();
-      }
-    };
     const gesture = Gesture.Pan()
       .enabled(enabled)
       .failOffsetY([-14, 14])
@@ -126,7 +119,7 @@ export function SwipeRow({
             ? event.velocityX < 0
             : x.get() < -OPEN / 2;
         x.set(settleTo(isOpen ? -OPEN : 0, reduce));
-        scheduleOnRN(land, isOpen);
+        scheduleOnRN(setShown, isOpen);
       });
     if (shown) {
       gesture.activeOffsetX([-10, 10]);

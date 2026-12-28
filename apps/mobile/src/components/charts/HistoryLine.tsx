@@ -7,7 +7,6 @@ import { niceTicks } from "@finance/core/year-ahead";
 
 import { FADE_IN } from "@/components/motion/fade";
 import { Text } from "@/components/ui/Text";
-import { hapticSelection } from "@/lib/haptics";
 import { useThemeColors } from "@/theme/useThemeColors";
 
 const HEIGHT = 168;
@@ -94,7 +93,6 @@ export function HistoryLine({
     const index = Math.round(share * last);
     if (lastIndex.current !== index) {
       lastIndex.current = index;
-      void hapticSelection();
     }
     onActive(index);
   }

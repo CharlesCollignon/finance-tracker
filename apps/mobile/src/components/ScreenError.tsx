@@ -7,7 +7,6 @@ import { resolveMessage } from "@finance/core/i18n/t";
 
 import { Button } from "@/components/ui/Button";
 import { Text } from "@/components/ui/Text";
-import { hapticLight } from "@/lib/haptics";
 import { useT } from "@/providers/LocaleProvider";
 import { ICON } from "@/theme/tokens";
 import { useThemeColors } from "@/theme/useThemeColors";
@@ -53,10 +52,7 @@ export function ScreenError({
           label={t("errorPage.tryAgain")}
           variant="secondary"
           size="sm"
-          onPress={() => {
-            void hapticLight();
-            onRetry();
-          }}
+          onPress={() => onRetry()}
         />
       ) : null}
     </View>

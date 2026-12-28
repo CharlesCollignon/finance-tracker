@@ -62,7 +62,6 @@ import { Screen } from "@/components/ui/Screen";
 import { ScreenSkeleton } from "@/components/ui/Skeleton";
 import { Text } from "@/components/ui/Text";
 import { useRefreshable } from "@/hooks/useRefreshable";
-import { hapticSuccess, hapticWarning } from "@/lib/haptics";
 import { useMomentSeen } from "@/lib/moments";
 import {
   addLoanPayment,
@@ -183,11 +182,9 @@ export default function PropertyDetailScreen() {
     setRemovePending(false);
     setRemoving(false);
     if (!result.success) {
-      void hapticWarning();
       toast(resolveMessage(t, result.error), "error");
       return;
     }
-    void hapticSuccess();
     toast(t("property.removed", { name: detail.property.name }));
     goBack();
   }
@@ -522,11 +519,9 @@ function LoanCard({
     setRemovePending(false);
     setRemoving(false);
     if (!result.success) {
-      void hapticWarning();
       toast(resolveMessage(t, result.error), "error");
       return;
     }
-    void hapticSuccess();
   }
 
   return (
@@ -737,8 +732,7 @@ function ScheduleByYear({ schedule }: { schedule: readonly LoanPayment[] }) {
 /** « Mettre à jour le capital restant dû », and the way back from it. */
 /**
  * A property's moment — half a loan repaid, its last payment, half the home
- * the user's — in gold, popping in with the success haptic the first time
- * this phone sees it.
+ * the user's — in gold, popping in the first time this phone sees it.
  */
 function MomentPill({ seenKey, label }: { seenKey: string; label: string }) {
   const reduce = useReducedMotion();
@@ -904,11 +898,9 @@ function KnownOutstandingEditor({ loan, today }: { loan: PropertyLoan; today: st
     const result = await setKnownOutstanding(loan.id, { outstanding: typed, on, keeps });
     setPending(false);
     if (!result.success) {
-      void hapticWarning();
       toast(resolveMessage(t, result.error), "error");
       return;
     }
-    void hapticSuccess();
     toast(t("property.saved"));
     setOpen(false);
   }
@@ -998,11 +990,9 @@ function OwnValueEditor({
     const result = await save(typed);
     setPending(false);
     if (!result.success) {
-      void hapticWarning();
       toast(resolveMessage(t, result.error ?? "errors.couldNotSave"), "error");
       return;
     }
-    void hapticSuccess();
     toast(t("property.saved"));
     setOpen(false);
   }
@@ -1115,11 +1105,9 @@ function ActionButton({
         void run().then((result) => {
           setPending(false);
           if (!result.success) {
-            void hapticWarning();
             toast(resolveMessage(t, result.error ?? "errors.couldNotSave"), "error");
             return;
           }
-          void hapticSuccess();
           toast(done);
         });
       }}

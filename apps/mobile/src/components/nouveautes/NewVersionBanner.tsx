@@ -4,7 +4,6 @@ import { Ionicons } from "@expo/vector-icons";
 import Animated from "react-native-reanimated";
 
 import { Text } from "@/components/ui/Text";
-import { hapticLight } from "@/lib/haptics";
 import {
   downloadApk,
   installApk,
@@ -153,7 +152,6 @@ export function NewVersionBanner() {
           <Pressable
             accessibilityRole="button"
             onPress={() => {
-              void hapticLight();
               if (phase.kind === "ready") {
                 void installApk(phase.file).catch(() =>
                   setPhase({ kind: "failed" }),

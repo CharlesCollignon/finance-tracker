@@ -23,7 +23,6 @@ import { NumberField } from "@/components/plan/Fields";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import { EntrySheet, SaveButton } from "@/components/sheet/EntrySheet";
 import { Text } from "@/components/ui/Text";
-import { hapticLight, hapticSuccess } from "@/lib/haptics";
 import { addSavingsAccount, showWallet } from "@/lib/savings-accounts";
 import { useFormatCurrency } from "@/providers/CurrencyProvider";
 import { useT } from "@/providers/LocaleProvider";
@@ -83,7 +82,6 @@ export function AddAccountSheet({
   }
 
   function pickSavings(next: SavingsAccountKind) {
-    void hapticLight();
     setKind(next);
     setRate(FRENCH_SAVINGS_2026[next].rate);
     setBalance(0);
@@ -101,7 +99,6 @@ export function AddAccountSheet({
       setError(result.error);
       return;
     }
-    void hapticSuccess();
     toast(t("accounts.added", { name: t(ENVELOPE_SHORT_KEYS[wallet]) }));
     onAdded(wallet);
     close();
@@ -137,7 +134,6 @@ export function AddAccountSheet({
       setError(result.error);
       return;
     }
-    void hapticSuccess();
     toast(
       t("accounts.addedSavings", {
         name,
@@ -346,10 +342,7 @@ export function BankChoice({
             key={account.provider_account_id}
             accessibilityRole="radio"
             accessibilityState={{ selected }}
-            onPress={() => {
-              void hapticLight();
-              onChange(account.provider_account_id);
-            }}
+            onPress={() => onChange(account.provider_account_id)}
             className="min-h-12 flex-row items-center justify-between gap-3 px-4 py-2.5"
           >
             <Text className="min-w-0 flex-1" numberOfLines={1}>

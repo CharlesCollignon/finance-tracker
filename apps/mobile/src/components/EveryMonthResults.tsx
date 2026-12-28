@@ -11,7 +11,6 @@ import { CategoryIcon } from "@/components/CategoryIcon";
 import { PrivateAmount } from "@/components/PrivateAmount";
 import { Text } from "@/components/ui/Text";
 import { cn } from "@/lib/cn";
-import { hapticLight } from "@/lib/haptics";
 import { searchEveryMonth } from "@/lib/queries";
 import { useFormatCurrency } from "@/providers/CurrencyProvider";
 import { useLocale, useT } from "@/providers/LocaleProvider";
@@ -97,7 +96,6 @@ export function EveryMonthResults({
           key={tx.id}
           accessibilityRole="button"
           onPress={() => {
-            void hapticLight();
             onOpenMonth(
               Number(tx.occurred_on.slice(0, 4)),
               Number(tx.occurred_on.slice(5, 7)),

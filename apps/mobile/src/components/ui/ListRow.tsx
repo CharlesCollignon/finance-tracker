@@ -5,7 +5,6 @@ import { Ionicons } from "@expo/vector-icons";
 import { Card } from "@/components/ui/Card";
 import { Text } from "@/components/ui/Text";
 import { cn } from "@/lib/cn";
-import { hapticSelection } from "@/lib/haptics";
 import { useThemeColors } from "@/theme/useThemeColors";
 import { ICON } from "@/theme/tokens";
 
@@ -105,10 +104,7 @@ export function ListRow({
           accessibilityRole="button"
           accessibilityLabel={[label, hint, value].filter(Boolean).join(", ")}
           disabled={disabled}
-          onPress={() => {
-            void hapticSelection();
-            onPress();
-          }}
+          onPress={() => onPress()}
           style={({ pressed }) => ({
             backgroundColor: pressed ? colors.secondary : "transparent",
           })}

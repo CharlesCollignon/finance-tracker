@@ -6,7 +6,6 @@ import Svg, { Circle, Line, Path } from "react-native-svg";
 import { scheduleOnRN } from "react-native-worklets";
 
 import { usePagerGesture } from "@/components/pages/PagerContext";
-import { hapticSelection } from "@/lib/haptics";
 import { usePrivacy } from "@/providers/PrivacyProvider";
 
 /** Room above and below, so a dot at the top or the foot stays round. */
@@ -106,7 +105,6 @@ export function Curve({
   const reached = useSharedValue(-1);
   const scrub = useMemo(() => {
     const read = (index: number) => {
-      void hapticSelection();
       onActive(index);
     };
     const letGo = () => onActive(null);

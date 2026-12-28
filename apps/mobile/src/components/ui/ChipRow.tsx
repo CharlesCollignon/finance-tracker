@@ -2,7 +2,6 @@ import { Pressable, ScrollView, View } from "react-native";
 
 import { Text } from "@/components/ui/Text";
 import { cn } from "@/lib/cn";
-import { hapticSelection } from "@/lib/haptics";
 
 export interface ChipOption<T extends string> {
   value: T;
@@ -53,7 +52,6 @@ export function ChipRow<T extends string>({
               hitSlop={{ top: 4, bottom: 4 }}
               onPress={() => {
                 if (!selected) {
-                  void hapticSelection();
                   onChange(option.value);
                 }
               }}

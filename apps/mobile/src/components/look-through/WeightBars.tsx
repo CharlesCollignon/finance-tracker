@@ -6,7 +6,6 @@ import { Ionicons } from "@expo/vector-icons";
 import { type Locale } from "@finance/core/i18n/locale";
 
 import { Text } from "@/components/ui/Text";
-import { hapticLight } from "@/lib/haptics";
 import { useLocale } from "@/providers/LocaleProvider";
 import { CHART_COLORS, ICON } from "@/theme/tokens";
 import { useThemeColors } from "@/theme/useThemeColors";
@@ -77,10 +76,7 @@ export function WeightBars({
             accessibilityRole="button"
             accessibilityState={{ expanded: open }}
             accessibilityHint={open ? hideRestLabel : showRestLabel}
-            onPress={() => {
-              void hapticLight();
-              setOpen((was) => !was);
-            }}
+            onPress={() => setOpen((was) => !was)}
             className="min-h-11 justify-center gap-1"
           >
             <View className="flex-row items-baseline justify-between gap-3">

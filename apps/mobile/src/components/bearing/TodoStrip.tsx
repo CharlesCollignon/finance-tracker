@@ -13,7 +13,6 @@ import { formatShortDate } from "@finance/core/constants";
 
 import { Text } from "@/components/ui/Text";
 import { cn } from "@/lib/cn";
-import { hapticLight } from "@/lib/haptics";
 import { reviewAsk } from "@/lib/review-ask";
 import { useLocale, useT } from "@/providers/LocaleProvider";
 import { ICON, TYPE } from "@/theme/tokens";
@@ -109,10 +108,7 @@ export function TodoStrip({ items }: { items: AttentionItem[] }) {
             accessibilityRole="button"
             accessibilityLabel={`${t(item.messageKey, vars)}. ${t(item.actionKey, vars)}`}
             hitSlop={4}
-            onPress={() => {
-              void hapticLight();
-              router.push(to);
-            }}
+            onPress={() => router.push(to)}
           >
             {row}
           </Pressable>
@@ -127,10 +123,7 @@ export function TodoStrip({ items }: { items: AttentionItem[] }) {
           accessibilityRole="button"
           accessibilityState={{ expanded: open }}
           hitSlop={8}
-          onPress={() => {
-            void hapticLight();
-            setOpen((value) => !value);
-          }}
+          onPress={() => setOpen((value) => !value)}
           className="mt-1 flex-row items-center gap-1 self-start"
         >
           <Text style={TYPE.micro} className="text-muted-foreground">

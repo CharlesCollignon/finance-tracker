@@ -22,7 +22,6 @@ import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { ConfirmSheet } from "@/components/ui/ConfirmSheet";
 import { Text } from "@/components/ui/Text";
-import { hapticSuccess } from "@/lib/haptics";
 import {
   removeSavingsAccount,
   unlinkSavingsAccount,
@@ -96,7 +95,6 @@ export function SavingsAccountCard({
       setError(result.error);
       return false;
     }
-    void hapticSuccess();
     toast(message);
     setEditing(null);
     return true;

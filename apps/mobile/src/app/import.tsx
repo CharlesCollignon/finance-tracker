@@ -38,7 +38,6 @@ import { Screen } from "@/components/ui/Screen";
 import { Text } from "@/components/ui/Text";
 import { useRefreshable } from "@/hooks/useRefreshable";
 import { getWriterState } from "@/lib/ai-writer";
-import { hapticLight, hapticSuccess } from "@/lib/haptics";
 import {
   importMailItem,
   importStatement,
@@ -240,7 +239,6 @@ export default function ImportScreen() {
         toast(resolveMessage(t, result.error), "error");
         return;
       }
-      void hapticSuccess();
       open({ statement: result.statement, fileName, source, uri: null });
     } catch {
       toast(t("statements.scanFailed"), "error");
@@ -289,7 +287,6 @@ export default function ImportScreen() {
         setProblem(failed ?? t("statements.unreadable"));
         return;
       }
-      void hapticLight();
       setQueue(rest);
       open(first);
     })();
@@ -334,7 +331,6 @@ export default function ImportScreen() {
         setProblem(opened.error);
         return;
       }
-      void hapticLight();
       open(opened);
     } catch {
       setProblem(t("statements.unreadable"));
@@ -396,7 +392,6 @@ export default function ImportScreen() {
       }
     }
     setPending(false);
-    void hapticSuccess();
     if (reading.mailItemId) {
       setDismissed((current) => [...current, reading.mailItemId!]);
     }

@@ -12,7 +12,6 @@ import { formatShortDate, relativeDayLabel } from "@finance/core/constants";
 import { PrivateAmount } from "@/components/PrivateAmount";
 import { Text } from "@/components/ui/Text";
 import { cn } from "@/lib/cn";
-import { hapticLight, hapticSuccess } from "@/lib/haptics";
 import { fulfilOccurrence, refuseFulfilment } from "@/lib/mutations";
 import { useFormatCurrency } from "@/providers/CurrencyProvider";
 import { useToast } from "@/providers/ToastProvider";
@@ -74,7 +73,6 @@ export function ArrivedCharges({
   function answer(
     proposal: FulfilmentProposal,
     work: () => Promise<{ error?: string; message?: string }>,
-    good: boolean,
   ) {
     if (pending) {
       return;
@@ -98,9 +96,6 @@ export function ArrivedCharges({
         return;
       }
 
-      if (good) {
-        void hapticSuccess();
-      }
       toast(result.message ?? t("fulfilment.done"), "success");
     })();
   }
@@ -151,7 +146,6 @@ export function ArrivedCharges({
         toast(firstError!, "error");
       }
       if (confirmed > 0) {
-        void hapticSuccess();
         toast(t("fulfilment.allConfirmed", { count: confirmed }), "success");
       }
     })();
@@ -168,10 +162,7 @@ export function ArrivedCharges({
             <Pressable
               accessibilityRole="button"
               disabled={pending}
-              onPress={() => {
-                void hapticLight();
-                confirmAll();
-              }}
+              onPress={() => confirmAll()}
               hitSlop={6}
               className={cn(
                 "min-h-9 flex-row items-center gap-1.5 rounded-full bg-well px-3",
@@ -232,7 +223,6 @@ export function ArrivedCharges({
                 accessibilityState={{ disabled: pending }}
                 disabled={pending}
                 onPress={() => {
-                  void hapticLight();
                   answer(
                     proposal,
                     () =>
@@ -242,7 +232,6 @@ export function ArrivedCharges({
                         proposal.transactionId,
                         locale,
                       ),
-                    true,
                   );
                 }}
                 className={cn(
@@ -270,7 +259,6 @@ export function ArrivedCharges({
                 accessibilityState={{ disabled: pending }}
                 disabled={pending}
                 onPress={() => {
-                  void hapticLight();
                   answer(
                     proposal,
                     () =>
@@ -279,7 +267,6 @@ export function ArrivedCharges({
                         proposal.occurredOn,
                         proposal.transactionId,
                       ),
-                    false,
                   );
                 }}
                 className={cn(

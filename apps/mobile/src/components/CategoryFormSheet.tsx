@@ -13,7 +13,6 @@ import {
 } from "@/components/sheet/EntrySheet";
 import { Input } from "@/components/ui/Input";
 import { Text } from "@/components/ui/Text";
-import { hapticSelection } from "@/lib/haptics";
 import { upsertCategory } from "@/lib/mutations";
 import { useToast } from "@/providers/ToastProvider";
 import { useT } from "@/providers/LocaleProvider";
@@ -169,10 +168,7 @@ export function CategoryFormSheet({
                   accessibilityRole="radio"
                   accessibilityLabel={t(iconLabelKey(key))}
                   accessibilityState={{ selected }}
-                  onPress={() => {
-                    void hapticSelection();
-                    setIcon(selected ? null : key);
-                  }}
+                  onPress={() => setIcon(selected ? null : key)}
                   style={{
                     backgroundColor: selected ? ink : `${colors.foreground}0f`,
                   }}
@@ -201,7 +197,6 @@ export function CategoryFormSheet({
             accessibilityLabel={t("categories.countsTowardBudget")}
             value={countsToward}
             onValueChange={(next) => {
-              void hapticSelection();
               setCountsToward(next);
             }}
             trackColor={{ false: colors.secondary, true: ink }}

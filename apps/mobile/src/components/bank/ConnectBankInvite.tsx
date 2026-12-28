@@ -14,7 +14,6 @@ import {
   type BankInviteSurface,
 } from "@/lib/bank-connect";
 import { cn } from "@/lib/cn";
-import { hapticLight } from "@/lib/haptics";
 import { useAuth } from "@/providers/AuthProvider";
 import { useLocale, useT } from "@/providers/LocaleProvider";
 import { ICON } from "@/theme/tokens";
@@ -60,7 +59,6 @@ export function ConnectBankInvite({
     if (!user) {
       return;
     }
-    void hapticLight();
     setGone(true);
     void dismissBankInvite(user.id, surface, locale);
   }

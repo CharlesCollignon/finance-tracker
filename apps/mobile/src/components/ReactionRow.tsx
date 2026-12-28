@@ -7,7 +7,6 @@ import type { ReactionKind, ReactionTally } from "@finance/core/reactions";
 
 import { Text } from "@/components/ui/Text";
 import { cn } from "@/lib/cn";
-import { hapticLight } from "@/lib/haptics";
 import { useThemeColors } from "@/theme/useThemeColors";
 
 const REACTION_ICONS: Record<
@@ -24,8 +23,8 @@ const REACTION_ICONS: Record<
 /**
  * « J'adore », « Utile », « Enfin ! » under a change, « J'attends ça » on
  * « Bientôt », « Utile » and « Merci » in Entraide, as on the site: the mark
- * pops filled as soon as it is pressed, with a light haptic, and goes back
- * if the write is refused. Ink, not gold: a reaction is not a decision.
+ * pops filled as soon as it is pressed, and goes back if the write is
+ * refused. Ink, not gold: a reaction is not a decision.
  */
 export function ReactionRow<K extends ReactionKind>({
   kinds,
@@ -62,7 +61,6 @@ export function ReactionRow<K extends ReactionKind>({
               accessibilityState={{ selected: mine }}
               accessibilityLabel={`${labels[kind]}${count > 0 ? ` (${count})` : ""}`}
               onPress={() => {
-                void hapticLight();
                 setFailed(false);
                 if (!mine) {
                   setPops((current) => ({

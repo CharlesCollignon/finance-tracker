@@ -14,7 +14,6 @@ import { AccountName, BankHeading } from "@/components/bank/BankAccountsSection"
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { Text } from "@/components/ui/Text";
-import { hapticSuccess } from "@/lib/haptics";
 import { fileBankAccounts } from "@/lib/mutations";
 import { useT } from "@/providers/LocaleProvider";
 import { useToast } from "@/providers/ToastProvider";
@@ -63,7 +62,6 @@ export function NewAccountsCard({ accounts }: { accounts: BankAccount[] }) {
       toast(resolveMessage(t, result.error), "error");
       return;
     }
-    void hapticSuccess();
     toast(
       result.taken.length > 0
         ? t("bankAccounts.livretTaken", {

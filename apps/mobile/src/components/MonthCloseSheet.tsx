@@ -21,7 +21,6 @@ import {
   SaveButton,
 } from "@/components/sheet/EntrySheet";
 import { Text } from "@/components/ui/Text";
-import { hapticSuccess } from "@/lib/haptics";
 import {
   deleteMonthClose,
   previewMonthCloseFor,
@@ -188,7 +187,6 @@ export function MonthCloseSheet({
       toast(response.error ?? t("monthClose.couldNotClose"), "error");
       return;
     }
-    void hapticSuccess();
     setResult(response.result);
     setRun(response.run);
     setStage("closed");

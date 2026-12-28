@@ -15,7 +15,6 @@ import { Screen } from "@/components/ui/Screen";
 import { Text } from "@/components/ui/Text";
 import { useAppForeground } from "@/hooks/useAppForeground";
 import { cn } from "@/lib/cn";
-import { hapticLight, hapticSuccess } from "@/lib/haptics";
 import {
   drainBankNotifications,
   installedBankApps,
@@ -137,7 +136,6 @@ export default function BankNotificationsScreen() {
       return;
     }
     if (result.kind === "read" && result.brought > 0) {
-      void hapticSuccess();
       toast(t("listener.read", { count: result.brought }) + skipped);
       return;
     }
@@ -145,7 +143,6 @@ export default function BankNotificationsScreen() {
   }
 
   function toggleApp(packageName: string) {
-    void hapticLight();
     const next = chosen.includes(packageName)
       ? chosen.filter((one) => one !== packageName)
       : [...chosen, packageName];

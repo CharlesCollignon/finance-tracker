@@ -4,7 +4,6 @@ import { Ionicons } from "@expo/vector-icons";
 
 import { Text } from "@/components/ui/Text";
 import { cn } from "@/lib/cn";
-import { hapticSelection } from "@/lib/haptics";
 import { ICON } from "@/theme/tokens";
 import { useThemeColors } from "@/theme/useThemeColors";
 
@@ -33,10 +32,7 @@ export function PickerOptionRow({
       accessibilityRole="radio"
       accessibilityState={{ selected }}
       accessibilityLabel={label}
-      onPress={() => {
-        void hapticSelection();
-        onPress();
-      }}
+      onPress={() => onPress()}
       className={cn(
         "min-h-12 flex-row items-center gap-2 rounded-control px-2.5 py-2",
         selected ? "bg-muted" : "active:bg-muted/60",

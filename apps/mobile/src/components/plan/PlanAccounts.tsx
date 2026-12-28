@@ -34,7 +34,6 @@ import { isSavingsKind } from "@finance/core/savings-accounts";
 import type { PropertyRead } from "@finance/data/properties";
 
 import { Text } from "@/components/ui/Text";
-import { hapticSelection } from "@/lib/haptics";
 import { setGrowth } from "@/lib/properties";
 import { useLocale, useT } from "@/providers/LocaleProvider";
 import { useToast } from "@/providers/ToastProvider";
@@ -129,7 +128,6 @@ export function PlanAccounts({
         <Pressable
           accessibilityRole="button"
           onPress={() => {
-            void hapticSelection();
             onEdits({});
           }}
           className="min-h-11 justify-center self-start"
@@ -507,10 +505,7 @@ function SourcesFold() {
       <Pressable
         accessibilityRole="button"
         accessibilityState={{ expanded: open }}
-        onPress={() => {
-          void hapticSelection();
-          setOpen((value) => !value);
-        }}
+        onPress={() => setOpen((value) => !value)}
         className="min-h-12 flex-row items-center justify-between gap-3"
       >
         <Text variant="muted" className="text-sm font-medium">

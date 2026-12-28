@@ -20,7 +20,6 @@ import { Screen } from "@/components/ui/Screen";
 import { ScreenSkeleton } from "@/components/ui/Skeleton";
 import { Text } from "@/components/ui/Text";
 import { useBankState } from "@/hooks/useBankState";
-import { hapticSuccess } from "@/lib/haptics";
 import {
   loadSeenMilestone,
   saveSeenMilestone,
@@ -162,7 +161,6 @@ function PlanCards({
       }
       if (seen !== null && topReached > seen) {
         setFresh(topReached);
-        void hapticSuccess();
       }
     });
     return () => {

@@ -27,7 +27,6 @@ import { Screen } from "@/components/ui/Screen";
 import { ScreenSkeleton } from "@/components/ui/Skeleton";
 import { Text } from "@/components/ui/Text";
 import { useRefreshable } from "@/hooks/useRefreshable";
-import { hapticLight } from "@/lib/haptics";
 import { getProperties } from "@/lib/properties";
 import { useOwner } from "@/providers/OwnerProvider";
 import { useFormatCurrency } from "@/providers/CurrencyProvider";
@@ -133,7 +132,6 @@ export default function PropertyScreen() {
                     position={item.position}
                     loanCount={item.loanCount}
                     onPress={() => {
-                      void hapticLight();
                       router.push(`/property/${item.property.id}`);
                     }}
                   />

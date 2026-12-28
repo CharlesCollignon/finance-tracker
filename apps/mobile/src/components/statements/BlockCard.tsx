@@ -21,7 +21,6 @@ import { useTweenedCount } from "@/components/review/useTweenedCount";
 import { Input } from "@/components/ui/Input";
 import { Text } from "@/components/ui/Text";
 import { useLocale, useT } from "@/providers/LocaleProvider";
-import { hapticSelection } from "@/lib/haptics";
 import { ICON } from "@/theme/tokens";
 import { useThemeColors } from "@/theme/useThemeColors";
 import { FADE_IN, FADE_OUT, LAYOUT } from "@/components/motion/fade";
@@ -85,10 +84,7 @@ function ReadLines({ block, direction }: { block: StatementBlock; direction: "ou
       <Pressable
         accessibilityRole="button"
         accessibilityState={{ expanded: open }}
-        onPress={() => {
-          void hapticSelection();
-          setOpen((current) => !current);
-        }}
+        onPress={() => setOpen((current) => !current)}
         className="min-h-11 flex-row items-center gap-1.5 self-start"
       >
         <Text variant="muted" className="font-medium">

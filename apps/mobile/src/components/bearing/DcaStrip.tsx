@@ -24,7 +24,6 @@ import { AnimatedAmount } from "@/components/AnimatedAmount";
 import { PrivateAmount } from "@/components/PrivateAmount";
 import { Text } from "@/components/ui/Text";
 import { cn } from "@/lib/cn";
-import { hapticLight, hapticSuccess } from "@/lib/haptics";
 import { useMomentSeen } from "@/lib/moments";
 import { fulfilOccurrence } from "@/lib/mutations";
 import { useFormatCurrency } from "@/providers/CurrencyProvider";
@@ -40,8 +39,7 @@ const MAX_DOTS = 10;
  * The transfer to the broker, as one line under Le point's curve — the web
  * twin carries the reasoning: the month, its figure, where it stands and a
  * dot per DCA; pressed, what it is made of. The coin shakes now and then
- * while it is to send, and each moment pops once on this phone, with the
- * success haptic.
+ * while it is to send, and each moment pops once on this phone.
  */
 export function DcaStrip({
   month: dca,
@@ -79,7 +77,6 @@ export function DcaStrip({
     if (pending) {
       return;
     }
-    void hapticLight();
     setPending(true);
     const result = await fulfilOccurrence(
       of.templateId,
@@ -92,7 +89,6 @@ export function DcaStrip({
       toast(result.error, "error");
       return;
     }
-    void hapticSuccess();
     setConfirmed(true);
   }
 
@@ -102,10 +98,7 @@ export function DcaStrip({
         accessibilityRole="button"
         accessibilityState={{ expanded: unfolded }}
         accessibilityLabel={`${t("dcaTransfer.headerTitle")} · ${Name}`}
-        onPress={() => {
-          void hapticLight();
-          setOpen((current) => !current);
-        }}
+        onPress={() => setOpen((current) => !current)}
         className="min-h-11 flex-row items-center gap-2.5 px-3 py-2"
       >
         <Coin shaking={state === "to-send"} />
@@ -216,10 +209,7 @@ export function DcaStrip({
 
           <Pressable
             accessibilityRole="link"
-            onPress={() => {
-              void hapticLight();
-              router.push("/recurring");
-            }}
+            onPress={() => router.push("/recurring")}
             hitSlop={8}
             className="flex-row items-center gap-1 self-start"
           >

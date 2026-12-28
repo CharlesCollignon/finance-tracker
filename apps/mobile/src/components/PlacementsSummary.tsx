@@ -12,7 +12,6 @@ import { Card } from "@/components/ui/Card";
 import { Text } from "@/components/ui/Text";
 import { FadeIn } from "@/components/motion/FadeIn";
 import { cn } from "@/lib/cn";
-import { hapticLight } from "@/lib/haptics";
 import { useFormatCurrency } from "@/providers/CurrencyProvider";
 import { useLocale, useT } from "@/providers/LocaleProvider";
 import { ICON, TYPE } from "@/theme/tokens";
@@ -74,10 +73,7 @@ export function PlacementsSummary({
         disabled={!hasMore}
         accessibilityRole="button"
         accessibilityState={{ expanded: open }}
-        onPress={() => {
-          void hapticLight();
-          setOpen((shown) => !shown);
-        }}
+        onPress={() => setOpen((shown) => !shown)}
         className="flex-row items-center gap-3 active:opacity-70"
       >
         <View className="min-w-0 flex-1">

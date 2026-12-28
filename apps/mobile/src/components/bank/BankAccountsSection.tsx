@@ -26,7 +26,6 @@ import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { Text } from "@/components/ui/Text";
 import { cn } from "@/lib/cn";
-import { hapticLight } from "@/lib/haptics";
 import { fileBankAccounts } from "@/lib/mutations";
 import { useFormatCurrency } from "@/providers/CurrencyProvider";
 import { useLocale, useT } from "@/providers/LocaleProvider";
@@ -249,7 +248,6 @@ function KnownAccountRow({
       next.role !== "savings"
         ? null
         : (next.savingsKind ?? proposeForAccount(account).savingsKind);
-    void hapticLight();
     setChosen({ role: next.role, savingsKind });
     setPending(true);
     const result = await fileBankAccounts([

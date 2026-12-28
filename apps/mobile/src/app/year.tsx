@@ -48,7 +48,6 @@ import { ScreenSkeleton } from "@/components/ui/Skeleton";
 import { Text } from "@/components/ui/Text";
 import { useRefreshable } from "@/hooks/useRefreshable";
 import { WEB_APP_URL } from "@/lib/env";
-import { hapticLight } from "@/lib/haptics";
 import { getYearReview } from "@/lib/queries";
 import { supabase } from "@/lib/supabase";
 import { shareYearImage } from "@/lib/year-review-share";
@@ -77,8 +76,7 @@ type SlideId =
  * and on the left for the one before, a swipe, a hold to pause. The figures
  * count up, the ring fills, the months light one after the other, the bars
  * grow, the milestones spring in — and the last slide is the image to share
- * (no amount in it), through the phone's own share sheet. A light haptic on
- * each page turned.
+ * (no amount in it), through the phone's own share sheet.
  *
  * Under reduced motion every slide lands on its final state and nothing
  * plays by itself.
@@ -152,11 +150,8 @@ function Story({ year, review }: { year: number; review: YearReview }) {
   const slide = slides[index]!;
 
   const goTo = useCallback(
-    (next: number, byHand = true) => {
+    (next: number) => {
       const clamped = Math.max(0, Math.min(last, next));
-      if (byHand) {
-        void hapticLight();
-      }
       cancelAnimation(progress);
       progress.set(0);
       setIndex(clamped);
@@ -180,7 +175,7 @@ function Story({ year, review }: { year: number; review: YearReview }) {
       cancelAnimation(progress);
       return;
     }
-    const advance = () => goTo(index + 1, false);
+    const advance = () => goTo(index + 1);
     progress.set(
       withTiming(
       1,
@@ -817,7 +812,6 @@ function ShareSlide({ year, onReplay }: { year: number; onReplay: () => void }) 
 
   async function share() {
     setSharing(true);
-    void hapticLight();
     const outcome = await shareYearImage(year, locale, t("yearReview.imageTitle", { year }));
     setSharing(false);
     if (outcome === "failed") {

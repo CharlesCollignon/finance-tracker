@@ -50,7 +50,6 @@ import {
 } from "@/lib/ask";
 import { getWriterState } from "@/lib/ai-writer";
 import { cn } from "@/lib/cn";
-import { hapticLight, hapticSuccess } from "@/lib/haptics";
 import { useAuth } from "@/providers/AuthProvider";
 import { useCurrency, useFormatCurrency } from "@/providers/CurrencyProvider";
 import { useLocale, useT } from "@/providers/LocaleProvider";
@@ -164,7 +163,6 @@ export default function AskScreen() {
     if (!text || !canAsk) {
       return;
     }
-    void hapticLight();
     const controller = new AbortController();
     abort.current = controller;
     const asked = currentId;
@@ -205,7 +203,6 @@ export default function AskScreen() {
           break;
         case "done":
           finished = true;
-          void hapticSuccess();
           setLive((now) =>
             now
               ? { ...now, done: true, conversationId: event.conversationId }
@@ -244,7 +241,6 @@ export default function AskScreen() {
   }
 
   async function remove(id: string) {
-    void hapticLight();
     await deleteConversation(id);
     toast(t("ask.deleted"), "success");
     if (id === currentId) {

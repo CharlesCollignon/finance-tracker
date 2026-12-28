@@ -17,7 +17,6 @@ import { PrivateAmount } from "@/components/PrivateAmount";
 import { Text } from "@/components/ui/Text";
 import { writeCategoryRead } from "@/lib/category-screen";
 import { cn } from "@/lib/cn";
-import { hapticLight, hapticSuccess } from "@/lib/haptics";
 import { useFormatCurrency } from "@/providers/CurrencyProvider";
 import { useLocale, useT } from "@/providers/LocaleProvider";
 import { useToast } from "@/providers/ToastProvider";
@@ -97,9 +96,6 @@ export function CategoryRead({
     setPending(false);
     if (outcome.writesLeft !== null) {
       setLeft(outcome.writesLeft);
-    }
-    if (outcome.written) {
-      void hapticSuccess();
     }
     if (outcome.message || outcome.written) {
       toast(
@@ -204,7 +200,6 @@ export function CategoryRead({
             accessibilityState={{ disabled: pending || left <= 0 }}
             disabled={pending || left <= 0}
             onPress={() => {
-              void hapticLight();
               void write();
             }}
             className={cn(

@@ -8,7 +8,6 @@ import Animated, {
 
 import { Text } from "@/components/ui/Text";
 import { cn } from "@/lib/cn";
-import { hapticSelection } from "@/lib/haptics";
 import { useThemeColors } from "@/theme/useThemeColors";
 import { RADIUS } from "@/theme/tokens";
 import { DURATION } from "@finance/core/motion";
@@ -109,13 +108,9 @@ export function SegmentedControl<T extends string>({
             accessibilityState={{ selected, disabled: segment.disabled }}
             disabled={segment.disabled}
             // Pressing the segment already in force is not a change, so it
-            // does not report one — the same guard the web twin has. The
-            // haptic is inside the guard rather than above it: a tap that
-            // changes nothing should not feel like a selection, which is
-            // what the platform's own segmented control does.
+            // does not report one — the same guard the web twin has.
             onPress={() => {
               if (selected) return;
-              void hapticSelection();
               onChange(segment.value);
             }}
             className="flex-1 items-center justify-center py-2.5"

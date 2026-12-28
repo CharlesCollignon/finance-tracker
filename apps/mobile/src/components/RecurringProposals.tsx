@@ -11,7 +11,6 @@ import { PrivateAmount } from "@/components/PrivateAmount";
 import { ChoiceChips } from "@/components/pickers/ChoiceChips";
 import { Button } from "@/components/ui/Button";
 import { Text } from "@/components/ui/Text";
-import { hapticSuccess } from "@/lib/haptics";
 import {
   acceptRecurringProposal,
   dismissRecurringProposal,
@@ -63,7 +62,6 @@ export function RecurringProposals({
       return;
     }
     hide(key);
-    void hapticSuccess();
     toast(
       result.name
         ? t("actions.proposalAdded", { name: result.name })

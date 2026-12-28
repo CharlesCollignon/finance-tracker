@@ -12,7 +12,6 @@ import type { InboxView, MailItem } from "@finance/data/statements";
 import { ChoiceChips } from "@/components/pickers/ChoiceChips";
 import { Button } from "@/components/ui/Button";
 import { Text } from "@/components/ui/Text";
-import { hapticLight, hapticSuccess } from "@/lib/haptics";
 import { dismissMailItem, readInboxView, renewInbox, startInbox, stopInbox } from "@/lib/statements";
 import { useLocale, useT } from "@/providers/LocaleProvider";
 import { useToast } from "@/providers/ToastProvider";
@@ -174,7 +173,6 @@ export function MailInbox({ view: initial, onView }: { view: InboxView; onView?:
       toast(resolveMessage(t, result.error ?? "errors.couldNotSave"), "error");
       return;
     }
-    void hapticSuccess();
     const next = await readInboxView();
     setPending(false);
     if (next) {
@@ -234,7 +232,6 @@ export function MailInbox({ view: initial, onView }: { view: InboxView; onView?:
               variant="secondary"
               size="sm"
               onPress={() => {
-                void hapticLight();
                 void Share.share({ message: view.address ?? "" });
               }}
             />

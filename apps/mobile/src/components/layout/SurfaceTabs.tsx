@@ -3,7 +3,6 @@ import { usePathname, useRouter, type Href } from "expo-router";
 
 import { Text } from "@/components/ui/Text";
 import { cn } from "@/lib/cn";
-import { hapticLight } from "@/lib/haptics";
 import { useT } from "@/providers/LocaleProvider";
 import type { Key } from "@finance/core/i18n/t";
 
@@ -52,7 +51,6 @@ export function SurfaceTabs({ tabs, className }: SurfaceTabsProps) {
               if (active) {
                 return;
               }
-              void hapticLight();
               router.replace(tab.href);
             }}
             className={cn(

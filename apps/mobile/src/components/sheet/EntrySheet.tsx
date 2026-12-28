@@ -15,7 +15,6 @@ import Svg, { Defs, RadialGradient, Rect, Stop } from "react-native-svg";
 import { Text } from "@/components/ui/Text";
 import { cn } from "@/lib/cn";
 import { usePrivacy } from "@/providers/PrivacyProvider";
-import { hapticWarning } from "@/lib/haptics";
 import { FIGURE_FACE, ICON } from "@/theme/tokens";
 import { useThemeColors } from "@/theme/useThemeColors";
 
@@ -411,10 +410,7 @@ export function DangerAction({
       <Pressable
         accessibilityRole="button"
         disabled={pending}
-        onPress={() => {
-          void hapticWarning();
-          setAsking(true);
-        }}
+        onPress={() => setAsking(true)}
         className="min-h-11 flex-row items-center gap-2 self-start active:opacity-70"
       >
         <Ionicons name="trash-outline" size={ICON.md} color={colors.destructive} />

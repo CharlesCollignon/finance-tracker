@@ -15,7 +15,6 @@ import {
 
 import { Text } from "@/components/ui/Text";
 import { cn } from "@/lib/cn";
-import { hapticSelection } from "@/lib/haptics";
 import { useLocale, useT } from "@/providers/LocaleProvider";
 import { ICON } from "@/theme/tokens";
 import { useThemeColors } from "@/theme/useThemeColors";
@@ -53,10 +52,7 @@ export function BankGuide({ initialBank = null }: { initialBank?: BankId | null 
       <Pressable
         accessibilityRole="button"
         accessibilityState={{ expanded: open }}
-        onPress={() => {
-          void hapticSelection();
-          setOpen((current) => !current);
-        }}
+        onPress={() => setOpen((current) => !current)}
         className="min-h-11 flex-row items-center gap-2 self-start"
       >
         <Ionicons name="help-circle-outline" size={ICON.lg} color={colors.foreground} />
@@ -82,10 +78,7 @@ export function BankGuide({ initialBank = null }: { initialBank?: BankId | null 
                   key={id}
                   accessibilityRole="radio"
                   accessibilityState={{ checked: chosen }}
-                  onPress={() => {
-                    void hapticSelection();
-                    setBank(id);
-                  }}
+                  onPress={() => setBank(id)}
                   className={cn(
                     "min-h-10 flex-row items-center gap-2 rounded-full px-3",
                     chosen ? "bg-foreground/20" : "bg-well",

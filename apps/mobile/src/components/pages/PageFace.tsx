@@ -10,7 +10,6 @@ import type { Surface } from "@finance/core/phone-palettes";
 import { AnimatedAmount } from "@/components/AnimatedAmount";
 import { PrivateAmount } from "@/components/PrivateAmount";
 import { Text } from "@/components/ui/Text";
-import { hapticLight } from "@/lib/haptics";
 import { useT } from "@/providers/LocaleProvider";
 import { usePrivacy } from "@/providers/PrivacyProvider";
 import {
@@ -120,10 +119,7 @@ export function PageFace({
             accessibilityHint={
               hidden ? t("common.showAmounts") : t("common.hideAmounts")
             }
-            onPress={() => {
-              void hapticLight();
-              toggle();
-            }}
+            onPress={() => toggle()}
           >
             {reading === null || reading === undefined ? (
               <AnimatedAmount
@@ -214,10 +210,7 @@ export function PageTitle({
       accessibilityLabel={label}
       accessibilityHint={hint}
       hitSlop={8}
-      onPress={() => {
-        void hapticLight();
-        onPress();
-      }}
+      onPress={() => onPress()}
       className="h-11 shrink justify-center"
     >
       {text}

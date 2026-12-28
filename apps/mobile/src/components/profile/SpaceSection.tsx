@@ -20,7 +20,6 @@ import { ListRow, ListSection } from "@/components/ui/ListRow";
 import { Text } from "@/components/ui/Text";
 import { percent, SplitEditor } from "@/components/space/SplitEditor";
 import { useRefreshable } from "@/hooks/useRefreshable";
-import { hapticSuccess } from "@/lib/haptics";
 import { getSpaceBalance } from "@/lib/queries";
 import { exportSpaceRows, inviteUrl, sendInvite } from "@/lib/space";
 import { supabase } from "@/lib/supabase";
@@ -97,11 +96,7 @@ export function SpaceSection({ selfName }: { selfName: string }) {
 
   const create = () =>
     run(async () => {
-      const result = await createSpace(supabase);
-      if (result.success) {
-        void hapticSuccess();
-      }
-      say(result);
+      say(await createSpace(supabase));
     });
 
   const invite = () =>

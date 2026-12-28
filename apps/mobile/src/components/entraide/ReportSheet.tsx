@@ -22,7 +22,6 @@ import { SheetGrabber } from "@/components/ui/SheetGrabber";
 import { Text } from "@/components/ui/Text";
 import { writeEntraide } from "@/lib/entraide";
 import { cn } from "@/lib/cn";
-import { hapticSelection, hapticSuccess } from "@/lib/haptics";
 import { ICON } from "@/theme/tokens";
 import { useThemeColors } from "@/theme/useThemeColors";
 
@@ -75,7 +74,6 @@ export function ReportSheet({
       setError(entraideErrorText(copy, result.error));
       return;
     }
-    void hapticSuccess();
     setSent(true);
     onReported(target);
   }
@@ -131,10 +129,7 @@ export function ReportSheet({
                         key={rule}
                         accessibilityRole="radio"
                         accessibilityState={{ checked: chosen }}
-                        onPress={() => {
-                          void hapticSelection();
-                          setReason(rule);
-                        }}
+                        onPress={() => setReason(rule)}
                         className={cn(
                           "min-h-11 flex-row items-center gap-3 rounded-control px-3",
                           chosen

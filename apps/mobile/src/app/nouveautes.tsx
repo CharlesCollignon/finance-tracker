@@ -30,7 +30,6 @@ import { Screen } from "@/components/ui/Screen";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import { Text } from "@/components/ui/Text";
 import { WEB_APP_URL } from "@/lib/env";
-import { hapticLight } from "@/lib/haptics";
 import {
   markNouveautesSeen,
   useNouveautes,
@@ -118,7 +117,6 @@ export default function NouveautesScreen() {
           label={t("nouveautes.title")}
           value={kind}
           onChange={(next) => {
-            void hapticLight();
             setKind(next);
           }}
           segments={[
@@ -152,7 +150,6 @@ export default function NouveautesScreen() {
                       onReact={(kind) => say(changelogTarget(entry.id), kind)}
                       open={open.has(entry.id)}
                       onToggle={() => {
-                        void hapticLight();
                         setOpen((current) => {
                           const next = new Set(current);
                           if (!next.delete(entry.id)) {

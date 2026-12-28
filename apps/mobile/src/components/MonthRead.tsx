@@ -15,7 +15,6 @@ import { PrivateAmount } from "@/components/PrivateAmount";
 import { Card } from "@/components/ui/Card";
 import { Text } from "@/components/ui/Text";
 import { cn } from "@/lib/cn";
-import { hapticLight, hapticSuccess } from "@/lib/haptics";
 import { writeMonthRead } from "@/lib/month-read";
 import { useFormatCurrency } from "@/providers/CurrencyProvider";
 import { useToast } from "@/providers/ToastProvider";
@@ -131,7 +130,6 @@ export function MonthRead({
         setLeft(outcome.writesLeft);
       }
       if (outcome.written) {
-        void hapticSuccess();
         onWritten();
       }
       if (outcome.message || outcome.written) {
@@ -248,10 +246,7 @@ export function MonthRead({
             }
             accessibilityState={{ disabled: pending || left <= 0 }}
             disabled={pending || left <= 0}
-            onPress={() => {
-              void hapticLight();
-              write();
-            }}
+            onPress={() => write()}
             className={cn(
               "min-h-11 flex-row items-center justify-center gap-1.5 rounded-full px-4",
               left > 0 ? "bg-primary" : "bg-foreground/20",

@@ -10,7 +10,6 @@ import { SheetGrabber } from "@/components/ui/SheetGrabber";
 import { Text } from "@/components/ui/Text";
 import { useAppForeground } from "@/hooks/useAppForeground";
 import { findNewBankAccounts, OPEN_BANKING_APP } from "@/lib/bank-connect";
-import { hapticSuccess } from "@/lib/haptics";
 import { useT } from "@/providers/LocaleProvider";
 import { useToast } from "@/providers/ToastProvider";
 
@@ -67,7 +66,6 @@ export function AddBankSheet({
       setLook({ state: "nothing" });
       return;
     }
-    void hapticSuccess();
     close();
     toast(t("bankAccounts.addFound", { count: result.awaiting }), "success");
   }, [t, toast, close]);

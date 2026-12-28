@@ -14,7 +14,6 @@ import type { TransactionWithCategory } from "@finance/core/types/database";
 import { PrivateAmount } from "@/components/PrivateAmount";
 import { Text } from "@/components/ui/Text";
 import { cn } from "@/lib/cn";
-import { hapticLight } from "@/lib/haptics";
 import { useLocale, useT } from "@/providers/LocaleProvider";
 import { TYPE_AMOUNT_CLASS } from "@finance/core/category-styles";
 
@@ -135,10 +134,7 @@ export function CalendarGrid({
                         ? t("ledger.planned")
                         : t("calendarView.noTransactions"),
                 })}
-                onPress={() => {
-                  void hapticLight();
-                  onSelect(day.date);
-                }}
+                onPress={() => onSelect(day.date)}
                 className={cn(
                   "min-h-[68px] flex-1 items-center rounded-2xl px-0.5 py-1.5",
                   selected && "bg-foreground/15",

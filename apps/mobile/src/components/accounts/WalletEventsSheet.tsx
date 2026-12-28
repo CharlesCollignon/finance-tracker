@@ -29,7 +29,6 @@ import { Input } from "@/components/ui/Input";
 import { EntrySheet } from "@/components/sheet/EntrySheet";
 import { Text } from "@/components/ui/Text";
 import { cn } from "@/lib/cn";
-import { hapticSuccess, hapticWarning } from "@/lib/haptics";
 import {
   addInvestmentEvent,
   deleteInvestmentEvent,
@@ -153,7 +152,6 @@ export function WalletEventsSheet({
       toast(resolveMessage(t, result.error), "error");
       return;
     }
-    void hapticSuccess();
     toast(t("events.added"));
     setDraft(null);
     onChanged();
@@ -169,7 +167,6 @@ export function WalletEventsSheet({
       toast(resolveMessage(t, result.error), "error");
       return;
     }
-    void hapticWarning();
     toast(t("events.deleted"));
     onChanged();
   }
@@ -225,7 +222,6 @@ export function WalletEventsSheet({
       toast(resolveMessage(t, result.error), "error");
       return;
     }
-    void hapticSuccess();
     const known =
       result.known > 0
         ? ` · ${t("events.importedKnown", { count: result.known })}`

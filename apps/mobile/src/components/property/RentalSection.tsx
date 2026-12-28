@@ -23,7 +23,6 @@ import { PrivateAmount } from "@/components/PrivateAmount";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { Text } from "@/components/ui/Text";
-import { hapticSuccess, hapticWarning } from "@/lib/haptics";
 import { addRent } from "@/lib/properties";
 import { useFormatCurrency } from "@/providers/CurrencyProvider";
 import { useLocale, useT } from "@/providers/LocaleProvider";
@@ -202,11 +201,9 @@ function RentEditor({
     });
     setPending(false);
     if (!result.success) {
-      void hapticWarning();
       toast(resolveMessage(t, result.error ?? "errors.couldNotSave"), "error");
       return;
     }
-    void hapticSuccess();
     toast(t("property.rentAdded"));
     setOpen(false);
   }

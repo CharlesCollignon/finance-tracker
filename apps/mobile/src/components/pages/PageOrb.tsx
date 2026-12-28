@@ -12,7 +12,6 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { Orb } from "@/components/Orb";
 import { Text } from "@/components/ui/Text";
-import { hapticLight } from "@/lib/haptics";
 import { useNouveautes } from "@/lib/nouveautes";
 import { useAuth } from "@/providers/AuthProvider";
 import { useT } from "@/providers/LocaleProvider";
@@ -58,10 +57,7 @@ export function OrbButton({ style }: { style?: ViewStyle }) {
             ? `${t("common.accountMenu")}, ${t("nav.nouveautesUnseen", { count: unseen.length })}`
             : t("common.accountMenu")
         }
-        onPress={() => {
-          void hapticLight();
-          setOpen(true);
-        }}
+        onPress={() => setOpen(true)}
         style={[
           {
             width: ORB_BUTTON,
@@ -233,7 +229,6 @@ function OrbMenu({
               key={row.key}
               accessibilityRole="button"
               onPress={() => {
-                void hapticLight();
                 onClose();
                 row.onPress();
               }}

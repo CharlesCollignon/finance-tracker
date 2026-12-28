@@ -36,7 +36,6 @@ import { ConfirmSheet } from "@/components/ui/ConfirmSheet";
 import { Text } from "@/components/ui/Text";
 import { useFlag } from "@/hooks/useFlag";
 import { useRefreshable } from "@/hooks/useRefreshable";
-import { hapticWarning } from "@/lib/haptics";
 import { deleteRecurringTemplate } from "@/lib/mutations";
 import { readRecurring, RECURRING_READS } from "@/lib/recurring-data";
 import { useFormatCurrency } from "@/providers/CurrencyProvider";
@@ -117,7 +116,6 @@ export function AheadPage({ width, height, top, active }: PageProps) {
       toast(result.error, "error");
       return;
     }
-    void hapticWarning();
     toast(t("recurring.deletedHint"));
   }
 

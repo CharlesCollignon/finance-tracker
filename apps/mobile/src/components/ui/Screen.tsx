@@ -8,7 +8,6 @@ import { AppBackdrop, useSharedBackdrop } from "@/components/AppBackdrop";
 import { OrbButton } from "@/components/pages/PageOrb";
 import { OwnerSwitch } from "@/components/OwnerSwitch";
 import { Text } from "@/components/ui/Text";
-import { hapticLight } from "@/lib/haptics";
 import { CHROME_MAX_FONT_SCALE, useChromeFontScale } from "@/theme/chrome";
 import { useThemeColors } from "@/theme/useThemeColors";
 import { useT } from "@/providers/LocaleProvider";
@@ -104,10 +103,7 @@ export function Screen({
             <Pressable
               accessibilityRole="button"
               accessibilityLabel={back.label}
-              onPress={() => {
-                void hapticLight();
-                back.onPress();
-              }}
+              onPress={() => back.onPress()}
               className="-ml-3 h-12 w-11 items-center justify-center rounded-full active:opacity-60"
             >
               <Ionicons

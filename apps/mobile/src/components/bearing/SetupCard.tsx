@@ -12,7 +12,6 @@ import { Input } from "@/components/ui/Input";
 import { Text } from "@/components/ui/Text";
 import type { BankState } from "@/hooks/useBankState";
 import { dismissBankInvite } from "@/lib/bank-connect";
-import { hapticLight, hapticSuccess } from "@/lib/haptics";
 import { dismissSetupStep, saveBalanceReading } from "@/lib/mutations";
 import { useAuth } from "@/providers/AuthProvider";
 import { useLocale, useT } from "@/providers/LocaleProvider";
@@ -47,7 +46,6 @@ export function SetupCard({
   }
 
   function later() {
-    void hapticLight();
     setGone(true);
     if (step === "bank") {
       if (user) {
@@ -152,7 +150,6 @@ function BalanceStep({ laterButton }: { laterButton: ReactNode }) {
       toast(result.error, "error");
       return;
     }
-    void hapticSuccess();
     toast(t("actions.balanceSet"), "success");
   }
 

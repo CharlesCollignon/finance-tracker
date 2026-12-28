@@ -5,7 +5,6 @@ import { Ionicons } from "@expo/vector-icons";
 
 import { Button } from "@/components/ui/Button";
 import { Text } from "@/components/ui/Text";
-import { hapticLight } from "@/lib/haptics";
 import { dismissYearReview } from "@/lib/mutations";
 import { useLocale, useT } from "@/providers/LocaleProvider";
 import { ICON } from "@/theme/tokens";
@@ -52,7 +51,6 @@ export function YearReadyCard({ year }: { year: number }) {
           variant="ghost"
           size="sm"
           onPress={() => {
-            void hapticLight();
             setGone(true);
             void dismissYearReview(year, locale);
           }}

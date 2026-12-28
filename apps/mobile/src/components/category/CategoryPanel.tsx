@@ -14,7 +14,6 @@ import type { Locale } from "@finance/core/i18n/locale";
 import { FadeIn } from "@/components/motion/FadeIn";
 import { PrivateAmount } from "@/components/PrivateAmount";
 import { Text } from "@/components/ui/Text";
-import { hapticLight, hapticSelection } from "@/lib/haptics";
 import { useFormatCurrency } from "@/providers/CurrencyProvider";
 import { useT } from "@/providers/LocaleProvider";
 import { useScreenMonth } from "@/providers/MonthProvider";
@@ -90,10 +89,7 @@ export function CategoryPanel({
             accessibilityRole="button"
             accessibilityLabel={t("categoryScreen.close")}
             hitSlop={12}
-            onPress={() => {
-              void hapticLight();
-              onClose();
-            }}
+            onPress={() => onClose()}
           >
             <Ionicons name="close" size={ICON.md} color={colors.mutedForeground} />
           </Pressable>
@@ -159,7 +155,6 @@ export function CategoryPanel({
             className="self-start"
             onPress={() => {
               const [year, month] = behindMonthKey.split("-").map(Number);
-              void hapticLight();
               setMonth(year, month);
               router.push("/transactions");
             }}
@@ -219,10 +214,7 @@ function BarSeries({ points, color }: { points: BarPoint[]; color: string }) {
             accessibilityLabel={`${point.label} ${
               point.empty ? "—" : formatMoney(point.value)
             }`}
-            onPress={() => {
-              void hapticSelection();
-              setPicked(shown ? null : point.key);
-            }}
+            onPress={() => setPicked(shown ? null : point.key)}
             className="min-w-0 flex-1 items-center gap-1.5"
           >
             <PrivateAmount

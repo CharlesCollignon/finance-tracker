@@ -9,7 +9,6 @@ import { Card } from "@/components/ui/Card";
 import { Text } from "@/components/ui/Text";
 import type { BankState } from "@/hooks/useBankState";
 import { confirmBankConsent, OPEN_BANKING_APP } from "@/lib/bank-connect";
-import { hapticSuccess } from "@/lib/haptics";
 import { useLocale, useT } from "@/providers/LocaleProvider";
 import { useToast } from "@/providers/ToastProvider";
 import { ICON } from "@/theme/tokens";
@@ -104,7 +103,6 @@ export function ConsentCard() {
     }
     // The consent announces itself, so this card goes on every screen
     // that drew one, not only here.
-    void hapticSuccess();
   }
 
   return (

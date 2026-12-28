@@ -8,7 +8,6 @@ import { Orb } from "@/components/Orb";
 import { Button } from "@/components/ui/Button";
 import { Screen } from "@/components/ui/Screen";
 import { Text } from "@/components/ui/Text";
-import { hapticSuccess } from "@/lib/haptics";
 import { useAuth } from "@/providers/AuthProvider";
 import { useT } from "@/providers/LocaleProvider";
 import { ICON } from "@/theme/tokens";
@@ -68,7 +67,6 @@ export function CheckInbox({
       );
       return;
     }
-    void hapticSuccess();
     setSends((count) => count + 1);
     setCooldown(RESEND_COOLDOWN_S);
     AccessibilityInfo.announceForAccessibility(t("auth.confirmationResent"));

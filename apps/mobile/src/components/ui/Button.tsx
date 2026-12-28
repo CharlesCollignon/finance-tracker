@@ -7,7 +7,6 @@ import Animated, {
   withTiming,
 } from "react-native-reanimated";
 
-import { hapticLight } from "@/lib/haptics";
 import { sansWeightFace } from "@/lib/text-class";
 import { cn } from "@/lib/cn";
 import { ICON, type COLORS } from "@/theme/tokens";
@@ -105,7 +104,6 @@ export function Button({
         scale.set(withTiming(1, { duration: DURATION.press }));
       }}
       onPress={(event) => {
-        void hapticLight();
         onPress?.(event);
       }}
       {...props}

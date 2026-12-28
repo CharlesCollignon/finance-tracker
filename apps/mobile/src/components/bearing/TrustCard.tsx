@@ -10,7 +10,6 @@ import { HomeCard } from "@/components/bearing/card-parts";
 import { PrivateAmount } from "@/components/PrivateAmount";
 import { Text } from "@/components/ui/Text";
 import { cn } from "@/lib/cn";
-import { hapticLight } from "@/lib/haptics";
 import { useFormatCurrency } from "@/providers/CurrencyProvider";
 import { useLocale, useT } from "@/providers/LocaleProvider";
 import { ICON } from "@/theme/tokens";
@@ -78,7 +77,6 @@ export function TrustCard({ signals }: { signals: TrustSignal[] }) {
               onPress={() => {
                 const to = attentionHref(signal.href!);
                 if (to) {
-                  void hapticLight();
                   router.push(to);
                 }
               }}

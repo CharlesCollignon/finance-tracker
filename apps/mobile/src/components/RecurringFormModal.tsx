@@ -39,11 +39,6 @@ import {
 } from "@/components/sheet/EntrySheet";
 import { useThemeColors } from "@/theme/useThemeColors";
 import { amountSign } from "@finance/core/amount-sign";
-import {
-  hapticSelection,
-  hapticSuccess,
-  hapticWarning,
-} from "@/lib/haptics";
 import { useToast } from "@/providers/ToastProvider";
 import {
   deleteRecurringTemplate,
@@ -227,7 +222,6 @@ function RecurringFormBody({
   }
 
   function togglePickedMonth(month: number) {
-    void hapticSelection();
     setPickedMonths((current) =>
       current.includes(month)
         ? current.length > 1
@@ -414,7 +408,6 @@ function RecurringFormBody({
       setError(result.error);
       return;
     }
-    void hapticSuccess();
     toast(
       isEditing ? t("recurring.updatedHint") : t("recurring.savedHint"),
       "success",
@@ -433,7 +426,6 @@ function RecurringFormBody({
       setError(result.error);
       return;
     }
-    void hapticWarning();
     toast(t("recurring.deletedHint"));
     onDone();
   }

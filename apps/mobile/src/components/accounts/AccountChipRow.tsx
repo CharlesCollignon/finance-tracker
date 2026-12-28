@@ -18,7 +18,6 @@ import { moveAccount, slotAfterDrag } from "@finance/core/account-order";
 import { LAYOUT } from "@/components/motion/fade";
 import { Text } from "@/components/ui/Text";
 import { cn } from "@/lib/cn";
-import { hapticSelection } from "@/lib/haptics";
 import { useT } from "@/providers/LocaleProvider";
 
 /** How long a finger rests on a chip before it lifts; a tap is shorter. */
@@ -93,7 +92,6 @@ export function AccountChipRow<T extends string>({
     if (to === from) {
       return;
     }
-    void hapticSelection();
     const next = moveAccount(shown, from, to);
     setOrder(next);
     onReorder(next);
@@ -135,14 +133,10 @@ export function AccountChipRow<T extends string>({
             onLayoutWidth={(width) => widths.current.set(id, width)}
             onSelect={() => {
               if (id !== value) {
-                void hapticSelection();
                 onChange(id);
               }
             }}
-            onLift={() => {
-              void hapticSelection();
-              setLifted(id);
-            }}
+            onLift={() => setLifted(id)}
             onDrop={(dx) => drop(id, dx)}
             onStep={(by) => step(id, by)}
           />

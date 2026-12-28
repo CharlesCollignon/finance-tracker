@@ -53,11 +53,6 @@ import { KindGlow } from "@/components/sheet/EntrySheet";
 import { FADE_IN } from "@/components/motion/fade";
 import { Text } from "@/components/ui/Text";
 import { cn } from "@/lib/cn";
-import {
-  hapticLight,
-  hapticSelection,
-  hapticSuccess,
-} from "@/lib/haptics";
 import { createTransaction, upsertRecurringTemplate } from "@/lib/mutations";
 import {
   enableReminders,
@@ -283,7 +278,6 @@ function AddPanel({
   }
 
   function openTray(next: Tray) {
-    void hapticSelection();
     if (next !== "note") {
       Keyboard.dismiss();
     }
@@ -295,11 +289,9 @@ function AddPanel({
   function handleKey(key: AmountKey) {
     const next = pressAmountKey(amount, key);
     if (next === amount && key !== "backspace" && key !== "clear") {
-      void hapticSelection();
       setRefusals((count) => count + 1);
       return;
     }
-    void hapticLight();
     setAmount(next);
     if (key !== "backspace" && key !== "clear") {
       setPresses((count) => count + 1);
@@ -317,7 +309,6 @@ function AddPanel({
   }
 
   function pickMerchant(rule: MerchantRule) {
-    void hapticSelection();
     setNote(rule.label);
     if (categoryId === "") {
       setCategoryId(rule.categoryId);
@@ -379,7 +370,6 @@ function AddPanel({
       setError(result.error);
       return;
     }
-    void hapticSuccess();
     setSavedCount((count) => count + 1);
 
     if (andAnother) {

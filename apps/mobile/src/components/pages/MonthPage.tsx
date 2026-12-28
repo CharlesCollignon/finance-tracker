@@ -46,7 +46,6 @@ import { SwipeRow } from "@/components/pages/SwipeRow";
 import { usePull } from "@/components/pages/usePull";
 import { useDeletedToast } from "@/hooks/useDeletedToast";
 import { useRefreshable } from "@/hooks/useRefreshable";
-import { hapticWarning } from "@/lib/haptics";
 import { gatherHomeMonth } from "@/lib/home-data";
 import {
   JOURNAL_READS,
@@ -252,7 +251,6 @@ export function MonthPage({ width, height, top, active }: PageProps) {
         toast(result.error, "error");
         return;
       }
-      void hapticWarning();
       toastDeleted(t("ledger.deleted", { count: result.deleted }), result.undo);
     },
     [t, toast, toastDeleted],

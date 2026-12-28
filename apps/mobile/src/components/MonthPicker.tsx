@@ -12,7 +12,6 @@ import { Text } from "@/components/ui/Text";
 import { SheetPanel } from "@/components/ui/SheetDrag";
 import { SheetGrabber } from "@/components/ui/SheetGrabber";
 import { cn } from "@/lib/cn";
-import { hapticLight, hapticSelection } from "@/lib/haptics";
 import { useThemeColors } from "@/theme/useThemeColors";
 import { ICON } from "@/theme/tokens";
 import { useLocale, useT } from "@/providers/LocaleProvider";
@@ -55,7 +54,6 @@ export function MonthPicker({
   const [gridOpen, setGridOpen] = useState(false);
 
   function step(delta: number) {
-    void hapticSelection();
     const next = shiftMonth(year, month, delta);
     onChange(next.year, next.month);
   }
@@ -71,10 +69,7 @@ export function MonthPicker({
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={t("common.pickAMonth")}
-          onPress={() => {
-            void hapticLight();
-            setGridOpen(true);
-          }}
+          onPress={() => setGridOpen(true)}
           hitSlop={6}
           className="min-h-11 min-w-36 flex-row items-center justify-center gap-1 rounded-control px-3"
         >
@@ -105,10 +100,7 @@ export function MonthPicker({
             <Pressable
               accessibilityRole="button"
               hitSlop={8}
-              onPress={() => {
-                void hapticLight();
-                onChange(current.year, current.month);
-              }}
+              onPress={() => onChange(current.year, current.month)}
               className="rounded-full bg-well px-2.5 py-0.5"
             >
               <Text className="text-xs font-medium text-muted-foreground">
@@ -225,10 +217,7 @@ export function MonthGrid({
                   accessibilityRole="button"
                   accessibilityState={{ selected }}
                   accessibilityLabel={formatMonthLabel(shownYear, m, locale)}
-                  onPress={() => {
-                    void hapticSelection();
-                    onPick(shownYear, m);
-                  }}
+                  onPress={() => onPick(shownYear, m)}
                   className={cn(
                     "h-12 items-center justify-center rounded-control",
                     selected

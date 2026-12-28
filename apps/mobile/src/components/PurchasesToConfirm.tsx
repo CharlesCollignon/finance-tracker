@@ -10,7 +10,6 @@ import type { PurchaseToConfirm } from "@finance/core/purchases-to-confirm";
 import { PrivateAmount } from "@/components/PrivateAmount";
 import { Text } from "@/components/ui/Text";
 import { cn } from "@/lib/cn";
-import { hapticLight, hapticSuccess } from "@/lib/haptics";
 import {
   recordPurchaseInsideWallet,
   skipPlannedOccurrence,
@@ -66,7 +65,6 @@ export function PurchasesToConfirm({
     purchase: PurchaseToConfirm,
     work: () => Promise<{ error?: string; message?: string }>,
     done: string,
-    good: boolean,
   ) {
     if (pending) {
       return;
@@ -88,9 +86,6 @@ export function PurchasesToConfirm({
         return;
       }
 
-      if (good) {
-        void hapticSuccess();
-      }
       toast(result.message ?? done, "success");
     })();
   }
@@ -146,7 +141,6 @@ export function PurchasesToConfirm({
                         accessibilityState={{ disabled: pending }}
                         disabled={pending}
                         onPress={() => {
-                          void hapticLight();
                           answer(
                             purchase,
                             () =>
@@ -156,7 +150,6 @@ export function PurchasesToConfirm({
                                 day,
                               ),
                             t("fulfilment.done"),
-                            true,
                           );
                         }}
                         className={cn(
@@ -190,7 +183,6 @@ export function PurchasesToConfirm({
                   accessibilityState={{ disabled: pending }}
                   disabled={pending}
                   onPress={() => {
-                    void hapticLight();
                     answer(
                       purchase,
                       () =>
@@ -199,7 +191,6 @@ export function PurchasesToConfirm({
                           purchase.occurredOn,
                         ),
                       t("fulfilment.done"),
-                      true,
                     );
                   }}
                   className={cn(
@@ -223,10 +214,7 @@ export function PurchasesToConfirm({
                     accessibilityLabel={`${t("fulfilment.purchaseLater")} — ${purchase.label}`}
                     accessibilityState={{ disabled: pending }}
                     disabled={pending}
-                    onPress={() => {
-                      void hapticLight();
-                      setChoosing(purchase.key);
-                    }}
+                    onPress={() => setChoosing(purchase.key)}
                     className={cn(
                       "min-h-11 flex-row items-center gap-1.5 rounded-full px-4",
                       pending && "opacity-60",
@@ -249,7 +237,6 @@ export function PurchasesToConfirm({
                   accessibilityState={{ disabled: pending }}
                   disabled={pending}
                   onPress={() => {
-                    void hapticLight();
                     answer(
                       purchase,
                       () =>
@@ -258,7 +245,6 @@ export function PurchasesToConfirm({
                           purchase.occurredOn,
                         ),
                       t("planned.skipped", { date }),
-                      false,
                     );
                   }}
                   className={cn(

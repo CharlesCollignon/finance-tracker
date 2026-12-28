@@ -5,7 +5,6 @@ import { PHONE_PALETTE, type Surface } from "@finance/core/phone-palettes";
 
 import { PrivateAmount } from "@/components/PrivateAmount";
 import { Text } from "@/components/ui/Text";
-import { hapticLight } from "@/lib/haptics";
 import { PAGE } from "@/theme/pages";
 
 /**
@@ -132,10 +131,7 @@ export function PageAction({
   return (
     <Pressable
       accessibilityRole="button"
-      onPress={() => {
-        void hapticLight();
-        onPress();
-      }}
+      onPress={() => onPress()}
       style={({ pressed }) => ({
         minHeight: 64,
         marginHorizontal: PAGE.gutter,
@@ -185,10 +181,7 @@ export function PageLinks({
         <Pressable
           key={link.label}
           accessibilityRole="button"
-          onPress={() => {
-            void hapticLight();
-            link.onPress();
-          }}
+          onPress={() => link.onPress()}
           style={({ pressed }) => ({
             minHeight: 48,
             borderRadius: 24,
@@ -221,10 +214,7 @@ export function PagePill({
     <Pressable
       accessibilityRole="button"
       hitSlop={8}
-      onPress={() => {
-        void hapticLight();
-        onPress();
-      }}
+      onPress={() => onPress()}
       style={({ pressed }) => ({
         minHeight: 36,
         borderRadius: 18,
@@ -260,10 +250,7 @@ export function PressRow({
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={label}
-      onPress={() => {
-        void hapticLight();
-        onPress();
-      }}
+      onPress={() => onPress()}
       style={({ pressed }) => ({
         paddingHorizontal: PAGE.gutter,
         opacity: pressed ? 0.6 : 1,
@@ -302,10 +289,7 @@ export function ShareBar({
       accessibilityRole={onPress ? "button" : "text"}
       accessibilityLabel={label}
       disabled={!onPress}
-      onPress={() => {
-        void hapticLight();
-        onPress?.();
-      }}
+      onPress={() => onPress?.()}
       style={({ pressed }) => ({
         minHeight: 104,
         marginHorizontal: PAGE.gutter,

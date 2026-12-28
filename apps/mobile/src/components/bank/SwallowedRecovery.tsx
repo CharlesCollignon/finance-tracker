@@ -4,7 +4,6 @@ import { View } from "react-native";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { Text } from "@/components/ui/Text";
-import { hapticSuccess } from "@/lib/haptics";
 import { reopenSwallowedFeedItems } from "@/lib/mutations";
 import { useT } from "@/providers/LocaleProvider";
 import { useToast } from "@/providers/ToastProvider";
@@ -46,7 +45,6 @@ export function SwallowedRecovery({
       toast(result.error, "error");
       return;
     }
-    void hapticSuccess();
     toast(
       t("actions.entriesBackInInbox", { count: result.reopened }),
       "success",

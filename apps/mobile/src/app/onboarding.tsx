@@ -28,7 +28,6 @@ import { useFlag } from "@/hooks/useFlag";
 import { useRefreshable } from "@/hooks/useRefreshable";
 import { shouldInvite } from "@/lib/bank-connect";
 import { cn } from "@/lib/cn";
-import { hapticLight } from "@/lib/haptics";
 import { useOnboarding } from "@/providers/OnboardingProvider";
 import { upsertRecurringTemplate } from "@/lib/mutations";
 import { getCategories } from "@/lib/queries";
@@ -334,10 +333,7 @@ export default function OnboardingScreen() {
               accessibilityLabel={t("onboarding.back")}
               disabled={pending}
               hitSlop={8}
-              onPress={() => {
-                void hapticLight();
-                goBack();
-              }}
+              onPress={() => goBack()}
               className="h-11 flex-row items-center gap-1 rounded-control pr-3"
               style={pending ? { opacity: 0.5 } : undefined}
             >
@@ -380,10 +376,7 @@ export default function OnboardingScreen() {
                       key={code}
                       accessibilityRole="button"
                       accessibilityState={{ selected }}
-                      onPress={() => {
-                        void hapticLight();
-                        setCurrency(code);
-                      }}
+                      onPress={() => setCurrency(code)}
                       className={cn(
                         "flex-1 rounded-control border-2 px-4 py-3",
                         selected

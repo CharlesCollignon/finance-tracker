@@ -20,7 +20,6 @@ import {
 } from "@/components/sheet/EntrySheet";
 import { Button } from "@/components/ui/Button";
 import { Text } from "@/components/ui/Text";
-import { hapticLight, hapticSuccess } from "@/lib/haptics";
 import {
   explainAwaitedOccurrence,
   recordPlannedNow,
@@ -128,7 +127,6 @@ export function PlannedOccurrenceSheet({
       toast(result.error ?? "actions.couldNotRecord", "error");
       return;
     }
-    void hapticSuccess();
     setDone({
       key: current.key,
       done: { kind: "recorded", transactionId: result.transactionId },
@@ -146,7 +144,6 @@ export function PlannedOccurrenceSheet({
       toast(result.error, "error");
       return;
     }
-    void hapticSuccess();
     setDone({ key: current.key, done: { kind: "skipped" } });
   }
 
@@ -171,7 +168,6 @@ export function PlannedOccurrenceSheet({
       toast(result.error, "error");
       return;
     }
-    void hapticLight();
     toast(t("reviewScreens.plannedAgain"), "success");
     close();
   }

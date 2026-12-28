@@ -12,7 +12,6 @@ import { DURATION, EASE_STANDARD } from "@finance/core/motion";
 import type { CategoryType } from "@finance/core/types/database";
 
 import { Text } from "@/components/ui/Text";
-import { hapticSelection } from "@/lib/haptics";
 import { useT } from "@/providers/LocaleProvider";
 import { useThemeColors } from "@/theme/useThemeColors";
 
@@ -91,7 +90,6 @@ export function KindSwitch({
             accessibilityState={{ selected }}
             onPress={() => {
               if (!selected) {
-                void hapticSelection();
                 onChange(kind);
               }
             }}

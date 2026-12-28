@@ -9,7 +9,6 @@ import type { CategoryType } from "@finance/core/types/database";
 import { PrivateAmount } from "@/components/PrivateAmount";
 import { Text } from "@/components/ui/Text";
 import { cn } from "@/lib/cn";
-import { hapticLight } from "@/lib/haptics";
 import { useFormatCurrency } from "@/providers/CurrencyProvider";
 import { useT } from "@/providers/LocaleProvider";
 import { useThemeColors } from "@/theme/useThemeColors";
@@ -128,10 +127,7 @@ function CategoryTile({
       accessibilityRole="button"
       accessibilityState={{ expanded: open }}
       accessibilityLabel={t("categoryScreen.open", { name: history.name })}
-      onPress={() => {
-        void hapticLight();
-        onOpen(history.categoryId);
-      }}
+      onPress={() => onOpen(history.categoryId)}
       className={cn(
         "min-w-0 flex-1 gap-1 rounded-card p-row",
         open ? "bg-secondary" : "bg-card",

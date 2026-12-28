@@ -10,7 +10,6 @@ import type { TransactionWithCategory } from "@finance/core/types/database";
 import { PrivateAmount } from "@/components/PrivateAmount";
 import { Button } from "@/components/ui/Button";
 import { Text } from "@/components/ui/Text";
-import { hapticSuccess } from "@/lib/haptics";
 import { updateTransaction } from "@/lib/mutations";
 import {
   attachReceipt,
@@ -80,7 +79,6 @@ export function ReceiptRow({
     setPending(false);
     say(result);
     if (result.success) {
-      void hapticSuccess();
       setPath(transaction.receipt_path ?? "attached");
     }
   }
@@ -141,7 +139,6 @@ export function ReceiptRow({
       toast(resolveMessage(t, result.error), "error");
       return;
     }
-    void hapticSuccess();
     toast(t("transaction.receiptApplied"), "success");
     onApplied();
   }

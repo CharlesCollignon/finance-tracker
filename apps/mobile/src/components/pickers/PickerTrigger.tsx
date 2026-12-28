@@ -4,7 +4,6 @@ import { Ionicons } from "@expo/vector-icons";
 
 import { Text } from "@/components/ui/Text";
 import { cn } from "@/lib/cn";
-import { hapticLight } from "@/lib/haptics";
 import { useT } from "@/providers/LocaleProvider";
 import { ICON } from "@/theme/tokens";
 import { useThemeColors } from "@/theme/useThemeColors";
@@ -51,10 +50,7 @@ export function PickerTrigger({
       })}
       accessibilityState={{ expanded: open, disabled }}
       disabled={disabled}
-      onPress={() => {
-        void hapticLight();
-        onPress();
-      }}
+      onPress={() => onPress()}
       className={cn(
         "min-h-12 w-full flex-row items-center gap-2 rounded-control bg-well px-4 py-2",
         disabled && "opacity-50",

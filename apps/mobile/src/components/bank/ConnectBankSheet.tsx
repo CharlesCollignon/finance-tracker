@@ -16,7 +16,6 @@ import {
   saveBankWizardStep,
 } from "@/lib/bank-connect";
 import { cn } from "@/lib/cn";
-import { hapticLight, hapticSuccess, hapticWarning } from "@/lib/haptics";
 import { BANK_CONSENT_VERSION } from "@finance/core/bank-consent";
 import {
   BANK_WIZARD_STEPS,
@@ -91,7 +90,6 @@ export function ConnectBankSheet({
   }, [open, user]);
 
   function goTo(next: BankWizardStep) {
-    void hapticLight();
     setProblem(null);
     setStep(next);
     if (user) {
@@ -116,7 +114,6 @@ export function ConnectBankSheet({
       return;
     }
     if ("error" in result) {
-      void hapticWarning();
       setStep(bankWizardStepFor(result.error));
       setProblem(resolveMessage(t, result.error));
       return;
@@ -124,12 +121,10 @@ export function ConnectBankSheet({
     if (result.outcome === "connected" && result.accounts === 0) {
       // The file works; the bank is what is missing. Back to connecting it,
       // from where « C'est fait » leads on to the file again.
-      void hapticWarning();
       setStep(2);
       setProblem(t("bankConnect.noAccountsYet"));
       return;
     }
-    void hapticSuccess();
     onOpenChange(false);
     toast(
       result.outcome === "paused"

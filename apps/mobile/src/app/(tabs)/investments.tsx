@@ -38,7 +38,6 @@ import { ScreenError } from "@/components/ScreenError";
 import { Text } from "@/components/ui/Text";
 import { useRefreshable } from "@/hooks/useRefreshable";
 import { cn } from "@/lib/cn";
-import { hapticSuccess } from "@/lib/haptics";
 import { getPlacementsData, keptAccounts } from "@/lib/placements-data";
 import { saveAccountOrder } from "@/lib/mutations";
 import { linkableBankAccounts, removeWallet } from "@/lib/savings-accounts";
@@ -188,7 +187,6 @@ export default function InvestmentsScreen() {
       toast(resolveMessage(t, result.error), "error");
       return;
     }
-    void hapticSuccess();
     toast(t("accounts.removed", { name: t(ENVELOPE_SHORT_KEYS[wallet]) }));
     setChosen(null);
   }

@@ -13,7 +13,6 @@ import { Handle } from "@/components/pages/PageSheet";
 import { RowsProvider } from "@/components/pages/SwipeRow";
 import { usePull } from "@/components/pages/usePull";
 import { Text } from "@/components/ui/Text";
-import { hapticLight } from "@/lib/haptics";
 import { useT } from "@/providers/LocaleProvider";
 import {
   figureSize,
@@ -229,10 +228,7 @@ export function PileCard({
             accessibilityLabel={name}
             accessibilityState={{ expanded: false }}
             accessibilityHint={t("mix.raise")}
-            onPress={() => {
-              void hapticLight();
-              raise();
-            }}
+            onPress={() => raise()}
             style={{
               position: "absolute",
               left: 0,

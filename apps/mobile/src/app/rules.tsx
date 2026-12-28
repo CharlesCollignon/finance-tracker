@@ -20,7 +20,6 @@ import { Screen } from "@/components/ui/Screen";
 import { ScreenSkeleton } from "@/components/ui/Skeleton";
 import { Text } from "@/components/ui/Text";
 import { useRefreshable } from "@/hooks/useRefreshable";
-import { hapticLight, hapticSuccess, hapticWarning } from "@/lib/haptics";
 import {
   addFilingRule,
   deleteFilingRule,
@@ -94,7 +93,6 @@ export default function RulesScreen() {
       toast(result.error, "error");
       return;
     }
-    void hapticSuccess();
     toast(t(current.id ? "rules.saved" : "rules.added"));
     setDraft(null);
     onRefresh();
@@ -110,7 +108,6 @@ export default function RulesScreen() {
       toast(result.error, "error");
       return;
     }
-    void hapticWarning();
     toast(t("rules.deleted"));
     onRefresh();
   }
@@ -209,10 +206,7 @@ export default function RulesScreen() {
               label={t("rules.add")}
               size="lg"
               icon="add"
-              onPress={() => {
-                void hapticLight();
-                setDraft(NEW_DRAFT);
-              }}
+              onPress={() => setDraft(NEW_DRAFT)}
             />
           )}
 
@@ -244,7 +238,6 @@ export default function RulesScreen() {
                           words: rule.words,
                         })}
                         onPress={() => {
-                          void hapticLight();
                           setDraft({
                             id: rule.id,
                             words: rule.words,

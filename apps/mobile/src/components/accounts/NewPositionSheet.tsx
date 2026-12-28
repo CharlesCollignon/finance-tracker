@@ -10,7 +10,6 @@ import { Input } from "@/components/ui/Input";
 import { EntrySheet, SaveButton } from "@/components/sheet/EntrySheet";
 import { useThemeColors } from "@/theme/useThemeColors";
 import { Text } from "@/components/ui/Text";
-import { hapticSuccess } from "@/lib/haptics";
 import { createInvestmentPosition } from "@/lib/savings-accounts";
 import { useT } from "@/providers/LocaleProvider";
 
@@ -65,7 +64,6 @@ export function NewPositionSheet({
       setError(result.error);
       return;
     }
-    void hapticSuccess();
     close();
   }
 

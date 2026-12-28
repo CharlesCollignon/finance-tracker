@@ -11,7 +11,6 @@ import type { Category } from "@finance/core/types/database";
 import { CategoryIcon } from "@/components/CategoryIcon";
 import { Text } from "@/components/ui/Text";
 import { cn } from "@/lib/cn";
-import { hapticLight } from "@/lib/haptics";
 import { useLocale, useT } from "@/providers/LocaleProvider";
 import { ICON } from "@/theme/tokens";
 import { useThemeColors } from "@/theme/useThemeColors";
@@ -70,7 +69,6 @@ export function ReviewCategoryChooser({
     .slice(0, 4);
 
   function pick(categoryId: string) {
-    void hapticLight();
     onPick(categoryId);
   }
 

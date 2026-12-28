@@ -10,7 +10,6 @@ import { changeText } from "@finance/core/changelog";
 import { SheetPanel } from "@/components/ui/SheetDrag";
 import { SheetGrabber } from "@/components/ui/SheetGrabber";
 import { Text } from "@/components/ui/Text";
-import { hapticLight } from "@/lib/haptics";
 import {
   isFirstLaunchAfterUpdate,
   markNouveautesSeen,
@@ -25,9 +24,8 @@ const SHOWN = 4;
 
 /**
  * « Quoi de neuf », once, on the first launch after the APK was updated: the
- * changes this account has not seen yet, fading in with a light haptic,
- * and « Tout voir » for the rest. Either button marks them
- * read, which clears the account menu's dot here and on the web. Nothing on
+ * changes this account has not seen yet, fading in, and « Tout voir »
+ * for the rest. Either button marks them read, which clears the account menu's dot here and on the web. Nothing on
  * a first install, nothing when everything was already seen.
  */
 export function WhatsNewSheet() {
@@ -107,10 +105,7 @@ export function WhatsNewSheet() {
             <View className="flex-row gap-2 pt-2">
               <Pressable
                 accessibilityRole="link"
-                onPress={() => {
-                  void hapticLight();
-                  close(true);
-                }}
+                onPress={() => close(true)}
                 className="min-h-11 flex-1 items-center justify-center rounded-full bg-foreground"
               >
                 <Text className="text-sm font-semibold text-background">

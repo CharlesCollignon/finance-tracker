@@ -2,7 +2,6 @@ import { Pressable, View } from "react-native";
 
 import { Text } from "@/components/ui/Text";
 import { cn } from "@/lib/cn";
-import { hapticSelection } from "@/lib/haptics";
 import { COLORS } from "@/theme/tokens";
 import { useThemeColors } from "@/theme/useThemeColors";
 
@@ -33,7 +32,6 @@ export function Chip({
       accessibilityLabel={label}
       onPress={() => {
         if (!selected) {
-          void hapticSelection();
           onPress();
         }
       }}
@@ -88,7 +86,6 @@ export function Segmented<T extends string>({
             accessibilityState={{ selected }}
             onPress={() => {
               if (!selected) {
-                void hapticSelection();
                 onChange(option.value);
               }
             }}
@@ -159,10 +156,7 @@ export function DayCells({
                   disabled: cell.disabled,
                 }}
                 disabled={cell.disabled}
-                onPress={() => {
-                  void hapticSelection();
-                  onPick(cell.day);
-                }}
+                onPress={() => onPick(cell.day)}
                 style={{
                   backgroundColor: isSelected ? ink : "transparent",
                   borderWidth: 1,

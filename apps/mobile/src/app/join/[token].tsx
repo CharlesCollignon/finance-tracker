@@ -20,7 +20,6 @@ import { Card } from "@/components/ui/Card";
 import { Screen } from "@/components/ui/Screen";
 import { ScreenSkeleton } from "@/components/ui/Skeleton";
 import { Text } from "@/components/ui/Text";
-import { hapticSuccess } from "@/lib/haptics";
 import { supabase } from "@/lib/supabase";
 import { useAuth } from "@/providers/AuthProvider";
 import { useT } from "@/providers/LocaleProvider";
@@ -87,7 +86,6 @@ export default function JoinScreen() {
       setError(resolveMessage(t, result.error));
       return;
     }
-    void hapticSuccess();
     setJoined(true);
     showSpace(result.spaceId);
     setTimeout(home, JOINED_HOLD_MS);

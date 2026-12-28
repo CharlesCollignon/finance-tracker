@@ -53,7 +53,6 @@ import { useRefreshable } from "@/hooks/useRefreshable";
 import { readThreadFor, writeEntraide } from "@/lib/entraide";
 import { WEB_APP_URL } from "@/lib/env";
 import { cn } from "@/lib/cn";
-import { hapticLight, hapticSuccess } from "@/lib/haptics";
 import { useReactions } from "@/lib/nouveautes";
 import { useAuth } from "@/providers/AuthProvider";
 import { useLocale } from "@/providers/LocaleProvider";
@@ -240,9 +239,6 @@ export default function EntraideThreadScreen() {
     const next = solvedId === replyId ? null : replyId;
     setSolvedId(next);
     setFailed(null);
-    if (next !== null) {
-      void hapticSuccess();
-    }
     const result = await writeEntraide({
       action: "solve",
       postId: post.id,
@@ -324,7 +320,6 @@ export default function EntraideThreadScreen() {
       }));
       return entraideErrorText(copy, result.error);
     }
-    void hapticSuccess();
     if (typed) {
       setHandleNow(typed.trim());
     }
@@ -762,10 +757,7 @@ function ReportButton({
       accessibilityState={{ disabled: reported }}
       accessibilityLabel={reported ? copy.report.done : copy.report.button}
       disabled={reported}
-      onPress={() => {
-        void hapticLight();
-        onPress();
-      }}
+      onPress={() => onPress()}
       className="min-h-11 flex-row items-center gap-1.5 px-1"
     >
       <Ionicons

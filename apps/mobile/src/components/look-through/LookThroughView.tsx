@@ -29,7 +29,6 @@ import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Text } from "@/components/ui/Text";
-import { hapticSuccess } from "@/lib/haptics";
 import {
   readInstrumentThroughWeb,
   reviewWallets,
@@ -135,9 +134,6 @@ export function LookThroughView({ data }: { data: LookThroughData }) {
     setReviewing(true);
     const outcome = await reviewWallets();
     setReviewing(false);
-    if (outcome.read) {
-      void hapticSuccess();
-    }
     if (outcome.message) {
       toast(outcome.message, outcome.read ? "success" : "error");
     }

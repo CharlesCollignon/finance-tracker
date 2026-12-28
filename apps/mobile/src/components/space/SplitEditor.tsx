@@ -8,7 +8,6 @@ import Animated, {
 
 import { Button } from "@/components/ui/Button";
 import { Text } from "@/components/ui/Text";
-import { hapticSelection } from "@/lib/haptics";
 import { useT } from "@/providers/LocaleProvider";
 import { useThemeColors } from "@/theme/useThemeColors";
 
@@ -51,7 +50,6 @@ export function SplitEditor({
   function step(by: number) {
     const next = Math.round(Math.min(1, Math.max(0, share + by)) * 20) / 20;
     if (next !== share) {
-      void hapticSelection();
       setShare(next);
     }
   }

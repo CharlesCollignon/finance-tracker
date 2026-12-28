@@ -10,7 +10,6 @@ import { AnimatedAmount } from "@/components/AnimatedAmount";
 import { PrivateAmount } from "@/components/PrivateAmount";
 import { Text } from "@/components/ui/Text";
 import { cn } from "@/lib/cn";
-import { hapticLight, hapticSelection } from "@/lib/haptics";
 import { useFormatCurrency } from "@/providers/CurrencyProvider";
 import { useLocale, useT } from "@/providers/LocaleProvider";
 import { TYPE } from "@/theme/tokens";
@@ -92,7 +91,6 @@ export function CalendarPulse({
   function follow(event: GestureResponderEvent) {
     const day = dayAt(event);
     if (day && day.date !== focusDate) {
-      void hapticSelection();
       onFocus(day.date);
     }
   }
@@ -137,7 +135,6 @@ export function CalendarPulse({
           const day = dayAt(event);
           onFocus(null);
           if (day) {
-            void hapticLight();
             onSelect(day.date);
           }
         }}

@@ -39,7 +39,6 @@ import { ScreenError } from "@/components/ScreenError";
 import { ConfirmSheet } from "@/components/ui/ConfirmSheet";
 import { useFlag } from "@/hooks/useFlag";
 import { useRefreshable } from "@/hooks/useRefreshable";
-import { hapticWarning } from "@/lib/haptics";
 import { removeInvestmentPosition } from "@/lib/mutations";
 import { getPlacementsData, keptAccounts } from "@/lib/placements-data";
 import { getJointPropertiesFor, getProperties } from "@/lib/properties";
@@ -226,7 +225,6 @@ export function WealthPage({ width, height, top, active, onCover }: PageProps) {
       toast(result.error, "error");
       return;
     }
-    void hapticWarning();
     toast(t("accounts.removed", { name: removing.name }));
   }
 

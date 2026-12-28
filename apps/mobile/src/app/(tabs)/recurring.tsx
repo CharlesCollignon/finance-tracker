@@ -37,7 +37,6 @@ import {
   remindersAsked,
   syncRecurringReminders,
 } from "@/lib/notifications";
-import { hapticLight } from "@/lib/haptics";
 import { RecurringFormModal } from "@/components/RecurringFormModal";
 import { RecurringProposals } from "@/components/RecurringProposals";
 import { PrivateAmount } from "@/components/PrivateAmount";
@@ -260,7 +259,6 @@ export default function RecurringScreen() {
 
   /** Tick or untick a DCA, at once; the transfer's figure follows. */
   async function handleFund(item: RecurringTemplateWithCategory) {
-    void hapticLight();
     const funded = !item.funded_by_transfer;
     setTicks((current) => ({
       ...current,
@@ -277,7 +275,6 @@ export default function RecurringScreen() {
   }
 
   async function handleToggle(item: RecurringTemplateWithCategory) {
-    void hapticLight();
     const result = await toggleRecurringActive(item.id, !item.active);
     if (result.error) {
       toast(result.error, "error");
@@ -385,7 +382,6 @@ export default function RecurringScreen() {
                       )}
                       propertyNames={propertyNames}
                       onEdit={(item) => {
-                        void hapticLight();
                         setChosen(item);
                       }}
                       onToggle={(item) => void handleToggle(item)}
@@ -464,10 +460,7 @@ function ColumnAdd({
       accessibilityLabel={t("charges.addTo", { group: label })}
       onPressIn={() => turnTo(1)}
       onPressOut={() => turnTo(0)}
-      onPress={() => {
-        void hapticLight();
-        onAdd(type);
-      }}
+      onPress={() => onAdd(type)}
       style={({ pressed }) => ({
         transform: [{ scale: pressed ? 0.99 : 1 }],
       })}

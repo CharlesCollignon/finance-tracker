@@ -13,7 +13,6 @@ import { scheduleOnRN } from "react-native-worklets";
 import { DURATION } from "@finance/core/motion";
 
 import { Text } from "@/components/ui/Text";
-import { hapticMedium, hapticSelection } from "@/lib/haptics";
 import { useT } from "@/providers/LocaleProvider";
 import { PAGES, usePages } from "@/providers/PagesProvider";
 import { useQuickAdd } from "@/providers/QuickAddProvider";
@@ -66,12 +65,7 @@ export function Dock({ waiting }: { waiting: readonly boolean[] }) {
             mark={waiting[index] ? colors.action.ground : null}
             selected={index === current}
             position={position}
-            onPress={() => {
-              if (index !== current) {
-                void hapticSelection();
-              }
-              goTo(index);
-            }}
+            onPress={() => goTo(index)}
           />
         ))}
       </View>
@@ -146,7 +140,6 @@ function AddButton() {
   // Pulled up, it gives a little and opens the sheet it is pulling.
   const pull = useMemo(() => {
     const show = () => {
-      void hapticMedium();
       open?.();
     };
     return Gesture.Pan()
@@ -182,10 +175,7 @@ function AddButton() {
           onPressOut={() => {
             scale.set(withTiming(1, { duration: DURATION.press }));
           }}
-          onPress={() => {
-            void hapticMedium();
-            quickAdd.open();
-          }}
+          onPress={() => quickAdd.open()}
           style={[styles.add, { backgroundColor: colors.action.ground }]}
         >
           <Ionicons name="add" size={32} color={colors.action.ink} />

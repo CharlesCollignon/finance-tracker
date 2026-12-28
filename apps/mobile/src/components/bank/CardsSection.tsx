@@ -8,7 +8,6 @@ import { OptionPicker } from "@/components/pickers/OptionPicker";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { Text } from "@/components/ui/Text";
-import { hapticLight } from "@/lib/haptics";
 import { answerCardDebit } from "@/lib/mutations";
 import { useT } from "@/providers/LocaleProvider";
 import { useToast } from "@/providers/ToastProvider";
@@ -69,7 +68,6 @@ function CardItem({
       toast(resolveMessage(t, result.error), "error");
       return;
     }
-    void hapticLight();
     toast(resolveMessage(t, result.message ?? "actions.cardAnswered"), "success");
     setEditing(false);
     setChoosingDay(false);

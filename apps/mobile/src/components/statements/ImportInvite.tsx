@@ -8,7 +8,6 @@ import Animated, { useReducedMotion } from "react-native-reanimated";
 import { Button } from "@/components/ui/Button";
 import { Text } from "@/components/ui/Text";
 import { cn } from "@/lib/cn";
-import { hapticLight } from "@/lib/haptics";
 import { useT } from "@/providers/LocaleProvider";
 import { ICON } from "@/theme/tokens";
 import { useThemeColors } from "@/theme/useThemeColors";
@@ -77,7 +76,6 @@ export function ImportInvite({ className }: { className?: string }) {
         accessibilityLabel={t("statements.inviteDismiss")}
         hitSlop={8}
         onPress={() => {
-          void hapticLight();
           setShown(false);
           void AsyncStorage.setItem(DISMISSED_KEY, "1").catch(() => undefined);
         }}

@@ -2,7 +2,6 @@ import { Pressable, View } from "react-native";
 
 import { Text } from "@/components/ui/Text";
 import { cn } from "@/lib/cn";
-import { hapticSelection } from "@/lib/haptics";
 
 interface ChoiceChipsProps<T extends string> {
   options: readonly { value: T; label: string }[];
@@ -50,7 +49,6 @@ export function ChoiceChips<T extends string>({
             accessibilityLabel={option.label}
             onPress={() => {
               if (!selected) {
-                void hapticSelection();
                 onChange(option.value);
               }
             }}

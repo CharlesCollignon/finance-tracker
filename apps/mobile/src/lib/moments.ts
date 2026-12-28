@@ -1,11 +1,9 @@
 import { useEffect, useState } from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 
-import { hapticSuccess } from "@/lib/haptics";
-
 /**
- * Whether this phone has seen a moment already, so it pops once — with the
- * success haptic — and then rests ("Moments" in the web's DESIGN.md). For a
+ * Whether this phone has seen a moment already, so it pops once and then
+ * rests ("Moments" in the web's DESIGN.md). For a
  * moment that happens on its own, like a loan half repaid while nobody was
  * looking, rather than in a sheet the user just used.
  *
@@ -31,7 +29,6 @@ export function useMomentSeen(key: string): boolean | null {
         }
         setSeen({ key, value });
         if (!value) {
-          void hapticSuccess();
           void AsyncStorage.setItem(PREFIX + key, "1").catch(() => undefined);
         }
       });

@@ -89,7 +89,6 @@ import {
 } from "@/lib/journal-data";
 import { cn } from "@/lib/cn";
 import { useDeletedToast } from "@/hooks/useDeletedToast";
-import { hapticLight, hapticSuccess, hapticWarning } from "@/lib/haptics";
 import { ICON } from "@/theme/tokens";
 import { useTabBarClearance } from "@/theme/chrome";
 import { useLocale, useT } from "@/providers/LocaleProvider";
@@ -318,7 +317,6 @@ export default function TransactionsScreen() {
       return;
     }
 
-    void hapticWarning();
     toastDeleted(t("ledger.deleted", { count: result.deleted }), result.undo);
     clearSelection();
   }
@@ -345,7 +343,6 @@ export default function TransactionsScreen() {
       return;
     }
 
-    void hapticSuccess();
     const name =
       categories.find((category) => category.id === categoryId)?.name ??
       t("ledger.theNewCategory");
@@ -480,10 +477,7 @@ export default function TransactionsScreen() {
           accessibilityLabel={t("ledger.needsCategoryAction", {
             count: inbox.length,
           })}
-          onPress={() => {
-            void hapticLight();
-            setInboxChoice(true);
-          }}
+          onPress={() => setInboxChoice(true)}
           className="mt-3 min-h-14 flex-row items-center gap-2.5 rounded-control bg-primary/10 px-4 py-3"
         >
           <View
@@ -516,7 +510,6 @@ export default function TransactionsScreen() {
         <Pressable
           accessibilityRole="link"
           onPress={() => {
-            void hapticLight();
             // Mois asks on the month in progress, and shares its month
             // with this screen.
             const now = getCurrentMonth();
@@ -588,10 +581,7 @@ export default function TransactionsScreen() {
                   : undefined
               }
               accessibilityState={{ expanded: optionsOpen }}
-              onPress={() => {
-                void hapticLight();
-                setOptionsOpen((open) => !open);
-              }}
+              onPress={() => setOptionsOpen((open) => !open)}
               className={cn(
                 "h-11 w-11 items-center justify-center rounded-full",
                 optionsOpen || hiddenFilters > 0
@@ -848,10 +838,7 @@ export default function TransactionsScreen() {
                   accessibilityLabel={`${occurrence.categoryName}, ${word}`}
                   accessibilityHint={occurrence.name}
                   className="min-h-14 flex-row items-center gap-3 py-3"
-                  onPress={() => {
-                    void hapticLight();
-                    setOpenPlanned(occurrence);
-                  }}
+                  onPress={() => setOpenPlanned(occurrence)}
                 >
                   <View className="min-w-0 flex-1">
                     <Text
@@ -915,15 +902,9 @@ export default function TransactionsScreen() {
                   "min-h-14 flex-row items-center gap-3 py-3",
                   selected.has(item.id) && "bg-primary/5",
                 )}
-                onPress={() => {
-                  void hapticLight();
-                  setEditing(item);
-                }}
+                onPress={() => setEditing(item)}
                 // The box picks a row; a long press offers it again today.
-                onLongPress={() => {
-                  void hapticLight();
-                  setDuplicating(item);
-                }}
+                onLongPress={() => setDuplicating(item)}
               >
                 <RowCheckbox
                   checked={selected.has(item.id)}
@@ -1062,10 +1043,7 @@ function SkippedLine({
       <Pressable
         accessibilityRole="button"
         accessibilityState={{ expanded: open }}
-        onPress={() => {
-          void hapticLight();
-          setOpen((value) => !value);
-        }}
+        onPress={() => setOpen((value) => !value)}
         className="min-h-11 flex-row items-center gap-2 px-3 py-2.5"
       >
         <Ionicons
@@ -1179,10 +1157,7 @@ function SortToggle({
       accessibilityLabel={label}
       accessibilityHint={t("ledger.sortFlip")}
       hitSlop={6}
-      onPress={() => {
-        void hapticLight();
-        onPress();
-      }}
+      onPress={() => onPress()}
       className="min-h-11 flex-row items-center gap-1.5 self-center"
     >
       <Animated.View style={arrow}>

@@ -39,7 +39,6 @@ import {
   reopenFeedGroup,
   type GroupDecision,
 } from "@/lib/bank-connect";
-import { hapticLight, hapticSuccess } from "@/lib/haptics";
 import { getBankMerchantIndex, type PendingFeedRow } from "@/lib/queries";
 import {
   fetchWholeStatement,
@@ -249,7 +248,6 @@ export function BankInboxSheet({
     ids: string[],
     work: () => Promise<GroupDecision | { error: string }>,
     describe: (decision: GroupDecision) => string,
-    good: boolean,
   ) {
     hide(ids);
     void (async () => {
@@ -259,7 +257,6 @@ export function BankInboxSheet({
         toast(result.error, "error");
         return;
       }
-      void (good ? hapticSuccess() : hapticLight());
       toast(describe(result), "success");
       settled();
     })();
@@ -308,7 +305,6 @@ export function BankInboxSheet({
         return result;
       },
       (decision) => filedSummary(decision, categoryId),
-      true,
     );
   }
 
@@ -317,7 +313,6 @@ export function BankInboxSheet({
       ids,
       () => leaveOutFeedGroup(ids),
       (decision) => t("inboxGroups.leftOut", { count: decision.ignored }),
-      false,
     );
   }
 
@@ -363,7 +358,6 @@ export function BankInboxSheet({
         toast(result.error, "error");
         return;
       }
-      void hapticSuccess();
       toast(t("actions.moved"), "success");
       settled();
     })();

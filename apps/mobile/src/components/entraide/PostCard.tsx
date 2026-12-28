@@ -6,7 +6,6 @@ import { countWords, type EntraideCopy } from "@finance/core/entraide-copy";
 
 import { Text } from "@/components/ui/Text";
 import { cn } from "@/lib/cn";
-import { hapticSelection } from "@/lib/haptics";
 import { ICON } from "@/theme/tokens";
 import { useThemeColors } from "@/theme/useThemeColors";
 
@@ -76,10 +75,7 @@ export function PostCard({
   return (
     <Pressable
       accessibilityRole="link"
-      onPress={() => {
-        void hapticSelection();
-        onOpen();
-      }}
+      onPress={() => onOpen()}
       className="gap-2 rounded-card bg-card p-card active:bg-card"
     >
       <View className="flex-row flex-wrap items-center gap-2">

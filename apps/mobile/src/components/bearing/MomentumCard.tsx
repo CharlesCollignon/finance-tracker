@@ -18,7 +18,6 @@ import { PrivateAmount } from "@/components/PrivateAmount";
 import { Button } from "@/components/ui/Button";
 import { Text } from "@/components/ui/Text";
 import { cn } from "@/lib/cn";
-import { hapticLight } from "@/lib/haptics";
 import type { HomeMonth } from "@/lib/home-data";
 import { useFormatCurrency } from "@/providers/CurrencyProvider";
 import { useLocale, useT } from "@/providers/LocaleProvider";
@@ -199,10 +198,7 @@ export function MomentumCard({
           <Pressable
             accessibilityRole="button"
             accessibilityState={{ expanded: monthsOpen }}
-            onPress={() => {
-              void hapticLight();
-              setMonthsOpen((open) => !open);
-            }}
+            onPress={() => setMonthsOpen((open) => !open)}
             className="min-h-11 flex-row items-center justify-between gap-3 rounded-control bg-well px-3 py-2.5"
           >
             <View className="flex-row items-center gap-2">
@@ -226,10 +222,7 @@ export function MomentumCard({
         {data.invested !== null ? (
           <Pressable
             accessibilityRole="link"
-            onPress={() => {
-              void hapticLight();
-              router.push("/investments" as Href);
-            }}
+            onPress={() => router.push("/investments" as Href)}
             className="min-h-11 flex-row items-center justify-between gap-3 rounded-control bg-well px-3 py-2.5"
           >
             <View className="flex-row items-center gap-2">

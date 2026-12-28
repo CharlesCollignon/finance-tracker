@@ -13,7 +13,6 @@ import { monthShort } from "@finance/core/i18n/calendar-names";
 import { DURATION, EASE_STANDARD } from "@finance/core/motion";
 
 import { Text } from "@/components/ui/Text";
-import { hapticLight, hapticSelection } from "@/lib/haptics";
 import type { ClosedMonthRow } from "@/lib/queries";
 import { useLocale, useT } from "@/providers/LocaleProvider";
 import { ICON } from "@/theme/tokens";
@@ -99,7 +98,6 @@ export function MonthsCard({
     );
     if (lastTick.current !== index) {
       lastTick.current = index;
-      void hapticSelection();
     }
     setActive(index);
   }
@@ -195,10 +193,7 @@ export function MonthsCard({
       <Pressable
         accessibilityRole="button"
         accessibilityState={{ expanded: detailsOpen }}
-        onPress={() => {
-          void hapticLight();
-          onToggleDetails();
-        }}
+        onPress={() => onToggleDetails()}
         className="-mx-1 min-h-12 flex-row items-center justify-between gap-3 px-1 pt-3"
       >
         <Text className="text-sm font-medium">

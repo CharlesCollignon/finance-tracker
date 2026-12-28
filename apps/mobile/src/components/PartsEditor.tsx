@@ -13,7 +13,6 @@ import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { Text } from "@/components/ui/Text";
 import { cn } from "@/lib/cn";
-import { hapticLight, hapticSuccess } from "@/lib/haptics";
 import { splitTransaction, unsplitTransaction } from "@/lib/mutations";
 import { toTypedAmount } from "@/lib/typed-amount";
 import { useFormatCurrency } from "@/providers/CurrencyProvider";
@@ -92,7 +91,6 @@ export function PartsEditor({
       toast(resolveMessage(t, result.error), "error");
       return;
     }
-    void hapticSuccess();
     toast(t("transaction.splitDone"), "success");
     onDone();
   }
@@ -105,7 +103,6 @@ export function PartsEditor({
       toast(resolveMessage(t, result.error), "error");
       return;
     }
-    void hapticSuccess();
     toast(t("transaction.unsplitDone"), "success");
     onDone();
   }
@@ -131,10 +128,7 @@ export function PartsEditor({
       <Button
         label={t("transaction.split")}
         variant="secondary"
-        onPress={() => {
-          void hapticLight();
-          setOpen(true);
-        }}
+        onPress={() => setOpen(true)}
       />
     );
   }
