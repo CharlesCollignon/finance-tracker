@@ -2888,7 +2888,7 @@ export const fr: Messages = {
     body: "Cette page n'a pas pu être chargée. Vos données sont intactes — réessayez, et si le problème persiste, déconnectez-vous puis reconnectez-vous.",
     tryAgain: "Réessayer",
     notFoundTitle: "Page introuvable",
-    notFoundBody: "La page que vous cherchez n'existe pas ou a été déplacée.",
+    notFoundBody: "Elle a peut-être changé d'adresse, ou le lien est abîmé.",
     goHome: "Retour à l'accueil",
   },
 

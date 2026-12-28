@@ -3698,7 +3698,7 @@ export const en = {
     body: "We couldn’t load this page. Your data is safe — try again, and if the problem persists, sign out and back in.",
     tryAgain: "Try again",
     notFoundTitle: "Page not found",
-    notFoundBody: "The page you’re looking for doesn’t exist or has moved.",
+    notFoundBody: "It may have moved, or the link may be broken.",
     goHome: "Go home",
   },
 

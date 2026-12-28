@@ -1,30 +1,44 @@
 import Link from "next/link";
-import { Button } from "@/components/ui/Button";
+import {
+  CTA_BASE,
+  CTA_SIZES,
+  CTA_SOLID,
+} from "@/components/marketing/cta-classes";
 import { getT } from "@/lib/locale";
+import { cn } from "@/lib/utils";
 
 /**
- * The root 404.
+ * The root 404, for the site and the app alike: one band, and one figure on
+ * it. It stands outside both layouts, so it brings its own ground.
  *
  * A server component, so it reads the request's language the same way every
- * other page does rather than through the client context — `LocaleProvider`
- * is above it in the tree, but there is nothing here that needs to be a
- * client component in order to say four sentences.
+ * other page does rather than through the client context.
  */
 export default async function NotFound() {
   const t = await getT();
 
   return (
-    <div className="mx-auto flex min-h-[70vh] w-full max-w-md flex-col items-center justify-center px-4 text-center">
-      <div className="w-full rounded-control bg-card p-8">
-        <p className="font-head text-3xl">404</p>
-        <p className="mt-2 font-head text-lg">{t("errorPage.notFoundTitle")}</p>
-        <p className="mt-2 text-sm text-muted-foreground">
+    <main className="site-top ground-month flex min-h-dvh flex-col justify-center py-10">
+      <div className="site-in">
+        <p
+          aria-hidden
+          className="site-big -ml-[0.03em] text-site-giant leading-[0.86]"
+        >
+          404
+        </p>
+        <h1 className="site-big mt-6 text-site-sub">
+          {t("errorPage.notFoundTitle")}
+        </h1>
+        <p className="site-lead mt-3 max-w-[34rem]">
           {t("errorPage.notFoundBody")}
         </p>
-        <div className="mt-6 flex justify-center">
-          <Button render={<Link href="/">{t("errorPage.goHome")}</Link>} />
-        </div>
+        <Link
+          href="/"
+          className={cn(CTA_BASE, CTA_SIZES.lg, CTA_SOLID, "mt-8")}
+        >
+          {t("errorPage.goHome")}
+        </Link>
       </div>
-    </div>
+    </main>
   );
 }

@@ -330,9 +330,11 @@ html:has(.site-top.ground-ahead) {
 }
 html:has(.site-top.ground-savings) {
   background-color: #ffcfa6;
+  scrollbar-color: rgba(28, 18, 11, 0.35) transparent;
 }
 html:has(.site-top.ground-property) {
   background-color: #f6994a;
+  scrollbar-color: rgba(28, 18, 11, 0.35) transparent;
 }
 html:has(.site-top.ground-investments) {
   background-color: #b5480f;
