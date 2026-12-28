@@ -16,13 +16,11 @@ import { Button } from "@/components/ui/Button";
 import { Text } from "@/components/ui/Text";
 import { cn } from "@/lib/cn";
 import { useFormatCurrency } from "@/providers/CurrencyProvider";
+import { useTabBarHeight } from "@/theme/chrome";
 import { useThemeColors } from "@/theme/useThemeColors";
 import { ICON } from "@/theme/tokens";
 import { useLocale, useT } from "@/providers/LocaleProvider";
 import { panelFrame } from "@/theme/design-blocks";
-
-/** Mirrors the tab bar height so the sheet clears it. */
-const TAB_BAR_HEIGHT = 60;
 
 /** Tall enough to browse, short enough to leave the warning on screen. */
 const PICKER_MAX_HEIGHT = 220;
@@ -67,6 +65,7 @@ export function SelectionBar({
   const locale = useLocale();
   const formatEuro = useFormatCurrency();
   const insets = useSafeAreaInsets();
+  const barHeight = useTabBarHeight();
   const colors = useThemeColors();
   const [confirming, setConfirming] = useState(false);
   const [choosing, setChoosing] = useState(false);
@@ -100,7 +99,7 @@ export function SelectionBar({
         position: "absolute",
         left: 12,
         right: 12,
-        bottom: TAB_BAR_HEIGHT + insets.bottom + 12,
+        bottom: barHeight + insets.bottom + 12,
       }}
     >
       <View

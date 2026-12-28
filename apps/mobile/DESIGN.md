@@ -388,16 +388,16 @@ same component disagreed. Change the three together or not at all.
 
 The web's phone chrome: a header band with the orb and the screen title on the
 left and the refresh, privacy and account controls on the right, and the five
-tabs — six with Immobilier, for an account with `property.track` — in a glass
-pill floating 12 above the bottom edge and 16 in from each side
-(`TAB_BAR_INSET`, `TAB_BAR_SIDE` in `theme/chrome.ts`), in the web's order:
+tabs — six with Immobilier, for an account with `property.track` — in a bar
+docked to the bottom edge, 60 tall (`theme/chrome.ts`), in the web's order:
 Le point, Journal, Charges, Placements, Immobilier, then Plan, last at the
-owner's ask (October 2026). The active tab is the
-foreground with its filled icon, never gold. A label shrinks on one line, to
-80% at most, rather than lose its end: six tabs leave « Placements » less than
-it needs at 10pt on a 360pt phone. Screens pad their scroll content
-with `useTabBarClearance()`, which already counts the bar, its inset and the
-"+" above it. A view of a surface (the calendar, the look-through) is a hidden
+owner's ask (October 2026). The bar is opaque, with a hairline on top: the
+ground's own colour, no blur (the owner's ask, December 2026). Every design
+draws its own (`DesignTabBar`). In « Nuit » only the tab you are in carries
+its name: its icon, filled and in the foreground, never gold, rises 8 as the
+name fades in under it, and the others are icons alone, named for a screen
+reader. Screens pad their scroll content with `useTabBarClearance()`, which
+already counts the bar and the "+" above it. A view of a surface (the calendar, the look-through) is a hidden
 tab, so the bar stays on it; a property's own screen is pushed over the tabs,
 as Catégories is.
 
@@ -535,7 +535,10 @@ Nothing rises, slides, zooms, grows or springs into place, and nothing waits
 its turn — `FadeIn` is one fade for a block, where `StaggerItem` used to
 deal a screen in. A bar, a ring or a chart stands at its value as it fades
 in; a later change still eases to the new one. Screens push with the native
-stack's fade (`animationDuration` is iOS's; Android keeps its own length).
+stack's fade (`animationDuration` is iOS's; Android keeps its own length),
+and one tab gives way to the next the same way: the screen left fades out,
+then the other fades in (`TAB_FADE` in `(tabs)/_layout.tsx`), never the two
+through each other. Reduced motion cuts instead.
 What moves beyond a fade is the web's list: what follows the finger (a knob,
 a pill, a slider, a press giving a little), a figure counting up, the orb and
 the backdrop, the loading marks, the moments, and « Votre année ».
