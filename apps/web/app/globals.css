@@ -13,7 +13,7 @@
 @custom-variant dark (&:is(.dark *));
 /* A part of the site held on screen while the page scrolls through it: only
    where the window has the room for all of it, and never under reduced
-   motion (`marketing/kit/use-pinned.ts` asks the same). */
+   motion. */
 @custom-variant pinned (@media (min-width: 56.25rem) and (min-height: 40rem) and (prefers-reduced-motion: no-preference));
 
 /* The hero orb's rotation.
@@ -328,6 +328,15 @@ html:has(.site-top.ground-ahead) {
   background-color: #ffcfa6;
   scrollbar-color: rgba(28, 18, 11, 0.35) transparent;
 }
+html:has(.site-top.ground-savings) {
+  background-color: #ffcfa6;
+}
+html:has(.site-top.ground-property) {
+  background-color: #f6994a;
+}
+html:has(.site-top.ground-investments) {
+  background-color: #b5480f;
+}
 
 /* A sheet's veil stops at the scrollbar's gutter, so the strip beside it
    darkens with the rest of the page. */
@@ -438,14 +447,6 @@ html:has(.app-shell.ground-ahead):has([aria-modal="true"]) {
      the scale. */
   --default-transition-duration: var(--transition-duration-hover);
 
-  /* Marketing's display sizes. The site was running five clamp ranges — the
-     two widest differing only in their floor, 2.1rem against 2rem — which is
-     how eight pages ended up with 28 distinct size/weight/family triples
-     between them. Three steps: the landing headline, a section's heading, and
-     the smaller heading a block inside a section takes.
-
-     These stay `clamp()` on purpose. A headline that does not scale with the
-     viewport is the wrong fix; five arbitrary ranges was the problem. */
   /* The site's sizes, all in the condensed cut. A band says one thing and
      says it as large as its column lets it: the giant figure that runs the
      width of the window, a page's title, a band's own figure, a phrase, and
@@ -461,34 +462,6 @@ html:has(.app-shell.ground-ahead):has([aria-modal="true"]) {
      every link. */
   --breakpoint-wide: 56.25rem;
   --breakpoint-bar: 78.75rem;
-
-  --text-display-hero: clamp(2.4rem, 8vw, 5rem);
-  --text-display-section: clamp(2rem, 6vw, 3.5rem);
-  --text-display-sub: clamp(1.75rem, 4vw, 2.75rem);
-
-  /* Marketing's dimmed whites, which are ten alpha literals today — /30, /35,
-     /40, /45, /50, /55, /60, /70, /80 and /85 — doing three jobs. Three
-     rather than two because the site really does have three, and rather than
-     four because /45 and /60 say nothing /55 does not.
-
-     They stay marketing's own rather than folding into `muted-foreground`:
-     these are translucent whites, so the site's grain and orb show through
-     them, over a ground a step deeper than the app's. `muted-foreground` is
-     one opaque value tuned for the app's page. One token across both would
-     have to hold two values anyway.
-
-     The faint step was /0.35, which over `--marketing-ground` (#06060a)
-     composites to #5d5d60 and 3.09:1 — under the 4.5:1 AA floor, on a step
-     that carries real prose in a dozen places: the pillars heading, two
-     section footnotes, the example-data note, the footer tagline and its
-     three column headings, the copyright line, and Previous/Next on every
-     feature page. /0.50 is 5.31:1 and clears it, and on the glass panels,
-     whose ground is a shade lighter, it still reads at 5.23:1. Raised rather
-     than replaced: the count is the rule, so this is still the third grey and
-     not a fourth. */
-  --color-marketing-ink: rgb(255 255 255 / 0.85);
-  --color-marketing-muted: rgb(255 255 255 / 0.55);
-  --color-marketing-faint: rgb(255 255 255 / 0.5);
 
   --shadow-2xs: var(--shadow-2xs);
   --shadow-xs: var(--shadow-xs);
@@ -656,28 +629,6 @@ html[data-privacy="on"] .privacy-share {
   display: none;
 }
 
-/* Hero logo: a slow float, since the artwork itself no longer moves. */
-@keyframes logo-float {
-  0%,
-  100% {
-    transform: translateY(-6px);
-  }
-  50% {
-    transform: translateY(6px);
-  }
-}
-
-.landing-logo {
-  animation: logo-float 9s ease-in-out infinite;
-  will-change: transform;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .landing-logo {
-    animation: none;
-  }
-}
-
 /* ---------------------------------------------------------------------------
    The public site
    ---------------------------------------------------------------------------
@@ -792,379 +743,6 @@ html[data-privacy="on"] .privacy-share {
   .marketing-shell {
     --site-top: 5.75rem;
   }
-}
-
-/* ---------------------------------------------------------------------------
-   The marketing surface
-   ---------------------------------------------------------------------------
-   The marketing pages are dark whatever the app's theme is. That is not a
-   preference: the logo is a lit amber sphere, and a lit object needs a dark
-   room — on the paper ground it reads as a bead on a table rather than a
-   thing giving off light. `.marketing-shell` therefore carries the `dark`
-   class beside it, so every token and every `dark:` variant inside resolves
-   to the dark palette without touching <html>, which the app's own theme
-   toggle owns and must keep owning.
-   --------------------------------------------------------------------------- */
-
-/* The shell paints its own ground, but overscroll rubber-banding reveals what
-   is behind it, so the root has to agree or the bounce flashes paper. */
-html:has(.marketing-shell) {
-  background-color: #06060a;
-}
-
-.marketing-shell {
-  /* A touch deeper than the app's --background, which the mocks keep using:
-     the device frames need to sit *on* something, not dissolve into it. */
-  --marketing-ground: #06060a;
-  --marketing-hairline: rgba(255, 255, 255, 0.09);
-  --marketing-hairline-strong: rgba(255, 255, 255, 0.16);
-  background-color: var(--marketing-ground);
-}
-
-/* --- glass ---------------------------------------------------------------- */
-
-/* The floating cards: the heaviest of the three, for panels that lie directly
-   over the orb and have the most light to fight. A backdrop filter needs
-   something behind it to blur, which is why these still overlap the artwork
-   rather than trusting `.marketing-ambient` alone.
-   The inset top hairline is what sells it as a physical surface: real glass
-   catches the light on its upper edge. */
-.glass-panel {
-  border: 1px solid var(--marketing-hairline);
-  /* The white gradient is the glass; the dark layer under it is what keeps
-     white text readable when the panel drifts over the lit side of the orb,
-     where a purely additive fill would leave it at about 1.5:1. */
-  background:
-    linear-gradient(
-      157deg,
-      rgba(255, 255, 255, 0.085) 0%,
-      rgba(255, 255, 255, 0.02) 42%,
-      rgba(255, 255, 255, 0.05) 100%
-    ),
-    linear-gradient(157deg, rgba(8, 8, 13, 0.62) 0%, rgba(8, 8, 13, 0.78) 100%);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.14),
-    0 24px 60px -20px rgba(0, 0, 0, 0.7);
-  /* -webkit- first, then the standard property: Lightning CSS keeps
-     the prefix set of the last of the pair it sees, so standard-last
-     is what makes it emit both. Reversed, Firefox gets no blur. */
-  -webkit-backdrop-filter: blur(20px) saturate(150%);
-  backdrop-filter: blur(20px) saturate(150%);
-}
-
-/* The dropdowns. These lie over a 5rem headline, so they need to hide it, and
-   at 0.97 alpha with no blur it still read through — 3% of white is eight
-   levels above a near-black ground and the eye is at its most sensitive
-   exactly there. The answer is not more opacity but the blur: at 32px the
-   headline behind becomes a smooth field instead of legible edges, which is
-   what lets the panel sit at 0.72 and still hold white text above 6:1. */
-.glass-menu {
-  border: 1px solid var(--marketing-hairline);
-  background:
-    linear-gradient(
-      157deg,
-      rgba(255, 255, 255, 0.075) 0%,
-      rgba(255, 255, 255, 0.02) 45%,
-      rgba(255, 255, 255, 0.05) 100%
-    ),
-    rgba(11, 11, 17, 0.72);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.1),
-    0 30px 70px -20px rgba(0, 0, 0, 0.85);
-  -webkit-backdrop-filter: blur(32px) saturate(160%);
-  backdrop-filter: blur(32px) saturate(160%);
-}
-
-/* The same material, lighter and cheaper: one blur pass instead of two, and a
-   thinner dark layer, for panels that carry their own text rather than
-   floating over a lit sphere. It used to skip the blur entirely — nothing sat
-   behind these but flat ground, and the blur of a flat field is that field.
-   `.marketing-ambient` is what changed: with grain and the app's own violet
-   wash running under the whole page there is now something to smear
-   everywhere, so these read as glass wherever they land. */
-.glass-flat {
-  border: 1px solid var(--marketing-hairline);
-  background:
-    linear-gradient(
-      157deg,
-      rgba(255, 255, 255, 0.07) 0%,
-      rgba(255, 255, 255, 0.018) 52%,
-      rgba(255, 255, 255, 0.045) 100%
-    ),
-    rgba(9, 9, 14, 0.42);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.09);
-  -webkit-backdrop-filter: blur(16px) saturate(140%);
-  backdrop-filter: blur(16px) saturate(140%);
-}
-
-/* A grid whose cells are the glass and whose gaps are the seams between them.
-   The wrapper holds the blur and the light edge; each cell tints the blurred
-   backdrop a shade deeper, which is what leaves the 1px `gap` reading as a
-   lit hairline rather than as a drawn border. Replaces the
-   `border + bg-white/5` wrapper with opaque cells that was here before: those
-   cells painted the ground back in and killed the blur under them. */
-.glass-grid {
-  border: 1px solid var(--marketing-hairline);
-  background: rgba(255, 255, 255, 0.075);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.09);
-  -webkit-backdrop-filter: blur(16px) saturate(140%);
-  backdrop-filter: blur(16px) saturate(140%);
-}
-
-.glass-grid > * {
-  background:
-    linear-gradient(
-      157deg,
-      rgba(255, 255, 255, 0.045) 0%,
-      rgba(255, 255, 255, 0.008) 60%
-    ),
-    rgba(9, 9, 14, 0.5);
-}
-
-.glass-flat-hover {
-  transition:
-    border-color var(--transition-duration-hover) cubic-bezier(0.32, 0.72, 0, 1),
-    background-color var(--transition-duration-hover)
-      cubic-bezier(0.32, 0.72, 0, 1),
-    transform var(--transition-duration-hover) cubic-bezier(0.32, 0.72, 0, 1);
-}
-
-.glass-flat-hover:hover {
-  border-color: var(--marketing-hairline-strong);
-  background-color: rgba(255, 255, 255, 0.03);
-  transform: translateY(-2px);
-}
-
-/* --- the hero headline --------------------------------------------------- */
-
-/* Instrument Sans at 500 rather than the 600 of .font-head: at this size the
-   heavier cut turns from confident into loud. */
-/* The feature pages' sliders: a thin track whose gold run is painted inline
-   (`feature/demos/parts.tsx`), and a gold thumb with a dark ring. */
-.marketing-range {
-  appearance: none;
-  height: 4px;
-  width: 100%;
-  border-radius: 999px;
-  cursor: pointer;
-}
-.marketing-range::-webkit-slider-thumb {
-  appearance: none;
-  width: 22px;
-  height: 22px;
-  border-radius: 999px;
-  background: var(--primary);
-  border: 4px solid #0b0b12;
-  box-shadow:
-    0 0 0 1px rgb(250 152 66 / 0.6),
-    0 6px 18px -4px rgb(250 152 66 / 0.6);
-  transition: transform 150ms cubic-bezier(0.32, 0.72, 0, 1);
-}
-.marketing-range::-webkit-slider-thumb:hover,
-.marketing-range:active::-webkit-slider-thumb {
-  transform: scale(1.15);
-}
-.marketing-range::-moz-range-thumb {
-  width: 14px;
-  height: 14px;
-  border-radius: 999px;
-  background: var(--primary);
-  border: 4px solid #0b0b12;
-  box-shadow: 0 0 0 1px rgb(250 152 66 / 0.6);
-}
-.marketing-range:focus-visible {
-  outline: 2px solid var(--primary);
-  outline-offset: 6px;
-}
-
-.marketing-display {
-  font-family: var(--font-sans), system-ui, sans-serif;
-  font-weight: 500;
-  line-height: 0.98;
-  letter-spacing: -0.035em;
-  /* Flat warm near-white. It was a gradient clipped to the text, bright at
-     the cap line and cooling to beige at the baseline — meant as light on
-     type, read as the gradient headline every generated page wears, and
-     dropped in the Hallmark redesign (October 2026). */
-  color: #f6f3ed;
-  /* A long word breaks rather than pushing a phone into sideways scroll. */
-  overflow-wrap: anywhere;
-  min-width: 0;
-}
-
-/* --- the orange glass button --------------------------------------------- */
-
-/* The marketing site's primary button: Lamplit Orange (#fa9842, its hover
-   #fbb26a) as a gradient, at about nine tenths opacity and blurred, so what
-   is behind it shows through softly, with a thin light along the top edge.
-   Even at its most transparent the text on it stays above 6:1. Hover fades a
-   brighter gradient in on a layer of its own, since a gradient cannot
-   transition. */
-.marketing-cta-gold {
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
-  background: linear-gradient(
-    135deg,
-    rgb(251 178 106 / 0.95) 0%,
-    rgb(250 152 66 / 0.87) 48%,
-    rgb(244 132 52 / 0.89) 100%
-  );
-  -webkit-backdrop-filter: blur(16px) saturate(140%);
-  backdrop-filter: blur(16px) saturate(140%);
-  box-shadow:
-    inset 0 1px 0 rgb(255 240 210 / 0.5),
-    inset 0 0 0 1px rgb(255 226 170 / 0.25);
-}
-
-.marketing-cta-gold::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  border-radius: inherit;
-  background: linear-gradient(
-    135deg,
-    rgb(252 203 151 / 0.95) 0%,
-    rgb(251 178 106 / 0.9) 48%,
-    rgb(242 135 54 / 0.9) 100%
-  );
-  opacity: 0;
-  transition: opacity 200ms cubic-bezier(0.32, 0.72, 0, 1);
-}
-
-.marketing-cta-gold:hover::before {
-  opacity: 1;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .marketing-cta-gold::before {
-    transition: none;
-  }
-}
-
-/* A glint of light crossing a gold button once, a beat after the page has
-   arrived: the download page's button. It began on the landing hero, timed
-   to a sunrise behind its Earth, which the hero no longer has. Not under
-   reduced motion. */
-.marketing-cta-shine::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  background: linear-gradient(
-    105deg,
-    transparent 30%,
-    rgb(255 248 230 / 0.55) 50%,
-    transparent 70%
-  );
-  transform: translateX(-130%);
-  pointer-events: none;
-  animation: marketing-cta-shine 1.5s cubic-bezier(0.32, 0.72, 0, 1) 2.4s 1
-    forwards;
-}
-
-@keyframes marketing-cta-shine {
-  to {
-    transform: translateX(130%);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .marketing-cta-shine::after {
-    animation: none;
-    opacity: 0;
-  }
-}
-
-/* --- the landing hero ----------------------------------------------------- */
-
-/* Three areas — the headline and its buttons, the orb, three short lines —
-   stacked below `md` with the orb first, side by side from `md` with the
-   lines under the headline, and a column each from `xl` (the 1280px of
-   Tailwind's `xl`). See `landing/LandingHero.tsx`. */
-.landing-hero-grid {
-  display: grid;
-  align-content: center;
-  grid-template-columns: minmax(0, 1fr);
-  grid-template-areas: "orb" "text" "facts";
-  row-gap: 2.5rem;
-}
-
-@media (min-width: 48rem) {
-  .landing-hero-grid {
-    grid-template-columns: minmax(0, 1fr) auto;
-    grid-template-areas: "text orb" "facts orb";
-    column-gap: 3rem;
-  }
-}
-
-@media (min-width: 80rem) {
-  .landing-hero-grid {
-    grid-template-columns: auto minmax(0, 1fr) auto;
-    grid-template-areas: "text orb facts";
-    align-items: center;
-  }
-}
-
-/* The orb's stage: a faint disc of light round it, wider than its column
-   and drawn behind its neighbours, and the orb's own warmth pooled under
-   it, in the orb's body amber (`--orb-c2`, which lives on `.pc-orb` and so
-   is written out here). Both are light, not surfaces — nothing here is cast
-   (The Marketing Glass Rule). */
-.landing-hero-stage {
-  position: relative;
-  isolation: isolate;
-  display: grid;
-  place-items: center;
-  justify-self: center;
-  aspect-ratio: 1;
-  width: clamp(15rem, 26vw, 24rem);
-  max-width: 100%;
-}
-
-.landing-hero-stage::before,
-.landing-hero-stage::after {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  border-radius: 50%;
-  pointer-events: none;
-}
-
-.landing-hero-stage::before {
-  inset: -22%;
-  background: radial-gradient(
-    circle,
-    rgb(255 255 255 / 0.035) 0%,
-    rgb(255 255 255 / 0.016) 52%,
-    transparent 70%
-  );
-}
-
-.landing-hero-stage::after {
-  inset: 18%;
-  background: radial-gradient(
-    circle,
-    rgb(251 123 24 / 0.16) 0%,
-    rgb(251 123 24 / 0.05) 45%,
-    transparent 70%
-  );
-  filter: blur(18px);
-}
-
-/* --- the orb and its light ----------------------------------------------- */
-
-/* The warm bloom the sphere throws. Sized by its box, so callers scale the
-   light by scaling the element rather than by editing stops. */
-.marketing-bloom {
-  background: radial-gradient(
-    closest-side,
-    rgba(251, 123, 24, 0.32) 0%,
-    rgba(251, 123, 24, 0.13) 42%,
-    rgba(251, 123, 24, 0.04) 64%,
-    transparent 78%
-  );
 }
 
 /* --- the sphere ---------------------------------------------------------- */
@@ -1579,27 +1157,7 @@ html:has(.marketing-shell) {
   }
 }
 
-/* The bloom breathes on a different period from the sphere, so the two never
-   settle into a single pulse the eye can lock onto. */
-@keyframes marketing-bloom-breathe {
-  0%,
-  100% {
-    opacity: 0.78;
-    transform: scale(0.97);
-  }
-  50% {
-    opacity: 1;
-    transform: scale(1.04);
-  }
-}
-
-.marketing-bloom-breathe {
-  animation: marketing-bloom-breathe 11s ease-in-out infinite;
-  will-change: opacity, transform;
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .marketing-bloom-breathe,
   .pc-orb,
   .pc-orb::before,
   .pc-orb-clouds {
@@ -1607,10 +1165,9 @@ html:has(.marketing-shell) {
   }
 }
 
-/* The about page's « Bêta ouverte » dot: a ring that leaves it and fades,
-   once every two and a half seconds, the way a status light says live. It
-   is the dot's own green, never the accent. Off under reduced motion, where
-   the dot simply stays lit. */
+/* Something said to be live (`LiveStatus.tsx`): a ring that leaves its dot
+   and fades, once every two and a half seconds, the way a status light does.
+   Off under reduced motion, where the dot simply stays. */
 .about-live {
   animation: about-live 2.5s cubic-bezier(0.32, 0.72, 0, 1) infinite;
 }
@@ -1632,148 +1189,4 @@ html:has(.marketing-shell) {
     animation: none;
     opacity: 0;
   }
-}
-
-/* --- ground texture ------------------------------------------------------ */
-
-/* A handful of hand-placed sparks. Cheaper than a canvas field and, at this
-   density, closer to what a long exposure actually looks like. */
-.marketing-sparks {
-  background-image:
-    radial-gradient(
-      1.5px 1.5px at 12% 18%,
-      rgba(255, 255, 255, 0.5),
-      transparent 100%
-    ),
-    radial-gradient(
-      1px 1px at 27% 42%,
-      rgba(255, 255, 255, 0.32),
-      transparent 100%
-    ),
-    radial-gradient(
-      1.5px 1.5px at 42% 12%,
-      rgba(255, 246, 224, 0.42),
-      transparent 100%
-    ),
-    radial-gradient(
-      1px 1px at 58% 33%,
-      rgba(255, 255, 255, 0.28),
-      transparent 100%
-    ),
-    radial-gradient(
-      1.5px 1.5px at 71% 8%,
-      rgba(255, 255, 255, 0.45),
-      transparent 100%
-    ),
-    radial-gradient(
-      1px 1px at 84% 26%,
-      rgba(255, 246, 224, 0.3),
-      transparent 100%
-    ),
-    radial-gradient(
-      1.5px 1.5px at 93% 48%,
-      rgba(255, 255, 255, 0.36),
-      transparent 100%
-    ),
-    radial-gradient(
-      1px 1px at 8% 62%,
-      rgba(255, 255, 255, 0.24),
-      transparent 100%
-    ),
-    radial-gradient(
-      1px 1px at 34% 71%,
-      rgba(255, 246, 224, 0.26),
-      transparent 100%
-    ),
-    radial-gradient(
-      1.5px 1.5px at 66% 58%,
-      rgba(255, 255, 255, 0.3),
-      transparent 100%
-    );
-}
-
-/* Film grain. The single cheapest thing that stops a large flat dark field
-   from banding, and the reason the ground reads as a photograph. */
-.marketing-grain {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='0.5'/%3E%3C/svg%3E");
-  opacity: 0.05;
-  mix-blend-mode: overlay;
-}
-
-/* The room, and something for the glass to blur.
-
-   `backdrop-filter` over a flat field is a no-op — the blur of one colour is
-   that colour — and below the hero every panel sat on exactly that, which is
-   why the flat variants used to skip the filter. This is a fixed, page-wide
-   bed of light: fixed rather than scrolled, so the light stays where it is
-   while the page passes through it, which is how a room behaves. Being
-   `fixed` also covers the overscroll gap the ground colour used to have to
-   fill on its own.
-
-   It used to be two faint golds and a cool rise, and that was the problem:
-   the app is lit violet — see `BLOOM` in `AppBackdrop.tsx` — so a visitor
-   scrolled from a warm page into a screenshot of a cold one, and the two
-   read as different products. This is the app's own recipe: the violet high
-   and wide, a magenta out to one side as if from a second source off-frame,
-   indigo down the left, the bounce along the bottom, and the brand gold low
-   and faint so the palette still belongs to Pluclair.
-
-   One deliberate difference from the app's copy of it: the app mounts a
-   WebGL shader over its bloom for a drift you never catch moving; this page
-   does not, because the landing's job is to arrive
-   fast and `ogl` is not worth a marketing bundle for a motion below the
-   threshold of notice.
-
-   What this leaves unchanged is `--marketing-ground`, which is still deeper
-   than the app's `--background`: the device frames need to sit *on*
-   something rather than dissolve into it. */
-.marketing-ambient {
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  background-image:
-    radial-gradient(
-      95% 60% at 50% -10%,
-      rgba(139, 74, 255, 0.55) 0%,
-      rgba(124, 58, 237, 0.24) 44%,
-      transparent 72%
-    ),
-    radial-gradient(
-      55% 45% at 92% 8%,
-      rgba(232, 74, 178, 0.26) 0%,
-      transparent 66%
-    ),
-    radial-gradient(
-      45% 55% at 0% 30%,
-      rgba(88, 52, 196, 0.26) 0%,
-      transparent 70%
-    ),
-    radial-gradient(
-      95% 60% at 50% 82%,
-      rgba(84, 48, 160, 0.3) 0%,
-      transparent 74%
-    ),
-    radial-gradient(
-      60% 40% at 12% 100%,
-      rgba(250, 152, 66, 0.1) 0%,
-      transparent 70%
-    );
-}
-
-/* A hairline that fades out at both ends, for section seams that should not
-   read as a boxed border. */
-.marketing-rule {
-  height: 1px;
-  background: linear-gradient(
-    90deg,
-    transparent,
-    var(--marketing-hairline-strong) 22%,
-    var(--marketing-hairline-strong) 78%,
-    transparent
-  );
-}
-
-/* old */
-.marketing-shell-old [id] {
-  scroll-margin-top: 6.5rem;
 }
