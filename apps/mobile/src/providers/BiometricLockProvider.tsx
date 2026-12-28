@@ -16,11 +16,14 @@ import { Text } from "@/components/ui/Text";
 import {
   getBiometricAvailability,
   loadBiometricUnlockEnabled,
+  loadLeftUnlockedAt,
   promptBiometric,
   saveBiometricUnlockEnabled,
+  saveLeftUnlockedAt,
 } from "@/lib/biometrics";
 import { useAuth } from "@/providers/AuthProvider";
 import { useT } from "@/providers/LocaleProvider";
+import { lockAsksAgain } from "@finance/core/app-lock";
 import { resolveMessage } from "@finance/core/i18n/t";
 
 interface BiometricLockContextValue {
@@ -47,12 +50,19 @@ export function BiometricLockProvider({ children }: { children: ReactNode }) {
   const [prompting, setPrompting] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const appStateRef = useRef(AppState.currentState);
+  // When the app was last left unlocked, in this run of it.
+  const leftAt = useRef<number | null>(null);
+  // Whether this launch is only a return, Android having closed the app
+  // moments after it was left.
+  const [justLeft, setJustLeft] = useState(false);
 
   useEffect(() => {
     void Promise.all([
       loadBiometricUnlockEnabled(),
       getBiometricAvailability(),
-    ]).then(([pref, availability]) => {
+      loadLeftUnlockedAt(),
+    ]).then(([pref, availability, left]) => {
+      setJustLeft(left !== null && !lockAsksAgain(left, Date.now()));
       setEnabled(pref);
       setHardware(availability.hardware);
       setEnrolled(availability.enrolled);
@@ -73,11 +83,12 @@ export function BiometricLockProvider({ children }: { children: ReactNode }) {
     }
   }
 
-  // Lock once at launch, as soon as everything the decision needs is known.
+  // Lock once at launch, as soon as everything the decision needs is known,
+  // unless the app was left unlocked moments ago.
   const [restored, setRestored] = useState(false);
   if (!restored && !initializing && ready) {
     setRestored(true);
-    if (session && enabled && hardware && enrolled) {
+    if (session && enabled && hardware && enrolled && !justLeft) {
       setLocked(true);
     }
   }
@@ -86,12 +97,27 @@ export function BiometricLockProvider({ children }: { children: ReactNode }) {
     const sub = AppState.addEventListener("change", (next) => {
       const prev = appStateRef.current;
       appStateRef.current = next;
-      if (prev === "background" && next === "active" && canLock) {
-        setLocked(true);
+      if (!canLock) {
+        return;
+      }
+      // Only leaving an unlocked app starts the grace: closing Pluclair on
+      // its lock screen and opening it again must still ask.
+      if (next === "background" && !locked) {
+        const now = Date.now();
+        leftAt.current = now;
+        void saveLeftUnlockedAt(now);
+      }
+      // Nothing noted is the lock's own prompt, which can cover the app.
+      if (prev === "background" && next === "active") {
+        const left = leftAt.current;
+        leftAt.current = null;
+        if (left !== null && lockAsksAgain(left, Date.now())) {
+          setLocked(true);
+        }
       }
     });
     return () => sub.remove();
-  }, [canLock]);
+  }, [canLock, locked]);
 
   const unlock = useCallback(async () => {
     setPrompting(true);

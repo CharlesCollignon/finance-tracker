@@ -2,6 +2,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import * as LocalAuthentication from "expo-local-authentication";
 
 const STORAGE_KEY = "pluclair.biometric-unlock";
+const LEFT_KEY = "pluclair.left-unlocked-at";
 
 export interface BiometricAvailability {
   hardware: boolean;
@@ -21,6 +22,28 @@ export async function saveBiometricUnlockEnabled(
   enabled: boolean,
 ): Promise<void> {
   await AsyncStorage.setItem(STORAGE_KEY, enabled ? "1" : "0");
+}
+
+/**
+ * When the app was last left while unlocked (epoch ms). Kept on the device
+ * because Android often closes an app left for another: without it, coming
+ * back would be a launch, and a launch would ask every time.
+ */
+export async function loadLeftUnlockedAt(): Promise<number | null> {
+  try {
+    const value = Number(await AsyncStorage.getItem(LEFT_KEY));
+    return Number.isFinite(value) && value > 0 ? value : null;
+  } catch {
+    return null;
+  }
+}
+
+export async function saveLeftUnlockedAt(at: number): Promise<void> {
+  try {
+    await AsyncStorage.setItem(LEFT_KEY, String(at));
+  } catch {
+    // The next launch asks, which is the safe way to be wrong.
+  }
 }
 
 export async function getBiometricAvailability(): Promise<BiometricAvailability> {

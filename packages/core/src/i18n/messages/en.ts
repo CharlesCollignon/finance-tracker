@@ -237,6 +237,7 @@ export const en = {
     deleteAccountUnavailable:
       "Deleting the account is not possible from the phone yet. Delete your data above, then write to us.",
     biometricsUnavailable: "Not on this device",
+    biometricsGrace: "Asked after {minutes} minutes away",
     biometricsNeedsSetup: "Set up in system settings",
     /* What each of the two destructive rows takes with it. */
     wipeBlurb:

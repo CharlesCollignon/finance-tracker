@@ -116,7 +116,9 @@ else.
 - **Dark only.** `userInterfaceStyle` is `dark` and there is no light theme to
   design for or against. **Portrait only**; landscape is not a layout that
   exists.
-- Unlocked by biometrics — Face ID on iOS, fingerprint or biometric on Android —
+- Unlocked by biometrics, for whoever turns it on — Face ID on iOS, fingerprint
+  or biometric on Android — asked again after five minutes away
+  (`LOCK_GRACE_MINUTES`), not on every return;
   with passkey sign-in via `react-native-passkeys` and the
   `webcredentials:pluclair.com` association.
 - Sends notifications through a single `reminders` channel.

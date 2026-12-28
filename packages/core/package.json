@@ -7,6 +7,7 @@
     "./action-result": "./src/action-result.ts",
     "./ai-brands": "./src/ai-brands.ts",
     "./ai-models": "./src/ai-models.ts",
+    "./app-lock": "./src/app-lock.ts",
     "./ask": "./src/ask.ts",
     "./ask-chat": "./src/ask-chat.ts",
     "./ask-figures": "./src/ask-figures.ts",
