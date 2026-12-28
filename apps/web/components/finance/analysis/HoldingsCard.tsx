@@ -107,6 +107,7 @@ export function HoldingsCard({
               <span className="flex min-w-0 items-center gap-3">
                 <InstrumentLogo
                   symbol={row.instrumentSymbol}
+                  isin={row.isin}
                   name={row.name}
                   fallbackIcon={row.icon}
                   className="size-8 shrink-0"

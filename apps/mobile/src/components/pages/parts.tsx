@@ -1,6 +1,6 @@
 import { Ionicons } from "@expo/vector-icons";
 import type { ComponentProps, ReactNode } from "react";
-import { View } from "react-native";
+import { useWindowDimensions, View } from "react-native";
 import { PHONE_PALETTE, type Surface } from "@finance/core/phone-palettes";
 
 import { PrivateAmount } from "@/components/PrivateAmount";
@@ -10,12 +10,16 @@ import { usePrivacy } from "@/providers/PrivacyProvider";
 import { PAGE } from "@/theme/pages";
 import { COLORS } from "@/theme/tokens";
 
+/** What a name keeps beside its amount, at the text's normal size. */
+const NAME_ROOM = 110;
+
 /**
  * One line of a sheet or a card: a name, a few small words, an amount. No
  * rule between lines; the space between them is the separation.
  */
 export function PageRow({
   surface,
+  lead,
   name,
   detail,
   amount,
@@ -27,6 +31,8 @@ export function PageRow({
   gain = false,
 }: {
   surface: Surface;
+  /** Before the name: whose it is, as a mark. */
+  lead?: ReactNode;
   name: string;
   detail?: string | null;
   amount?: string;
@@ -42,6 +48,7 @@ export function PageRow({
   /** Money that came in: the one amount with a colour, on the dark sheet. */
   gain?: boolean;
 }) {
+  const { fontScale } = useWindowDimensions();
   return (
     <View
       style={{
@@ -49,72 +56,81 @@ export function PageRow({
         paddingVertical: 8,
         flexDirection: "row",
         alignItems: "center",
-        justifyContent: "space-between",
-        gap: 16,
+        gap: 12,
       }}
     >
-      <View className="min-w-0 flex-1" style={{ gap: 2 }}>
-        <View className="flex-row items-center" style={{ gap: 6 }}>
+      {lead}
+      <View
+        className="min-w-0 flex-1 flex-row flex-wrap items-center"
+        style={{ columnGap: lead ? 12 : 16, rowGap: 2 }}
+      >
+        <View
+          className="min-w-0 shrink grow"
+          // Under a long word's width, the amount goes below instead.
+          style={{ gap: 2, flexBasis: NAME_ROOM * fontScale }}
+        >
+          <View className="flex-row items-center" style={{ gap: 6 }}>
+            <Text
+              numberOfLines={3}
+              className="shrink font-medium"
+              style={{
+                fontSize: 17,
+                lineHeight: 22,
+                color: faint ? surface.soft : surface.ink,
+              }}
+            >
+              {name}
+            </Text>
+            {mark}
+          </View>
+          {detail ? (
+            <Text style={{ fontSize: 14, lineHeight: 19, color: surface.soft }}>
+              {detail}
+            </Text>
+          ) : null}
+        </View>
+        {amount !== undefined ? (
+          <View className="ml-auto items-end" style={{ gap: 2 }}>
+            <PrivateAmount
+              numberOfLines={1}
+              className="font-semibold"
+              style={{
+                fontSize: 17,
+                color: faint
+                  ? surface.soft
+                  : gain
+                    ? COLORS.success
+                    : surface.ink,
+              }}
+            >
+              {amount}
+            </PrivateAmount>
+            {under ? (
+              <PrivateAmount
+                numberOfLines={1}
+                style={{ fontSize: 14, color: surface.soft }}
+              >
+                {under}
+              </PrivateAmount>
+            ) : null}
+          </View>
+        ) : value !== undefined ? (
           <Text
-            numberOfLines={3}
-            className="shrink font-medium"
+            className="ml-auto font-semibold tabular-nums"
             style={{
+              // The name gives way first, but not to nothing.
+              flexShrink: 0,
+              maxWidth: "55%",
+              textAlign: "right",
               fontSize: 17,
               lineHeight: 22,
               color: faint ? surface.soft : surface.ink,
             }}
           >
-            {name}
-          </Text>
-          {mark}
-        </View>
-        {detail ? (
-          <Text style={{ fontSize: 14, lineHeight: 19, color: surface.soft }}>
-            {detail}
+            {value}
           </Text>
         ) : null}
       </View>
-      {amount !== undefined ? (
-        <View className="items-end" style={{ gap: 2 }}>
-          <PrivateAmount
-            numberOfLines={1}
-            className="font-semibold"
-            style={{
-              fontSize: 17,
-              color: faint
-                ? surface.soft
-                : gain
-                  ? COLORS.success
-                  : surface.ink,
-            }}
-          >
-            {amount}
-          </PrivateAmount>
-          {under ? (
-            <PrivateAmount
-              numberOfLines={1}
-              style={{ fontSize: 14, color: surface.soft }}
-            >
-              {under}
-            </PrivateAmount>
-          ) : null}
-        </View>
-      ) : value !== undefined ? (
-        <Text
-          className="font-semibold tabular-nums"
-          style={{
-            // The name gives way first, but not to nothing.
-            flexShrink: 0,
-            maxWidth: "55%",
-            textAlign: "right",
-            fontSize: 17,
-            lineHeight: 22,
-            color: faint ? surface.soft : surface.ink,
-          }}
-        >
-          {value}
-        </Text>
-      ) : null}
     </View>
   );
 }

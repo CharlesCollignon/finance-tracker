@@ -298,6 +298,7 @@ function InvestmentPositionForm({
           <div className="flex items-center gap-3 rounded-card p-row bg-muted/50">
             <InstrumentLogo
               symbol={item.instrumentSymbol}
+              isin={isin}
               name={item.name}
               fallbackIcon={item.icon}
             />
@@ -416,6 +417,7 @@ function InvestmentPositionForm({
             <InstrumentSearch
               symbol={instrumentSymbol}
               name={instrumentName}
+              isin={isin}
               onSelect={(instrument) => {
                 setInstrumentSymbol(instrument.symbol);
                 setInstrumentName(instrument.name);

@@ -28,6 +28,7 @@ export interface HoldingRow {
   name: string;
   icon: string | null;
   instrumentSymbol: string | null;
+  isin: string | null;
   /** What it is worth today. */
   value: number;
   /** Its share of everything invested, 0 to 1. Null while that is nothing. */
@@ -69,6 +70,7 @@ export function buildHoldingsOverview(
         name: item.name,
         icon: item.icon,
         instrumentSymbol: item.instrumentSymbol,
+        isin: item.isin,
         value: item.marketValue,
         weight: total > 0 ? item.marketValue / total : null,
         returnPct: positionReturnPct(item),

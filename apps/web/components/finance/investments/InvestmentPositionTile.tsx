@@ -66,6 +66,7 @@ export function InvestmentPositionTile({
       <span className="flex w-full items-center justify-between gap-2">
         <InstrumentLogo
           symbol={item.instrumentSymbol}
+          isin={item.isin}
           name={item.name}
           fallbackIcon={item.icon}
           className="size-8 shrink-0"

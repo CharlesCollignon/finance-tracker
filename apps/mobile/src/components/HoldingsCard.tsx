@@ -137,6 +137,8 @@ function Holding({ row }: { row: HoldingRow }) {
       <View className="flex-row items-center gap-3">
         <InstrumentLogo
           symbol={row.instrumentSymbol}
+          isin={row.isin}
+          name={row.name}
           fallbackIcon={row.icon}
         />
         <View className="min-w-0 flex-1 gap-0.5">

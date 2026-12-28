@@ -2,35 +2,46 @@
 
 import { useState } from "react";
 import { isBitcoinSymbol } from "@finance/core/crypto-holdings";
-import { instrumentLogoUrl } from "@finance/core/market/logo";
+import { instrumentLogoUrls } from "@finance/core/market/logo";
 import { CategoryIcon } from "@/components/finance/CategoryIcon";
 import { cn } from "@/lib/utils";
 
 interface InstrumentLogoProps {
   symbol: string | null;
+  isin?: string | null;
   name: string;
   fallbackIcon?: string | null;
   className?: string;
 }
 
+/**
+ * A holding's own mark. Brand marks 404 often, so each place it may be is
+ * tried in turn (`instrumentLogoUrls`), and the category's icon stands in
+ * once none has it.
+ */
 export function InstrumentLogo({
   symbol,
+  isin = null,
   name,
   fallbackIcon = null,
   className,
 }: InstrumentLogoProps) {
-  const [failed, setFailed] = useState(false);
-  const src = symbol ? instrumentLogoUrl(symbol) : null;
+  const urls = instrumentLogoUrls({ symbol, isin, name });
+  // What failed, rather than how many did: another holding's marks, or an
+  // ISIN found since, are then tried without anything to reset.
+  const [failed, setFailed] = useState<readonly string[]>([]);
+  const src = urls.find((url) => !failed.includes(url));
 
   // Bitcoin carries the app's own mark: a whole disc, nothing to crop.
   if (isBitcoinSymbol(symbol)) {
     return <BitcoinMark title={name} className={className} />;
   }
 
-  if (!src || failed) {
+  if (!src) {
     return (
       <CategoryIcon
-        icon={fallbackIcon}
+        // A line of its own has no category, and is an investment still.
+        icon={fallbackIcon ?? "trend-up"}
         className={cn("rounded-full", className)}
       />
     );
@@ -44,18 +55,18 @@ export function InstrumentLogo({
         className,
       )}
     >
-      {/* External brand marks 404 often; img + onError is the fallback path.
-          next/image would need every logo host allow-listed and cannot fall
+      {/* next/image would need every logo host allow-listed and cannot fall
           back when one fails. */}
       {/* eslint-disable-next-line @next/next/no-img-element -- see above */}
       <img
+        key={src}
         src={src}
         alt=""
         title={name}
         referrerPolicy="no-referrer"
         loading="lazy"
         className="size-full origin-center scale-125 object-cover object-center"
-        onError={() => setFailed(true)}
+        onError={() => setFailed((gone) => [...gone, src])}
       />
     </span>
   );

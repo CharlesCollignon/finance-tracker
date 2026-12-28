@@ -26,6 +26,8 @@ import { resolveMessage } from "@finance/core/i18n/t";
 interface InstrumentSearchProps {
   symbol: string;
   name: string;
+  /** The one the form holds, for the mark beside what was chosen. */
+  isin?: string;
   onSelect: (instrument: InstrumentSearchResult) => void;
   onClear: () => void;
   /**
@@ -67,6 +69,7 @@ interface InstrumentSearchProps {
 export function InstrumentSearch({
   symbol,
   name,
+  isin,
   onSelect,
   onClear,
   onUnpricedIsin,
@@ -307,11 +310,16 @@ export function InstrumentSearch({
       {symbol ? (
         <div
           className={cn(
-            "flex items-start justify-between gap-3 rounded-control",
+            "flex items-center gap-3 rounded-control",
             "bg-muted/20 p-3",
           )}
         >
-          <div className="min-w-0">
+          <InstrumentLogo
+            symbol={symbol}
+            isin={isin || selectedIsin}
+            name={name}
+          />
+          <div className="min-w-0 flex-1">
             <p className="font-medium leading-snug break-words">{name}</p>
             <p className="mt-0.5 text-xs text-muted-foreground">
               {symbol}
@@ -417,6 +425,7 @@ export function InstrumentSearch({
                   >
                     <InstrumentLogo
                       symbol={instrument.symbol}
+                      isin={instrument.isin}
                       name={instrument.name}
                       className="size-7"
                     />
