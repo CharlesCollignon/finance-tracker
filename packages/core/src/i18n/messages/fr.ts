@@ -715,11 +715,7 @@ export const fr: Messages = {
   },
 
   charges: {
-    blurb: "Ce que vous savez déjà devoir payer, chaque mois.",
-    tileLeft: "Reste",
     leftEachMonth: "Reste chaque mois",
-    ofIncomeBefore: "sur",
-    ofIncomeAfter: "de revenus",
     perMonth: "Par mois",
     perMonthSuffix: " / mois",
     noIncomeYet: "Aucun revenu récurrent — ajoutez-en un et ceci se remplira.",
@@ -2807,7 +2803,6 @@ export const fr: Messages = {
     card: "dont {amount} de carte, débités le {date}",
   },
   bearingMonth: {
-    onAccount: "Sur votre compte",
     expectedEnd: "Prévu en fin de mois",
     startedWith: "Au début du mois",
     expectedStart: "Prévu au début du mois",
@@ -2840,8 +2835,6 @@ export const fr: Messages = {
     spentLess: "{amount} de moins qu'en {month}",
     spentMore: "{amount} de plus qu'en {month}",
     spentSame: "Comme en {month}",
-    stillToCome: "Encore à venir",
-    moreToCome: { one: "+{count} autre", other: "+{count} autres" },
     seeInLedger: "Voir dans le Journal",
     whereItWent: "Où c'est parti",
     everythingElse: "Tout le reste",

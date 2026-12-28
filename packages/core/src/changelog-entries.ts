@@ -2677,11 +2677,11 @@ export const ROADMAP: readonly RoadmapItem[] = [
     id: "listener",
     fr: {
       title: "Les notifications de votre banque",
-      body: "Sur Android, avec l’« Accès aux notifications », chaque paiement que votre banque annonce deviendra une ligne à vérifier au moment où il s’affiche — lu sur le téléphone seulement, et pour les applications bancaires que vous choisissez. Construit ; ouvert quand une version de l’application l’aura fait tourner.",
+      body: "Sur Android, chaque paiement que votre banque annonce deviendra une ligne à vérifier, au moment où il s’affiche. Tout est lu sur le téléphone, et seulement pour les applications bancaires que vous choisissez. C’est construit ; il reste à le mettre à l’épreuve sur de vrais téléphones.",
     },
     en: {
       title: "Your bank’s notifications",
-      body: "On Android, with “Notification access”, each payment your bank announces will become a line to check the moment it shows — read on the phone only, and for the bank apps you choose. Built; open once a build of the app has run it.",
+      body: "On Android, each payment your bank announces will become a line to check, the moment it shows. Everything is read on the phone, and only for the bank apps you choose. It’s built; it still has to be tried on real phones.",
     },
   },
   {

@@ -212,9 +212,9 @@ export const aboutCopy: AboutCopy = {
       "The Android app arrives here very soon. Until then, Pluclair works in your phone's browser.",
     stepsHeading: "Installing on Android",
     steps: [
-      "Open this page on your phone and download the file.",
-      "Android asks you to let your browser install apps: allow it, once.",
-      "If a warning mentions an unknown app, choose “Install anyway”. Updates install over it, and your data stays.",
+      "Open this page on your phone and download the file. That’s the app.",
+      "Android asks whether your browser may install apps. Say yes, it won’t ask again.",
+      "A warning mentions an unknown app? That’s normal outside the Play Store: choose “Install anyway”, and you’re done.",
     ],
     iphone:
       "On iPhone there is no app yet: Pluclair goes on the home screen from Safari, with the same account.",

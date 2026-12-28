@@ -23,17 +23,16 @@ export function nouveautesEntryHref(id: string): string {
 export interface NouveautesCopy {
   meta: { title: string; description: string };
   hero: {
-    titleLines: string[];
+    title: string;
     intro: string;
     updatedToday: string;
     updatedYesterday: string;
     updatedDaysAgo: string;
-    entries: string;
-    commits: string;
+    /** Under the number of entries. */
     since: string;
   };
-  /** The strip beside the title: one bar per week since the first commit. */
-  pulse: { caption: string; week: string; none: string };
+  /** Under the number of a week's entries, when its bar is pointed at. */
+  pulse: { one: string; many: string };
   filters: {
     label: string;
     all: string;
@@ -49,10 +48,9 @@ export interface NouveautesCopy {
   };
   river: {
     label: string;
-    monthCount: { one: string; many: string };
-    fixes: { one: string; many: string };
     empty: string;
-    reset: string;
+    /** The weeks not listed yet. */
+    rest: string;
   };
   /** The reactions under a change, and the vote on « Bientôt ». */
   reactions: {
@@ -66,22 +64,19 @@ export interface NouveautesCopy {
     failed: string;
   };
   entry: {
-    more: string;
-    less: string;
+    /** After its kind: « Nouveau, web et téléphone ». */
+    where: Record<ChangePlatform | "both", string>;
     featurePage: string;
     copyLink: string;
     copied: string;
   };
   soon: { heading: string; intro: string };
   follow: {
-    heading: string;
+    /** `{commits}`: how many changes to the code there have been. */
+    body: string;
     rss: string;
-    rssDetail: string;
     source: string;
-    sourceDetail: string;
   };
-  /** The pill under the landing's hero, pointing at the latest entry. */
-  landing: { label: string };
 }
 
 export const nouveautesCopy: NouveautesCopy = {
@@ -91,20 +86,17 @@ export const nouveautesCopy: NouveautesCopy = {
       "What changes in Pluclair, week after week, on the web and on the phone.",
   },
   hero: {
-    titleLines: ["What's new"],
+    title: "What’s new",
     intro:
-      "What changes in Pluclair, week after week — on the web and on the phone. Everything here is live today.",
+      "Pluclair moves nearly every week, on the web and on the phone. Here is what changed, newest first. Everything on this list already works.",
     updatedToday: "Updated today",
     updatedYesterday: "Updated yesterday",
     updatedDaysAgo: "Updated {days} days ago",
-    entries: "changes listed",
-    commits: "changes to the code",
-    since: "since {date}",
+    since: "changes since {date}",
   },
   pulse: {
-    caption: "One bar a week, since the first line of code",
-    week: "Week of {date}",
-    none: "Nothing new",
+    one: "change, week of {date}",
+    many: "changes, week of {date}",
   },
   filters: {
     label: "Show",
@@ -121,10 +113,8 @@ export const nouveautesCopy: NouveautesCopy = {
   },
   river: {
     label: "Changes, newest first",
-    monthCount: { one: "1 change", many: "{count} changes" },
-    fixes: { one: "1 fix", many: "{count} fixes" },
-    empty: "Nothing under this filter yet.",
-    reset: "Show everything",
+    empty: "Nothing here yet. Try another choice.",
+    rest: "Everything before that",
   },
   reactions: {
     label: "React",
@@ -132,29 +122,26 @@ export const nouveautesCopy: NouveautesCopy = {
     useful: "Useful",
     finally: "At last!",
     want: "I want this",
-    signIn: "Sign in to react",
+    signIn: "You need an account to react.",
     signInCta: "Sign in",
-    failed: "Not saved. Try again.",
+    failed: "That didn’t go through. Try again.",
   },
   entry: {
-    more: "More",
-    less: "Less",
+    where: { web: "web", phone: "phone", both: "web and phone" },
     featurePage: "See the page",
     copyLink: "Copy the link to this change",
     copied: "Link copied",
   },
   soon: {
     heading: "Coming soon",
-    intro: "Being built now, and not open yet.",
+    intro:
+      "We’re on it. It isn’t open yet, but you can say what you’re waiting for.",
   },
   follow: {
-    heading: "Follow along",
+    body: "Curious about how it’s made? All {commits} changes to the code can be read line by line.",
     rss: "RSS feed",
-    rssDetail: "Each change, in your feed reader",
     source: "The code, on GitHub",
-    sourceDetail: "Every change, readable line by line",
   },
-  landing: { label: "New" },
 };
 
 export function nouveautesCopyFor(locale: Locale): NouveautesCopy {

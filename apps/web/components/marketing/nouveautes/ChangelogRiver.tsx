@@ -8,27 +8,15 @@ import {
   useState,
   useSyncExternalStore,
 } from "react";
-import {
-  AnimatePresence,
-  LazyMotion,
-  m,
-  MotionConfig,
-  useMotionValueEvent,
-  useReducedMotion,
-  useScroll,
-} from "motion/react";
-import { CaretDown } from "@phosphor-icons/react";
-import { capitalised } from "@finance/core/constants";
+import { AnimatePresence, m, useReducedMotion } from "motion/react";
 import {
   changelogMonths,
   entriesSince,
   weekMonday,
   type ChangeKind,
-  type ChangelogMonth,
   type ChangelogWeek,
   type ChangePlatform,
 } from "@finance/core/changelog";
-import { monthLong } from "@finance/core/i18n/calendar-names";
 import type { Locale } from "@finance/core/i18n/locale";
 import {
   changelogTarget,
@@ -36,64 +24,47 @@ import {
   type ReactionTally,
 } from "@finance/core/reactions";
 import { markNouveautesSeen } from "@/lib/actions/nouveautes";
-import { marketingFocus } from "@/components/marketing/marketing-focus";
+import {
+  CTA_BASE,
+  CTA_QUIET,
+  CTA_SIZES,
+  CTA_SOLID,
+} from "@/components/marketing/cta-classes";
+import { Choice } from "@/components/marketing/feature/parts";
 import {
   countLabel,
   type NouveautesCopy,
 } from "@/components/marketing/nouveautes-copy";
-import {
-  EntryCard,
-  KIND_DOT,
-} from "@/components/marketing/nouveautes/EntryCard";
+import { EntryRow } from "@/components/marketing/nouveautes/EntryRow";
+import { FeaturedEntry } from "@/components/marketing/nouveautes/FeaturedEntry";
 import {
   dayAndMonth,
   type RiverEntry,
 } from "@/components/marketing/nouveautes/river-entry";
 import { GOTO_WEEK_EVENT } from "@/components/marketing/nouveautes/river-events";
-import { SegmentedPills } from "@/components/marketing/SegmentedPills";
-import { FADE } from "@/components/motion/fade";
+import { FADE_HEIGHT } from "@/components/motion/fade";
 import { cn } from "@/lib/utils";
-
-/** Motion's layout engine, fetched after the page — see `lib/motion-features`. */
-const loadMotionFeatures = () =>
-  import("@/lib/motion-features").then((mod) => mod.default);
-
-/** The tabs' spring (`SurfaceTabs`): quick, a little springy. */
-const PILL_SPRING = { type: "spring", stiffness: 400, damping: 30 } as const;
-
-/** Where on the screen the month marker reads the list: a third down. */
-const READ_AT = 0.35;
 
 /** The newest entry this browser has listed, and what was new on arrival. */
 const SEEN_KEY = "pluclair.nouveautes.seen";
 const FRESH_KEY = "pluclair.nouveautes.fresh";
 
+/** The weeks listed first are those it takes to reach this many entries. */
+const ENTRIES_FIRST = 15;
+
 type KindFilter = "all" | ChangeKind;
 type PlatformFilter = "all" | ChangePlatform;
 
-type Row =
-  | { type: "month"; key: string; month: ChangelogMonth<RiverEntry> }
-  | { type: "week"; key: string; week: ChangelogWeek<RiverEntry> }
-  | { type: "entry"; key: string; entry: RiverEntry; compact: boolean }
-  | { type: "fixes"; key: string; fixes: RiverEntry[]; unfolded: boolean }
-  | { type: "empty"; key: string };
-
 /**
- * The list itself: every entry, newest first, as months of weeks, with what
- * to show beside it.
+ * The list itself: every entry, newest first, week by week. The week's days
+ * stand large beside its entries and hold there while they pass, on a
+ * desktop; an entry is a line that opens in place, and a featured one a
+ * block in its page's colour.
  *
- * Beside the list on a desktop, held while it scrolls: the month being read,
- * whose name rolls over to the next as the list crosses into it (up or down,
- * with the scroll), and the filters. Choosing a filter does not redraw the
- * list: entries that stay slide to their new places, the others fade, and
- * those coming back rise a beat apart — the Journal's choreography
- * (`AnimatedDays`). A week's fixes fold into one line under « Tout », so the
- * new things lead.
- *
- * What arrived since this browser last listed the entries is marked in the
- * status green, and said once above the filters; the marker is kept in the
- * browser and nowhere else. Nothing moves on arrival but the entries rising
- * into view, and under reduced motion everything stands where it belongs.
+ * Choosing a filter closes the lines that leave and opens the ones that come
+ * back, so the list folds rather than being redrawn. What arrived since this
+ * browser last listed the entries is marked, and said once above the
+ * filters; the marker is kept in the browser and nowhere else.
  */
 export function ChangelogRiver({
   entries,
@@ -121,12 +92,10 @@ export function ChangelogRiver({
 }) {
   const [kind, setKind] = useState<KindFilter>("all");
   const [platform, setPlatform] = useState<PlatformFilter>("all");
-  const [open, setOpen] = useState<ReadonlySet<string>>(
-    () => new Set(openId ? [openId] : []),
+  const [open, setOpen] = useState(
+    openId ?? entries.find((entry) => !entry.featured)?.id ?? null,
   );
-  const [unfolded, setUnfolded] = useState<ReadonlySet<string>>(
-    () => new Set(),
-  );
+  const [whole, setWhole] = useState(openId !== null);
   const fresh = useFresh(entries, accountFresh);
 
   // Read: the account's marker moves to the newest entry, so the dot on its
@@ -140,87 +109,45 @@ export function ChangelogRiver({
   }, [tracked, newestId]);
   const listRef = useRef<HTMLDivElement>(null);
 
-  const shown = useMemo(
+  const weeks = useMemo(
     () =>
-      entries.filter(
-        (entry) =>
-          (kind === "all" || entry.kind === kind) &&
-          (platform === "all" || entry.platforms.includes(platform)),
-      ),
+      changelogMonths(
+        entries.filter(
+          (entry) =>
+            (kind === "all" || entry.kind === kind) &&
+            (platform === "all" || entry.platforms.includes(platform)),
+        ),
+      ).flatMap((month) => month.weeks),
     [entries, kind, platform],
   );
-  const months = useMemo(() => changelogMonths(shown), [shown]);
-  const rows = useMemo(
-    () => buildRows(months, { fold: kind === "all", unfolded }),
-    [months, kind, unfolded],
-  );
-
-  // The month being read.
-  const [reading, setReading] = useState(months[0]?.key ?? "");
-  const { scrollY } = useScroll();
-  useMotionValueEvent(scrollY, "change", () => {
-    const marks =
-      listRef.current?.querySelectorAll<HTMLElement>("[data-month]");
-    if (!marks?.length) {
-      return;
-    }
-    const line = window.innerHeight * READ_AT;
-    let key = marks[0]!.dataset.month!;
-    for (const mark of marks) {
-      if (mark.getBoundingClientRect().top <= line) {
-        key = mark.dataset.month!;
-      }
-    }
-    setReading(key);
-  });
-  const readingMonth =
-    months.find((month) => month.key === reading) ?? months[0] ?? null;
-
-  const showAll = useCallback(() => {
-    setKind("all");
-    setPlatform("all");
-  }, []);
+  const shown = whole ? weeks : firstOf(weeks);
 
   const still = useReducedMotion() ?? false;
-  const behavior: ScrollBehavior = still ? "auto" : "smooth";
 
-  /** Bring an entry or a week into view, once the list has caught up. */
-  const scrollTo = useCallback(
+  /** Everything listed, then this entry or this week brought into view. */
+  const goTo = useCallback(
     (selector: string) => {
+      setKind("all");
+      setPlatform("all");
+      setWhole(true);
       window.setTimeout(() => {
         listRef.current
           ?.querySelector(selector)
-          ?.scrollIntoView({ behavior, block: "start" });
+          ?.scrollIntoView({ behavior: still ? "auto" : "smooth" });
       }, 60);
     },
-    [behavior],
+    [still],
   );
 
-  /**
-   * A filter chosen from the rail with the list scrolled away under it: the
-   * list may now be a few rows long and end above the screen, so it is
-   * brought back to its top rather than leaving the reader past it.
-   */
-  const filterBy =
-    <T,>(set: (value: T) => void) =>
-    (value: T) => {
-      set(value);
-      const top = listRef.current?.getBoundingClientRect().top ?? 0;
-      if (top < 0) {
-        window.scrollTo({ top: window.scrollY + top - 140, behavior });
-      }
-    };
-
-  // Asked from the strip in the hero: show that week, whatever is filtered.
+  // Asked from the bars in the first band: show that week, whatever is
+  // filtered.
   useEffect(() => {
     const onWeek = (event: Event) => {
-      const week = (event as CustomEvent<string>).detail;
-      showAll();
-      scrollTo(`[data-week="${week}"]`);
+      goTo(`[data-week="${(event as CustomEvent<string>).detail}"]`);
     };
     window.addEventListener(GOTO_WEEK_EVENT, onWeek);
     return () => window.removeEventListener(GOTO_WEEK_EVENT, onWeek);
-  }, [showAll, scrollTo]);
+  }, [goTo]);
 
   // An entry reached by its own address opens where it stands.
   useEffect(() => {
@@ -231,119 +158,118 @@ export function ChangelogRiver({
     }
   }, [openId]);
 
-  const toggle = (id: string) =>
-    setOpen((current) => {
-      const next = new Set(current);
-      if (!next.delete(id)) {
-        next.add(id);
-      }
-      return next;
-    });
-
   const firstFresh = entries.find((entry) => fresh.has(entry.id));
 
   return (
-    <LazyMotion features={loadMotionFeatures} strict>
-      <MotionConfig reducedMotion="user">
-        <section
-          aria-label={copy.river.label}
-          className="relative px-6 pb-24 md:pb-36"
+    <section aria-label={copy.river.label} className="site-in">
+      <AnimatePresence initial={false}>
+        {firstFresh ? (
+          <m.div {...FADE_HEIGHT}>
+            <button
+              type="button"
+              className={cn(CTA_BASE, CTA_SIZES.md, CTA_SOLID, "mb-6")}
+              onClick={() => goTo(`#entry-${firstFresh.id}`)}
+            >
+              {countLabel(copy.fresh, fresh.size)}
+            </button>
+          </m.div>
+        ) : null}
+      </AnimatePresence>
+
+      <div className="flex flex-wrap items-center justify-between gap-x-10 gap-y-3">
+        <div
+          role="group"
+          aria-label={copy.filters.label}
+          className="flex flex-wrap gap-2"
         >
-          <div className="mx-auto grid max-w-6xl gap-10 md:grid-cols-[minmax(0,4fr)_minmax(0,8fr)] md:gap-14">
-            <aside className="min-w-0 md:sticky md:top-28 md:self-start">
-              {readingMonth ? (
-                <MonthMarker month={readingMonth} locale={locale} copy={copy} />
-              ) : null}
+          {(["all", "new", "better", "fixed"] as const).map((value) => (
+            <Choice
+              key={value}
+              active={kind === value}
+              onClick={() => setKind(value)}
+            >
+              {value === "all" ? copy.filters.all : copy.filters.kinds[value]}
+            </Choice>
+          ))}
+        </div>
+        <div
+          role="group"
+          aria-label={copy.filters.platformsLabel}
+          className="flex flex-wrap gap-2"
+        >
+          {(["all", "web", "phone"] as const).map((value) => (
+            <Choice
+              key={value}
+              active={platform === value}
+              onClick={() => setPlatform(value)}
+            >
+              {value === "all"
+                ? copy.filters.platformsAll
+                : copy.filters.platforms[value]}
+            </Choice>
+          ))}
+        </div>
+      </div>
 
-              <div className="flex flex-col gap-3 md:mt-10">
-                <SegmentedPills
-                  id="nouveautes-kind"
-                  label={copy.filters.label}
-                  value={kind}
-                  onChange={filterBy(setKind)}
-                  options={[
-                    { value: "all", label: copy.filters.all },
-                    ...(["new", "better", "fixed"] as const).map((value) => ({
-                      value,
-                      label: copy.filters.kinds[value],
-                      dot: KIND_DOT[value],
-                    })),
-                  ]}
-                />
-                <SegmentedPills
-                  id="nouveautes-platform"
-                  label={copy.filters.platformsLabel}
-                  value={platform}
-                  onChange={filterBy(setPlatform)}
-                  options={[
-                    { value: "all", label: copy.filters.platformsAll },
-                    { value: "web", label: copy.filters.platforms.web },
-                    { value: "phone", label: copy.filters.platforms.phone },
-                  ]}
-                />
+      <div ref={listRef}>
+        <AnimatePresence initial={false}>
+          {shown.map((week) => (
+            <m.div key={week.start} className="overflow-clip" {...FADE_HEIGHT}>
+              <div
+                data-week={weekMonday(week.start)}
+                className="grid scroll-mt-8 gap-x-12 gap-y-5 pt-16 wide:grid-cols-[minmax(0,4fr)_minmax(0,8fr)] wide:pt-24"
+              >
+                <h2 className="site-big self-start text-[3.5rem] leading-[0.95] wide:sticky wide:top-30 wide:text-[clamp(4rem,6.4vw,6rem)]">
+                  {weekTitle(week, locale)}
+                </h2>
+                <div>
+                  <AnimatePresence initial={false}>
+                    {week.entries.map((entry) => {
+                      const Entry = entry.featured ? FeaturedEntry : EntryRow;
+                      return (
+                        <m.div
+                          key={entry.id}
+                          id={`entry-${entry.id}`}
+                          className="scroll-mt-32 overflow-clip"
+                          {...FADE_HEIGHT}
+                        >
+                          <Entry
+                            entry={entry}
+                            copy={copy}
+                            fresh={fresh.has(entry.id)}
+                            open={open === entry.id}
+                            onToggle={() =>
+                              setOpen(open === entry.id ? null : entry.id)
+                            }
+                            tally={
+                              tallies[changelogTarget(entry.id)] ?? NO_TALLY
+                            }
+                            signedIn={signedIn}
+                          />
+                        </m.div>
+                      );
+                    })}
+                  </AnimatePresence>
+                </div>
               </div>
+            </m.div>
+          ))}
+        </AnimatePresence>
+      </div>
 
-              <AnimatePresence initial={false}>
-                {firstFresh ? (
-                  <m.button
-                    type="button"
-                    className={cn(
-                      "mt-4 inline-flex min-h-11 items-center gap-2.5 rounded-full border border-success/30 bg-success/10 px-4 text-left text-sm text-marketing-ink transition-colors duration-hover hover:bg-success/15",
-                      marketingFocus,
-                    )}
-                    {...FADE}
-                    onClick={() => {
-                      showAll();
-                      scrollTo(`#entry-${firstFresh.id}`);
-                    }}
-                  >
-                    <span
-                      className="size-2 shrink-0 rounded-full bg-success"
-                      aria-hidden
-                    />
-                    {countLabel(copy.fresh, fresh.size)}
-                  </m.button>
-                ) : null}
-              </AnimatePresence>
-            </aside>
-
-            <div ref={listRef} className="relative flex min-w-0 flex-col">
-              <AnimatePresence initial={false} mode="popLayout">
-                {rows.map((row) => (
-                  <m.div
-                    key={row.key}
-                    layout="position"
-                    {...FADE}
-                    className={rowSpacing(row)}
-                  >
-                    <RowView
-                      row={row}
-                      copy={copy}
-                      locale={locale}
-                      fresh={fresh}
-                      tallies={tallies}
-                      signedIn={signedIn}
-                      open={open}
-                      onToggle={toggle}
-                      onUnfold={(key) =>
-                        setUnfolded((current) => {
-                          const next = new Set(current);
-                          if (!next.delete(key)) {
-                            next.add(key);
-                          }
-                          return next;
-                        })
-                      }
-                      onShowAll={showAll}
-                    />
-                  </m.div>
-                ))}
-              </AnimatePresence>
-            </div>
-          </div>
-        </section>
-      </MotionConfig>
-    </LazyMotion>
+      {weeks.length === 0 ? (
+        <p className="site-lead pt-20">{copy.river.empty}</p>
+      ) : null}
+      {weeks.length > shown.length ? (
+        <button
+          type="button"
+          onClick={() => setWhole(true)}
+          className={cn(CTA_BASE, CTA_SIZES.lg, CTA_QUIET, "mt-16")}
+        >
+          {copy.river.rest}
+        </button>
+      ) : null}
+    </section>
   );
 }
 
@@ -398,204 +324,13 @@ function readFresh(
   }
 }
 
-function buildRows(
-  months: ChangelogMonth<RiverEntry>[],
-  { fold, unfolded }: { fold: boolean; unfolded: ReadonlySet<string> },
-): Row[] {
-  if (months.length === 0) {
-    return [{ type: "empty", key: "empty" }];
-  }
-  const rows: Row[] = [];
-  for (const month of months) {
-    rows.push({ type: "month", key: `month-${month.key}`, month });
-    for (const week of month.weeks) {
-      rows.push({ type: "week", key: `week-${week.start}`, week });
-      const fixes = week.entries.filter((entry) => entry.kind === "fixed");
-      const folded = fold && fixes.length >= 2;
-      for (const entry of week.entries) {
-        if (folded && entry.kind === "fixed") {
-          continue;
-        }
-        rows.push({
-          type: "entry",
-          key: `entry-${entry.id}`,
-          entry,
-          compact: false,
-        });
-      }
-      if (folded) {
-        const key = `fixes-${week.start}`;
-        const isOpen = unfolded.has(key);
-        rows.push({ type: "fixes", key, fixes, unfolded: isOpen });
-        if (isOpen) {
-          for (const entry of fixes) {
-            rows.push({
-              type: "entry",
-              key: `entry-${entry.id}`,
-              entry,
-              compact: true,
-            });
-          }
-        }
-      }
-    }
-  }
-  return rows;
-}
-
-function rowSpacing(row: Row): string {
-  switch (row.type) {
-    case "month":
-      return "pt-16 first:pt-0 md:pt-0";
-    case "week":
-      return "pb-1 pt-12 first:pt-0";
-    case "fixes":
-      return "py-3";
-    default:
-      return "";
-  }
-}
-
-function RowView({
-  row,
-  copy,
-  locale,
-  fresh,
-  tallies,
-  signedIn,
-  open,
-  onToggle,
-  onUnfold,
-  onShowAll,
-}: {
-  row: Row;
-  copy: NouveautesCopy;
-  locale: Locale;
-  fresh: ReadonlySet<string>;
-  tallies: Record<string, ReactionTally>;
-  signedIn: boolean;
-  open: ReadonlySet<string>;
-  onToggle: (id: string) => void;
-  onUnfold: (key: string) => void;
-  onShowAll: () => void;
-}) {
-  switch (row.type) {
-    case "month":
-      // Read from the rail beside the list on a desktop, said here on a
-      // phone; the mark is the month marker's reading point either way.
-      return (
-        <div data-month={row.month.key}>
-          <h2 className="marketing-display text-display-sub md:sr-only">
-            {monthTitle(row.month, locale)}
-          </h2>
-        </div>
-      );
-    case "week":
-      return (
-        <div
-          data-week={weekMonday(row.week.start)}
-          className="flex scroll-mt-32 items-center gap-4"
-        >
-          <p className="shrink-0 text-[11px] font-medium uppercase tracking-[0.16em] text-marketing-faint">
-            {weekTitle(row.week, locale)}
-          </p>
-          <span className="h-px flex-1 bg-white/10" aria-hidden />
-        </div>
-      );
-    case "entry":
-      return (
-        <EntryCard
-          entry={row.entry}
-          copy={copy}
-          fresh={fresh.has(row.entry.id)}
-          open={open.has(row.entry.id)}
-          onToggle={() => onToggle(row.entry.id)}
-          tally={tallies[changelogTarget(row.entry.id)] ?? NO_TALLY}
-          signedIn={signedIn}
-          compact={row.compact}
-        />
-      );
-    case "fixes":
-      return (
-        <button
-          type="button"
-          aria-expanded={row.unfolded}
-          onClick={() => onUnfold(row.key)}
-          className={cn(
-            "flex min-h-14 w-full items-center gap-3 rounded-[1.25rem] border border-white/[0.07] px-5 text-left text-sm transition-colors duration-hover hover:border-white/15 hover:bg-white/[0.04]",
-            marketingFocus,
-          )}
-        >
-          <span
-            className={cn("size-1.5 shrink-0 rounded-full", KIND_DOT.fixed)}
-            aria-hidden
-          />
-          <span className="shrink-0 font-medium text-marketing-ink">
-            {countLabel(copy.river.fixes, row.fixes.length)}
-          </span>
-          <span className="min-w-0 flex-1 truncate text-marketing-muted">
-            {row.fixes.map((entry) => entry.title).join(" · ")}
-          </span>
-          <m.span
-            className="flex shrink-0 text-marketing-muted"
-            animate={{ rotate: row.unfolded ? 180 : 0 }}
-            transition={PILL_SPRING}
-          >
-            <CaretDown size={14} weight="bold" aria-hidden />
-          </m.span>
-        </button>
-      );
-    case "empty":
-      return (
-        <div className="glass-flat flex flex-col items-start gap-4 rounded-[1.5rem] p-6">
-          <p className="text-marketing-muted">{copy.river.empty}</p>
-          <button
-            type="button"
-            onClick={onShowAll}
-            className={cn(
-              "min-h-11 rounded-full border border-white/12 px-4 text-sm text-marketing-ink transition-colors duration-hover hover:bg-white/[0.07]",
-              marketingFocus,
-            )}
-          >
-            {copy.river.reset}
-          </button>
-        </div>
-      );
-  }
-}
-
-/**
- * The month being read, on a desktop: its name fading to the next as the
- * list crosses into it, with the year and its count under it.
- */
-function MonthMarker({
-  month,
-  locale,
-  copy,
-}: {
-  month: ChangelogMonth<RiverEntry>;
-  locale: Locale;
-  copy: NouveautesCopy;
-}) {
-  const count = month.weeks.reduce((sum, week) => sum + week.entries.length, 0);
-  return (
-    <div className="hidden md:block" aria-hidden>
-      <div className="relative h-[1.15em] overflow-hidden marketing-display text-display-sub">
-        <AnimatePresence initial={false}>
-          <m.span key={month.key} className="absolute inset-0 block" {...FADE}>
-            {capitalised(monthLong(month.month, locale))}
-          </m.span>
-        </AnimatePresence>
-      </div>
-      <p className="mt-3 text-sm text-marketing-muted">
-        {month.year} · {countLabel(copy.river.monthCount, count)}
-      </p>
-    </div>
-  );
-}
-
-function monthTitle(month: ChangelogMonth<RiverEntry>, locale: Locale) {
-  return `${capitalised(monthLong(month.month, locale))} ${month.year}`;
+function firstOf<T extends { entries: unknown[] }>(weeks: T[]): T[] {
+  let listed = 0;
+  return weeks.filter((week) => {
+    const early = listed < ENTRIES_FIRST;
+    listed += week.entries.length;
+    return early;
+  });
 }
 
 /** « 5 – 11 octobre », « 1er – 4 octobre », or one day alone. */

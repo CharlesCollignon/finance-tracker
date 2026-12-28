@@ -899,22 +899,7 @@ export const en = {
 
   /** The Charges surface: the list of standing instructions. */
   charges: {
-    blurb: "What you already know is coming, every month.",
-    /**
-     * The four scoreboard tiles.
-     *
-     * One word each, because the tiles carry nothing else — a label that
-     * wraps to two lines in a narrow column stops being a label and starts
-     * being a sentence competing with the figure under it. `perMonth` sits
-     * once beneath the row rather than four times inside it; the period is
-     * the same for all four and repeating it is the chrome this header was
-     * asked to lose.
-     */
-    tileLeft: "Left",
-    /** The web's summary card, which took the four tiles' place there. */
     leftEachMonth: "Left each month",
-    ofIncomeBefore: "of",
-    ofIncomeAfter: "income",
     perMonth: "Per month",
     /** After a group's monthly figure: "€1,240 / mo". */
     perMonthSuffix: " / mo",
@@ -3571,7 +3556,6 @@ export const en = {
     card: "of which {amount} on the card, debited on {date}",
   },
   bearingMonth: {
-    onAccount: "On your account",
     expectedEnd: "Expected at month end",
     startedWith: "Started with",
     expectedStart: "Expected to start with",
@@ -3603,8 +3587,6 @@ export const en = {
     spentLess: "{amount} less than {month}",
     spentMore: "{amount} more than {month}",
     spentSame: "Level with {month}",
-    stillToCome: "Still to come",
-    moreToCome: { one: "+{count} more", other: "+{count} more" },
     seeInLedger: "See in the Ledger",
     whereItWent: "Where it went",
     everythingElse: "Everything else",

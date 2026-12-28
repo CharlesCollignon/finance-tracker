@@ -3,6 +3,9 @@
 import { useState } from "react";
 import { m } from "motion/react";
 import { EASE_STANDARD } from "@finance/core/motion";
+import type { Locale } from "@finance/core/i18n/locale";
+import { Figure } from "@/components/marketing/kit/Figure";
+import { FadeUp } from "@/components/marketing/kit/reveal";
 import { marketingFocus } from "@/components/marketing/marketing-focus";
 import { GOTO_WEEK_EVENT } from "@/components/marketing/nouveautes/river-events";
 import { cn } from "@/lib/utils";
@@ -10,72 +13,96 @@ import { cn } from "@/lib/utils";
 const EASE = [...EASE_STANDARD] as [number, number, number, number];
 
 /** How long one bar takes to grow, and how far apart they start. */
-const GROW_S = 0.7;
-const STEP_S = 0.03;
+const GROW_S = 0.8;
+const STEP_S = 0.025;
+
+/** A quiet week still has its mark; the busiest reaches the top. */
+const LOWEST = 14;
 
 export interface PulseWeek {
   /** The week's Monday. */
   week: string;
   count: number;
-  /** « Semaine du 5 octobre · 9 nouveautés », said on hover and to a reader. */
-  label: string;
+  /** Under the count: « nouveautés, semaine du 5 octobre ». */
+  said: string;
 }
 
 /**
- * The rhythm of the work, beside the title: one bar per week since the first
- * line of code, as tall as the changes that landed in it. The quiet summer
- * and the busy October are both there, because that is how it went.
+ * The foot of the first band: how many changes there are, and the rhythm of
+ * the work across the whole width, one bar a week since the first line of
+ * code. The quiet summer and the busy October are both there, because that
+ * is how it went.
  *
- * The bars grow up from the baseline once, one after another, as the hero
- * arrives — the Journal's week strip, at the scale of the whole project.
- * Pointing at one says its week under the strip; pressing one takes the list
- * below to that week. This week's bar is in the status green while it has
- * something in it: live, as the dot above says.
- *
- * Under reduced motion the bars stand at their height.
+ * The bars grow up out of the next band, one after another, as the page
+ * opens. Pointing at one counts to its week; pressing one takes the list to
+ * it. This week's is orange while it has something in it.
  */
 export function WeekPulse({
   weeks,
-  caption,
+  total,
+  since,
+  intro,
+  locale,
 }: {
   weeks: PulseWeek[];
-  caption: string;
+  total: number;
+  /** Under the total: « nouveautés depuis le 15 juin 2026 ». */
+  since: string;
+  intro: string;
+  locale: Locale;
 }) {
   const [pointed, setPointed] = useState<PulseWeek | null>(null);
   const max = Math.max(1, ...weeks.map((week) => week.count));
   const current = weeks[weeks.length - 1]?.week;
+  const plain = (value: number) =>
+    new Intl.NumberFormat(locale).format(Math.round(value));
 
   return (
-    <figure className="w-full min-w-0">
+    <>
+      <FadeUp
+        trigger="mount"
+        delay={0.45}
+        className="site-in mt-6 grid gap-7 wide:mt-10 wide:grid-cols-2 wide:items-end wide:gap-16"
+      >
+        <p className="site-lead max-w-[38rem]">{intro}</p>
+        <p className="wide:text-right">
+          <Figure
+            value={pointed ? pointed.count : total}
+            from={0}
+            seconds={pointed ? 0.35 : 1.1}
+            says={plain}
+            className="site-big block text-[4rem] leading-none wide:text-[6rem]"
+          />
+          <span className="mt-1 block text-lg font-medium wide:text-xl">
+            {pointed ? pointed.said : since}
+          </span>
+        </p>
+      </FadeUp>
       <div
-        className="flex h-32 items-end gap-1 md:h-44 md:gap-1.5"
+        className="mt-7 flex h-52 items-end gap-[3px] wide:mt-9 wide:h-[max(16rem,calc(100svh-var(--site-top)-30vw-11rem))]"
         onPointerLeave={() => setPointed(null)}
       >
         {weeks.map((week, index) => {
-          const live = week.week === current && week.count > 0;
           const bar = (
             <m.span
               aria-hidden
               className={cn(
-                "absolute inset-x-0 bottom-0 origin-bottom rounded-full transition-colors duration-hover",
-                live
-                  ? "bg-success"
-                  : week.count > 0
-                    ? "bg-white/55 group-hover:bg-white/85 group-focus-visible:bg-white/85"
-                    : "bg-white/12",
+                "absolute inset-x-0 bottom-0 origin-bottom rounded-t-[10px] transition-colors duration-hover",
+                week === pointed
+                  ? "bg-[#b5480f]"
+                  : week.week === current && week.count > 0
+                    ? "bg-[#fa9f55]"
+                    : "bg-foreground",
               )}
               style={{
-                height:
-                  week.count > 0
-                    ? `${Math.max(6, (week.count / max) * 100)}%`
-                    : "3px",
+                height: `calc(34px + ${LOWEST}px + ${week.count / max} * (100% - 34px - ${LOWEST}px))`,
               }}
               initial={{ scaleY: 0 }}
               animate={{ scaleY: 1 }}
               transition={{
                 duration: GROW_S,
                 ease: EASE,
-                delay: 0.7 + index * STEP_S,
+                delay: 0.35 + index * STEP_S,
               }}
             />
           );
@@ -83,9 +110,9 @@ export function WeekPulse({
             <button
               key={week.week}
               type="button"
-              aria-label={week.label}
+              aria-label={`${week.count} ${week.said}`}
               className={cn(
-                "group relative h-full min-w-0 flex-1 rounded-full",
+                "relative h-full min-w-0 flex-1 cursor-pointer rounded-t-[10px]",
                 marketingFocus,
               )}
               onPointerEnter={() => setPointed(week)}
@@ -110,12 +137,6 @@ export function WeekPulse({
           );
         })}
       </div>
-      <figcaption
-        className="mt-4 min-h-5 text-sm text-marketing-muted"
-        aria-live="polite"
-      >
-        {pointed ? pointed.label : caption}
-      </figcaption>
-    </figure>
+    </>
   );
 }

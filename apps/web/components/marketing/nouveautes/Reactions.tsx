@@ -4,7 +4,6 @@ import { useState, type ReactNode } from "react";
 import Link from "next/link";
 import { AnimatePresence, m } from "motion/react";
 import {
-  ArrowRight,
   HandHeart,
   HandsClapping,
   Heart,
@@ -19,6 +18,11 @@ import {
 } from "@finance/core/reactions";
 import { DURATION, EASE_STANDARD } from "@finance/core/motion";
 import { setReaction } from "@/lib/actions/reactions";
+import {
+  CTA_BASE,
+  CTA_QUIET,
+  CTA_SOLID,
+} from "@/components/marketing/cta-classes";
 import { marketingFocus } from "@/components/marketing/marketing-focus";
 import { FADE_HEIGHT } from "@/components/motion/fade";
 import { cn } from "@/lib/utils";
@@ -55,8 +59,7 @@ export type ReactionsCopy<K extends ReactionKind> = Record<K, string> & {
  * Counts for everyone; saying needs an account, and a visitor's press opens
  * the way to sign in, back to this change after. A press shows at once: the
  * mark pops filled, the count rolls, and the write follows; if it is
- * refused, both go back and say so. Ink, not gold: a reaction is not a
- * figure or a moment (DESIGN.md, The Rare Accent Rule).
+ * refused, both go back and say so.
  */
 export function Reactions<K extends ReactionKind>({
   target,
@@ -73,7 +76,7 @@ export function Reactions<K extends ReactionKind>({
   copy: ReactionsCopy<K>;
   signedIn: boolean;
   loginHref: string;
-  /** One button with its words, for « Bientôt »'s vote. */
+  /** One button, its words said on a phone too, for « Bientôt »'s vote. */
   vote?: boolean;
 }) {
   const [tally, setTally] = useState(initial);
@@ -105,7 +108,7 @@ export function Reactions<K extends ReactionKind>({
       <div
         role="group"
         aria-label={copy.label}
-        className="flex flex-wrap items-center gap-1.5"
+        className="flex flex-wrap items-center gap-2"
       >
         {kinds.map((kind) => {
           const Mark: Icon = ICONS[kind];
@@ -120,11 +123,9 @@ export function Reactions<K extends ReactionKind>({
               title={copy[kind]}
               onClick={() => void press(kind)}
               className={cn(
-                "flex min-h-11 items-center gap-1.5 rounded-full border px-3 text-sm transition-colors duration-hover",
-                marketingFocus,
-                mine
-                  ? "border-white/20 bg-white/[0.08] text-marketing-ink"
-                  : "border-white/[0.07] text-marketing-muted hover:border-white/15 hover:text-white",
+                CTA_BASE,
+                "h-12 min-w-12 gap-2 px-3.5 text-base",
+                mine ? CTA_SOLID : CTA_QUIET,
               )}
             >
               <m.span
@@ -134,13 +135,11 @@ export function Reactions<K extends ReactionKind>({
                 animate={{ scale: 1 }}
                 transition={POP}
               >
-                <Mark
-                  size={16}
-                  weight={mine ? "fill" : "regular"}
-                  aria-hidden
-                />
+                <Mark size={20} weight={mine ? "fill" : "bold"} aria-hidden />
               </m.span>
-              {vote ? <span>{copy[kind]}</span> : null}
+              <span className={cn(!vote && "max-wide:hidden")}>
+                {copy[kind]}
+              </span>
               <Count value={count} />
             </button>
           );
@@ -150,28 +149,24 @@ export function Reactions<K extends ReactionKind>({
       <AnimatePresence initial={false}>
         {ask ? (
           <Reveal key="ask">
-            <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-marketing-muted">
-              {copy.signIn}
+            <p className="text-base font-medium leading-snug">
+              {copy.signIn}{" "}
               <Link
                 href={loginHref}
+                prefetch={false}
                 className={cn(
-                  "group inline-flex min-h-11 items-center gap-1.5 rounded-full px-1 text-marketing-ink",
+                  "rounded-lg font-semibold underline underline-offset-4",
                   marketingFocus,
                 )}
               >
                 {copy.signInCta}
-                <ArrowRight
-                  size={14}
-                  aria-hidden
-                  className="transition-transform duration-hover group-hover:translate-x-0.5"
-                />
               </Link>
             </p>
           </Reveal>
         ) : null}
         {failed ? (
           <Reveal key="failed">
-            <p role="status" className="text-sm text-marketing-muted">
+            <p role="status" className="text-base font-medium">
               {copy.failed}
             </p>
           </Reveal>
@@ -184,7 +179,12 @@ export function Reactions<K extends ReactionKind>({
 /** A count that rolls to its new value; nothing at all for none yet. */
 function Count({ value }: { value: number }) {
   return (
-    <span className="relative inline-flex min-w-[1ch] justify-center overflow-hidden tabular-nums">
+    <span
+      className={cn(
+        "relative inline-flex justify-center overflow-hidden tabular-nums",
+        value > 0 ? "min-w-[1ch]" : "-ml-2",
+      )}
+    >
       <AnimatePresence mode="wait" initial={false}>
         {value > 0 ? (
           <m.span

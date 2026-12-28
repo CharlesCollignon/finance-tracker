@@ -77,9 +77,7 @@ describe("the sample month's close", () => {
   });
 
   it("stays inside the allowance it claims to stay inside", () => {
-    // The hero card, the close section's meter and the read's second
-    // observation all say the month came in under its cap. The streak on the
-    // same screens is only true while this is.
+    // The read's second sentence says the month came in under it.
     expect(close.unrecorded).toBeLessThanOrEqual(close.unrecordedCap);
   });
 

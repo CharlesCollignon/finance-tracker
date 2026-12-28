@@ -15,7 +15,6 @@ export const futurePlanFr: typeof futurePlanEn = {
   cushionNoFixed:
     "Ajoutez vos dépenses fixes dans Récurrents et votre matelas sera mesuré ici.",
   years: { one: "{count} an", other: "{count} ans" },
-  today: "Aujourd'hui",
   accountsReset: "Revenir à mes chiffres",
   fieldInitial: "Dessus aujourd'hui",
   fieldMonthly: "Chaque mois",
@@ -35,12 +34,6 @@ export const futurePlanFr: typeof futurePlanEn = {
     "Impôt forfaitaire de 31,4\u00A0%, sur les ventes au-delà de 305\u00A0€ par an.",
   taxLivret: "Aucun : le Livret A, le LDDS et le LEP sont défiscalisés.",
 
-  runTitle: "Votre série",
-  runCount: {
-    one: "{count} mois d'affilée",
-    other: "{count} mois d'affilée",
-  },
-  runRecord: { one: "Record : {count} mois", other: "Record : {count} mois" },
   runKeep: "Faites le bilan de {month} pour la garder en vie",
   monthsTitle: "Vos mois",
   monthsBest: "Meilleur mois : {month}, {amount} économisés",
