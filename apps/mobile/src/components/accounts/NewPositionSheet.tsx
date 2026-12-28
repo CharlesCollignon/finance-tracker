@@ -1,9 +1,11 @@
 import { useState } from "react";
 import { View } from "react-native";
 
+import { isCryptoWallet } from "@finance/core/crypto-holdings";
 import { resolveMessage } from "@finance/core/i18n/t";
 import type { WalletId } from "@finance/core/types/database";
 
+import { SecurityFields, type Security } from "@/components/accounts/SecurityFields";
 import { NumberField } from "@/components/plan/Fields";
 import { Input } from "@/components/ui/Input";
 import { EntrySheet, Field, SaveButton } from "@/components/sheet/EntrySheet";
@@ -11,9 +13,12 @@ import { Text } from "@/components/ui/Text";
 import { createInvestmentPosition } from "@/lib/savings-accounts";
 import { useT } from "@/providers/LocaleProvider";
 
+const NO_SECURITY: Security = { symbol: null, name: null, isin: "" };
+
 /**
- * A holding typed in by hand — the web's custom line: a name, what it cost,
- * what it is worth. A holding bought every month is better made from its
+ * A holding typed in by hand — the web's custom line: what it is, a name,
+ * what it cost, and how many shares or what it is worth. Found on the market
+ * it has a price and a logo of its own. A holding bought every month is better made from its
  * recurring entry, which keeps it up to date on its own; this is for the
  * rest, and for an account just added that holds nothing yet.
  */
@@ -26,6 +31,8 @@ export function NewPositionSheet({
   onClose: () => void;
 }) {
   const t = useT();
+  const [security, setSecurity] = useState(NO_SECURITY);
+  const [shareCount, setShareCount] = useState("");
   const [name, setName] = useState("");
   const [invested, setInvested] = useState(0);
   const [value, setValue] = useState(0);
@@ -37,6 +44,8 @@ export function NewPositionSheet({
   }
 
   function close() {
+    setSecurity(NO_SECURITY);
+    setShareCount("");
     setName("");
     setInvested(0);
     setValue(0);
@@ -55,6 +64,8 @@ export function NewPositionSheet({
       name,
       initialBalance: invested,
       currentValue: value > 0 ? value : null,
+      security,
+      shareCount,
     });
     setPending(false);
     if (result.error) {
@@ -84,6 +95,17 @@ export function NewPositionSheet({
       }
     >
       <View className="gap-6">
+        {isCryptoWallet(wallet) ? null : (
+          <SecurityFields
+            security={security}
+            onChange={(change) => {
+              const next = change(security);
+              setSecurity(change);
+              setName((typed) => typed || (next.name?.slice(0, 120) ?? ""));
+            }}
+          />
+        )}
+
         <Field label={t("position.nameLabel")}>
           <Input
             value={name}
@@ -105,6 +127,21 @@ export function NewPositionSheet({
           </View>
           <Text variant="muted">{t("position.costBasisHint")}</Text>
         </View>
+
+        {security.symbol ? (
+          <Field
+            label={t("position.totalShares")}
+            hint={t("position.sharesHint")}
+          >
+            <Input
+              value={shareCount}
+              onChangeText={setShareCount}
+              keyboardType="decimal-pad"
+              placeholder="0"
+              accessibilityLabel={t("position.totalShares")}
+            />
+          </Field>
+        ) : null}
 
         <View className="gap-2">
           <View className="flex-row">

@@ -43,7 +43,7 @@
  * worse than no entry.
  */
 
-import { ISIN_REGEX } from "./market/yahoo";
+import { ISIN_REGEX } from "./market/isin";
 import type { WalletId } from "./types/database";
 
 /** How a fund gets its exposure. This decides PEA eligibility — see below. */

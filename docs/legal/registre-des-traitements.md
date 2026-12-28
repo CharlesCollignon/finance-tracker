@@ -328,8 +328,14 @@ en page racine, `lib/measurement.ts`). Pas sur l'application téléphone.
 ## Hors registre : cours de marché, ventes immobilières et indices
 
 Les cours des fonds sont consultés sur Yahoo Finance et sur les pages des
-émetteurs (justETF, iShares) à partir du seul identifiant du fonds : aucune
-donnée personnelle n'est transmise.
+émetteurs (justETF, iShares). Un titre, son code ISIN et son logo se
+retrouvent aussi dans le registre public des titres de l'ESMA (FIRDS), sur
+OpenFIGI et sur Parqet. Ces services reçoivent le nom, le code ou
+l'identifiant du titre, et les mots tapés dans le champ de recherche ; jamais
+le nom donné à la ligne, un montant, ni un identifiant de compte. Sur le web,
+la recherche part du serveur et les logos sont chargés par le navigateur ; sur
+le téléphone, l'application interroge directement Yahoo Finance, l'ESMA,
+OpenFIGI et Parqet, qui voient alors l'adresse IP de l'appareil.
 
 Les ventes immobilières (fichiers DVF publiés par Etalab, données publiques)
 sont téléchargées par commune, et l'indice des prix des logements anciens

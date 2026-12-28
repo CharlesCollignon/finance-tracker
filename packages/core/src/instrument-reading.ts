@@ -22,7 +22,7 @@
 
 import { z } from "zod";
 
-import { ISIN_REGEX } from "./market/yahoo";
+import { ISIN_REGEX } from "./market/isin";
 
 /**
  * The sectors, closed.

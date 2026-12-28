@@ -612,10 +612,14 @@ export const fr: Messages = {
   },
 
   instrument: {
-    label: "ETF ou fonds",
+    label: "Action, ETF ou fonds",
     resultsLabel: "Instruments correspondants",
     searching: "Recherche…",
     isinKeepTyping: "Un ISIN fait 12 caractères — continuez…",
+    isinWrong:
+      "Cet ISIN a une faute de frappe\u00A0: son dernier caractère ne va pas avec les autres.",
+    isinNoPrice:
+      "Aucun cours trouvé pour cet ISIN. Il est noté plus bas, avec son logo s'il en a un.",
     noResults:
       "Aucun instrument trouvé. Essayez un nom ou un ISIN de 12 caractères.",
   },
@@ -1338,7 +1342,10 @@ export const fr: Messages = {
     chargePlaceholder: "ex. 0,20",
     isinLabel: "ISIN (facultatif)",
     isinHint:
-      "Douze caractères, sur le DIC (document d'informations clés) ou la fiche du fonds. Pluclair en a besoin pour lire ce que contient le fonds\u00A0; les actions et le bitcoin peuvent rester vides.",
+      "Douze caractères, sur la fiche du titre chez votre courtier. Il donne son logo à la ligne, et permet de lire ce que contient un fonds.",
+    isinLooking: "On cherche l'ISIN…",
+    isinFound:
+      "Trouvé dans le registre européen des titres. Enregistrez pour le garder.",
     moneyWeightedReturn: "Rendement par an",
     amountIn: "versés",
     amountNow: "aujourd'hui",
@@ -2987,6 +2994,10 @@ export const fr: Messages = {
     zeroOrMore: "Doit être 0 ou plus",
     positiveNumber:
       "Saisissez un nombre positif (virgule ou point pour les décimales)",
+    sharesForLivePrice:
+      "Indiquez le nombre de parts détenues pour suivre le cours, ou la valeur affichée par votre courtier.",
+    btcForLivePrice:
+      "Indiquez le total de BTC détenus pour suivre le cours, ou la valeur affichée par votre plateforme.",
     chargeAsPercent: "Saisissez les frais en pourcentage, par exemple 0,20",
     chargeTooHigh:
       "Cela semble trop élevé — saisissez 0,20 pour 0,20\u00A0%, pas 20",

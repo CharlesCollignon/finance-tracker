@@ -335,7 +335,8 @@ only.
 broken in two. The name beside it wraps first; then the amount goes under the
 name (`flex-row flex-wrap items-baseline gap-x-3`, the name `shrink grow`, the
 amount on one line). Checked at 360 wide with the system's text at 1.3 and
-seven-figure amounts. Where a tight control cannot grow, a tile, a segment, a
+seven-figure amounts. A `PageRow` keeps its name 110 points, times the text's
+size, before its amount goes below. Where a tight control cannot grow, a tile, a segment, a
 bar's month, its words stop growing instead (`maxFontSizeMultiplier`).
 
 ## Elevation & Depth

@@ -70,6 +70,8 @@ export function InvestmentPositionCard({
       <View className="flex-row items-center gap-3">
         <InstrumentLogo
           symbol={item.instrumentSymbol}
+          isin={item.isin}
+          name={item.name}
           fallbackIcon={item.icon}
         />
         <Text className="min-w-0 flex-1 font-semibold">{item.name}</Text>

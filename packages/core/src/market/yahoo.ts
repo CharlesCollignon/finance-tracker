@@ -1,3 +1,12 @@
+import { fetchJson } from "./fetch-json";
+import {
+  isinInSymbol,
+  ISIN_REGEX,
+  isValidIsin,
+  symbolsOfIsin,
+  withoutAccents,
+} from "./isin";
+
 export interface InstrumentSearchResult {
   symbol: string;
   name: string;
@@ -26,6 +35,10 @@ interface YahooChartResponse {
         regularMarketPrice?: number;
         currency?: string;
         symbol?: string;
+        longName?: string;
+        shortName?: string;
+        exchangeName?: string;
+        instrumentType?: string;
       };
       timestamp?: number[];
       indicators?: {
@@ -48,9 +61,6 @@ const CHART_URL = "https://query1.finance.yahoo.com/v8/finance/chart";
 
 const ALLOWED_QUOTE_TYPES = new Set(["ETF", "EQUITY", "MUTUALFUND"]);
 
-const REQUEST_TIMEOUT_MS = 8000;
-
-export const ISIN_REGEX = /^[A-Z]{2}[A-Z0-9]{9}[0-9]$/;
 const SYMBOL_REGEX = /^[A-Za-z0-9][A-Za-z0-9._^=-]{0,31}$/;
 
 export function isValidInstrumentSymbol(symbol: string): boolean {
@@ -62,39 +72,56 @@ export function normalizeInstrumentQuery(query: string): string {
 }
 
 export function isIsinQuery(query: string): boolean {
-  return ISIN_REGEX.test(normalizeInstrumentQuery(query));
+  return isValidIsin(normalizeInstrumentQuery(query));
 }
 
+/** Where the ISINs held in France come from: enough to tell one half-typed. */
+const ISIN_START = /^(IE|LU|FR|US|DE|NL|GB|CH|XS|BE|ES|IT|JE)[0-9]/;
+
 /**
- * Whether a query is worth sending.
+ * What a query is, before it costs anything.
  *
  * The rule that matters is the half-typed ISIN: `IE00B4L5` on its way to
  * `IE00B4L5Y983` matches nothing and wastes a request against an endpoint that
- * rate-limits by IP. But the test for it used to be "two letters then
- * alphanumerics, under twelve characters", which is also the shape of every
- * short name anyone would search — NVIDIA, Intel, Alphabet all came back empty
- * with no explanation. A partial ISIN has a digit in it; a company name does
- * not, and that is enough to tell them apart.
+ * rate-limits by IP. The test for it has twice been too broad. "Two letters
+ * then alphanumerics" was also every short company name, so NVIDIA came back
+ * empty; adding "with a digit in it" still held back the tickers French
+ * holders know best, CW8 and PE500, telling them to keep typing. So a short
+ * one has to start the way an ISIN held here does, and past six characters,
+ * where tickers stop, the shape alone is enough.
+ *
+ * `wrong-isin` is a whole one whose last character does not follow from the
+ * others: a slip of the finger, which nothing would ever match.
  *
  * Length is measured on the raw query rather than the space-stripped one, so a
  * fund's full name is not refused for being wordy.
  */
-export function canSearchInstruments(query: string): boolean {
+export type InstrumentQueryKind =
+  "ready" | "partial-isin" | "wrong-isin" | "unusable";
+
+export function instrumentQueryKind(query: string): InstrumentQueryKind {
   const normalized = normalizeInstrumentQuery(query);
+  const trimmed = query.trim();
 
   if (isIsinQuery(normalized)) {
-    return true;
+    return "ready";
   }
 
-  const looksLikePartialIsin =
-    /^[A-Z]{2}[A-Z0-9]*[0-9][A-Z0-9]*$/.test(normalized) &&
-    normalized.length < 12;
-  if (looksLikePartialIsin) {
-    return false;
+  // Words are a name, whatever they spell run together: "Stoxx Euro 600".
+  if (!trimmed.includes(" ")) {
+    if (ISIN_REGEX.test(normalized)) {
+      return "wrong-isin";
+    }
+    if (
+      /^[A-Z]{2}[A-Z0-9]*[0-9][A-Z0-9]*$/.test(normalized) &&
+      normalized.length < 12 &&
+      (normalized.length > 6 || ISIN_START.test(normalized))
+    ) {
+      return "partial-isin";
+    }
   }
 
-  const trimmed = query.trim();
-  return trimmed.length >= 2 && trimmed.length <= 120;
+  return trimmed.length >= 2 && trimmed.length <= 120 ? "ready" : "unusable";
 }
 
 function rankSearchResults(
@@ -142,71 +169,124 @@ function mapQuote(
     name: quote.longname ?? quote.shortname ?? quote.symbol,
     exchange: quote.exchange ?? "",
     quoteType: quote.quoteType,
-    isin: quote.isin ?? searchedIsin,
+    isin: quote.isin ?? searchedIsin ?? isinInSymbol(quote.symbol) ?? undefined,
   };
 }
 
-type CachedFetchInit = RequestInit & {
-  next?: { revalidate: number };
-};
-
-async function fetchJson<T>(url: string): Promise<T> {
-  const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
-
-  try {
-    const init: CachedFetchInit = {
-      signal: controller.signal,
-      headers: {
-        Accept: "application/json",
-        "User-Agent": "Pluclair/1.0",
-      },
-      next: { revalidate: 300 },
-    };
-    const response = await fetch(url, init);
-
-    if (!response.ok) {
-      throw new Error(`Market data request failed (${response.status})`);
-    }
-
-    return (await response.json()) as T;
-  } finally {
-    clearTimeout(timeout);
-  }
+/** What Yahoo's own search answers, best first. */
+async function askYahoo(
+  q: string,
+  { isin, fuzzy }: { isin?: string; fuzzy: boolean },
+): Promise<InstrumentSearchResult[]> {
+  const params = new URLSearchParams({
+    q,
+    quotesCount: "12",
+    newsCount: "0",
+    enableFuzzyQuery: String(fuzzy),
+    quotesQueryId: "tss_match_phrase_query",
+  });
+  const data = await fetchJson<YahooSearchResponse>(
+    `${SEARCH_URL}?${params.toString()}`,
+  );
+  return rankSearchResults(
+    (data.quotes ?? [])
+      .map((quote) => mapQuote(quote, isin))
+      .filter((quote): quote is InstrumentSearchResult => quote !== null),
+    isin !== undefined,
+  );
 }
+
+/** Both lists, the first one's order kept, and nothing twice. */
+function joined(
+  first: readonly InstrumentSearchResult[],
+  then: readonly InstrumentSearchResult[],
+): InstrumentSearchResult[] {
+  return [
+    ...first,
+    ...then.filter(
+      ({ symbol }) => !first.some((found) => found.symbol === symbol),
+    ),
+  ];
+}
+
+/** Fewer matches than this, and a name is asked for again in one word. */
+const FEW_RESULTS = 3;
 
 export async function searchInstruments(
   query: string,
 ): Promise<InstrumentSearchResult[]> {
-  const normalized = normalizeInstrumentQuery(query);
-
-  if (!canSearchInstruments(query)) {
+  if (instrumentQueryKind(query) !== "ready") {
     return [];
   }
 
-  const isinSearch = isIsinQuery(normalized);
+  // An ISIN goes up normalised — uppercase, no spaces, which is the only
+  // form it matches in.
+  const isin = normalizeInstrumentQuery(query);
+  if (isIsinQuery(isin)) {
+    const results = await askYahoo(isin, { isin, fuzzy: false });
+    return results.some(isMainListing)
+      ? results
+      : joined(await searchByListing(isin).catch(() => []), results);
+  }
 
-  const params = new URLSearchParams({
-    // An ISIN goes up normalised — uppercase, no spaces, which is the only
-    // form it matches in. A name goes up as typed: stripping the spaces out
-    // of "iShares Core MSCI World" leaves one long token that Yahoo has no
-    // reason to match, and the words are what the match is made of.
-    q: isinSearch ? normalized : query.trim(),
-    quotesCount: "12",
-    newsCount: "0",
-    enableFuzzyQuery: isinSearch ? "false" : "true",
-    quotesQueryId: "tss_match_phrase_query",
-  });
-
-  const data = await fetchJson<YahooSearchResponse>(
-    `${SEARCH_URL}?${params.toString()}`,
+  // A name goes up as typed: stripping the spaces out of "iShares Core MSCI
+  // World" leaves one long token that Yahoo has no reason to match, and the
+  // words are what the match is made of. Without its accents, though:
+  // "Hermès" finds Hims & Hers, "Hermes" finds it.
+  const name = withoutAccents(query.trim());
+  const results = await askYahoo(name, { fuzzy: true });
+  if (results.length >= FEW_RESULTS || !name.includes(" ")) {
+    return results;
+  }
+  // "Total Energies" is one word to its own market.
+  return joined(
+    results,
+    await askYahoo(name.replaceAll(" ", ""), { fuzzy: false }).catch(() => []),
   );
+}
 
-  const results = (data.quotes ?? [])
-    .map((quote) => mapQuote(quote, isinSearch ? normalized : undefined))
-    .filter((quote): quote is InstrumentSearchResult => quote !== null);
+/**
+ * Not Stuttgart's line, which has a price and nothing else, nor an American
+ * over-the-counter one, quoted in dollars and seldom traded.
+ */
+function isMainListing({ symbol, exchange }: InstrumentSearchResult): boolean {
+  return !symbol.endsWith(".SG") && exchange !== "PNK";
+}
 
-  return rankSearchResults(results, isinSearch);
+/** Listings tried for an ISIN Yahoo's search does not know. */
+const MAX_LISTINGS = 5;
+
+/**
+ * An ISIN Yahoo prices without knowing it does: the tickers come from
+ * OpenFIGI, and only those Yahoo has a price for are kept.
+ */
+async function searchByListing(
+  isin: string,
+): Promise<InstrumentSearchResult[]> {
+  const symbols = (await symbolsOfIsin(isin)).filter(isValidInstrumentSymbol);
+  const found = await Promise.all(
+    symbols.slice(0, MAX_LISTINGS).map(async (symbol) => {
+      try {
+        const { chart } = await fetchJson<YahooChartResponse>(
+          `${CHART_URL}/${encodeURIComponent(symbol)}?interval=1d&range=1d`,
+        );
+        const meta = chart?.result?.[0]?.meta;
+        if (!meta?.symbol || !meta.regularMarketPrice) {
+          return null;
+        }
+        return {
+          symbol: meta.symbol,
+          name: meta.longName ?? meta.shortName ?? meta.symbol,
+          exchange: meta.exchangeName ?? "",
+          quoteType: meta.instrumentType ?? "",
+          isin,
+        };
+      } catch {
+        return null;
+      }
+    }),
+  );
+  return found.filter((listing) => listing !== null);
 }
 
 export interface InstrumentQuote {

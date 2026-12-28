@@ -222,6 +222,28 @@ month in progress the total the day-to-day accounts hold. Never merchants or
 individual payments. Instrument reading sends the name, symbol and ISIN of a
 held instrument.
 
+## Finding a security
+
+A holding is priced from its listing (`instrument_symbol`, Yahoo's), and
+known by its ISIN. Both are looked for in `@finance/core/market`, by the web
+from its server and by the phone directly:
+
+- **Searching** (`market/yahoo.ts`): a name, a ticker or an ISIN goes to
+  Yahoo. `instrumentQueryKind` first tells an ISIN half typed, or mistyped
+  (its last character is a check digit), from a query worth sending. Yahoo's
+  search does not know about one ISIN in eight of those people commonly hold,
+  though it prices them: OpenFIGI then gives the tickers of that ISIN, and
+  Yahoo the price of each.
+- **The ISIN behind a listing** (`market/isin.ts`, `findIsin`): a search by
+  name never gives one. ESMA's register of securities (FIRDS) gives the ISINs
+  under that name, and OpenFIGI says which of them is quoted under that
+  ticker on that exchange. One that nothing confirms is not proposed. The
+  position's form asks as soon as it has a listing and shows what it found;
+  the person saves it. Nothing writes ISINs in the background: a held ISIN is
+  also what instrument reading spends the person's AI account on.
+- **The logo** (`market/logo.ts`): Parqet's, by ISIN, then by ticker, then
+  the fund house's own mark, then an icon.
+
 ## Property value
 
 A property's estimated value is the user's own figure when they gave one;

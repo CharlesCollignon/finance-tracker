@@ -701,6 +701,7 @@ function PositionRow({
         <span className="flex min-w-0 items-center gap-3">
           <InstrumentLogo
             symbol={item.instrumentSymbol}
+            isin={item.isin}
             name={item.name}
             fallbackIcon={item.icon}
             className="size-10 shrink-0"

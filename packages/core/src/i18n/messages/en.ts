@@ -778,11 +778,17 @@ export const en = {
    * match.
    */
   instrument: {
-    label: "ETF / fund",
+    label: "Share, ETF or fund",
     /** Names the results list for a reader who arrives at it by keyboard. */
     resultsLabel: "Matching instruments",
     searching: "Searching…",
     isinKeepTyping: "An ISIN is 12 characters — keep typing…",
+    /** The check digit is wrong: nothing would ever match, so nothing is asked. */
+    isinWrong:
+      "This ISIN has a typo: its last character does not follow from the others.",
+    /** Where the form keeps an ISIN of its own, under the search. */
+    isinNoPrice:
+      "No price found for this ISIN. It is noted below, with its logo if it has one.",
     noResults: "No instruments found. Try a name or a 12-character ISIN.",
   },
 
@@ -1705,16 +1711,18 @@ export const en = {
     linkEtfSuffix: " first, then enter total shares below.",
     chargePlaceholder: "e.g. 0,20",
     /**
-     * The ISIN, typed rather than found.
+     * The ISIN, filled in when it can be and typed otherwise.
      *
-     * Yahoo's search answers with a symbol and a name and never an ISIN, so
-     * the only way one ever reached a position was to paste the ISIN into the
-     * search box itself. That is not a thing anyone discovers, and without an
-     * ISIN the look-through cannot read what a fund holds — hence a field.
+     * Yahoo's search answers with a symbol and a name and never an ISIN. The
+     * registers in `market/isin.ts` give it for most listings; for the rest
+     * the field is the only way in, and without it the look-through cannot
+     * read what a fund holds.
      */
     isinLabel: "ISIN (optional)",
     isinHint:
-      "Twelve characters, on the fund's KID (key information document) or factsheet. Pluclair needs it to read what the fund holds; equities and Bitcoin can be left empty.",
+      "Twelve characters, on the security's page at your broker. It gives the line its logo, and lets Pluclair read what a fund holds.",
+    isinLooking: "Looking for the ISIN…",
+    isinFound: "Found in the EU's register of securities. Save to keep it.",
 
     /* The plan panel: the return, the split, and the PEA ceiling. */
     moneyWeightedReturn: "Return per year",
@@ -3809,6 +3817,10 @@ export const en = {
     capNotNegative: "A budget cannot be negative",
     zeroOrMore: "Must be 0 or more",
     positiveNumber: "Enter a positive number (comma or dot for decimals)",
+    sharesForLivePrice:
+      "Enter the number of shares held to follow the price, or the value your broker shows.",
+    btcForLivePrice:
+      "Enter the total BTC held to follow the price, or the value your platform shows.",
     chargeAsPercent: "Enter the charge as a percentage, e.g. 0.20",
     chargeTooHigh: "That looks too high — enter 0.20 for 0.20%, not 20",
     notAnIsin: "That does not look like an ISIN, e.g. IE00B4L5Y983",

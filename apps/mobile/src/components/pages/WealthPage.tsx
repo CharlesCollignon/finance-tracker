@@ -29,6 +29,7 @@ import {
 import { WEALTH_PARTS, type WealthPart } from "@finance/core/wealth-history";
 
 import { AddAccountSheet } from "@/components/accounts/AddAccountSheet";
+import { InstrumentLogo } from "@/components/InstrumentLogo";
 import { InvestmentPositionSheet } from "@/components/InvestmentPositionSheet";
 import { OwnerSwitch } from "@/components/OwnerSwitch";
 import { FADE_IN } from "@/components/motion/fade";
@@ -405,6 +406,16 @@ export function WealthPage({ width, height, top, active, onCover }: PageProps) {
                 <PageRow
                   tall
                   surface={colors.investments}
+                  lead={
+                    <InstrumentLogo
+                      symbol={item.instrumentSymbol}
+                      isin={item.isin}
+                      name={item.name}
+                      fallbackIcon={item.icon}
+                      ink={colors.investments.ink}
+                      size={40}
+                    />
+                  }
                   name={item.name}
                   detail={`${t("wallets.invested")} ${shown(item.totalInvested)}`}
                   amount={format(item.marketValue)}

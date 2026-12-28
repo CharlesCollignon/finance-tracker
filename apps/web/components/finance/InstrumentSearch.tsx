@@ -2,6 +2,7 @@
 
 import {
   useEffect,
+  useEffectEvent,
   useId,
   useRef,
   useState,
@@ -11,7 +12,11 @@ import { MagnifyingGlass, X } from "@phosphor-icons/react";
 import { searchInstrumentsAction } from "@/lib/actions/market";
 import { FormLabel } from "@/components/ui/FormLabel";
 import { InstrumentLogo } from "@/components/finance/InstrumentLogo";
-import { canSearchInstruments } from "@finance/core/market/yahoo";
+import {
+  instrumentQueryKind,
+  isIsinQuery,
+  normalizeInstrumentQuery,
+} from "@finance/core/market/yahoo";
 import { cn } from "@/lib/utils";
 import type { InstrumentSearchResult } from "@finance/core/market/yahoo";
 import { ICON } from "@/lib/icon-scale";
@@ -21,8 +26,15 @@ import { resolveMessage } from "@finance/core/i18n/t";
 interface InstrumentSearchProps {
   symbol: string;
   name: string;
+  /** The one the form holds, for the mark beside what was chosen. */
+  isin?: string;
   onSelect: (instrument: InstrumentSearchResult) => void;
   onClear: () => void;
+  /**
+   * A whole ISIN nothing has a price for. Given by a form that keeps the ISIN
+   * itself, which then has what was typed here rather than lose it.
+   */
+  onUnpricedIsin?: (isin: string) => void;
   required?: boolean;
 }
 
@@ -57,8 +69,10 @@ interface InstrumentSearchProps {
 export function InstrumentSearch({
   symbol,
   name,
+  isin,
   onSelect,
   onClear,
+  onUnpricedIsin,
   required,
 }: InstrumentSearchProps) {
   const t = useT();
@@ -94,22 +108,25 @@ export function InstrumentSearch({
     setQuery(name || "");
   }
 
-  const searchable = canSearchInstruments(query);
-  const normalized = query.trim().replace(/\s+/g, "");
+  const kind = instrumentQueryKind(query);
+  const searchable = kind === "ready";
   /**
-   * A half-typed ISIN, which `canSearchInstruments` refuses on purpose — it
-   * matches nothing and spends a request against an endpoint that rate-limits
-   * by IP. The hint that says so used to be unreachable: it was rendered
-   * inside a branch already guarded by `canSearchInstruments`, so the one
-   * query it existed for was the one query that never drew it. The popup now
-   * opens for this case too, with the hint and no request.
+   * An ISIN half-typed, or mistyped: neither matches anything, so neither is
+   * sent, and the popup opens to say which it is. The hint for the first used
+   * to sit in a branch already guarded by the check that refuses it, so the
+   * one query it existed for was the one that never drew it.
    */
-  const partialIsin =
-    !searchable && /^[A-Za-z]{2}[A-Za-z0-9]*$/.test(normalized);
-  const expanded = open && (searchable || partialIsin);
+  const heldBack = kind === "partial-isin" || kind === "wrong-isin";
+  const expanded = open && (searchable || heldBack);
+
+  const reportUnpriced = useEffectEvent((asked: string) => {
+    if (isIsinQuery(asked)) {
+      onUnpricedIsin?.(normalizeInstrumentQuery(asked));
+    }
+  });
 
   useEffect(() => {
-    if (!open || symbol || !canSearchInstruments(query)) {
+    if (!open || symbol || instrumentQueryKind(query) !== "ready") {
       return;
     }
 
@@ -128,6 +145,9 @@ export function InstrumentSearch({
         setError(response.error);
       } else {
         setResults(response.data);
+        if (response.data.length === 0) {
+          reportUnpriced(query);
+        }
       }
 
       // A new set of matches is a new list; keeping the old index would put
@@ -267,16 +287,21 @@ export function InstrumentSearch({
   const searching = loading || settled !== query.trim();
   // Only once the answer belongs to what is in the field: an error left over
   // from the previous query must not paint the "Searching…" line red.
-  const failure = !partialIsin && !searching && error;
-  const status = partialIsin
-    ? t("instrument.isinKeepTyping")
-    : searching
-      ? t("instrument.searching")
-      : failure
-        ? resolveMessage(t, error)
-        : results.length === 0
-          ? t("instrument.noResults")
-          : null;
+  const failure = !heldBack && !searching && error;
+  const status =
+    kind === "partial-isin"
+      ? t("instrument.isinKeepTyping")
+      : kind === "wrong-isin"
+        ? t("instrument.isinWrong")
+        : searching
+          ? t("instrument.searching")
+          : failure
+            ? resolveMessage(t, error)
+            : results.length > 0
+              ? null
+              : onUnpricedIsin && isIsinQuery(query)
+                ? t("instrument.isinNoPrice")
+                : t("instrument.noResults");
 
   return (
     <div ref={containerRef} className="flex flex-col gap-2">
@@ -285,11 +310,16 @@ export function InstrumentSearch({
       {symbol ? (
         <div
           className={cn(
-            "flex items-start justify-between gap-3 rounded-control",
+            "flex items-center gap-3 rounded-control",
             "bg-muted/20 p-3",
           )}
         >
-          <div className="min-w-0">
+          <InstrumentLogo
+            symbol={symbol}
+            isin={isin || selectedIsin}
+            name={name}
+          />
+          <div className="min-w-0 flex-1">
             <p className="font-medium leading-snug break-words">{name}</p>
             <p className="mt-0.5 text-xs text-muted-foreground">
               {symbol}
@@ -395,6 +425,7 @@ export function InstrumentSearch({
                   >
                     <InstrumentLogo
                       symbol={instrument.symbol}
+                      isin={instrument.isin}
                       name={instrument.name}
                       className="size-7"
                     />
