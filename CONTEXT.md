@@ -825,6 +825,27 @@ exactly the ones a finding is looking for, and a threshold that moves with the
 anomaly it is meant to detect detects nothing.
 _Avoid_: average, baseline, typical
 
+### The phone's pages
+
+**Page**:
+_En français_ : page
+One of the three the phone opens on, turned by the finger: **Mois** (_Month_),
+the balance of one month and what went through it; **Patrimoine** (_Wealth_),
+everything owned less what is owed, the current account included; **Demain**
+(_Ahead_), the Plan's figure and the recurring entries it rests on. The web
+has its own pages, under their own names.
+_Avoid_: tab (onglet), home (accueil)
+
+**Dock**:
+_En français_ : la barre du bas
+The three pages by name and the « + », at the foot of every one of them.
+_Avoid_: menu, navbar
+
+**Month in detail**:
+_En français_ : Le mois en détail
+The phone's screen behind Mois with the cards that explain the month: what
+was spent, where it went, the close, the recap. It is the web's Bearing.
+
 ### Where it all stands
 
 **Bearing**:
@@ -836,9 +857,8 @@ what its charges call for. The balance is only ever carried from something
 read — the bank's statement, or the close of the month before — and without
 either the screen counts the month's net and says so rather than inventing a
 balance. Every figure on it is one another surface already shows, which is
-what makes it checkable rather than a second source of truth. (The phone
-still draws the earlier version: where everything stood on one day, as five
-cards.)
+what makes it checkable rather than a second source of truth. (On the
+phone it is « Le mois en détail », behind the page Mois.)
 _Avoid_: dashboard, overview, home, net worth
 
 **Tile**:

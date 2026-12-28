@@ -28,25 +28,13 @@ import {
   FULFILMENT_STATE_KEY,
   indexFulfilmentStates,
 } from "@finance/core/fulfilment-state";
-import type {
-  BankForecast,
-  FulfilmentProposal,
-} from "@finance/core/recurring-fulfilment";
-import {
-  plannedOccurrences,
-  recurringOccurrenceKey,
-  type PlannedOccurrence,
-} from "@finance/core/apply-recurring";
+import { type PlannedOccurrence } from "@finance/core/apply-recurring";
 import { amountSign } from "@finance/core/amount-sign";
 import {
   categoryTypeLabels,
   TYPE_AMOUNT_CLASS,
 } from "@finance/core/category-styles";
-import type {
-  Category,
-  RecurringTemplateWithCategory,
-  TransactionWithCategory,
-} from "@finance/core/types/database";
+import type { TransactionWithCategory } from "@finance/core/types/database";
 
 import { MonthPicker } from "@/components/MonthPicker";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
@@ -93,24 +81,13 @@ import {
   moveTransactions,
   unskipRecurringOccurrence,
 } from "@/lib/mutations";
+import { type SkippedOccurrence } from "@/lib/queries";
 import {
-  countSwallowedFeedItems,
-  getBankForecast,
-  getCategories,
-  getConfirmedTransactionIds,
-  getFulfilledKeys,
-  getFulfilmentProposals,
-  getPendingFeedItems,
-  getRecurringTemplates,
-  getSkippedOccurrences,
-  getTransactions,
-  getTransactionAccounts,
-  getBankAccounts,
-  hasBankFeed,
-  hasFeedLines,
-  type PendingFeedRow,
-  type SkippedOccurrence,
-} from "@/lib/queries";
+  JOURNAL_READS,
+  plannedIn,
+  readJournalMonth,
+  recentCategories,
+} from "@/lib/journal-data";
 import { cn } from "@/lib/cn";
 import { useDeletedToast } from "@/hooks/useDeletedToast";
 import { hapticLight, hapticSuccess, hapticWarning } from "@/lib/haptics";
@@ -120,10 +97,6 @@ import { useLocale, useT } from "@/providers/LocaleProvider";
 import { useOwner } from "@/providers/OwnerProvider";
 import { plannedOccurrenceNote } from "@finance/core/dca-need";
 import { bringsMoneyIn, isMovedRow } from "@finance/core/cash-date";
-import {
-  ledgerAccounts,
-  type LedgerAccounts,
-} from "@finance/core/bank-accounts";
 import {
   buildLedgerView,
   hiddenFilterCount,
@@ -219,101 +192,12 @@ export default function TransactionsScreen() {
     useState<ReadonlySet<string>>(EMPTY_SELECTION);
   const [deletePending, setDeletePending] = useState(false);
   const { data, loading, refreshing, onRefreshAll, onRefresh, error } =
-    useRefreshable(async () => {
-      if (!ownerId) {
-        return {
-          transactions: [] as TransactionWithCategory[],
-          categories: [] as Category[],
-          skipped: [] as SkippedOccurrence[],
-          templates: [] as RecurringTemplateWithCategory[],
-          inbox: [] as PendingFeedRow[],
-          confirmed: new Set<string>(),
-          fulfilled: new Set<string>(),
-          proposals: [] as FulfilmentProposal[],
-          swallowed: 0,
-          bank: null as BankForecast | null,
-          accounts: null as LedgerAccounts | null,
-          feedShown: false,
-        };
-      }
-      const [
-        transactions,
-        categories,
-        skipped,
-        templates,
-        inbox,
-        confirmed,
-        fulfilled,
-        swallowed,
-        bankFed,
-        feedShown,
-      ] = await Promise.all([
-        getTransactions(ownerId, year, month),
-        getCategories(ownerId),
-        getSkippedOccurrences(ownerId, year, month),
-        // For "left at month end": what the rest of the month still owes.
-        getRecurringTemplates(ownerId),
-        // Not scoped to the month on screen. The inbox is a queue of
-        // decisions, not a view of a month: a coffee from the 29th of last
-        // month needs a category whichever month you happen to be reading.
-        getPendingFeedItems(ownerId, locale),
-        // Which rows settle a charge. Needs nothing else the batch fetches,
-        // so it rides along rather than costing a second hop.
-        getConfirmedTransactionIds(ownerId),
-        // Occurrences another row already stands for, which are therefore
-        // not planned: the salary the bank delivered is not still to come.
-        getFulfilledKeys(ownerId),
-        // Rows an old sync merged away without asking, offered back above
-        // the review as on the web. A count; nothing without a bank.
-        countSwallowedFeedItems(ownerId),
-        // With a bank, it is the bank bringing a charge that ends its
-        // planned row, not its day.
-        hasBankFeed(ownerId),
-        // A statement's lines mark their account as the bank's do.
-        hasFeedLines(ownerId),
-      ]);
-      // Asked after the batch, because it needs the templates and categories
-      // the batch fetched. Only the proposals Le point asks about, whichever
-      // month is shown: a row marked « À confirmer » is one that can be
-      // confirmed there.
-      const now = getCurrentMonth();
-      const [proposals, bank, accounts] = await Promise.all([
-        getFulfilmentProposals(
-          ownerId,
-          templates,
-          categories,
-          now.year,
-          now.month,
-        ),
-        getBankForecast(ownerId, templates, bankFed, todayIsoLocal()),
-        // With several current accounts, which one each row came from.
-        feedShown
-          ? Promise.all([
-              getBankAccounts(ownerId),
-              getTransactionAccounts(
-                ownerId,
-                transactions.map((tx) => tx.id),
-              ),
-            ]).then(([known, of]) => ledgerAccounts(known, of))
-          : null,
-      ]);
-      return {
-        transactions,
-        categories,
-        skipped,
-        templates,
-        inbox,
-        confirmed,
-        fulfilled,
-        proposals,
-        swallowed,
-        bank,
-        accounts,
-        feedShown,
-      };
-    }, [ownerId, year, month], {
-      reads: ["transactions", "templates", "categories", "bank"],
-    });
+    useRefreshable(
+      async () =>
+        ownerId ? await readJournalMonth(ownerId, year, month, locale) : null,
+      [ownerId, year, month],
+      { reads: JOURNAL_READS },
+    );
 
   // Memoised because every derived memo below depends on it; a fresh array
   // each render would recompute the whole screen's derivations.
@@ -350,52 +234,13 @@ export default function TransactionsScreen() {
   const { bank } = useBankState();
   const inboxOpen = inboxChoice ?? (wantsInbox && inbox.length > 0);
 
-  const recentCategoryIds = useMemo(() => {
-    const seen: string[] = [];
-    // transactions arrive newest-first from the query
-    for (const tx of transactions) {
-      if (!seen.includes(tx.category_id)) {
-        seen.push(tx.category_id);
-      }
-    }
-    return seen;
-  }, [transactions]);
+  const recentCategoryIds = useMemo(
+    () => recentCategories(transactions),
+    [transactions],
+  );
 
-  /**
-   * What the month's charges still have to bring, drawn from the templates.
-   *
-   * Every occurrence dated after today that is not written, skipped or
-   * fulfilled by another row. Nothing here is stored, which is why a future
-   * month shows its charges and why editing a charge changes all of them at
-   * once. Each becomes a transaction on its day.
-   */
-  const planned = useMemo(() => {
-    if (!data) {
-      return [];
-    }
-    const written = new Set(
-      transactions.flatMap((tx) =>
-        tx.recurring_template_id
-          ? [recurringOccurrenceKey(tx.recurring_template_id, tx.occurred_on)]
-          : [],
-      ),
-    );
-    const notPlanned = new Set([
-      ...data.skipped.map((entry) =>
-        recurringOccurrenceKey(entry.templateId, entry.occurredOn),
-      ),
-      ...data.fulfilled,
-    ]);
-    return plannedOccurrences(
-      data.templates,
-      written,
-      year,
-      month,
-      notPlanned,
-      todayIsoLocal(),
-      data.bank,
-    );
-  }, [data, transactions, year, month]);
+  // What the month's charges still have to bring (`plannedIn`).
+  const planned = useMemo(() => (data ? plannedIn(data) : []), [data]);
 
   // The categories the month uses, for the filter — the web's rule.
   const usedCategories = useMemo(
@@ -624,7 +469,7 @@ export default function TransactionsScreen() {
       {/* Under the tabs, not above them: the By category view has no month,
           and a month bar above the tabs would make them jump when switching
           views. Prominent, because the month is what everything below is
-          about. No Add beside it: the "+" in the tab bar opens the same
+          about. No Add beside it: the "+" in the dock opens the same
           sheet, on this month. */}
       <MonthPicker prominent year={year} month={month} onChange={setMonth} />
 
@@ -680,7 +525,7 @@ export default function TransactionsScreen() {
           accessibilityRole="link"
           onPress={() => {
             void hapticLight();
-            // Le point asks on the month in progress, and shares its month
+            // Mois asks on the month in progress, and shares its month
             // with this screen.
             const now = getCurrentMonth();
             setMonth(now.year, now.month);
@@ -695,7 +540,7 @@ export default function TransactionsScreen() {
             )}
           />
           <Text className="min-w-0 flex-1 text-sm">
-            {t("ledger.toConfirm", { count: toConfirm })}
+            {t("mix.toConfirm", { count: toConfirm })}
           </Text>
           <Ionicons
             name="arrow-forward"

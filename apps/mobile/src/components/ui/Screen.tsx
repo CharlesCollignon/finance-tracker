@@ -17,7 +17,9 @@ import { hapticLight } from "@/lib/haptics";
 import { CHROME_MAX_FONT_SCALE, useChromeFontScale } from "@/theme/chrome";
 import { ICON } from "@/theme/tokens";
 import { useThemeColors } from "@/theme/useThemeColors";
+import { useT } from "@/providers/LocaleProvider";
 import { useOwner } from "@/providers/OwnerProvider";
+import { usePagesOrNull } from "@/providers/PagesProvider";
 import { headerBar, headerTitleFace } from "@/theme/design-blocks";
 
 export interface ScreenProps {
@@ -40,7 +42,8 @@ export interface ScreenProps {
   showLogo?: boolean;
   /**
    * A screen pushed over another: a back chevron where the orb sits, left of
-   * the title, as a navigation bar puts it.
+   * the title, as a navigation bar puts it. A screen behind the three pages
+   * has one without asking, back to its page.
    */
   back?: { label: string; onPress: () => void };
   /**
@@ -84,10 +87,15 @@ export function Screen({
   showRefresh = true,
   showAccountMenu = true,
   showLogo = true,
-  back,
+  back: ownBack,
   shared = false,
 }: ScreenProps) {
+  const t = useT();
   const colors = useThemeColors();
+  // Behind one of the three pages, the way back is to it.
+  const pages = usePagesOrNull();
+  const back =
+    ownBack ?? (pages ? { label: t("mix.back"), onPress: pages.leave } : undefined);
   const { space } = useOwner();
   const switchShown = shared && space !== null;
   // Under the tabs, the backdrop is the navigator's, drawn once.

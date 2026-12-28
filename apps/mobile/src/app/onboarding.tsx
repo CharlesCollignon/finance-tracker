@@ -363,7 +363,7 @@ export default function OnboardingScreen() {
                 {t("onboarding.welcomeTitle")}
               </Text>
               <Text variant="muted" className="text-center">
-                {t("onboarding.welcomeBody")}
+                {t("mix.welcomeBody")}
               </Text>
             </View>
 

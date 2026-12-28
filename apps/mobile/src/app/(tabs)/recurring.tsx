@@ -1,4 +1,3 @@
-import type { PropertyChoice } from "@finance/core/rental";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { Pressable, RefreshControl, ScrollView, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
@@ -26,7 +25,6 @@ import type { RecurringProposal } from "@finance/core/recurring-detection";
 import { ICON } from "@/theme/tokens";
 import { useThemeColors } from "@/theme/useThemeColors";
 import type {
-  Category,
   CategoryType,
   RecurringTemplateWithCategory,
 } from "@finance/core/types/database";
@@ -54,7 +52,6 @@ import { ScreenError } from "@/components/ScreenError";
 import { Text } from "@/components/ui/Text";
 import { useFlag } from "@/hooks/useFlag";
 import { useRefreshable } from "@/hooks/useRefreshable";
-import { getPropertyNames } from "@/lib/properties";
 import { useToast } from "@/providers/ToastProvider";
 import { useFormatCurrency } from "@/providers/CurrencyProvider";
 import { useQuickAdd } from "@/providers/QuickAddProvider";
@@ -63,15 +60,7 @@ import {
   toggleRecurringActive,
 } from "@/lib/mutations";
 import { AnimatedAmount } from "@/components/AnimatedAmount";
-import {
-  getCategories,
-  getDebitedWalletCategories,
-  getRecordedChargeDates,
-  getRecurringProposals,
-  getRecurringTemplates,
-  hasBankFeed,
-  hasFeedLines,
-} from "@/lib/queries";
+import { readRecurring, RECURRING_READS } from "@/lib/recurring-data";
 import { useTabBarClearance } from "@/theme/chrome";
 import { useLocale, useT } from "@/providers/LocaleProvider";
 import { useOwner } from "@/providers/OwnerProvider";
@@ -124,47 +113,11 @@ export default function RecurringScreen() {
 
   const showProperty = useFlag("property.track");
   const { data, loading, refreshing, onRefreshAll, onRefresh, error } =
-    useRefreshable(async () => {
-      if (!ownerId) {
-        return {
-          templates: [] as RecurringTemplateWithCategory[],
-          categories: [] as Category[],
-          recorded: new Map<string, string[]>(),
-          properties: [] as PropertyChoice[],
-          proposals: [] as RecurringProposal[],
-          debited: new Set<string>(),
-        };
-      }
-      const [templates, categories, recorded, properties, bankFed, feedShown] =
-        await Promise.all([
-          getRecurringTemplates(ownerId),
-          getCategories(ownerId),
-          // Which charges have already been recorded this month, so saving
-          // an edit can ask whether those rows change too.
-          getRecordedChargeDates(ownerId),
-          // What a charge can belong to, for an account that keeps
-          // properties.
-          showProperty ? getPropertyNames(ownerId) : Promise.resolve([]),
-          hasBankFeed(ownerId),
-          // Any line at all, a statement's as much as the bank's.
-          hasFeedLines(ownerId),
-        ]);
-      // Only worth asking where there are lines to read it out of — the
-      // bank's or a statement's — as on the web. Without any, the
-      // transactions are the user's own typing, and they already know what
-      // repeats. Only a bank can have debited a wallet from the account.
-      const [proposals, debited] = await Promise.all([
-        feedShown
-          ? getRecurringProposals(ownerId, todayIsoLocal())
-          : Promise.resolve([] as RecurringProposal[]),
-        bankFed
-          ? getDebitedWalletCategories(ownerId)
-          : Promise.resolve(new Set<string>()),
-      ]);
-      return { templates, categories, recorded, properties, proposals, debited };
-    }, [ownerId, showProperty], {
-      reads: ["templates", "categories", "transactions", "properties", "bank"],
-    });
+    useRefreshable(
+      async () => (ownerId ? await readRecurring(ownerId, showProperty) : null),
+      [ownerId, showProperty],
+      { reads: RECURRING_READS },
+    );
   const propertyNames = useMemo(
     () => new Map((data?.properties ?? []).map(({ id, name }) => [id, name])),
     [data?.properties],

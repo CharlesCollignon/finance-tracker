@@ -1,6 +1,7 @@
 import { vars } from "nativewind";
 import { Appearance } from "react-native";
 import { DESIGN_PALETTES } from "@finance/core/design-palettes";
+import { PHONE_NUIT } from "@finance/core/phone-palettes";
 import {
   DEFAULT_DESIGN,
   isLightDesign,
@@ -27,8 +28,11 @@ import { COLORS, TYPE } from "@/theme/tokens";
  * navigator (`app/_layout.tsx`), so nothing on screen keeps the old values.
  */
 
-/** « Nuit »'s values, kept before any design rewrites `COLORS`. */
-const NUIT = { ...COLORS };
+/**
+ * « Nuit »'s values, kept before any design rewrites `COLORS`: the web's,
+ * with the neutrals taken warm on the phone, beside its pages' oranges.
+ */
+const NUIT = { ...COLORS, ...PHONE_NUIT };
 
 /** The face figures (`TYPE.hero`, `TYPE.figure`) are set in, per design. */
 const FIGURE_FACES: Record<Design, string> = {
@@ -83,17 +87,11 @@ function variable(key: string): string {
 
 const VARS = new Map<Design, ReturnType<typeof vars>>();
 
-/**
- * The CSS variables of a design, for the root view's `style`. « Nuit » is
- * `:root` in `global.css` already, so it restates nothing.
- */
-export function designVars(design: Design): ReturnType<typeof vars> | null {
-  if (design === "nuit") {
-    return null;
-  }
+/** The CSS variables of a design, for the root view's `style`. */
+export function designVars(design: Design): ReturnType<typeof vars> {
   let style = VARS.get(design);
   if (!style) {
-    const palette = DESIGN_PALETTES[design];
+    const palette = design === "nuit" ? NUIT : DESIGN_PALETTES[design];
     style = vars(
       Object.fromEntries(
         Object.entries(palette).map(([key, value]) => [

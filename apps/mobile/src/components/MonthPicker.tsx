@@ -160,7 +160,7 @@ function ArrowButton({
 }
 
 /** A year of months, opened from the label: one tap to any month. */
-function MonthGrid({
+export function MonthGrid({
   open,
   year,
   month,

@@ -39,6 +39,7 @@ record says « Don't », don't bring it up unless the owner does.
 | [0026](0026-soft-delete-with-undo.md)         | Deletes can be taken back for 30 days                                 | 2026-09-20 |
 | [0027](0027-self-hosted-fonts.md)             | Fonts are self-hosted                                                 | 2026-10-09 |
 | [0028](0028-branch-per-phase-owner-merges.md) | A branch per phase; the owner merges                                  | 2026-10-02 |
+| [0029](0029-phone-le-mix.md)                  | The phone is three pages, one layout, four sets of colours            | 2026-12-28 |
 
 Older design notes from September 2026 are in `docs/superpowers/`. Each
 feature's build plan, with its own decisions and open points, is in
@@ -154,3 +155,8 @@ What reached `main`, month by month. For the full list of merges:
   by dragging down.
 - **11-12** — Vercel Analytics under « Mesure d'audience »
   ([0024](0024-audience-measurement.md)); a minimal landing hero.
+
+### December 2026: a lighter phone
+
+- **12-28** — « Le mix » chosen for the phone: three pages, a sheet, a pile,
+  one layout for the four designs ([0029](0029-phone-le-mix.md)). Being built.

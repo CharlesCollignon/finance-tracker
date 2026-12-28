@@ -1,7 +1,8 @@
 # 0017. Property has its own tab; net worth stays apart from milestones
 
 - **Date:** 2026-10-02, extended 2026-10-25
-- **Status:** Accepted
+- **Status:** Accepted on the web; superseded on the phone by
+  [0029](0029-phone-le-mix.md)
 - **See also:** `docs/plans/REAL_ESTATE_PLAN.md`, migrations `049`–`052`, `063`
 
 ## Context

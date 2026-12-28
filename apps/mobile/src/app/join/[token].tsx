@@ -101,7 +101,7 @@ export default function JoinScreen() {
   return (
     <Screen
       title={t("space.section")}
-      back={{ label: t("nav.bearing"), onPress: home }}
+      back={{ label: t("mix.month"), onPress: home }}
     >
       {stage.kind === "loading" ? (
         <ScreenSkeleton rows={2} />
@@ -141,7 +141,7 @@ export default function JoinScreen() {
             <>
               <Heading>{t("space.inviteUnusable")}</Heading>
               <Body>{t("space.joinUnusableBody")}</Body>
-              <Button variant="outline" label={t("nav.bearing")} onPress={home} />
+              <Button variant="outline" label={t("mix.month")} onPress={home} />
             </>
           ) : stage.kind === "here" ? (
             <>

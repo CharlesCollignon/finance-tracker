@@ -147,6 +147,11 @@ function RootNavigator({ fontsReady }: { fontsReady: boolean }) {
   // rendered with (`theme/designs.ts`).
   return (
     <ThemeProvider key={design} value={navigationTheme()}>
+      {/* Glyphs that read on the design's ground: dark over paper and grey,
+          light over the two dark designs. Before the screens, so that one
+          setting its own — the three pages do, each on its colour — is set
+          after it and wins. */}
+      <StatusBar style={isLightDesign(design) ? "dark" : "light"} />
       <Stack
         screenOptions={{
           headerShown: false,
@@ -200,9 +205,6 @@ function RootNavigator({ fontsReady }: { fontsReady: boolean }) {
           !inAuthGroup
         }
       />
-      {/* Glyphs that read on the design's ground: dark over paper and grey,
-          light over the two dark designs. */}
-      <StatusBar style={isLightDesign(design) ? "dark" : "light"} />
     </ThemeProvider>
   );
 }
@@ -236,6 +238,9 @@ export default function RootLayout() {
     "InstrumentSans-Medium": require("../../assets/fonts/InstrumentSans-Medium.ttf"),
     "InstrumentSans-SemiBold": require("../../assets/fonts/InstrumentSans-SemiBold.ttf"),
     "InstrumentSans-Bold": require("../../assets/fonts/InstrumentSans-Bold.ttf"),
+    // The condensed cut (width 75 %) the pages' large figures are set in
+    // (`theme/pages.ts`): 84 pt, and a six-figure amount still fits.
+    "InstrumentSansCondensed-SemiBold": require("../../assets/fonts/InstrumentSansCondensed-SemiBold.ttf"),
     "IBMPlexMono-Regular": require("../../assets/fonts/IBMPlexMono-Regular.ttf"),
     "IBMPlexMono-Medium": require("../../assets/fonts/IBMPlexMono-Medium.ttf"),
     // The figure faces of the other designs (`theme/designs.ts`), static

@@ -23,7 +23,7 @@ export default function LookThroughScreen() {
   const t = useT();
   const locale = useLocale();
   const { user } = useAuth();
-  // Above the tabs, so no tab bar to clear: the home indicator only.
+  // Above the pages, so no dock to clear: the home indicator only.
   const tabBarClearance = useTabBarClearance();
 
   const { data, loading, refreshing, onRefreshAll, onRefresh, error } =

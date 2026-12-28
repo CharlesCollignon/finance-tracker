@@ -210,11 +210,11 @@ export function ProgressionCard({
         </View>
         <Pressable
           accessibilityRole="link"
-          onPress={() => router.push("/" as Href)}
+          onPress={() => router.push("/month" as Href)}
           className="min-h-11 flex-row items-center gap-1 self-start"
         >
           <Text className="text-sm font-medium text-primary">
-            {t("trajectory.runLink")}
+            {t("mix.closeMonth")}
           </Text>
           <Ionicons name="arrow-forward" size={ICON.sm} color={colors.primary} />
         </Pressable>

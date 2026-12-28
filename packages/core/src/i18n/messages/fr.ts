@@ -1,6 +1,7 @@
 import type { Messages } from "./en";
 import { removalFr } from "./removal.fr";
 import { planPhoneFr } from "./plan-phone.fr";
+import { mixFr } from "./mix.fr";
 import { planWebFr } from "./plan-web.fr";
 import { futurePlanFr } from "./future-plan.fr";
 import { trajectoryFr } from "./trajectory.fr";
@@ -3077,6 +3078,7 @@ export const fr: Messages = {
   actions: actionsFr,
   removal: removalFr,
   planPhone: planPhoneFr,
+  mix: mixFr,
   planWeb: planWebFr,
   futurePlan: futurePlanFr,
   trajectory: trajectoryFr,

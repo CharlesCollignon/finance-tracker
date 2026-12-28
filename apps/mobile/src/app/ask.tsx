@@ -268,7 +268,7 @@ export default function AskScreen() {
     <Screen
       title={t("ask.title")}
       back={{
-        label: t("nav.bearing"),
+        label: t("mix.back"),
         onPress: () =>
           router.canGoBack() ? router.back() : router.replace("/" as Href),
       }}

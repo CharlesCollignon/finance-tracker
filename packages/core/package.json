@@ -51,6 +51,7 @@
     "./cards": "./src/cards.ts",
     "./designs": "./src/designs.ts",
     "./design-palettes": "./src/design-palettes.ts",
+    "./phone-palettes": "./src/phone-palettes.ts",
     "./cash-date": "./src/cash-date.ts",
     "./category-styles": "./src/category-styles.ts",
     "./constants": "./src/constants.ts",
