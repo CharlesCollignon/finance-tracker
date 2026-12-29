@@ -6,6 +6,7 @@ import {
   formatOccurrenceDates,
   scheduleDatesBefore,
 } from "@finance/core/apply-recurring";
+import { isPurchaseInsideWallet } from "@finance/core/categories";
 import { getCurrentMonth, todayIsoLocal } from "@finance/core/constants";
 import {
   dayOfWeekLabels,
@@ -705,7 +706,11 @@ export function RecurringFormModal({
           // also takes away what it had written ahead of today.
           <DangerAction
             label={t("recurring.delete")}
-            explanation={t("recurring.deleteExplanation")}
+            explanation={t(
+              template && isPurchaseInsideWallet(template.categories)
+                ? "recurring.deleteDcaExplanation"
+                : "recurring.deleteExplanation",
+            )}
             confirmLabel={
               pending ? t("recurring.deleting") : t("recurring.confirmDelete")
             }

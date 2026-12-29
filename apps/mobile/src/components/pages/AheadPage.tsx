@@ -6,6 +6,7 @@ import Animated, {
   useSharedValue,
   type SharedValue,
 } from "react-native-reanimated";
+import { isPurchaseInsideWallet } from "@finance/core/categories";
 import { todayIsoLocal } from "@finance/core/constants";
 import { distinctNote, formatRecurrenceSchedule } from "@finance/core/recurrence";
 import {
@@ -287,7 +288,11 @@ export function AheadPage({ width, height, top, active }: PageProps) {
         title={
           removing ? t("mix.removeRecurring", { name: nameOf(removing) }) : ""
         }
-        message={t("recurring.deleteExplanation")}
+        message={t(
+          removing && isPurchaseInsideWallet(removing.categories)
+            ? "recurring.deleteDcaExplanation"
+            : "recurring.deleteExplanation",
+        )}
         confirmLabel={t("mix.remove")}
         pending={pending}
         onCancel={() => setRemoving(null)}

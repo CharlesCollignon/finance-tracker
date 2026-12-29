@@ -713,6 +713,9 @@ export const en = {
     deleteItem: "Delete recurring item",
     deleteExplanation:
       "Delete this charge? What it wrote for days already past stays in your ledger; anything it wrote ahead of today goes with it.",
+    /** The same for a DCA: what it bought is held, and stays. */
+    deleteDcaExplanation:
+      "Delete this charge? Only the purchases to come stop. What you have already bought stays in your investments and in your ledger.",
     deleting: "Deleting…",
     confirmDelete: "Confirm delete",
     savedHint: "Charge saved",

@@ -248,6 +248,11 @@ function InvestmentPositionForm({
             value={item.recurringTemplateId}
           />
         )}
+        {/* A line whose DCA is gone still belongs to its category: that is
+            where it is found again when the DCA is set up once more. */}
+        {isEdit && !item.recurringTemplateId && item.categoryId && (
+          <input type="hidden" name="categoryId" value={item.categoryId} />
+        )}
 
         {!isEdit && (
           <div className="flex flex-col gap-2">

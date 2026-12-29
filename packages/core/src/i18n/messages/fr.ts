@@ -576,6 +576,8 @@ export const fr: Messages = {
     deleteItem: "Supprimer l'opération récurrente",
     deleteExplanation:
       "Supprimer cette opération récurrente\u00A0? Ce qu'elle a écrit pour les jours passés reste dans votre journal\u00A0; ce qu'elle avait écrit à l'avance disparaît avec elle.",
+    deleteDcaExplanation:
+      "Supprimer cette opération récurrente\u00A0? Seuls les achats à venir s'arrêtent. Ce que vous avez déjà acheté reste dans vos placements et dans votre journal.",
     deleting: "Suppression…",
     confirmDelete: "Confirmer la suppression",
     savedHint: "Opération récurrente enregistrée",
