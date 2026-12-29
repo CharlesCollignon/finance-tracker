@@ -3,7 +3,7 @@
 import { Suspense, use, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { CaretDown } from "@phosphor-icons/react";
+import { ArrowRight, CaretDown } from "@phosphor-icons/react";
 import { formatSigned } from "@finance/core/amount-sign";
 import {
   capitalised,
@@ -31,7 +31,10 @@ import {
   yearlyInterest,
 } from "@finance/core/savings-accounts";
 import type { WealthPart, WealthPoint } from "@finance/core/wealth-history";
-import { accountShortName } from "@/components/finance/accounts/account-format";
+import {
+  accountShortName,
+  type AccountId,
+} from "@/components/finance/accounts/account-format";
 import { AddAccountSheet } from "@/components/finance/accounts/AddAccountSheet";
 import { Sparkline } from "@/components/finance/charts";
 import { InstrumentLogo } from "@/components/finance/InstrumentLogo";
@@ -44,7 +47,6 @@ import {
   PAGE_CHIP,
   PageFigure,
   PageLine,
-  PageLinks,
   useWhole,
 } from "@/components/pages/parts";
 import { PartCurve, WealthCurve } from "@/components/pages/WealthCurve";
@@ -149,6 +151,12 @@ export function WealthPage({
     ) : null;
   };
 
+  /** Placements, open on the first account of a card, in the reader's order. */
+  const accountsFrom = (ofCard: (id: AccountId) => boolean) => {
+    const first = placements?.accounts.find(ofCard);
+    return first ? `/investments?account=${first}` : "/investments";
+  };
+
   const cards: ReactNode[] = [];
   if (placements && savings.length > 0) {
     cards.push(
@@ -161,12 +169,9 @@ export function WealthPage({
         open={open === "savings"}
         narrow={open !== null && open !== "savings"}
         onToggle={toggle("savings")}
+        detail={accountsFrom((id) => savings.some(({ kind }) => kind === id))}
       >
         <SavingsLines placements={placements} />
-        <PageLinks
-          links={[{ href: "/investments", label: t("mix.accounts") }]}
-          className="mt-4"
-        />
       </WealthCard>,
     );
   }
@@ -181,20 +186,9 @@ export function WealthPage({
         open={open === "property"}
         narrow={open !== null && open !== "property"}
         onToggle={toggle("property")}
+        detail="/property"
       >
         <HomeLines homes={homes} />
-        <div className="mt-4 flex flex-wrap gap-2">
-          <PageLinks
-            links={[{ href: "/property", label: t("mix.property") }]}
-          />
-          <button
-            type="button"
-            onClick={() => setAddingHome(true)}
-            className={PAGE_CHIP}
-          >
-            {t("property.add")}
-          </button>
-        </div>
       </WealthCard>,
     );
   }
@@ -209,22 +203,11 @@ export function WealthPage({
         open={open === "investments"}
         narrow={open !== null && open !== "investments"}
         onToggle={toggle("investments")}
+        detail={accountsFrom((id) =>
+          wallets.some(({ walletId }) => walletId === id),
+        )}
       >
         <InvestmentLines placements={placements} prices={prices} />
-        <PageLinks
-          links={[
-            {
-              href: "/investments/analysis",
-              label: t("nav.walletsAnalysis"),
-            },
-            {
-              href: "/investments/look-through",
-              label: t("nav.walletsLookThrough"),
-            },
-            { href: "/investments", label: t("mix.accounts") },
-          ]}
-          className="mt-4"
-        />
       </WealthCard>,
     );
   }
@@ -364,6 +347,7 @@ function WealthCard({
   open,
   narrow,
   onToggle,
+  detail,
   children,
 }: {
   ground: string;
@@ -376,8 +360,11 @@ function WealthCard({
   /** Another card has the room. */
   narrow: boolean;
   onToggle: () => void;
+  /** The screen that says all of it, and where it is added to. */
+  detail: string;
   children: ReactNode;
 }) {
+  const t = useT();
   const whole = useWhole();
   return (
     <section
@@ -432,6 +419,14 @@ function WealthCard({
       >
         {open ? curve : null}
         {children}
+        <Link
+          href={detail}
+          aria-label={`${t("mix.tileDetail")}, ${name}`}
+          className={cn(PAGE_CHIP, "mt-4")}
+        >
+          {t("mix.tileDetail")}
+          <ArrowRight size={ICON.sm} weight="bold" aria-hidden />
+        </Link>
       </div>
     </section>
   );
