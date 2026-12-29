@@ -19,7 +19,7 @@
     "./entry-draft": "./src/entry-draft.ts",
     "./entraide-copy": "./src/entraide-copy.ts",
     "./entraide-mask": "./src/entraide-mask.ts",
-    "./widget-figure": "./src/widget-figure.ts",
+    "./widget-faces": "./src/widget-faces.ts",
     "./account-order": "./src/account-order.ts",
     "./allocation": "./src/allocation.ts",
     "./amount-input": "./src/amount-input.ts",

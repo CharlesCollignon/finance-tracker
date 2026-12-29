@@ -85,7 +85,13 @@ that area reload in place, or are marked stale until they are shown again.
 - **Typing goes in a `KeyboardRoom`** (or `Screen`'s `typed`), never a bare
   `KeyboardAvoidingView`. An Expo window is not resized for the keyboard on
   Android, so what is left to the system stays under it.
-- **Native modules only load where they exist.** The Android widget
+- **Every widget file opens with `"use no memo";`.** The library calls the
+  components of `src/widget/` outside React, and what the React Compiler adds
+  to one throws there: the widget stays an empty box, with no error on screen.
+  `widget-faces.test.ts` in core checks it. Nothing measures there either:
+  size a text with `src/widget/parts.tsx`, and give it its margin, not its
+  parent a padding (Android cuts the blur at a padding).
+- **Native modules only load where they exist.** The Android widgets
   (`src/widget/`) and the notification listener
   (`modules/notification-listener`) must not crash Expo Go, which has neither.
 - **Icons** come from `@expo/vector-icons/Ionicons`, never the package's root,

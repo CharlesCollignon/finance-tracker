@@ -74,7 +74,6 @@ export const fr: Messages = {
 
   nav: {
     yearReview: "Votre année",
-    bearing: "Le point",
     ledger: "Journal",
     charges: "Récurrents",
     plan: "Plan",
@@ -2783,9 +2782,18 @@ export const fr: Messages = {
       other: "mois de série record",
     },
   },
-  /** Le widget Android de l'écran d'accueil : « Il vous reste » et deux accès. */
+  /** Les widgets Android de l'écran d'accueil : « Il vous reste », Mois et Patrimoine. */
   widget: {
     add: "Ajouter une dépense",
+    perDay: "par jour",
+    hidden: "Montants masqués",
+    withoutAccount: "hors compte courant",
+    reading: "Un instant…",
+    openForLeft: "Ouvrez Pluclair pour lire ce montant.",
+    openForMonth: "Ouvrez Pluclair pour lire votre compte.",
+    openForWealth: "Ouvrez Pluclair pour lire votre patrimoine.",
+    noBalance: "Indiquez le solde de votre compte dans Pluclair.",
+    noWealth: "Ajoutez votre épargne ou vos placements dans Pluclair.",
   },
   leftToSpend: {
     title: "Il vous reste",
