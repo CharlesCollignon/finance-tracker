@@ -178,3 +178,6 @@ What reached `main`, month by month. For the full list of merges:
   total, web and phone, in place of Comptes, Immobilier, « Ajouter un bien », Analyse and Composition,
   which stay on the screens it leads to; a holding's tile on the web says what
   it made in euros, as large as its value.
+- **12-29** — Three Android widgets in « Le mix », « Il vous reste », Mois and
+  Patrimoine, in place of the one that stayed empty
+  ([0034](0034-three-android-widgets.md)).

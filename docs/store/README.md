@@ -45,8 +45,10 @@ already shared.
      `ANDROID_SHA256_FINGERPRINTS` on Vercel (`eas credentials -p android`
      prints its SHA-256), then a redeploy — `/.well-known/assetlinks.json`
      is built from it.
-6. The widget: a long press on the home screen → Widgets → Pluclair,
-   « Il vous reste ». Expo Go cannot show it; the APK can.
+6. The widgets: a long press on the home screen → Widgets → Pluclair,
+   « Il vous reste », Mois and Patrimoine. Put each down: it draws at once,
+   then with its figure. Tap each, and the « + »; hide the amounts and leave
+   the app. Expo Go cannot show them; the APK can.
 
 A change to the app reaches people with a new build and a new release:
 they install the new APK over the old one, and their data stays (it lives
@@ -220,7 +222,7 @@ real data. Le point first, since it is what the listing promises.
 4. The month close and what slipped through.
 5. Récurrents: the month's charges.
 6. Placements: a PEA and what its funds hold.
-7. Android only: the widget on a home screen.
+7. Android only: the three widgets on a home screen.
 8. « Votre année ».
 
 Sizes: App Store — iPhone 6.9" (1320 × 2868), which covers the others;

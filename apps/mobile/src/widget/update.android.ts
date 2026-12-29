@@ -1,16 +1,17 @@
 import { hasWidget } from "./native";
 
 /**
- * Draw the home-screen widget again (`draw.tsx`), reading the figure anew
- * first when asked. Nothing in a build without the widget, such as Expo Go:
- * `draw.tsx` is required only then, so the library is never loaded there.
+ * Draw the home-screen widgets again (`draw.ts`), reading their figures anew
+ * first when asked; false when they could not be read. Nothing in a build
+ * without the widgets, such as Expo Go: `draw.ts` is required only then, so
+ * the library is never loaded there.
  */
-export async function updateWidget(options: {
+export async function updateWidgets(options: {
   reread: boolean;
-}): Promise<void> {
+}): Promise<boolean> {
   if (!hasWidget) {
-    return;
+    return true;
   }
-  const { drawWidget } = await import("./draw");
-  await drawWidget(options);
+  const { drawWidgets } = await import("./draw");
+  return drawWidgets(options);
 }

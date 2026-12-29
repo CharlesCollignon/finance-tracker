@@ -359,7 +359,7 @@ runs that skip the same months, and propose them with those months. A purchase
 paid in several times (Alma, Oney, Klarna, Floa, Scalapay, PayPal « 4X »:
 `instalments.ts`) is proposed from its first instalment instead, as a monthly
 entry from that day to the last instalment (`starts_on`/`ends_on`), its count
-read from the line or asked once. It is the Android widget's
+read from the line or asked once. It is an Android widget's
 figure and one of Questions' readings (`read.left`); the balance card has
 not shown it since October 2026, when it left the card with « Puis-je me
 permettre ? » and « Comment c'est calculé ? » at the owner's ask. Under the
@@ -384,18 +384,30 @@ from the app delegate to the router. `/add` opens the add sheet over Mois
 (`?add=1`, read by `QuickAddProvider`). Checked through prebuild and
 autolinking only, not on a device yet.
 
-On Android, a home-screen widget shows the figure (`react-native-android-widget`,
-declared in `app.json`, its handler registered beside Expo Router's entry in
-`apps/mobile/index.ts`). The whole widget opens Le point, its « + » the add
-sheet, both by their `pluclair://` address. It is drawn with no screen open,
-from what the phone keeps (`src/widget/figure.ts`): the figure as last read —
-the person's own, never the space's — the privacy blur, the language and the
-currency. The figure is read again as the app goes to the background after a
-write under it (`useWidgetSync`), and by Android every half hour
-(`updatePeriodMillis`). `@finance/core/widget-figure` decides what shows: the
-figure only on the day it was read, never with the blur on; otherwise
-« + » and « Le point » alone. Checked through prebuild only, not on a
-device.
+On Android there are three home-screen widgets (`react-native-android-widget`,
+declared in `app.json`, their handler registered beside Expo Router's entry in
+`apps/mobile/index.ts`): « Il vous reste » (two squares by two), Mois and
+Patrimoine (four by two). Each opens its page (`pluclair://page/month`,
+`pluclair://page/wealth`, sent on by `+native-intent.ts`), and the « + » on
+the first two opens the add sheet (`pluclair://add`).
+
+They are drawn with no screen open, from what the phone keeps
+(`src/widget/reads.ts`): two reads, the month's and the wealth's, as last
+made — the person's own, never the space's — with the privacy blur, the
+language and the currency. A widget is drawn at once from there, then again
+once its read has been made anew: when it is put down, every half hour
+(`updatePeriodMillis`), and as the app goes to the background after a write
+under it (`useWidgetSync`). `@finance/core/widget-faces` decides what shows: a
+figure only on the day it was read; a blurred stand-in, never the amount, with
+the privacy blur on; otherwise a line that says what to do. Signing out
+forgets both reads.
+
+The library calls a widget's components outside React and lays them out with
+Android's own views, once, for the size of the widget: `src/widget/parts.tsx`
+sizes every text from its length. Until December 2026 the only widget was an
+empty box: the React Compiler had put a hook in it, which throws there. The
+handler and the compiled widgets were run in a harness and drawn in a browser,
+and the Android project generated; not seen on a device.
 
 ## Votre année
 
@@ -1050,6 +1062,6 @@ CI runs them. The SQL assertion scripts are in `supabase/AGENTS.md`.
   local stack; CI does not run them.
 - The phone's quick actions and their iOS module have not run on a device:
   the Swift in `modules/quick-actions` is compiled only by a native build.
-  Nor has the Android widget.
+  Nor have the three Android widgets been seen on one since they were redrawn.
 - Signing in with Google on iOS without Sign in with Apple is likely to be
   refused by App Review (Guideline 4.8): `docs/store/README.md`.

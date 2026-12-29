@@ -231,7 +231,7 @@ What the APK holds is set in `apps/mobile/app.json`, under `plugins`:
   After adding or upgrading a native module, look in it for `Gson`,
   `Class.forName` and `getIdentifier`, and add a rule if it has none of its
   own. What R8 breaks shows only in a release build: before publishing, try
-  passkeys, a notification, the widget, a shared file and the notification
+  passkeys, a notification, the widgets, a shared file and the notification
   reader on a device.
 - **Fonts** are embedded, each under its file's name (`expo-font`, and
   `plugins/with-icon-font` for the icons). A new face goes in that list and in

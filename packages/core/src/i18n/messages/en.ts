@@ -115,7 +115,6 @@ export const en = {
 
   nav: {
     yearReview: "Your year",
-    bearing: "Overview",
     ledger: "Ledger",
     charges: "Recurring",
     plan: "Plan",
@@ -3536,9 +3535,18 @@ export const en = {
       other: "months, my longest run",
     },
   },
-  /** The Android home-screen widget: « Il vous reste » and two ways in. */
+  /** The Android home-screen widgets: « Il vous reste », Mois and Patrimoine. */
   widget: {
     add: "Add a spend",
+    perDay: "a day",
+    hidden: "Amounts hidden",
+    withoutAccount: "current account not counted",
+    reading: "One moment…",
+    openForLeft: "Open Pluclair to read this amount.",
+    openForMonth: "Open Pluclair to read your account.",
+    openForWealth: "Open Pluclair to read your wealth.",
+    noBalance: "Give your account's balance in Pluclair.",
+    noWealth: "Add your savings or investments in Pluclair.",
   },
   leftToSpend: {
     title: "You have",

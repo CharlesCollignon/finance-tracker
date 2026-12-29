@@ -594,6 +594,16 @@ the amount, so a screenshot cannot be sharpened back; a screen reader hears
 that it is hidden. Any new surface showing money must route its figures
 through them, and a bar whose length says an amount is evened out.
 
+### Home-Screen Widgets
+
+Android's three (`src/widget/`) are pieces of the pages, on their grounds:
+« Il vous reste » on the sheet's, Mois on its orange with its line, Patrimoine
+on its white over a tile of each card's colour. The figure is the condensed
+face, as large as its box takes (`amountSize`), the rest 13 to 17; the « + »
+is a disc, never smaller than 36. A corner is 28, what Android cuts a widget
+to. A widget is never empty: with no figure of the day it says what to do, and
+a smaller one drops a line, a curve or its tiles before it cuts a word.
+
 ### Motion and Feedback
 
 Everything that arrives or leaves fades, as on the web (October 2026, the

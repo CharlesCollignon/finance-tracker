@@ -189,6 +189,8 @@ stores need stays prepared for later.
       « After each write » is read as « on leaving the app after one »: the
       widget cannot be seen while the app is in front. A figure is shown
       only on the day it was read. Not run on a device.
+      December 2026: it was an empty box on a phone (the React Compiler);
+      three widgets take its place (ADR 0034).
 - [ ] Store releases, App Store and Google Play: the listings in French,
       screenshots, Apple's privacy labels and Google's data-safety form,
       review. Prepared: the listings in French and English, both privacy
