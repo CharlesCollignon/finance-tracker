@@ -26,13 +26,13 @@ export const CHANGELOG: readonly ChangelogEntry[] = [
         "Vos gains en euros sur chaque ligne, et un seul bouton « Détail »",
       body: "Dans Placements, chaque ligne affiche en grand ce qu’elle vous a fait gagner ou perdre, en euros : en vert si c’est un gain, en rouge si c’est une perte. Le pourcentage est à côté.",
       detail:
-        "Dans Patrimoine, chaque carte n’a plus qu’un bouton, « Détail ». Il ouvre l’écran de l’épargne, de l’immobilier ou des placements, où vous retrouvez Comptes, Analyse, Composition et « Ajouter un bien ».",
+        "Dans Patrimoine, chaque carte n’a plus qu’un bouton, « Détail », juste sous son total. Il ouvre l’écran de l’épargne, de l’immobilier ou des placements, où vous retrouvez Comptes, Analyse, Composition et « Ajouter un bien ».",
     },
     en: {
       title: "Your gains in euros on every line, and one “Details” button",
       body: "In Investments, each line shows in large what it has made or lost you, in euros: green for a gain, red for a loss. The percentage is beside it.",
       detail:
-        "In Wealth, each card now has a single button, “Details”. It opens the screen for your savings, your property or your investments, where you will find Accounts, Analysis, What’s inside and “Add a property”.",
+        "In Wealth, each card now has a single button, “Details”, right under its total. It opens the screen for your savings, your property or your investments, where you will find Accounts, Analysis, What’s inside and “Add a property”.",
     },
   },
   {

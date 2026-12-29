@@ -393,6 +393,8 @@ function WealthCard({
             className={cn(
               "block whitespace-nowrap font-serif font-semibold leading-none tracking-[-0.02em]",
               "text-[2.125rem] lg:mt-2 lg:text-[clamp(2.25rem,13cqw,4.5rem)]",
+              // After the size, which resets it: « Détail » sits close under.
+              "lg:leading-none",
             )}
           >
             {amount === null ? "—" : whole(amount)}
@@ -408,25 +410,39 @@ function WealthCard({
           )}
         />
       </button>
+      {/* Right under the figure, wherever that stands: at the left of a
+          column, at the right of a strip. */}
+      <div
+        className={cn(
+          "flex px-5 pb-5 max-lg:justify-end md:px-7",
+          CARD_INSET,
+          // Always there in a column, so only a strip's fades in.
+          open
+            ? "max-lg:animate-[fade-in_var(--transition-duration-enter)_both] motion-reduce:animate-none"
+            : "max-lg:hidden",
+        )}
+      >
+        <Link
+          href={detail}
+          aria-label={`${t("mix.tileDetail")}, ${name}`}
+          className={PAGE_CHIP}
+        >
+          {t("mix.tileDetail")}
+          <ArrowRight size={ICON.sm} weight="bold" aria-hidden />
+        </Link>
+      </div>
       <div
         className={cn(
           "min-w-0 px-5 md:px-7",
           CARD_INSET,
           open ? "fade-in max-lg:pb-6" : "max-lg:hidden",
-          // Beside an open card there is room for the name and the figure.
+          // Beside an open card there is room for the name, the figure and
+          // the way on.
           narrow && "lg:hidden",
         )}
       >
         {open ? curve : null}
         {children}
-        <Link
-          href={detail}
-          aria-label={`${t("mix.tileDetail")}, ${name}`}
-          className={cn(PAGE_CHIP, "mt-4")}
-        >
-          {t("mix.tileDetail")}
-          <ArrowRight size={ICON.sm} weight="bold" aria-hidden />
-        </Link>
       </div>
     </section>
   );
