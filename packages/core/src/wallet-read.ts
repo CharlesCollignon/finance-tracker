@@ -56,8 +56,6 @@ export const MAX_WALLET_CLAIM_LENGTH = 240;
 export const MAX_WALLET_OBSERVATIONS = 4;
 export const MAX_WALLET_SUGGESTIONS = 4;
 
-export const WALLET_READ_VERSION = 1;
-
 /**
  * Bounds that mean the model ignored the format entirely rather than ran a
  * little long — the month read's, for the same reason. What the card holds
@@ -109,8 +107,6 @@ export const walletReadAnswerSchema = z
       .max(RUNAWAY_CLAIMS),
   })
   .strict();
-
-export type WalletReadAnswer = z.infer<typeof walletReadAnswerSchema>;
 
 const SCHEMA_WORDS: Record<
   Locale,

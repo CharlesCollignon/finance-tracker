@@ -13,13 +13,7 @@ import {
   type StatementBlock,
   type StatementProblem,
 } from "./model";
-import {
-  dateOrderOf,
-  decimalOf,
-  strictAmount,
-  strictDate,
-  type DateOrder,
-} from "./values";
+import { dateOrderOf, decimalOf, strictAmount, strictDate } from "./values";
 
 /**
  * A table of cells — a CSV, a spreadsheet's first sheet, a table pasted

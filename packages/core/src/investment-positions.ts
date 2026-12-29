@@ -54,43 +54,6 @@ export interface PositionChartPoint {
   market: number | null;
 }
 
-export type PositionChartRange = "1M" | "3M" | "6M" | "1Y" | "All";
-
-const RANGE_MONTHS: Record<Exclude<PositionChartRange, "All">, number> = {
-  "1M": 1,
-  "3M": 3,
-  "6M": 6,
-  "1Y": 12,
-};
-
-/** Keep the trailing window of monthly chart points for a range preset. */
-export function sliceChartPointsByRange(
-  points: PositionChartPoint[],
-  range: PositionChartRange,
-): PositionChartPoint[] {
-  if (range === "All" || points.length === 0) {
-    return points;
-  }
-
-  const months = RANGE_MONTHS[range];
-  const keyed = points.filter((point) => point.monthKey !== null);
-
-  if (keyed.length === 0) {
-    return points.slice(-months);
-  }
-
-  const endKey = keyed[keyed.length - 1]!.monthKey!;
-  const [endYear, endMonth] = endKey.split("-").map(Number);
-  const startDate = new Date(endYear!, endMonth! - months, 1);
-  const startKey = `${startDate.getFullYear()}-${String(
-    startDate.getMonth() + 1,
-  ).padStart(2, "0")}`;
-
-  return points.filter(
-    (point) => point.monthKey === null || point.monthKey >= startKey,
-  );
-}
-
 /**
  * Which of the four answers `marketValue` is.
  *

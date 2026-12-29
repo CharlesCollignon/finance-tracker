@@ -222,8 +222,6 @@ export const investmentPositionSchema = z
     valuePinned: data.currentValue === null ? false : data.valuePinned,
   }));
 
-export type InvestmentPositionInput = z.infer<typeof investmentPositionSchema>;
-
 /**
  * The user's intent for a wallet: how much of the portfolio it should hold,
  * and when the wrapper was opened (which starts a PEA's five-year clock).

@@ -16,7 +16,6 @@ import { readSpaceBalance } from "@finance/data/space-balance";
 import type { Space } from "@finance/data/spaces";
 import * as statements from "@finance/data/statements";
 import * as closes from "@finance/data/month-close";
-import { isMissingSchema } from "@finance/data/schema";
 import * as categories from "@finance/data/categories";
 import * as history from "@finance/data/history";
 import * as positions from "@finance/data/positions";
@@ -41,10 +40,7 @@ import {
   type BankForecast,
   type FulfilmentProposal,
 } from "@finance/core/recurring-fulfilment";
-import {
-  type MonthCloseResult,
-  type RecordedCashFlows,
-} from "@finance/core/month-close";
+import type { RecordedCashFlows } from "@finance/core/month-close";
 import {
   buildInvestmentPortfolio,
   portfolioQuoteSymbols,
@@ -60,9 +56,7 @@ import {
 import type { CashBalance } from "@finance/core/bank-balance";
 import type {
   BankAccount,
-  BankFeedItem,
   Category,
-  MonthClose,
   MonthlySummary,
   RecurringTemplateWithCategory,
   TransactionWithCategory,
@@ -305,21 +299,10 @@ export function getSavingsReserve(userId: string): Promise<number> {
  * the web's already were: a year of closes is a year of rows.
  */
 
-export {
-  DEFAULT_CLOSE_DAY,
-  type ClosedMonthRow,
-  type MonthCloseOverview,
+export type {
+  ClosedMonthRow,
+  MonthCloseOverview,
 } from "@finance/data/month-close";
-
-export function getMonthCloseSettings(
-  userId: string,
-): Promise<closes.CloseSettings> {
-  return closes.getMonthCloseSettings(supabase, userId);
-}
-
-export function getMonthCloses(userId: string): Promise<MonthClose[]> {
-  return closes.getMonthCloses(supabase, userId);
-}
 
 export function getMonthCloseOverview(
   userId: string,
@@ -327,21 +310,6 @@ export function getMonthCloseOverview(
   locale: Locale,
 ): Promise<closes.MonthCloseOverview> {
   return closes.getMonthCloseOverview(supabase, userId, today, locale);
-}
-
-export function previewMonthClose(
-  userId: string,
-  year: number,
-  month: number,
-  closingBalance: number,
-): Promise<MonthCloseResult> {
-  return closes.previewMonthClose(
-    supabase,
-    userId,
-    year,
-    month,
-    closingBalance,
-  );
 }
 
 export function getRecordedCashFlows(
@@ -372,60 +340,6 @@ export function readCashBalance(
   return bankBalance.readCashBalance(supabase, userId, date);
 }
 
-export interface BankMovement {
-  id: string;
-  occurredOn: string;
-  amount: number;
-  direction: "in" | "out";
-  /** The merchant, or the payer for money in. Falls back to the bank's note. */
-  label: string;
-  categoryName: string | null;
-  pending: boolean;
-  ignored: boolean;
-}
-
-/**
- * The last movements the account actually saw, whatever became of them.
- *
- * Pending rows included on purpose: the card payment from an hour ago that is
- * still waiting for a category is precisely the evidence that a refresh
- * worked, and filtering to what has been filed would hide it.
- */
-export async function getRecentBankMovements(
-  userId: string,
-  limit = 6,
-): Promise<BankMovement[]> {
-  const { data, error } = await supabase
-    .from("bank_feed_items")
-    .select("*, transactions(categories(name))")
-    .eq("user_id", userId)
-    .order("occurred_on", { ascending: false })
-    .order("intraday_index", { ascending: true })
-    .limit(limit);
-
-  if (error) {
-    if (isMissingSchema(error)) {
-      return [];
-    }
-    throw error;
-  }
-
-  type Joined = BankFeedItem & {
-    transactions: { categories: { name: string } | null } | null;
-  };
-
-  return ((data ?? []) as Joined[]).map((row) => ({
-    id: row.id,
-    occurredOn: row.occurred_on,
-    amount: Number(row.amount),
-    direction: row.direction,
-    label: row.counterparty ?? row.note,
-    categoryName: row.transactions?.categories?.name ?? null,
-    pending: row.status === "pending",
-    ignored: row.status === "ignored",
-  }));
-}
-
 /* ------------------------------------------ charges the bank already paid */
 
 /**
@@ -442,23 +356,6 @@ export function getConfirmedTransactionIds(
   userId: string,
 ): Promise<Set<string>> {
   return fulfilment.getConfirmedTransactionIds(supabase, userId);
-}
-
-export function getFulfilmentReport(
-  userId: string,
-  templates: readonly RecurringTemplateWithCategory[],
-  categories: readonly Category[],
-  year: number,
-  month: number,
-): Promise<fulfilment.FulfilmentReport> {
-  return fulfilment.getFulfilmentReport(
-    supabase,
-    userId,
-    templates,
-    categories,
-    year,
-    month,
-  );
 }
 
 export function getFulfilmentProposals(
@@ -516,9 +413,6 @@ export async function countFulfilmentProposals(
 
 /* ------------------------------------------------------ the review inbox */
 
-
-
-
 export function getPendingFeedItems(
   userId: string,
   locale: Locale,
@@ -532,7 +426,6 @@ export function getBankMerchantIndex(
 ): Promise<BankMerchantIndex> {
   return inbox.getBankMerchantIndex(supabase, userId);
 }
-
 
 /** How many bank rows are still waiting for a category. */
 export function countPendingFeedItems(userId: string): Promise<number> {

@@ -1931,7 +1931,6 @@ export const en = {
     closeAccountMenu: "Close account menu",
     view: "View",
     save: "Save",
-    loading: "Loading",
     add: "Add",
     remove: "Remove",
     cancel: "Cancel",
@@ -2338,8 +2337,6 @@ export const en = {
     savings: "Savings",
     investments: "Investments",
     remaining: "Remaining",
-    available: "Available",
-    other: "Other",
   },
 
   /**
@@ -2376,16 +2373,6 @@ export const en = {
     up: "{amount} more than {when}.",
     down: "{amount} less than {when}.",
     thisPointIn: "this point in {month}",
-  },
-
-  /** Which occurrences a month's figures count. */
-  budgetView: {
-    currentOption: "Current · {date}",
-    monthEndOption: "End of month · {date}",
-    currentHint:
-      "Through today only — future expenses and wallet buys not counted yet.",
-    monthEndHint:
-      "Includes every occurrence due this month, wallet buys included.",
   },
 
   /**
@@ -2752,8 +2739,6 @@ export const en = {
   fallback: {
     /** An investment category that holds a position without counting in the summary. */
     trackingSuffix: "{name} · tracking",
-    /** The first point on an investment chart, before any month of its own. */
-    chartStart: "Start",
     /** A bank row that named neither a counterparty nor a reference. */
     bankTransaction: "Bank transaction",
     /** Stands in for a figure that does not exist rather than one that is zero. */
