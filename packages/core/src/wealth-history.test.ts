@@ -225,7 +225,9 @@ describe("pastHoldings", () => {
   ) => ({ occurred_on, amount: 10, recurring_template_id, category_id: "cat" });
   const read = (
     items: InvestmentPositionItem[],
-    purchases: ReturnType<typeof purchase>[],
+    purchases: (ReturnType<typeof purchase> & {
+      investment_position_id?: string;
+    })[],
     events: InvestmentEvent[] = [],
   ) =>
     pastHoldings({ items, purchases, events, since: new Map(), closes: {} })[0]!
@@ -235,6 +237,24 @@ describe("pastHoldings", () => {
     const rows = [purchase("2026-01-05"), purchase("2026-02-05", null)];
     expect(read([item], rows)).toHaveLength(2);
     expect(read([item, { ...item, id: "q" }], rows)).toHaveLength(1);
+  });
+
+  it("still tells its buys apart once their DCA is gone", () => {
+    const alone = { ...item, recurringTemplateId: null };
+    const other = { ...item, id: "q", recurringTemplateId: "other" };
+    const mark = (id: string) => ({
+      ...purchase("2026-01-05", null),
+      investment_position_id: id,
+    });
+    expect(read([alone, other], [mark("p")])).toHaveLength(1);
+    expect(read([alone, other], [mark("q")])).toHaveLength(0);
+    // The mark outranks a DCA that has gone to another fund since.
+    expect(
+      read(
+        [item, other],
+        [{ ...purchase("2026-01-05"), investment_position_id: "q" }],
+      ),
+    ).toHaveLength(0);
   });
 
   it("counts a buy once when the broker's export has it too", () => {

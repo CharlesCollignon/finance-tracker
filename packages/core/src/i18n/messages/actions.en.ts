@@ -43,6 +43,9 @@ export const actionsEn = {
   /* Recurring entries and their occurrences. */
   skipRemoved: "Back in the month",
   purchaseRecorded: "Purchase recorded",
+  /** A DCA that now buys another fund: what it bought of the old one stays. */
+  oldFundKept:
+    "Recurring entry updated. The old fund keeps its line in your investments.",
 
   /* Month close. */
   closeTooEarly:

@@ -50,6 +50,7 @@ import {
   formatOccurrenceDates,
   scheduleDatesBefore,
 } from "@finance/core/apply-recurring";
+import { isPurchaseInsideWallet } from "@finance/core/categories";
 import { getCurrentMonth, todayIsoLocal } from "@finance/core/constants";
 import { monthShort } from "@finance/core/i18n/calendar-names";
 import { cn } from "@/lib/utils";
@@ -225,7 +226,8 @@ function RecurringFormBody({
   const reportResult = useEffectEvent((result: typeof state) => {
     if (result.success) {
       toast(
-        template ? t("recurring.updatedHint") : t("recurring.savedHint"),
+        result.message ??
+          (template ? t("recurring.updatedHint") : t("recurring.savedHint")),
         "success",
       );
       onDone();
@@ -1026,7 +1028,11 @@ function RecurringFormBody({
         <div className="mt-2 pt-4">
           <SheetDanger
             label={t("recurring.deleteItem")}
-            explanation={t("recurring.deleteExplanation")}
+            explanation={t(
+              isPurchaseInsideWallet(template.categories)
+                ? "recurring.deleteDcaExplanation"
+                : "recurring.deleteExplanation",
+            )}
             confirmLabel={
               deletePending
                 ? t("recurring.deleting")

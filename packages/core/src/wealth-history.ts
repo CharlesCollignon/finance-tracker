@@ -21,7 +21,11 @@
 
 import { shiftIsoDate } from "./constants";
 import { instrumentKey, type InvestmentEvent } from "./investment-events";
-import type { InvestmentPositionItem } from "./investment-positions";
+import {
+  isPurchaseOf,
+  type InvestmentPositionItem,
+  type PurchaseLinks,
+} from "./investment-positions";
 import { cents, loanSchedule, outstandingOn } from "./loan-schedule";
 import { quarterOf } from "./price-index";
 import {
@@ -189,11 +193,9 @@ function holdingReader(
 }
 
 /** An investment as the ledger holds it, for what its buys were. */
-export interface PastPurchase {
+export interface PastPurchase extends PurchaseLinks {
   occurred_on: string;
   amount: number;
-  recurring_template_id: string | null;
-  category_id: string | null;
 }
 
 /**
@@ -272,13 +274,12 @@ export function pastHoldings({
       };
     });
     for (const purchase of purchases) {
-      const mine =
-        purchase.recurring_template_id !== null
-          ? purchase.recurring_template_id === item.recurringTemplateId
-          : item.categoryId !== null &&
-            purchase.category_id === item.categoryId &&
-            // Two lines fed from one category: nobody knows which it bought.
-            inCategory.get(item.categoryId) === 1;
+      const mine = isPurchaseOf(
+        purchase,
+        item,
+        // Two lines fed from one category: nobody knows which it bought.
+        item.categoryId !== null && inCategory.get(item.categoryId) === 1,
+      );
       const inExport =
         exported !== null &&
         purchase.occurred_on >= exported.from &&

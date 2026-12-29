@@ -323,7 +323,9 @@ export async function upsertRecurringTemplate(
   }
 
   revalidateApp();
-  return { success: true };
+  return saved.positionKept
+    ? { success: true, message: "actions.oldFundKept" }
+    : { success: true };
 }
 
 export async function deleteRecurringTemplate(

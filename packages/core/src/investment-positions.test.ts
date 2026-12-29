@@ -2,8 +2,11 @@ import { describe, expect, it } from "vitest";
 
 import {
   buildInvestmentPortfolio,
+  isAnotherFund,
   positionReturnPct,
+  positionToTakeOver,
   sortPositions,
+  standingPosition,
   type InvestmentPositionItem,
   type InvestmentPositionRow,
 } from "./investment-positions";
@@ -534,6 +537,364 @@ describe("purchases after the figures were typed", () => {
   it("ends the chart on the card's own total", () => {
     const [item] = build([pea], [buy("2026-09-08", 1020)], { "CW8.PA": 510 });
     expect(item!.chartPoints.at(-1)!.invested).toBe(6020);
+  });
+});
+
+/**
+ * Deleting a DCA used to delete the position it fed. It now stays, and what
+ * it shows was partly worked out from the DCA: each case here is a position
+ * read before its DCA goes, written down, and read again without it.
+ */
+describe("a position whose DCA goes", () => {
+  const PEA = "cat-pea";
+  const category = {
+    id: PEA,
+    name: "DCA PEA",
+    type: "investment",
+    icon: null,
+    counts_toward_summary: false,
+  } as unknown as Category;
+
+  function dca(
+    id: string,
+    overrides: Partial<RecurringTemplateWithCategory> = {},
+  ): RecurringTemplateWithCategory {
+    return {
+      id,
+      category_id: PEA,
+      pricing_type: "shares",
+      share_count: 2,
+      instrument_symbol: "CW8.PA",
+      instrument_name: "MSCI World",
+      categories: category,
+      ...overrides,
+    } as unknown as RecurringTemplateWithCategory;
+  }
+
+  function buy(
+    occurredOn: string,
+    templateId: string,
+    amount = 1000,
+  ): TransactionWithCategory {
+    return {
+      id: `${templateId}-${occurredOn}`,
+      occurred_on: occurredOn,
+      amount,
+      category_id: PEA,
+      recurring_template_id: templateId,
+      investment_position_id: null,
+    } as unknown as TransactionWithCategory;
+  }
+
+  const world = row({
+    id: "world",
+    wallet: "pea",
+    recurring_template_id: "dca-world",
+    category_id: PEA,
+    initial_balance: 0,
+    instrument_symbol: "CW8.PA",
+    balance_as_of: "2026-06-01",
+  });
+  // A second position in the same category: nothing can be read from it.
+  const europe = row({
+    id: "europe",
+    wallet: "pea",
+    recurring_template_id: "dca-europe",
+    category_id: PEA,
+    initial_balance: 0,
+    instrument_symbol: "MEUD.PA",
+    balance_as_of: "2026-06-01",
+  });
+  const buys = ["2026-07-05", "2026-08-05", "2026-09-05"].flatMap((on) => [
+    buy(on, "dca-world"),
+    buy(on, "dca-europe"),
+  ]);
+  const quotes = { "CW8.PA": 510, "MEUD.PA": 200 };
+
+  function read(
+    rows: InvestmentPositionRow[],
+    transactions: TransactionWithCategory[],
+    templates: RecurringTemplateWithCategory[],
+    history: Record<string, Record<string, number>> = {},
+  ) {
+    return buildInvestmentPortfolio(
+      [category],
+      transactions,
+      rows,
+      templates,
+      quotes,
+      "fr",
+      TODAY,
+      history,
+    )
+      .columns.flatMap((column) => column.items)
+      .find((item) => item.id === "world")!;
+  }
+
+  /** Before and after its DCA is deleted, as the database leaves the rows. */
+  function deleteDca(
+    position: InvestmentPositionRow,
+    template: RecurringTemplateWithCategory,
+    history: Record<string, Record<string, number>> = {},
+  ) {
+    const rows = [position, europe];
+    const templates = [template, dca("dca-europe")];
+    const before = read(rows, buys, templates, history);
+    const standing = standingPosition(position, {
+      positions: rows,
+      templates,
+      transactions: buys,
+      history: history["CW8.PA"],
+      asOfDate: TODAY,
+    });
+    const figures = standing.figures!;
+    const after = read(
+      [
+        {
+          ...position,
+          recurring_template_id: null,
+          initial_balance: figures.initialBalance,
+          share_count: figures.shareCount,
+          current_value: figures.currentValue,
+          instrument_symbol: standing.instrumentSymbol,
+          category_id: standing.categoryId,
+          balance_as_of: TODAY,
+        },
+        europe,
+      ],
+      buys.map((tx) =>
+        tx.recurring_template_id === template.id
+          ? {
+              ...tx,
+              recurring_template_id: null,
+              investment_position_id: position.id,
+            }
+          : tx,
+      ),
+      [dca("dca-europe")],
+      history,
+    );
+    return { standing, before, after };
+  }
+
+  function shown(item: InvestmentPositionItem) {
+    return {
+      invested: item.totalInvested,
+      shares: item.shareCount,
+      value: item.marketValue,
+      typed: item.currentValue,
+      source: item.valuationSource,
+      fund: item.instrumentSymbol,
+    };
+  }
+
+  it("keeps the money and the shares nobody ever typed", () => {
+    const { before, after } = deleteDca(world, dca("dca-world"));
+    expect(shown(before)).toMatchObject({
+      invested: 3000,
+      shares: 6,
+      value: 3060,
+    });
+    expect(shown(after)).toEqual(shown(before));
+  });
+
+  it("keeps what was bought since the figures were typed", () => {
+    const { before, after } = deleteDca(
+      { ...world, initial_balance: 5000, share_count: 10 },
+      dca("dca-world"),
+    );
+    expect(shown(before)).toMatchObject({ invested: 8000, shares: 16 });
+    expect(shown(after)).toEqual(shown(before));
+  });
+
+  it("keeps a typed value, carried forward", () => {
+    const { before, after } = deleteDca(
+      { ...world, current_value: 5600, value_pinned: true },
+      dca("dca-world"),
+    );
+    expect(shown(before)).toMatchObject({ value: 8600, source: "pinned" });
+    expect(shown(after)).toEqual(shown(before));
+  });
+
+  it("keeps a fund only the DCA named", () => {
+    const { before, after } = deleteDca(
+      { ...world, instrument_symbol: null, category_id: null },
+      dca("dca-world"),
+    );
+    expect(before.instrumentSymbol).toBe("CW8.PA");
+    expect(shown(after)).toEqual(shown(before));
+    expect(after.categoryId).toBe(PEA);
+  });
+
+  it("keeps the shares a fixed amount bought, once the closes are read", () => {
+    const { standing, before, after } = deleteDca(
+      { ...world, initial_balance: 5000, share_count: 10 },
+      dca("dca-world", { pricing_type: "fixed", share_count: null }),
+      { "CW8.PA": { "2026-07": 500, "2026-08": 500, "2026-09": 500 } },
+    );
+    expect(before.shareCount).toBe(16);
+    expect(standing.unpriced).toBe(false);
+    expect(shown(after)).toEqual(shown(before));
+  });
+
+  it("says when those shares have no price to be read from", () => {
+    const standing = standingPosition(
+      { ...world, initial_balance: 5000, share_count: 10 },
+      {
+        positions: [world, europe],
+        templates: [
+          dca("dca-world", { pricing_type: "fixed", share_count: null }),
+        ],
+        transactions: buys,
+        asOfDate: TODAY,
+      },
+    );
+    expect(standing.unpriced).toBe(true);
+  });
+
+  it("keeps the line of what was put in, month by month", () => {
+    const { before, after } = deleteDca(world, dca("dca-world"));
+    expect(after.chartPoints.map((point) => point.invested)).toEqual(
+      before.chartPoints.map((point) => point.invested),
+    );
+  });
+
+  it("holds nothing when nothing was ever bought or typed", () => {
+    const standing = standingPosition(world, {
+      positions: [world],
+      templates: [dca("dca-world")],
+      transactions: [buy("2026-10-05", "dca-world")],
+      asOfDate: TODAY,
+    });
+    expect(standing.figures).toBeNull();
+  });
+
+  it("leaves this month to the new fund when the change reaches it", () => {
+    const standing = standingPosition(world, {
+      positions: [world, europe],
+      templates: [dca("dca-world")],
+      transactions: buys,
+      asOfDate: "2026-08-31",
+    });
+    expect(standing.figures).toMatchObject({
+      initialBalance: 2000,
+      shareCount: 4,
+    });
+  });
+
+  it("counts a DCA that changed fund by what it bought since", () => {
+    const old = { ...world, id: "old", recurring_template_id: null };
+    const transactions = buys.map((tx) =>
+      tx.recurring_template_id === "dca-world" && tx.occurred_on < "2026-09-01"
+        ? { ...tx, investment_position_id: "old" }
+        : tx,
+    );
+    const item = read(
+      [{ ...world, balance_as_of: "2026-08-31" }, old, europe],
+      transactions,
+      [dca("dca-world"), dca("dca-europe")],
+    );
+    expect(item.totalInvested).toBe(1000);
+    expect(item.shareCount).toBe(2);
+  });
+
+  it("does not count an earlier DCA's buys at the new one's size", () => {
+    // Taken over by a DCA of 5 shares, before anything new was bought.
+    const item = read(
+      [{ ...world, recurring_template_id: "dca-new" }],
+      buys
+        .filter((tx) => tx.recurring_template_id === "dca-world")
+        .map((tx) => ({
+          ...tx,
+          recurring_template_id: null,
+          investment_position_id: "world",
+        })),
+      [dca("dca-new", { share_count: 5 })],
+    );
+    expect(item.totalInvested).toBe(3000);
+    expect(item.shareCount).toBeNull();
+  });
+});
+
+describe("isAnotherFund", () => {
+  const world = { symbol: "CW8.PA", name: "Amundi MSCI World" };
+
+  it("is another symbol under another name", () => {
+    expect(isAnotherFund(world, { symbol: "MEUD.PA", name: "Europe" })).toBe(
+      true,
+    );
+  });
+
+  it("is not a first fund, one taken off, or the same on another exchange", () => {
+    expect(isAnotherFund({ symbol: null, name: null }, world)).toBe(false);
+    expect(isAnotherFund(world, { symbol: null, name: null })).toBe(false);
+    expect(isAnotherFund(world, { ...world, symbol: "cw8.pa " })).toBe(false);
+    expect(
+      isAnotherFund(world, { symbol: "CW8.MI", name: "amundi msci world" }),
+    ).toBe(false);
+  });
+});
+
+describe("positionToTakeOver", () => {
+  const free = row({
+    id: "free",
+    wallet: "pea",
+    category_id: "cat",
+    name: "World",
+    instrument_symbol: "CW8.PA",
+  });
+  const dca = {
+    wallet: "pea" as const,
+    categoryId: "cat",
+    name: "World",
+    instrumentSymbol: "CW8.PA",
+  };
+
+  it("is the one no DCA feeds that holds the fund, in that wallet", () => {
+    expect(positionToTakeOver([free], dca)?.id).toBe("free");
+    expect(positionToTakeOver([{ ...free, category_id: null }], dca)?.id).toBe(
+      "free",
+    );
+    expect(
+      positionToTakeOver([{ ...free, recurring_template_id: "x" }], dca),
+    ).toBeNull();
+    expect(positionToTakeOver([{ ...free, wallet: "cto" }], dca)).toBeNull();
+    expect(
+      positionToTakeOver([free], { ...dca, instrumentSymbol: "MEUD.PA" }),
+    ).toBeNull();
+  });
+
+  it("prefers its own category, and guesses nothing between two", () => {
+    const typed = { ...free, id: "typed", category_id: null };
+    expect(positionToTakeOver([typed, free], dca)?.id).toBe("free");
+    expect(positionToTakeOver([free, { ...free, id: "two" }], dca)).toBeNull();
+  });
+
+  it("takes a crypto position only from its own category", () => {
+    const wallet = row({
+      id: "ledger",
+      wallet: "crypto",
+      instrument_symbol: "BTC-EUR",
+    });
+    const bitstack = {
+      wallet: "crypto" as const,
+      categoryId: "bitstack",
+      name: "Bitstack",
+      instrumentSymbol: "BTC-EUR",
+    };
+    expect(positionToTakeOver([wallet], bitstack)).toBeNull();
+    expect(
+      positionToTakeOver([{ ...wallet, category_id: "bitstack" }], bitstack)
+        ?.id,
+    ).toBe("ledger");
+  });
+
+  it("goes by the name where no fund is named", () => {
+    const unnamed = { ...free, instrument_symbol: null };
+    const none = { ...dca, instrumentSymbol: null };
+    expect(positionToTakeOver([unnamed], none)?.id).toBe("free");
+    expect(positionToTakeOver([unnamed], { ...none, name: "x" })).toBeNull();
+    expect(positionToTakeOver([free], none)).toBeNull();
   });
 });
 

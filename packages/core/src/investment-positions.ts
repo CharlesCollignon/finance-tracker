@@ -153,6 +153,77 @@ export interface InvestmentPortfolioSummary {
   hasMarketSnapshot: boolean;
 }
 
+/** What says which position a purchase was made for. */
+export type PurchaseLinks = Pick<
+  TransactionWithCategory,
+  "recurring_template_id" | "category_id"
+> & {
+  /** Set once no DCA says it any more (`090`). Absent before it has run. */
+  investment_position_id?: string | null;
+};
+
+/** The same, on the position's side. */
+export interface PositionLinks {
+  id: string;
+  recurringTemplateId: string | null;
+  categoryId: string | null;
+}
+
+/**
+ * Whether something names this position as the purchase's: the mark a
+ * position keeps on its purchases when its DCA goes, else the DCA itself.
+ * The mark first, since a DCA that changed fund still wrote what it bought
+ * before.
+ */
+function isLinkedPurchase(
+  purchase: PurchaseLinks,
+  position: PositionLinks,
+): boolean {
+  if (purchase.investment_position_id) {
+    return purchase.investment_position_id === position.id;
+  }
+  return (
+    purchase.recurring_template_id !== null &&
+    purchase.recurring_template_id === position.recurringTemplateId
+  );
+}
+
+/**
+ * Whether a purchase is a position's: linked to it, or — for one nothing
+ * names, a Bitstack debit the bank brought — in the category only this
+ * position draws on. Between two positions of one category nothing is
+ * guessed.
+ */
+export function isPurchaseOf(
+  purchase: PurchaseLinks,
+  position: PositionLinks,
+  aloneInCategory: boolean,
+): boolean {
+  if (
+    purchase.investment_position_id ||
+    purchase.recurring_template_id !== null
+  ) {
+    return isLinkedPurchase(purchase, position);
+  }
+  return (
+    aloneInCategory &&
+    position.categoryId !== null &&
+    purchase.category_id === position.categoryId
+  );
+}
+
+/** A stored row's links, its category read from its DCA when it has none. */
+function linksOf(
+  row: InvestmentPositionRow,
+  template: RecurringTemplateWithCategory | undefined,
+): PositionLinks {
+  return {
+    id: row.id,
+    recurringTemplateId: row.recurring_template_id,
+    categoryId: row.category_id ?? template?.category_id ?? null,
+  };
+}
+
 function resolveSharesHeld(
   row: InvestmentPositionRow,
   template: RecurringTemplateWithCategory | undefined,
@@ -176,9 +247,13 @@ function resolveSharesHeld(
     return null;
   }
 
+  // This DCA's own buys only: a position it took over may hold others, of
+  // another size, and what it bought before it changed fund is elsewhere.
+  const links = linksOf(row, template);
   const buyCount = transactions.filter(
     (tx) =>
       tx.recurring_template_id === row.recurring_template_id &&
+      isLinkedPurchase(tx, links) &&
       tx.occurred_on <= asOfDate,
   ).length;
 
@@ -203,17 +278,14 @@ interface LaterPurchase {
  * The purchases a position has had since its figures were typed
  * (`balance_as_of`), up to the day it is read.
  *
- * A purchase is the position's when it was written by the position's DCA,
- * or — for one the bank brought, a Bitstack debit, which no template wrote —
- * when it sits in the position's category and no other position shares that
- * category, so nothing is guessed between two lines of one wallet. Its
- * shares are the DCA's own count when the DCA buys shares, else its cost
- * over that month's close, else unknown: then it adds at cost.
+ * Which purchases are the position's is `isPurchaseOf`'s to say. Its shares
+ * are the DCA's own count when the DCA buys shares, else its cost over that
+ * month's close, else unknown: then it adds at cost. One bought before this
+ * DCA took the position over is never counted by this DCA's shares.
  */
 function purchasesAfterBalance(
   row: InvestmentPositionRow,
   template: RecurringTemplateWithCategory | undefined,
-  categoryId: string | null,
   soleCategories: ReadonlySet<string>,
   transactions: TransactionWithCategory[],
   history: Record<string, number> | undefined,
@@ -227,22 +299,22 @@ function purchasesAfterBalance(
     template?.pricing_type === "shares" && template.share_count
       ? Number(template.share_count)
       : null;
+  const links = linksOf(row, template);
+  const alone =
+    links.categoryId !== null && soleCategories.has(links.categoryId);
   return transactions
     .filter(
       (tx) =>
         tx.occurred_on > since &&
         tx.occurred_on <= asOfDate &&
         Number(tx.amount) > 0 &&
-        ((row.recurring_template_id !== null &&
-          tx.recurring_template_id === row.recurring_template_id) ||
-          (tx.recurring_template_id === null &&
-            categoryId !== null &&
-            tx.category_id === categoryId &&
-            soleCategories.has(categoryId))),
+        isPurchaseOf(tx, links, alone),
     )
     .map((tx) => {
       const amount = Number(tx.amount);
-      if (sharesEach !== null) {
+      const fromAnotherDca =
+        tx.recurring_template_id === null && Boolean(tx.investment_position_id);
+      if (sharesEach !== null && !fromAnotherDca) {
         return { amount, shares: sharesEach };
       }
       const close = lastCloseOnOrBefore(
@@ -323,11 +395,8 @@ function buildPositionChartPoints(
   asOfDate: string,
   locale: Locale,
 ): PositionChartPoint[] {
-  const linked = position.recurring_template_id
-    ? transactions.filter(
-        (tx) => tx.recurring_template_id === position.recurring_template_id,
-      )
-    : [];
+  const links = linksOf(position, template);
+  const linked = transactions.filter((tx) => isLinkedPurchase(tx, links));
 
   const endMonth = monthKeyFromIso(asOfDate);
   const earliestTx = linked[0]?.occurred_on;
@@ -449,46 +518,55 @@ function buildColumnChartPoints(
   }));
 }
 
-function buildPositionItem(
+/** What a position holds: its own instrument, else its DCA's. */
+function instrumentOf(
   row: InvestmentPositionRow,
-  transactions: TransactionWithCategory[],
-  recurringById: Map<string, RecurringTemplateWithCategory>,
-  categoriesById: Map<string, Category>,
-  soleCategories: ReadonlySet<string>,
-  liveQuotes: Record<string, number>,
-  historicalQuotes: Record<string, Record<string, number>>,
-  asOfDate: string,
-  locale: Locale,
-): InvestmentPositionItem {
-  const template = row.recurring_template_id
-    ? recurringById.get(row.recurring_template_id)
-    : undefined;
-  const category = row.category_id
-    ? categoriesById.get(row.category_id)
-    : template
-      ? categoriesById.get(template.category_id)
-      : undefined;
-  const isCrypto = isCryptoWallet(row.wallet);
-  const instrumentSymbol = isCrypto
-    ? (row.instrument_symbol ??
+  template: RecurringTemplateWithCategory | undefined,
+): { symbol: string | null; name: string | null } {
+  const fallback = isCryptoWallet(row.wallet) ? BITCOIN_INSTRUMENT : null;
+  return {
+    symbol:
+      row.instrument_symbol ??
       template?.instrument_symbol ??
-      BITCOIN_INSTRUMENT.symbol)
-    : (row.instrument_symbol ?? template?.instrument_symbol ?? null);
-  const instrumentName = isCrypto
-    ? (row.instrument_name ??
+      fallback?.symbol ??
+      null,
+    name:
+      row.instrument_name ??
       template?.instrument_name ??
-      BITCOIN_INSTRUMENT.name)
-    : (row.instrument_name ?? template?.instrument_name ?? null);
-  // What was bought since the figures were typed adds to them (`083`):
-  // to « Total versé » always, to the shares when the shares were typed —
-  // a count derived from the buys already has them — and to a typed value.
+      fallback?.name ??
+      null,
+  };
+}
+
+/** A position's typed figures, with what was bought since they were typed. */
+interface CarriedFigures {
+  totalInvested: number;
+  shareCount: number | null;
+  /** The typed value, or null when there is none to speak of. */
+  typedValue: number | null;
+  /** What was bought at a price nobody knows, worth what it cost. */
+  laterAtCost: number;
+}
+
+/**
+ * What was bought since the figures were typed adds to them (`083`): to
+ * « Total versé » always, to the shares when the shares were typed — a count
+ * derived from the buys already has them — and to a typed value.
+ */
+function carriedFigures(
+  row: InvestmentPositionRow,
+  template: RecurringTemplateWithCategory | undefined,
+  soleCategories: ReadonlySet<string>,
+  transactions: TransactionWithCategory[],
+  history: Record<string, number> | undefined,
+  asOfDate: string,
+): CarriedFigures {
   const later = purchasesAfterBalance(
     row,
     template,
-    row.category_id ?? template?.category_id ?? null,
     soleCategories,
     transactions,
-    instrumentSymbol ? historicalQuotes[instrumentSymbol] : undefined,
+    history,
     asOfDate,
   );
   const laterCost = later.reduce((sum, purchase) => sum + purchase.amount, 0);
@@ -510,12 +588,6 @@ function buildPositionItem(
     transactions,
     asOfDate,
   );
-  const shareCount =
-    resolvedShares !== null && laterShares > 0
-      ? Math.round((resolvedShares + laterShares) * 1e6) / 1e6
-      : resolvedShares;
-  const totalInvested =
-    Math.round((row.initial_balance + laterCost) * 100) / 100;
   /*
    * A stored zero is not a valuation.
    *
@@ -532,10 +604,225 @@ function buildPositionItem(
     row.current_value !== null &&
     row.current_value !== undefined &&
     Number(row.current_value) > 0;
-  // A typed value, carried forward by what was bought since it was typed.
-  const typedValue = hasManualValue
-    ? Math.round((Number(row.current_value) + laterCost) * 100) / 100
-    : null;
+  return {
+    totalInvested: Math.round((row.initial_balance + laterCost) * 100) / 100,
+    shareCount:
+      resolvedShares !== null && laterShares > 0
+        ? Math.round((resolvedShares + laterShares) * 1e6) / 1e6
+        : resolvedShares,
+    typedValue: hasManualValue
+      ? Math.round((Number(row.current_value) + laterCost) * 100) / 100
+      : null,
+    laterAtCost,
+  };
+}
+
+/** The categories exactly one position draws on. */
+function categoriesOfOnePosition(
+  rows: readonly InvestmentPositionRow[],
+  recurringById: ReadonlyMap<string, RecurringTemplateWithCategory>,
+): Set<string> {
+  const positions = new Map<string, number>();
+  for (const row of rows) {
+    const categoryId =
+      row.category_id ??
+      (row.recurring_template_id
+        ? recurringById.get(row.recurring_template_id)?.category_id
+        : undefined);
+    if (categoryId) {
+      positions.set(categoryId, (positions.get(categoryId) ?? 0) + 1);
+    }
+  }
+  return new Set(
+    [...positions]
+      .filter(([, count]) => count === 1)
+      .map(([categoryId]) => categoryId),
+  );
+}
+
+/** What a position is once its DCA no longer feeds it, as it is stored. */
+export interface StandingFigures {
+  initialBalance: number;
+  shareCount: number | null;
+  currentValue: number | null;
+}
+
+/**
+ * A position about to stand on its own, its DCA deleted or gone to another
+ * fund. What it shows is partly worked out from that DCA — the purchases
+ * since its figures were typed, the shares of a count nobody typed, the fund
+ * it buys — so all of it is written down while the DCA can still say it.
+ *
+ * `figures` null is a position holding nothing: no money, no shares, no
+ * value and not one purchase, a DCA set up by mistake. `unpriced` is one
+ * whose later purchases have no price to say their shares: written down as
+ * it stands, it would show a loss that never happened.
+ */
+export interface StandingPosition {
+  figures: StandingFigures | null;
+  categoryId: string | null;
+  instrumentSymbol: string | null;
+  instrumentName: string | null;
+  unpriced: boolean;
+}
+
+export function standingPosition(
+  row: InvestmentPositionRow,
+  {
+    positions,
+    templates,
+    transactions,
+    history,
+    asOfDate,
+  }: {
+    /** Every position, to tell which draws alone on its category. */
+    positions: readonly InvestmentPositionRow[];
+    templates: readonly RecurringTemplateWithCategory[];
+    transactions: TransactionWithCategory[];
+    /** The fund's monthly closes in euros, when they were read. */
+    history?: Record<string, number>;
+    /** The last day the position is still this DCA's. */
+    asOfDate: string;
+  },
+): StandingPosition {
+  const recurringById = new Map(
+    templates.map((template) => [template.id, template]),
+  );
+  const template = row.recurring_template_id
+    ? recurringById.get(row.recurring_template_id)
+    : undefined;
+  const instrument = instrumentOf(row, template);
+  const links = linksOf(row, template);
+  const carried = carriedFigures(
+    row,
+    template,
+    categoriesOfOnePosition(positions, recurringById),
+    transactions,
+    history,
+    asOfDate,
+  );
+  const holdsSomething =
+    carried.totalInvested > 0 ||
+    carried.shareCount !== null ||
+    carried.typedValue !== null ||
+    transactions.some(
+      (tx) => tx.occurred_on <= asOfDate && isLinkedPurchase(tx, links),
+    );
+  return {
+    figures: holdsSomething
+      ? {
+          initialBalance: carried.totalInvested,
+          shareCount: carried.shareCount,
+          currentValue: carried.typedValue,
+        }
+      : null,
+    categoryId: links.categoryId,
+    instrumentSymbol: instrument.symbol,
+    instrumentName: instrument.name,
+    unpriced: carried.laterAtCost > 0 && instrument.symbol !== null,
+  };
+}
+
+/** A fund as a DCA or a position names it. */
+export interface NamedInstrument {
+  symbol: string | null;
+  name: string | null;
+}
+
+function sameText(left: string | null, right: string | null): boolean {
+  return (
+    left !== null &&
+    right !== null &&
+    left.trim().toLowerCase() === right.trim().toLowerCase()
+  );
+}
+
+/**
+ * Whether a DCA went from one fund to another. Naming a fund for the first
+ * time is not, nor is the same fund on another exchange.
+ */
+export function isAnotherFund(
+  before: NamedInstrument,
+  after: NamedInstrument,
+): boolean {
+  return (
+    before.symbol !== null &&
+    after.symbol !== null &&
+    !sameText(before.symbol, after.symbol) &&
+    !sameText(before.name, after.name)
+  );
+}
+
+/**
+ * The position a DCA takes over rather than opening a second one: the one no
+ * DCA feeds, in the same wallet, holding the same fund. Where the fund says
+ * nothing — every crypto position is bitcoin, and a DCA may name no fund —
+ * it has to come from the same category as well, which only one that had a
+ * DCA does; without a fund, under the same name too. Null when several would
+ * do: nothing is guessed.
+ */
+export function positionToTakeOver(
+  positions: readonly InvestmentPositionRow[],
+  dca: {
+    wallet: InvestmentWalletId;
+    categoryId: string;
+    name: string;
+    instrumentSymbol: string | null;
+  },
+): InvestmentPositionRow | null {
+  const free = positions.filter((row) => {
+    if (row.recurring_template_id !== null || row.wallet !== dca.wallet) {
+      return false;
+    }
+    if (isCryptoWallet(dca.wallet)) {
+      return row.category_id === dca.categoryId;
+    }
+    if (dca.instrumentSymbol === null) {
+      return (
+        row.instrument_symbol === null &&
+        row.category_id === dca.categoryId &&
+        sameText(row.name, dca.name)
+      );
+    }
+    return sameText(row.instrument_symbol, dca.instrumentSymbol);
+  });
+  const sameCategory = free.filter((row) => row.category_id === dca.categoryId);
+  const candidates = sameCategory.length > 0 ? sameCategory : free;
+  return candidates.length === 1 ? candidates[0]! : null;
+}
+
+function buildPositionItem(
+  row: InvestmentPositionRow,
+  transactions: TransactionWithCategory[],
+  recurringById: Map<string, RecurringTemplateWithCategory>,
+  categoriesById: Map<string, Category>,
+  soleCategories: ReadonlySet<string>,
+  liveQuotes: Record<string, number>,
+  historicalQuotes: Record<string, Record<string, number>>,
+  asOfDate: string,
+  locale: Locale,
+): InvestmentPositionItem {
+  const template = row.recurring_template_id
+    ? recurringById.get(row.recurring_template_id)
+    : undefined;
+  const category = row.category_id
+    ? categoriesById.get(row.category_id)
+    : template
+      ? categoriesById.get(template.category_id)
+      : undefined;
+  const { symbol: instrumentSymbol, name: instrumentName } = instrumentOf(
+    row,
+    template,
+  );
+  const { totalInvested, shareCount, typedValue, laterAtCost } = carriedFigures(
+    row,
+    template,
+    soleCategories,
+    transactions,
+    instrumentSymbol ? historicalQuotes[instrumentSymbol] : undefined,
+    asOfDate,
+  );
+  const hasManualValue = typedValue !== null;
   const quotedPrice = instrumentSymbol
     ? liveQuotes[instrumentSymbol]
     : undefined;
@@ -635,27 +922,9 @@ export function buildInvestmentPortfolio(
   const recurringById = new Map(
     recurringTemplates.map((template) => [template.id, template]),
   );
-  // The categories exactly one position draws on: only there can a purchase
-  // no template wrote — a Bitstack debit — be said to be that position's.
-  const positionsPerCategory = new Map<string, number>();
-  for (const row of positionRows) {
-    const categoryId =
-      row.category_id ??
-      (row.recurring_template_id
-        ? recurringById.get(row.recurring_template_id)?.category_id
-        : undefined);
-    if (categoryId) {
-      positionsPerCategory.set(
-        categoryId,
-        (positionsPerCategory.get(categoryId) ?? 0) + 1,
-      );
-    }
-  }
-  const soleCategories = new Set(
-    [...positionsPerCategory]
-      .filter(([, count]) => count === 1)
-      .map(([categoryId]) => categoryId),
-  );
+  // Only there can a purchase no template wrote — a Bitstack debit — be said
+  // to be that position's.
+  const soleCategories = categoriesOfOnePosition(positionRows, recurringById);
 
   const items = positionRows.map((row) =>
     buildPositionItem(

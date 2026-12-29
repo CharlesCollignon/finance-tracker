@@ -32,6 +32,8 @@ export const actionsFr: typeof actionsEn = {
 
   skipRemoved: "De retour dans le mois",
   purchaseRecorded: "Achat enregistré",
+  oldFundKept:
+    "Opération récurrente mise à jour. L'ancien fonds garde sa ligne dans vos placements.",
 
   closeTooEarly:
     "Ce mois pourra être clôturé à partir du {date}, une fois ses dernières dépenses arrivées.",
