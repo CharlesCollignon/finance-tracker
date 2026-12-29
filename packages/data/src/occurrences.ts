@@ -16,7 +16,10 @@ import {
   removeTemplateForecasts,
   skipOccurrences,
 } from "./recurring-apply";
-import { removeInvestmentPositionForRecurring } from "./recurring-positions";
+import {
+  letPositionStandAlone,
+  removeEmptyPosition,
+} from "./recurring-positions";
 import { dbError } from "./errors";
 
 /**
@@ -29,7 +32,13 @@ import { dbError } from "./errors";
  * says what happened.
  */
 
-/** Delete a template, after the rows it wrote ahead of today and its position. */
+/**
+ * Delete a template, after the rows it wrote ahead of today.
+ *
+ * What a DCA bought stays: the position it fed keeps what it shows and goes
+ * on without it, since stopping to buy is not selling. Only one that never
+ * held anything goes with its DCA.
+ */
 export async function deleteRecurringTemplate(
   db: Db,
   userId: string,
@@ -39,7 +48,16 @@ export async function deleteRecurringTemplate(
     return { error: "errors.invalidInput" };
   }
 
-  // Before the template goes, while its rows still say where they came from.
+  // Before the template goes, while it still says what was bought.
+  const standing = await letPositionStandAlone(db, userId, id, {
+    upTo: todayIsoLocal(),
+    dcaStays: false,
+  });
+  if ("error" in standing) {
+    return { error: standing.error };
+  }
+
+  // The same for its rows, which still say where they came from.
   if (!(await hasBankFeed(db, userId))) {
     const removeError = await removeTemplateForecasts(
       db,
@@ -52,8 +70,6 @@ export async function deleteRecurringTemplate(
     }
   }
 
-  await removeInvestmentPositionForRecurring(db, userId, id);
-
   const { error } = await db
     .from("recurring_templates")
     .delete()
@@ -62,6 +78,9 @@ export async function deleteRecurringTemplate(
 
   if (error) {
     return { error: dbError(error) };
+  }
+  if (standing.position === "empty") {
+    await removeEmptyPosition(db, userId, standing.id);
   }
   // A DCA gone is one a transfer that follows them no longer needs.
   await followPurchases(db, userId, todayIsoLocal());

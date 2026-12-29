@@ -13,6 +13,7 @@ import {
   isCryptoCategoryName,
 } from "@finance/core/crypto-holdings";
 import { isPurchaseInsideWallet } from "@finance/core/categories";
+import { isAnotherFund } from "@finance/core/investment-positions";
 import { resolveRecurringAmount } from "@finance/core/recurring-shares";
 import type { Database } from "@finance/core/types/database";
 import type { RecurringTemplateInput } from "@finance/core/validations/finance";
@@ -22,7 +23,12 @@ import type { Db } from "./client";
 import { followPurchases, transferAmountFor } from "./dca-transfer";
 import { quoteSource } from "./quote-source";
 import { fillMonth, followTemplate } from "./recurring-apply";
-import { syncInvestmentPositionFromRecurring } from "./recurring-positions";
+import {
+  letPositionStandAlone,
+  removeEmptyPosition,
+  syncInvestmentPositionFromRecurring,
+  type StandingOutcome,
+} from "./recurring-positions";
 import { dbError } from "./errors";
 
 type TemplateInsert =
@@ -66,7 +72,9 @@ function firstOfCurrentMonth(): string {
  * such a transfer follows, so they are brought in line after it
  * (`followPurchases`). A fixed template in a crypto category is pinned to
  * bitcoin, the one instrument such a category tracks. Then the position it
- * feeds is synced, and unless a bank feeds the ledger (where templates only
+ * feeds is synced — a DCA that goes to another fund leaves the position of
+ * the old one as it stands and feeds another, which `positionKept` reports —
+ * and unless a bank feeds the ledger (where templates only
  * forecast), the rows it has written follow: a new template writes this
  * month's past occurrences only when asked to, an edit reaches this month's
  * rows only when asked to, and a change of schedule reschedules.
@@ -79,7 +87,7 @@ export async function saveRecurringTemplate(
   userId: string,
   data: RecurringTemplateInput,
   options: SaveTemplateOptions = {},
-): Promise<{ templateId: string } | { error: string }> {
+): Promise<{ templateId: string; positionKept?: boolean } | { error: string }> {
   // « Avec un acompte »: the pay is saved as two monthly incomes, the advance
   // on its day and the rest on payday — two entries the matcher, the
   // forecast and « Il vous reste » already read as two payments. Each is then
@@ -272,7 +280,7 @@ export async function saveRecurringTemplate(
     ? await db
         .from("recurring_templates")
         .select(
-          "recurrence, day_of_month, day_of_week, month_of_year, months, starts_on, ends_on, active, created_at",
+          "recurrence, day_of_month, day_of_week, month_of_year, months, starts_on, ends_on, active, created_at, instrument_symbol, instrument_name",
         )
         .eq("id", data.id)
         .eq("user_id", userId)
@@ -306,6 +314,36 @@ export async function saveRecurringTemplate(
     }
   }
 
+  // Before the change is saved, while the template still says what it bought:
+  // its purchases of the old fund stay that fund's. With « this month too »,
+  // this month's are already the new one's.
+  let standing: StandingOutcome = { position: "none" };
+  const lastDayOfOldFund = options.applyToThisMonth
+    ? shiftIsoDate(firstOfCurrentMonth(), -1)
+    : todayIsoLocal();
+  if (
+    data.id &&
+    previous &&
+    category &&
+    isPurchaseInsideWallet(category) &&
+    isAnotherFund(
+      { symbol: previous.instrument_symbol, name: previous.instrument_name },
+      {
+        symbol: pricing.instrument_symbol ?? null,
+        name: pricing.instrument_name ?? null,
+      },
+    )
+  ) {
+    standing = await letPositionStandAlone(db, userId, data.id, {
+      upTo: lastDayOfOldFund,
+      dcaStays: true,
+    });
+    if ("error" in standing) {
+      return { error: standing.error };
+    }
+  }
+  const positionKept = standing.position === "stands";
+
   let templateId: string;
   if (data.id) {
     const update: TemplateUpdate = fields;
@@ -335,11 +373,23 @@ export async function saveRecurringTemplate(
     templateId = inserted.id;
   }
 
-  await syncInvestmentPositionFromRecurring(db, userId, templateId);
+  // One that held nothing yet makes room: the new fund may already have a
+  // position to take over, as when a fund picked by mistake is put right.
+  if (standing.position === "empty") {
+    await removeEmptyPosition(db, userId, standing.id);
+  }
+  await syncInvestmentPositionFromRecurring(
+    db,
+    userId,
+    templateId,
+    options.applyToThisMonth && (positionKept || standing.position === "empty")
+      ? { balanceAsOf: lastDayOfOldFund }
+      : {},
+  );
   await followPurchases(db, userId, todayIsoLocal());
 
   if (await hasBankFeed(db, userId)) {
-    return { templateId };
+    return { templateId, positionKept };
   }
 
   const today = todayIsoLocal();
@@ -398,5 +448,5 @@ export async function saveRecurringTemplate(
     // See above: the save stands, and the next open fills the month.
   }
 
-  return { templateId };
+  return { templateId, positionKept };
 }
