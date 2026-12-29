@@ -17,6 +17,24 @@ import type { ChangelogEntry, RoadmapItem } from "./changelog";
  */
 export const CHANGELOG: readonly ChangelogEntry[] = [
   {
+    id: "2026-12-29-line-outlives-its-dca",
+    date: "2026-12-29",
+    kind: "fixed",
+    platforms: ["web"],
+    fr: {
+      title: "Supprimer un DCA ne supprime plus sa ligne",
+      body: "Arrêter d’acheter n’est pas vendre. Quand vous supprimez un DCA dans Récurrents, sa ligne reste dans vos placements, avec son total versé, ses parts et sa valeur.",
+      detail:
+        "Si vous recréez un DCA sur le même fonds, il reprend la ligne au lieu d’en ouvrir une deuxième. Et si un DCA change de fonds, l’ancien garde sa ligne et le nouveau ouvre la sienne. Pour retirer une ligne, c’est dans Placements.",
+    },
+    en: {
+      title: "Deleting a DCA no longer deletes its line",
+      body: "To stop buying is not to sell. When you delete a DCA in Recurring, its line stays in your investments, with what was put in, its shares and its value.",
+      detail:
+        "If you set up a DCA on the same fund again, it takes the line back instead of opening a second one. And if a DCA changes fund, the old one keeps its line and the new one opens its own. To remove a line, go to Investments.",
+    },
+  },
+  {
     id: "2026-12-29-phone-logos-and-search",
     date: "2026-12-29",
     kind: "new",
@@ -2730,10 +2748,10 @@ export const CHANGELOG: readonly ChangelogEntry[] = [
  */
 export const CHANGELOG_STATS = {
   /** `git rev-list --count HEAD` on the branch that wrote the newest entry. */
-  commits: 1431,
+  commits: 1447,
   /** The repository's first commit. */
   since: "2026-06-15",
-  asOf: "2026-12-28",
+  asOf: "2026-12-29",
 } as const;
 
 /**
