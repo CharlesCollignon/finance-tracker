@@ -205,7 +205,7 @@ function PageSlot({
   );
   return (
     <>
-      <PageOrb top={frame.top} />
+      <PageOrb top={frame.top} asleep={!frame.active} />
       <Page {...frame} onCover={cover} />
     </>
   );

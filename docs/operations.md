@@ -221,6 +221,22 @@ for the next APK.
 4. The site reads the version from the latest release (`/nouveautes/feed.json`,
    `/telecharger`), so phones are offered the update.
 
+What the APK holds is set in `apps/mobile/app.json`, under `plugins`:
+
+- **Phones only** (`buildArchs`): the two ARM builds. An x86 emulator may refuse
+  it: add its architecture there for that build.
+- **R8** removes the Java and Kotlin nothing calls, and the resources nothing
+  names (`expo-build-properties`). It can't see a class reached by its name or
+  by reflection: the passkeys module (Gson) is kept by a rule written there.
+  After adding or upgrading a native module, look in it for `Gson`,
+  `Class.forName` and `getIdentifier`, and add a rule if it has none of its
+  own. What R8 breaks shows only in a release build: before publishing, try
+  passkeys, a notification, the widget, a shared file and the notification
+  reader on a device.
+- **Fonts** are embedded, each under its file's name (`expo-font`, and
+  `plugins/with-icon-font` for the icons). A new face goes in that list and in
+  `useFonts` (`src/app/_layout.tsx`), under the same name.
+
 Run EAS only from `apps/mobile` (`npx eas …`). Package
 `com.salut_charles.pluclair`; iOS bundle `com.salutcharles.pluclair`; scheme
 `pluclair://`.

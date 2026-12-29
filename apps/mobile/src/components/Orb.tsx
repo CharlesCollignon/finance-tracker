@@ -21,13 +21,14 @@ import Svg, {
   Stop,
 } from "react-native-svg";
 
-import { Blur } from "@/components/ui/Blur";
 import { cn } from "@/lib/cn";
 
-type OrbSize = "sm" | "nav" | "hero" | "login" | "watermark";
+type OrbSize = "sm" | "hero" | "login";
 
 export interface OrbProps extends ViewProps {
-  size?: OrbSize;
+  size: OrbSize;
+  /** Nobody is looking at it: a page of the pager that is not in view. */
+  asleep?: boolean;
   /** "loading" rolls the whole ball; see the note on the component. */
   spin?: "none" | "loading";
   className?: string;
@@ -35,21 +36,17 @@ export interface OrbProps extends ViewProps {
 
 const BOX: Record<OrbSize, number> = {
   sm: 26,
-  nav: 40,
   hero: 88,
   login: 160,
-  watermark: 320,
 };
 
 /**
  * How much glass, per size — a ramp, not two settings.
  *
- * The watermark is a near-clear shell, which works because it has a whole
- * screen of room around it and the veil behind to light it. Nothing smaller
- * does: as the ball shrinks it has fewer pixels to say "sphere" with, and a
- * clear one stops reading as an object and starts reading as a smudge on
- * whatever is behind it. So the tint thickens as the box shrinks. Same
- * shape, same clouds, more glass.
+ * As the ball shrinks it has fewer pixels to say "sphere" with, and a clear
+ * one stops reading as an object and starts reading as a smudge on whatever
+ * is behind it. So the tint thickens as the box shrinks. Same shape, same
+ * clouds, more glass.
  *
  * `hero` is the loading indicator as well as the onboarding mark, which is
  * why it sits well up the ramp despite the name: an indicator that takes its
@@ -60,11 +57,17 @@ const BOX: Record<OrbSize, number> = {
  */
 const GLASS: Record<OrbSize, number> = {
   sm: 2.6,
-  nav: 2.3,
   hero: 1.7,
   login: 1.2,
-  watermark: 1,
 };
+
+/**
+ * The glass over the halo, where nothing else is drawn. It was a native blur
+ * of whatever stood behind the orb until December 2026. The orb only ever
+ * stands on a plain ground, which blurred is the same ground, and the phone
+ * was reading the screen back on every frame to find that out.
+ */
+const FROST = "rgba(11,9,5,0.12)";
 
 /**
  * One inhale, in ms; the breath runs back and forth, so a whole breath is
@@ -105,10 +108,15 @@ const BREATHE_PERIOD = 29_000;
  * How far a layer wanders, as a fraction of the box.
  *
  * A fraction rather than a pixel count, for the reason every blur in the web
- * orb is a `cqw`: the same absolute travel that reads as weather at 320px is
- * invisible at 26px and would still cost the same to compute.
+ * orb is a `cqw`: the travel has to follow the box. At 26px it comes to a
+ * pixel and a half over nineteen seconds, which nobody sees and the phone
+ * would still redraw sixty times a second, so the mark's clouds hold still
+ * (`DRIFTS`) and only its breath runs.
  */
 const WANDER = 0.055;
+
+/** Whether the clouds move: at the sizes where it can be seen. */
+const DRIFTS: Record<OrbSize, boolean> = { sm: false, hero: true, login: true };
 
 /**
  * The mark's own family: light caught in the glass, body amber, shadow amber.
@@ -223,16 +231,17 @@ function CloudLayer({
  * specular, the terminator and the bounce rim sit in a layer that never
  * moves, because a reflection belongs to the room rather than to the ball.
  *
- * Three layers, back to front: a circular blur that frosts whatever is
- * behind the orb, which is what makes it glass rather than a decal; the two
- * counter-turning cloud layers; and the optics on top.
+ * Three layers, back to front: a faint tint over the halo, which is what
+ * makes it glass rather than a decal; the two counter-turning cloud layers;
+ * and the optics on top.
  *
  * Rolling the whole ball survives for the loading indicator alone, where the
  * highlight is *meant* to travel — a lit ball rolling is the point, and the
  * logo is literally a ball that rolls.
  */
 export function Orb({
-  size = "nav",
+  size,
+  asleep = false,
   spin = "none",
   className,
   style,
@@ -248,10 +257,12 @@ export function Orb({
   const uid = useId().replace(/[^a-zA-Z0-9]/g, "");
   const reduce = useReducedMotion();
   /* Out of view, an orb has nobody to drift for. Every tab's header carries
-     one and visited tabs stay mounted, so without this six endless
-     animations ran per tab behind the one being looked at. */
+     one and visited tabs stay mounted, and so do the three pages of the
+     pager, so without this endless animations ran behind the one being
+     looked at. */
   const focused = useIsFocused();
-  const still = reduce || !focused;
+  const still = reduce || asleep || !focused;
+  const drifts = DRIFTS[size];
   const rolling = spin !== "none" && !still;
 
   const drift = useSharedValue(0);
@@ -291,31 +302,36 @@ export function Orb({
       pulse.value = 0.5;
       return;
     }
-    const turn = (period: number, to: number) =>
-      withRepeat(
-        withTiming(to, { duration: period, easing: Easing.linear }),
-        -1,
-        false,
-      );
-    /* `true` is the reversing flag: a mass drifts out and comes back rather
-       than snapping home at the end of every cycle, which is the same reason
-       the web orb's drift keyframes run `alternate`. */
-    const sway = (period: number) =>
-      withRepeat(
-        withTiming(1, { duration: period, easing: Easing.inOut(Easing.ease) }),
-        -1,
-        true,
-      );
-    drift.value = 0;
-    drift.value = turn(DRIFT_PERIOD, 360);
-    counterDrift.value = 0;
-    counterDrift.value = turn(COUNTER_DRIFT_PERIOD, -360);
-    wander.value = -1;
-    wander.value = sway(WANDER_PERIOD);
-    counterWander.value = -1;
-    counterWander.value = sway(COUNTER_WANDER_PERIOD);
-    breathe.value = -1;
-    breathe.value = sway(BREATHE_PERIOD);
+    if (drifts) {
+      const turn = (period: number, to: number) =>
+        withRepeat(
+          withTiming(to, { duration: period, easing: Easing.linear }),
+          -1,
+          false,
+        );
+      /* `true` is the reversing flag: a mass drifts out and comes back rather
+         than snapping home at the end of every cycle, which is the same
+         reason the web orb's drift keyframes run `alternate`. */
+      const sway = (period: number) =>
+        withRepeat(
+          withTiming(1, {
+            duration: period,
+            easing: Easing.inOut(Easing.ease),
+          }),
+          -1,
+          true,
+        );
+      drift.value = 0;
+      drift.value = turn(DRIFT_PERIOD, 360);
+      counterDrift.value = 0;
+      counterDrift.value = turn(COUNTER_DRIFT_PERIOD, -360);
+      wander.value = -1;
+      wander.value = sway(WANDER_PERIOD);
+      counterWander.value = -1;
+      counterWander.value = sway(COUNTER_WANDER_PERIOD);
+      breathe.value = -1;
+      breathe.value = sway(BREATHE_PERIOD);
+    }
     /* A sine in and out, so the light swells and settles like a breath
        rather than ramping and stopping. */
     pulse.value = 0;
@@ -331,6 +347,7 @@ export function Orb({
     };
   }, [
     still,
+    drifts,
     reduce,
     drift,
     counterDrift,
@@ -403,8 +420,8 @@ export function Orb({
       style={[{ width: box, height: box }, style]}
       {...props}
     >
-      {/* Behind the glass, so the frost above blurs some of it in: the
-          light reads as coming through the shell as well as round it. */}
+      {/* Behind the glass, so the light reads as coming through the shell
+          as well as round it. */}
       <Animated.View
         pointerEvents="none"
         style={[
@@ -424,20 +441,11 @@ export function Orb({
         style={[{ width: box, height: box }, rollStyle]}
         pointerEvents="none"
       >
-        {/* The frost, and the only layer that touches the pixels behind the
-            orb — which is what makes this glass rather than a decal. Its
-            strength follows the box, since a blur radius is in pixels and
-            the same number cannot serve a 26px mark and a 320px watermark.
-            Its own overlay tint is nearly nothing: the shell's colour is
-            drawn in SVG above, and a second flat tint here would only grey
-            the clouds down. */}
-        <Blur
-          amount={Math.round(Math.min(24, 8 + box / 12))}
-          overlayColor="rgba(11,9,5,0.12)"
+        <View
           style={{
             ...layer,
             borderRadius: box / 2,
-            overflow: "hidden",
+            backgroundColor: FROST,
           }}
         />
         <Animated.View style={[layer, driftStyle]}>
