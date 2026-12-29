@@ -17,6 +17,24 @@ import type { ChangelogEntry, RoadmapItem } from "./changelog";
  */
 export const CHANGELOG: readonly ChangelogEntry[] = [
   {
+    id: "2026-12-29-android-widgets",
+    date: "2026-12-29",
+    kind: "new",
+    platforms: ["phone"],
+    fr: {
+      title: "Trois widgets pour votre écran d’accueil Android",
+      body: "« Il vous reste » : le montant, jusqu’à quand, et ce que cela fait par jour. « Mois » : votre compte, la fin de mois prévue et sa courbe. « Patrimoine » : le total et chacune de ses parties. Touchez-en un pour ouvrir sa page, ou le « + » des deux premiers pour noter une dépense.",
+      detail:
+        "Pour en ajouter un, appuyez longuement sur l’écran d’accueil, puis Widgets et Pluclair. Le premier widget, qui pouvait rester vide, est corrigé. Quand vous masquez vos montants dans l’application, les widgets les masquent aussi.",
+    },
+    en: {
+      title: "Three widgets for your Android home screen",
+      body: "“You have”: the amount, until when, and what it comes to a day. “Month”: your account, where the month should end and its curve. “Wealth”: the total and each of its parts. Tap one to open its page, or the “+” on the first two to add a spend.",
+      detail:
+        "To add one, press and hold the home screen, then Widgets and Pluclair. The first widget, which could stay empty, is fixed. When you hide your amounts in the app, the widgets hide them too.",
+    },
+  },
+  {
     id: "2026-12-29-phone-lighter",
     date: "2026-12-29",
     kind: "better",
