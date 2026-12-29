@@ -88,6 +88,18 @@ that area reload in place, or are marked stale until they are shown again.
 - **Native modules only load where they exist.** The Android widget
   (`src/widget/`) and the notification listener
   (`modules/notification-listener`) must not crash Expo Go, which has neither.
+- **Icons** come from `@expo/vector-icons/Ionicons`, never the package's root,
+  which ships its nineteen fonts. The lint refuses it.
+- **Nothing long runs in a render.** Presses wait on the one JavaScript
+  thread. The market replay goes through `lib/replay-runner.ts`, a few
+  milliseconds at a time; a new calculation past about 10 ms under
+  `node --jitless` needs the same.
+- **An animation that never ends stops when nobody sees it**: another page of
+  the pager is mounted and focused, so pass it `active`.
+- **The React Compiler skips a component in silence** when its body holds a
+  `try … finally`, a `??=`, a function declared after the `return`, or a lint
+  rule switched off. In a long list or a screen redrawn at each key, avoid
+  them.
 - **Flags** come from `useFlag` (`src/hooks/useFlag.ts`), same keys as the
   web's (`@finance/core/flags`).
 

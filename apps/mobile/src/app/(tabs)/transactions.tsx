@@ -212,6 +212,19 @@ export default function TransactionsScreen() {
     setSearch("");
   }
 
+  // Today while reading this month; the month's first day while reading
+  // another, so an entry added from there lands in the month on screen.
+  function openAdd() {
+    const now = getCurrentMonth();
+    const { year, month: shownMonth } = month.choice;
+    quickAdd?.open({
+      date:
+        now.year === year && now.month === shownMonth
+          ? undefined
+          : `${year}-${String(shownMonth).padStart(2, "0")}-01`,
+    });
+  }
+
   const top = !journal ? null : (
     <View className="gap-5">
       {inbox.length > 0 ? (
@@ -558,19 +571,6 @@ export default function TransactionsScreen() {
       />
     </JournalScreen>
   );
-
-  // Today while reading this month; the month's first day while reading
-  // another, so an entry added from there lands in the month on screen.
-  function openAdd() {
-    const now = getCurrentMonth();
-    const { year, month: shownMonth } = month.choice;
-    quickAdd?.open({
-      date:
-        now.year === year && now.month === shownMonth
-          ? undefined
-          : `${year}-${String(shownMonth).padStart(2, "0")}-01`,
-    });
-  }
 }
 
 /** Everything that left, whatever it left for. */

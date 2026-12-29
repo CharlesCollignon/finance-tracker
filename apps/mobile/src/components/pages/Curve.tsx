@@ -267,26 +267,37 @@ export function Curve({
               fill={ink}
             />
           ))}
-          {active !== null ? (
-            <Line
-              x1={drawn.x(active)}
-              x2={drawn.x(active)}
-              y1={0}
-              y2={height}
-              stroke={ink}
-              strokeOpacity={0.35}
-              strokeWidth={2}
-            />
-          ) : null}
-          {at !== null ? (
-            <Circle
-              cx={drawn.x(at)}
-              cy={drawn.y(values[at] ?? 0)}
-              r={DOT}
-              fill={ink}
-            />
-          ) : null}
         </Svg>
+        {/* What follows the finger, over the drawing rather than in it: a
+            shape that changes redraws the whole `Svg`, bands and all. */}
+        {active !== null ? (
+          <View
+            pointerEvents="none"
+            style={{
+              position: "absolute",
+              left: drawn.x(active) - 1,
+              top: 0,
+              width: 2,
+              height,
+              backgroundColor: ink,
+              opacity: 0.35,
+            }}
+          />
+        ) : null}
+        {at !== null ? (
+          <View
+            pointerEvents="none"
+            style={{
+              position: "absolute",
+              left: drawn.x(at) - DOT,
+              top: drawn.y(values[at] ?? 0) - DOT,
+              width: DOT * 2,
+              height: DOT * 2,
+              borderRadius: DOT,
+              backgroundColor: ink,
+            }}
+          />
+        ) : null}
       </View>
     </GestureDetector>
   );

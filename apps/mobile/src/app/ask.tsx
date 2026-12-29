@@ -234,9 +234,8 @@ export default function AskScreen() {
       } else {
         fail("ask.noAnswer");
       }
-    } finally {
-      abort.current = null;
     }
+    abort.current = null;
   }
 
   async function remove(id: string) {

@@ -127,7 +127,7 @@ export function ArrivedCharges({
         );
         if (result.error) {
           failed.push(proposal.key);
-          firstError ??= result.error;
+          firstError = firstError ?? result.error;
         } else {
           confirmed += 1;
         }
