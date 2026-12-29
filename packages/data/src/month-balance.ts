@@ -158,14 +158,19 @@ export async function readMonthBalance(
   let anchor: BalanceAnchor | null = null;
   let source: BalanceSource = "none";
   let accounts: MonthBalanceRead["accounts"] = null;
+  const onDate = period === "past" ? last : today;
   // Bitstack's buys leave the account, where a DCA PEA's never touch it.
-  const debited: ReadonlySet<string> = bankFed
-    ? await walletCategoriesTheBankDebits(db, userId)
-    : new Set();
+  const [debited, cash]: [
+    ReadonlySet<string>,
+    Awaited<ReturnType<typeof readCashBalance>> | null,
+  ] = bankFed
+    ? await Promise.all([
+        walletCategoriesTheBankDebits(db, userId),
+        readCashBalance(db, userId, onDate),
+      ])
+    : [new Set(), null];
 
   if (bankFed) {
-    const onDate = period === "past" ? last : today;
-    const cash = await readCashBalance(db, userId, onDate);
     // A reading short of an account is short by whatever it holds: not a
     // balance, and not something to carry.
     if (cash?.ok) {
@@ -234,7 +239,20 @@ export async function readMonthBalance(
       : first;
   const rangeEnd = anchor && anchor.onDate > last ? anchor.onDate : last;
 
-  const [rows, moved] = await Promise.all([
+  // The months the charges are still called for in, from this one to the
+  // end of the range: none when the range has ended.
+  const ahead: { year: number; month: number; key: string }[] = [];
+  for (
+    let at = current;
+    rangeEnd > today && monthKeyOf(at.year, at.month) <= rangeEnd.slice(0, 7);
+    at = shiftMonth(at.year, at.month, 1)
+  ) {
+    ahead.push({ ...at, key: monthKeyOf(at.year, at.month) });
+  }
+
+  // Everything the movements need, asked at once: a phone waits a round trip
+  // for each of these asked after another.
+  const [rows, moved, bank, skips] = await Promise.all([
     getTransactionsBetween(
       db,
       userId,
@@ -242,6 +260,14 @@ export async function readMonthBalance(
       rangeEnd,
     ),
     anchor ? getMovedBetween(db, userId, rangeStart, rangeEnd) : [],
+    // With a bank feeding the ledger, the bank bringing a charge is what ends
+    // its forecast, not its day (`bankForecast`).
+    bankFed && rangeEnd > today
+      ? getBankForecast(db, userId, templates, today, debited)
+      : null,
+    Promise.all(
+      ahead.map((at) => getRecurringSkipKeys(db, userId, at.year, at.month)),
+    ),
   ]);
 
   const recorded: DatedDelta[] = recordedDeltas(rows, {
@@ -258,11 +284,6 @@ export async function readMonthBalance(
   const planned: DatedDelta[] = [];
   let upcoming: MonthBalanceRead["upcoming"] = null;
   if (rangeEnd > today) {
-    // With a bank feeding the ledger, the bank bringing a charge is what ends
-    // its forecast, not its day (`bankForecast`).
-    const bank = bankFed
-      ? await getBankForecast(db, userId, templates, today, debited)
-      : null;
     // A charge due at the end of last month that the bank has not brought
     // yet is still to leave the account this month.
     const lastMonth = shiftMonth(current.year, current.month, -1);
@@ -272,17 +293,23 @@ export async function readMonthBalance(
     );
     let carried: StillToCome | null = null;
 
-    let cursor = carriesOver
-      ? lastMonth
-      : { year: current.year, month: current.month };
-    while (monthKeyOf(cursor.year, cursor.month) <= rangeEnd.slice(0, 7)) {
-      const key = monthKeyOf(cursor.year, cursor.month);
-      const skipped = await getRecurringSkipKeys(
-        db,
-        userId,
-        cursor.year,
-        cursor.month,
-      );
+    const months = ahead.map((at, index) => ({
+      ...at,
+      skipped: skips[index]!,
+    }));
+    if (carriesOver) {
+      months.unshift({
+        ...lastMonth,
+        key: lastKey,
+        skipped: await getRecurringSkipKeys(
+          db,
+          userId,
+          lastMonth.year,
+          lastMonth.month,
+        ),
+      });
+    }
+    for (const { key, skipped, ...cursor } of months) {
       // The month's rows, and those whose money moves in it — a deferred
       // card's payments made last month and debited in this one.
       const inMonth = new Map(
@@ -344,7 +371,6 @@ export async function readMonthBalance(
           arriving: still.arriving + (before?.arriving ?? 0),
         };
       }
-      cursor = shiftMonth(cursor.year, cursor.month, 1);
     }
   }
 

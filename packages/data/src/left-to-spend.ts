@@ -60,28 +60,29 @@ export async function readLeftToSpend(
 
   const year = Number(today.slice(0, 4));
   const month = Number(today.slice(5, 7));
-  let points = read.balance.points;
+  const next = shiftMonth(year, month, 1);
   const through = leftToSpendThrough(today, payDay);
-  if (through > getMonthBounds(year, month).end) {
-    const next = shiftMonth(year, month, 1);
-    const ahead = await readMonthBalance(db, userId, {
-      year: next.year,
-      month: next.month,
-      today,
-      templates,
-      fulfilledKeys,
-      closes,
-      bankFed,
-    });
-    points = [...points, ...ahead.balance.points];
-  }
+  const [ahead, laterDebits] = await Promise.all([
+    through > getMonthBounds(year, month).end
+      ? readMonthBalance(db, userId, {
+          year: next.year,
+          month: next.month,
+          today,
+          templates,
+          fulfilledKeys,
+          closes,
+          bankFed,
+        })
+      : null,
+    readLaterDebits(db, userId, today),
+  ]);
 
   return buildLeftToSpend({
     today,
     payDay,
-    points,
+    points: [...read.balance.points, ...(ahead?.balance.points ?? [])],
     monthlyMarge: closes.settings.unrecordedCap,
-    laterDebits: await readLaterDebits(db, userId, today),
+    laterDebits,
   });
 }
 

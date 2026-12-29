@@ -231,58 +231,106 @@ export async function readBearingMonth(
   const isCurrent = period === "current";
   const previousMonth = shiftMonth(year, month, -1);
 
-  const [templates, fulfilledKeys, closes, bankFed, feeds, coverage] =
-    await Promise.all([
-      known ?? getRecurringTemplates(db, userId),
-      getFulfilledKeys(db, userId),
-      getMonthCloseOverview(db, userId, today, locale),
-      hasBankFeed(db, userId),
-      // Any line at all, the bank's or a statement's: what decides whether
-      // there is a review to count and a repeat to notice.
-      hasFeedLines(db, userId),
-      // The lines dated in this month, for « Fiabilité du mois ».
-      period === "future"
-        ? Promise.resolve(NO_COVERAGE)
-        : readFeedCoverage(db, userId, first, last),
-    ]);
+  // Read in three rounds, each asking at once for all it can: this month's
+  // screen is the first one opened, and a phone waits a whole round trip for
+  // every read asked after another.
+  const [
+    templates,
+    fulfilledKeys,
+    closes,
+    bankFed,
+    feeds,
+    coverage,
+    // Le point's own cards, for the month in progress only.
+    dismissed,
+    categories,
+    transferMonth,
+  ] = await Promise.all([
+    known ?? getRecurringTemplates(db, userId),
+    getFulfilledKeys(db, userId),
+    getMonthCloseOverview(db, userId, today, locale),
+    hasBankFeed(db, userId),
+    // Any line at all, the bank's or a statement's: what decides whether
+    // there is a review to count and a repeat to notice.
+    hasFeedLines(db, userId),
+    // The lines dated in this month, for « Fiabilité du mois ».
+    period === "future"
+      ? NO_COVERAGE
+      : readFeedCoverage(db, userId, first, last),
+    isCurrent ? readDismissedPrompts(db, userId) : ([] as string[]),
+    isCurrent ? getCategories(db, userId) : [],
+    isCurrent ? getDcaMonth(db, userId, today) : null,
+  ]);
 
   /* ----------------------------------------------- the balance and rows */
 
   // The months the spending bars look back over, read with the balance's
   // own range in one pass.
   const trendFrom = shiftMonth(year, month, -(TREND_MONTHS - 1));
-  const {
-    balance,
-    source,
-    accounts,
-    rows,
-    upcoming: shownUpcoming,
-    outflows,
-    debited,
-  } = await readMonthBalance(db, userId, {
-    year,
-    month,
-    today,
-    templates,
-    fulfilledKeys,
-    closes,
-    bankFed,
-    readFrom: getMonthBounds(trendFrom.year, trendFrom.month).start,
-  });
+  const readFrom = getMonthBounds(trendFrom.year, trendFrom.month).start;
+  // Last month's statement is asked after for someone who brings their own.
+  const statementAwaited =
+    isCurrent &&
+    feeds &&
+    !bankFed &&
+    Number(today.slice(8, 10)) >= STATEMENT_REMINDER_DAY;
+  const [
+    {
+      balance,
+      source,
+      accounts,
+      rows,
+      upcoming: shownUpcoming,
+      outflows,
+      debited,
+    },
+    shared,
+    report,
+    total,
+    pending,
+    swallowed,
+    proposals,
+    closeWait,
+    statements,
+  ] = await Promise.all([
+    readMonthBalance(db, userId, {
+      year,
+      month,
+      today,
+      templates,
+      fulfilledKeys,
+      closes,
+      bankFed,
+      readFrom,
+    }),
+    myShare ? readMyShare(db, userId, readFrom, last) : null,
+    // A report that could not be read is a card not shown, not a page that
+    // fails.
+    isCurrent
+      ? getFulfilmentReport(
+          db,
+          userId,
+          templates,
+          categories,
+          year,
+          month,
+        ).catch(() => null)
+      : null,
+    isCurrent && investedValue ? investedValue() : null,
+    // Lines wait for a category, and charges repeat, wherever lines have
+    // come in — a statement's as much as the bank's.
+    isCurrent && feeds ? countPendingFeedItems(db, userId) : 0,
+    isCurrent && bankFed ? countSwallowedFeedItems(db, userId) : 0,
+    isCurrent && feeds ? getRecurringProposals(db, userId, today) : [],
+    isCurrent ? readCloseWait(db, userId, closes.next, today) : [],
+    statementAwaited ? readStatementImports(db, userId) : [],
+  ]);
 
   /* ------------------------------------------------------- the spending */
 
   // With the person's part of the space, the spending is counted on their
   // rows less the transfers to the joint account, plus their part of what
   // the space spent (`withMyShare`). The balance above is untouched.
-  const shared = myShare
-    ? await readMyShare(
-        db,
-        userId,
-        getMonthBounds(trendFrom.year, trendFrom.month).start,
-        last,
-      )
-    : null;
   const spendRows = shared
     ? withMyShare(rows, shared.rows, shared.share)
     : rows;
@@ -324,15 +372,24 @@ export async function readBearingMonth(
   let setup: BearingMonth["setup"] = null;
 
   if (isCurrent) {
-    left = await readLeftToSpend(db, userId, {
-      today,
-      read: { balance, upcoming: shownUpcoming },
-      templates,
-      fulfilledKeys,
-      closes,
-      bankFed,
-    });
-    const dismissed = await readDismissedPrompts(db, userId);
+    [left, purchases] = await Promise.all([
+      readLeftToSpend(db, userId, {
+        today,
+        read: { balance, upcoming: shownUpcoming },
+        templates,
+        fulfilledKeys,
+        closes,
+        bankFed,
+      }),
+      bankFed
+        ? getPurchasesToConfirm(db, userId, {
+            templates,
+            fulfilledKeys,
+            debited,
+            today,
+          })
+        : [],
+    ]);
     // « Votre année », in January, until « Vu ».
     const reviewed = reviewedYear(today);
     yearReady =
@@ -351,37 +408,8 @@ export async function readBearingMonth(
       dismissed,
       firstCloseOn: firstCloseDay(today, closes.settings.closeDay),
     };
-    const categories = await getCategories(db, userId);
-    const [report, total, pending, swallowed, proposals, waitingPurchases] =
-      await Promise.all([
-        // A report that could not be read is a card not shown, not a page
-        // that fails.
-        getFulfilmentReport(
-          db,
-          userId,
-          templates,
-          categories,
-          year,
-          month,
-        ).catch(() => null),
-        investedValue ? investedValue() : null,
-        // Lines wait for a category, and charges repeat, wherever lines
-        // have come in — a statement's as much as the bank's.
-        feeds ? countPendingFeedItems(db, userId) : Promise.resolve(0),
-        bankFed ? countSwallowedFeedItems(db, userId) : Promise.resolve(0),
-        feeds ? getRecurringProposals(db, userId, today) : Promise.resolve([]),
-        bankFed
-          ? getPurchasesToConfirm(db, userId, {
-              templates,
-              fulfilledKeys,
-              debited,
-              today,
-            })
-          : Promise.resolve([]),
-      ]);
     arrived = report;
-    purchases = waitingPurchases;
-    dca = await getDcaMonth(db, userId, today);
+    dca = transferMonth;
     if (dca && arrived) {
       const key = `${dca.templateId}:${dca.occurredOn}`;
       dcaProposal =
@@ -401,7 +429,7 @@ export async function readBearingMonth(
     close = {
       overview: closes,
       monthlyCommitted: buildRunway(0, templates, year, month).monthlyCommitted,
-      wait: await readCloseWait(db, userId, closes.next, today),
+      wait: closeWait,
     };
 
     invested = total !== null && total > 0 ? total : null;
@@ -409,14 +437,8 @@ export async function readBearingMonth(
     // Last month's statement, for someone who brings their own: from the
     // day the reminder says it, until it is brought.
     let statementDue: { month: string } | null = null;
-    if (
-      feeds &&
-      !bankFed &&
-      Number(today.slice(8, 10)) >= STATEMENT_REMINDER_DAY
-    ) {
-      const latest = (await readStatementImports(db, userId)).find(
-        (row) => row.undoneAt === null,
-      );
+    if (statementAwaited) {
+      const latest = statements.find((row) => row.undoneAt === null);
       const lastMonthEnd = shiftIsoDate(first, -1);
       if (latest && (!latest.to || latest.to < lastMonthEnd)) {
         statementDue = { month: monthLong(previousMonth.month, locale) };
@@ -448,9 +470,7 @@ export async function readBearingMonth(
   const trust = buildMonthTrust({
     period,
     today,
-    close: closed
-      ? { unrecorded: closed.unrecorded, kept: closed.kept }
-      : null,
+    close: closed ? { unrecorded: closed.unrecorded, kept: closed.kept } : null,
     closeDue: isCurrent ? firstCloseDay(today, closes.settings.closeDay) : null,
     closable:
       closes.next !== null &&
