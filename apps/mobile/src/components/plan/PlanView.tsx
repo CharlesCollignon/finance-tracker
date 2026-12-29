@@ -13,6 +13,7 @@ import { PageRow } from "@/components/pages/parts";
 import { HeadSegments } from "@/components/ui/HeadSegments";
 import { Screen, ScreenBody } from "@/components/ui/Screen";
 import { Section } from "@/components/ui/Section";
+import { ScreenSkeleton } from "@/components/ui/Skeleton";
 import { Text } from "@/components/ui/Text";
 import { ToggleRow } from "@/components/ui/ToggleRow";
 import {
@@ -28,12 +29,48 @@ import { PlanAccounts } from "./PlanAccounts";
 import { PlanProgress } from "./PlanProgress";
 import { PlanSources } from "./PlanSources";
 import type { usePlanData } from "./use-plan-data";
-import { usePlanReplay } from "./use-plan-replay";
+import { usePlanReplay, type PlanReplay } from "./use-plan-replay";
 
 const CURVE = 184;
 
+interface PlanProps {
+  userId: string;
+  base: PlanBase;
+  plan: ReturnType<typeof usePlanData>;
+  children?: ReactNode;
+}
+
+/** The Plan's screen before its figures: what it is waiting for, or why. */
+export function PlanWaiting({ children }: { children?: ReactNode }) {
+  const t = useT();
+  const { whole } = usePlanMoney();
+  return (
+    <Screen
+      title={t("nav.plan")}
+      tone="ahead"
+      figure={{ value: null, format: whole }}
+    >
+      <ScreenBody>{children ?? <ScreenSkeleton rows={4} />}</ScreenBody>
+    </Screen>
+  );
+}
+
+/** The Plan, from what it is worked out from: read, then replayed. */
+export function PlanView(props: PlanProps) {
+  const { base, plan } = props;
+  const { settings, edits, properties } = plan;
+  const replay = usePlanReplay({
+    base,
+    wealth: plan.wealth.data,
+    edits,
+    years: settings.years,
+    properties: settings.withProperty ? properties : null,
+  });
+  return replay ? <PlanFigures {...props} replay={replay} /> : <PlanWaiting />;
+}
+
 /**
- * The Plan, once it can be worked out. On the head, one figure — where the
+ * The Plan, once it is worked out. On the head, one figure — where the
  * middle start since 1970 leads, in today's euros — the line that goes there
  * inside the band eight starts in ten end in, and how far to look; it counts
  * to its new value when the horizon or an account changes, and a finger along
@@ -42,33 +79,21 @@ const CURVE = 184;
  * On the sheet: what that would leave after tax and the worst start, named;
  * the accounts it is made of; the milestones, the cushion and the run.
  */
-export function PlanView({
+function PlanFigures({
   userId,
   base,
   plan,
+  replay,
   children,
-}: {
-  userId: string;
-  base: PlanBase;
-  plan: ReturnType<typeof usePlanData>;
-  children?: ReactNode;
-}) {
+}: PlanProps & { replay: PlanReplay }) {
   const t = useT();
   const locale = useLocale();
   const { width } = useWindowDimensions();
   const { whole, shown } = usePlanMoney();
   const { settings, changeSettings, edits, changeEdits, properties } = plan;
-  const { years } = settings;
   const [read, setRead] = useState<number | null>(null);
-
-  const replay = usePlanReplay({
-    base,
-    wealth: plan.wealth.data,
-    edits,
-    years,
-    properties: settings.withProperty ? properties : null,
-  });
-  const { result, property, today } = replay;
+  // The horizon the figures are for: the one chosen, a moment after it is.
+  const { years, result, property, today } = replay;
   const homes = property?.at(-1) ?? 0;
 
   const monthly = (values: readonly number[]) => [
@@ -127,7 +152,7 @@ export function PlanView({
         <>
           <View style={{ height: CURVE, marginHorizontal: -PAGE.gutter }}>
             <Curve
-              key={`${years}-${settings.withProperty}`}
+              key={`${years}-${property !== null}`}
               values={middle}
               low={low}
               high={high}
@@ -147,7 +172,7 @@ export function PlanView({
             segments={TRAJECTORY_YEARS.map((each) => ({
               key: String(each),
               label: t("futurePlan.years", { count: each }),
-              selected: each === years,
+              selected: each === settings.years,
               onPress: () => {
                 setRead(null);
                 changeSettings({ ...settings, years: each });
@@ -202,7 +227,6 @@ export function PlanView({
           onEdits={changeEdits}
           properties={properties}
           today={base.today}
-          years={years}
           onGrowthKept={plan.owned.onRefresh}
         />
 

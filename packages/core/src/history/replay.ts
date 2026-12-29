@@ -324,6 +324,17 @@ function quantile(sorted: ArrayLike<number>, q: number): number {
 
 const ascending = (left: number, right: number) => left - right;
 
+/** A replay that can be put down between two starts and taken up again. */
+export interface ReplayRun {
+  /**
+   * Work through at most `count` more pieces — a start, then a month of the
+   * band. True once nothing is left.
+   */
+  advance: (count: number) => boolean;
+  /** The figures, once `advance` has said true. */
+  result: () => ReplayResult;
+}
+
 /**
  * Every start from January 1970 that leaves room for the horizon, each
  * replayed month by month: the accounts grow by their sources' returns,
@@ -331,6 +342,17 @@ const ascending = (left: number, right: number) => left - right;
  * their payments at each month's end — the long view's convention.
  */
 export function replayPlan(input: ReplayInput): ReplayResult {
+  const run = startReplay(input);
+  run.advance(Number.POSITIVE_INFINITY);
+  return run.result();
+}
+
+/**
+ * `replayPlan`, a few starts at a time. The whole of it is half a second of
+ * a phone's one JavaScript thread, on which every press waits: the phone
+ * works through it in the gaps (`apps/mobile/src/lib/replay-runner.ts`).
+ */
+export function startReplay(input: ReplayInput): ReplayRun {
   const history = new History(input.read ?? historySeries);
   const months = Math.max(1, Math.round(input.months));
   const starts = history.length - months + 1;
@@ -362,7 +384,7 @@ export function replayPlan(input: ReplayInput): ReplayResult {
     (account) => account.id === input.overflowTo,
   );
 
-  for (let s = 0; s < starts; s += 1) {
+  const replayStart = (s: number) => {
     const returns = prepared.map((_, index) =>
       tracks.read(index, s, months, standIns),
     );
@@ -406,7 +428,7 @@ export function replayPlan(input: ReplayInput): ReplayResult {
     for (let index = 0; index < count; index += 1) {
       accountEnds[index][s] = values[index];
     }
-  }
+  };
 
   const band = {
     p10: [] as number[],
@@ -414,44 +436,61 @@ export function replayPlan(input: ReplayInput): ReplayResult {
     p90: [] as number[],
   };
   const nominalMedian: number[] = [];
-  for (let k = 0; k < months; k += 1) {
+  const readMonth = (k: number) => {
     // A typed array sorts by value, natively.
     const sorted = realByMonth[k].sort();
     band.p10.push(quantile(sorted, 0.1));
     band.p50.push(quantile(sorted, 0.5));
     band.p90.push(quantile(sorted, 0.9));
     nominalMedian.push(quantile(nominalByMonth[k].sort(), 0.5));
-  }
-  // Starts by where they end, the earlier first on a tie.
-  const byValue = Array.from({ length: starts }, (_, start) => start).sort(
-    (left, right) => ends[left] - ends[right],
-  );
-  const sortedEnds = Float64Array.from(ends).sort();
-  const named = (start: number) => ({
-    start: history.month(start),
-    value: ends[start],
-  });
-
-  return {
-    months,
-    firstStart: history.epoch,
-    lastStart: history.month(starts - 1),
-    starts,
-    band,
-    nominalMedian,
-    end: {
-      p10: quantile(sortedEnds, 0.1),
-      p50: quantile(sortedEnds, 0.5),
-      p90: quantile(sortedEnds, 0.9),
-    },
-    worst: named(byValue[0]),
-    best: named(byValue[byValue.length - 1]),
-    accounts: input.accounts.map((account, index) => ({
-      id: account.id,
-      median: quantile(accountEnds[index].sort(), 0.5),
-    })),
-    standIns: [...standIns.values()],
   };
+
+  let done = 0;
+  const advance = (count: number) => {
+    const stop = Math.min(starts + months, done + count);
+    for (; done < stop; done += 1) {
+      if (done < starts) {
+        replayStart(done);
+      } else {
+        readMonth(done - starts);
+      }
+    }
+    return done === starts + months;
+  };
+
+  const result = (): ReplayResult => {
+    // Starts by where they end, the earlier first on a tie.
+    const byValue = Array.from({ length: starts }, (_, start) => start).sort(
+      (left, right) => ends[left] - ends[right],
+    );
+    const sortedEnds = Float64Array.from(ends).sort();
+    const named = (start: number) => ({
+      start: history.month(start),
+      value: ends[start],
+    });
+
+    return {
+      months,
+      firstStart: history.epoch,
+      lastStart: history.month(starts - 1),
+      starts,
+      band,
+      nominalMedian,
+      end: {
+        p10: quantile(sortedEnds, 0.1),
+        p50: quantile(sortedEnds, 0.5),
+        p90: quantile(sortedEnds, 0.9),
+      },
+      worst: named(byValue[0]),
+      best: named(byValue[byValue.length - 1]),
+      accounts: input.accounts.map((account, index) => ({
+        id: account.id,
+        median: quantile(accountEnds[index].sort(), 0.5),
+      })),
+      standIns: [...standIns.values()],
+    };
+  };
+  return { advance, result };
 }
 
 /* -------------------------------------------------- how often it lost */
@@ -529,9 +568,33 @@ export function sustainableWithdrawal(
   const prepared = prepare(accounts);
   const tracks = new Tracks(history, prepared);
 
+  // What the accounts together became over each month, prices taken out:
+  // worked out once for every start that reads the same histories, which is
+  // all of them but the windows a source does not cover.
+  let readFrom: readonly Float64Array[] = [];
+  let growth = new Float64Array(0);
+  const growthFor = (returns: readonly Float64Array[]) => {
+    if (
+      readFrom.length !== returns.length ||
+      returns.some((each, index) => each !== readFrom[index])
+    ) {
+      readFrom = returns;
+      growth = Float64Array.from({ length: history.length }, (_, at) => {
+        let grown = 0;
+        for (let index = 0; index < prepared.length; index += 1) {
+          grown += prepared[index].account.value * (1 + returns[index][at]);
+        }
+        return grown / total / (1 + history.inflation[at]);
+      });
+    }
+    return growth;
+  };
+
   const rates: number[] = [];
   for (let s = 0; s < starts; s += 1) {
-    const returns = prepared.map((_, index) => tracks.read(index, s, months));
+    const grown = growthFor(
+      prepared.map((_, index) => tracks.read(index, s, months)),
+    );
     // Taking r a month from a start of 1 leaves, after month m, the growth
     // so far times (1 − r × the sum of 1 / the growth to each month before
     // it): the money lasts while that sum stays under 1 / r, and the sum
@@ -540,11 +603,7 @@ export function sustainableWithdrawal(
     let grownSoFar = 1;
     let sum = 0;
     for (let at = s; at < s + months; at += 1) {
-      let grown = 0;
-      prepared.forEach((each, index) => {
-        grown += each.account.value * (1 + returns[index][at]);
-      });
-      grownSoFar *= grown / total / (1 + history.inflation[at]);
+      grownSoFar *= grown[at];
       sum += 1 / grownSoFar;
     }
     rates.push(Math.min(0.25, 12 / sum));

@@ -24,7 +24,10 @@ import { PrivateAmount } from "@/components/PrivateAmount";
 import { RecurringFormModal } from "@/components/RecurringFormModal";
 import { usePlanMoney } from "@/components/plan/format";
 import { usePlanData } from "@/components/plan/use-plan-data";
-import { usePlanTrajectory } from "@/components/plan/use-plan-replay";
+import {
+  usePlanTrajectory,
+  type PlanTrajectory,
+} from "@/components/plan/use-plan-replay";
 import { Curve } from "@/components/pages/Curve";
 import { PageFace, PageTitle } from "@/components/pages/PageFace";
 import { PageSheet } from "@/components/pages/PageSheet";
@@ -335,6 +338,7 @@ function PlanFace({ graph, ...face }: FaceProps) {
   );
 }
 
+/** The same, once the market's history has been replayed on them. */
 function PlanFigure({
   graph,
   plan,
@@ -344,18 +348,37 @@ function PlanFigure({
   plan: ReturnType<typeof usePlanData>;
   base: NonNullable<ReturnType<typeof usePlanData>["base"]["data"]>;
 }) {
-  const t = useT();
-  const { ahead } = PHONE_PALETTE;
-  const { whole, shown } = usePlanMoney();
+  const { whole } = usePlanMoney();
   const { settings } = plan;
-  const { years } = settings;
-  const { result, property, today } = usePlanTrajectory({
+  const trajectory = usePlanTrajectory({
     base,
     wealth: plan.wealth.data,
     edits: plan.edits,
-    years,
+    years: settings.years,
     properties: settings.withProperty ? plan.properties : null,
   });
+  return trajectory ? (
+    <TrajectoryFace {...face} graph={graph} trajectory={trajectory} />
+  ) : (
+    <PageFace
+      {...face}
+      surface={PHONE_PALETTE.ahead}
+      value={null}
+      format={whole}
+      line=""
+    />
+  );
+}
+
+function TrajectoryFace({
+  graph,
+  trajectory,
+  ...face
+}: FaceProps & { trajectory: PlanTrajectory }) {
+  const t = useT();
+  const { ahead } = PHONE_PALETTE;
+  const { whole, shown } = usePlanMoney();
+  const { years, result, property, today } = trajectory;
 
   // The band a year at a time: a finger lands on whole years, and the last
   // is the Plan's own figure.
@@ -374,7 +397,9 @@ function PlanFigure({
     };
   }, [result, property, today, years]);
 
-  const [read, setRead] = useState<number | null>(null);
+  const [touched, setRead] = useState<number | null>(null);
+  // A finger left past the end of a horizon that has since been shortened.
+  const read = touched === null ? null : Math.min(touched, years);
   const at = read ?? years;
   const between = {
     low: shown(low[at] ?? 0),

@@ -77,8 +77,8 @@ export function usePlanData() {
       loadPlanEdits(user.id),
     ]).then(([stored, storedEdits]) => {
       if (!cancelled) {
-        // The same settings keep their identity: the replay is remembered
-        // by it, and takes a second or two on a phone.
+        // The same settings keep their identity, so nothing worked out from
+        // them is worked out again.
         setSettings((now) => (same(now, stored) ? now : stored));
         setEdits((now) => (same(now, storedEdits) ? now : storedEdits));
         setSettingsUser(user.id);

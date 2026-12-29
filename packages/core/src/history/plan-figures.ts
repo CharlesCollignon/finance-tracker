@@ -32,6 +32,7 @@ import {
   type LossOdds,
   type MixKey,
   type ReplayAccount,
+  type ReplayInput,
   type ReplayResult,
   type SeriesMix,
 } from "./replay";
@@ -48,11 +49,19 @@ const PROPERTY_INFLATION = 0.02;
  * and the money stays on the current account, so a payment into a Livret A
  * at its ceiling still counts.
  */
+export function trajectoryReplay(
+  accounts: readonly ReplayAccount[],
+  years: number,
+): ReplayInput {
+  return { accounts, months: years * 12, overflowTo: "current" };
+}
+
+/** The same, worked out at once. */
 export function replayTrajectory(
   accounts: readonly ReplayAccount[],
   years: number,
 ): ReplayResult {
-  return replayPlan({ accounts, months: years * 12, overflowTo: "current" });
+  return replayPlan(trajectoryReplay(accounts, years));
 }
 
 /**
@@ -74,19 +83,33 @@ export function investedAccounts(
  * investments, never their edits in « Vos comptes », dated on the middle
  * start in the euros of the day, thirty years out whatever the horizon.
  */
-export function planMilestones({
-  envelopes,
-  wallets,
-}: {
+export function planMilestones(input: MilestoneInput): Milestone[] {
+  return milestonesFrom(input, replayPlan(milestoneReplay(input)));
+}
+
+interface MilestoneInput {
   envelopes: readonly Envelope[];
   wallets: Partial<Record<InvestmentWalletId, WalletMix>>;
-}): Milestone[] {
-  const median = replayPlan({
+}
+
+/** The replay the milestones are dated on. */
+export function milestoneReplay({
+  envelopes,
+  wallets,
+}: MilestoneInput): ReplayInput {
+  return {
     accounts: planAccounts({ envelopes, wallets }),
     months: MILESTONE_MONTHS,
     overflowTo: null,
-  }).nominalMedian;
-  return buildMilestones(wealthToday(envelopes), median);
+  };
+}
+
+/** `planMilestones`, from its replay already worked out. */
+export function milestonesFrom(
+  { envelopes }: Pick<MilestoneInput, "envelopes">,
+  replay: ReplayResult,
+): Milestone[] {
+  return buildMilestones(wealthToday(envelopes), replay.nominalMedian);
 }
 
 /** How often each account that follows a history ended below prices. */

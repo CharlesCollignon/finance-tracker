@@ -1,13 +1,9 @@
 import { ConnectBankInvite } from "@/components/bank/ConnectBankInvite";
-import { usePlanMoney } from "@/components/plan/format";
-import { PlanView } from "@/components/plan/PlanView";
+import { PlanView, PlanWaiting } from "@/components/plan/PlanView";
 import { usePlanData } from "@/components/plan/use-plan-data";
 import { ScreenError } from "@/components/ScreenError";
-import { Screen, ScreenBody } from "@/components/ui/Screen";
-import { ScreenSkeleton } from "@/components/ui/Skeleton";
 import { useBankState } from "@/hooks/useBankState";
 import { useAuth } from "@/providers/AuthProvider";
-import { useT } from "@/providers/LocaleProvider";
 
 /**
  * Plan: where the money could go, replayed on what markets actually did —
@@ -19,8 +15,6 @@ import { useT } from "@/providers/LocaleProvider";
  * nobody trusts.
  */
 export default function PlanningScreen() {
-  const t = useT();
-  const { whole } = usePlanMoney();
   const { user } = useAuth();
   const { bank } = useBankState();
   const plan = usePlanData();
@@ -28,19 +22,11 @@ export default function PlanningScreen() {
 
   if (!plan.ready || !user || !base.data) {
     return (
-      <Screen
-        title={t("nav.plan")}
-        tone="ahead"
-        figure={{ value: null, format: whole }}
-      >
-        <ScreenBody>
-          {base.error ? (
-            <ScreenError message={base.error} onRetry={base.onRefreshAll} />
-          ) : (
-            <ScreenSkeleton rows={4} />
-          )}
-        </ScreenBody>
-      </Screen>
+      <PlanWaiting>
+        {base.error ? (
+          <ScreenError message={base.error} onRetry={base.onRefreshAll} />
+        ) : null}
+      </PlanWaiting>
     );
   }
 
