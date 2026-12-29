@@ -167,18 +167,30 @@ export function PageHeading({
   );
 }
 
-/** The one thing a page wants done, as wide as the sheet. */
+/**
+ * The one thing a page wants done, as wide as the sheet. On a card of the
+ * pile it wears the card's two colours the other way round.
+ */
 export function PageAction({
   label,
+  spoken,
+  surface,
   onPress,
 }: {
   label: string;
+  /** The same in full, where a word alone would leave a listener guessing. */
+  spoken?: string;
+  /** The card it stands on; without one, the colour of what asks to be done. */
+  surface?: Surface;
   onPress: () => void;
 }) {
-  const { action } = PHONE_PALETTE;
+  const action = surface
+    ? { ground: surface.ink, ink: surface.ground }
+    : PHONE_PALETTE.action;
   return (
     <Press
       accessibilityRole="button"
+      accessibilityLabel={spoken ?? label}
       onPress={onPress}
       style={{
         minHeight: 64,

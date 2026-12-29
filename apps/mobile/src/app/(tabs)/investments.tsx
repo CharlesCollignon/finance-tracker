@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { useLocalSearchParams } from "expo-router";
+import { useEffect, useState } from "react";
+import { useLocalSearchParams, useRouter } from "expo-router";
 import { View } from "react-native";
 
 import { ENVELOPE_SHORT_KEYS } from "@finance/core/future-plan";
@@ -77,8 +77,10 @@ export default function InvestmentsScreen() {
   const { user } = useAuth();
   const { whole } = usePlanMoney();
   const { toast } = useToast();
+  const router = useRouter();
   // `?account=pea`, from Patrimoine's cards: the account to open on. Taken
-  // once per link, since the screen stays mounted behind the pages.
+  // once per link, then the link forgotten: the screen stays mounted behind
+  // the pages, and the same card pressed again must open the same account.
   const params = useLocalSearchParams<{ account?: string }>();
   const [chosen, setChosen] = useState<AccountKey | null>(
     (params.account as AccountKey | undefined) ?? null,
@@ -90,6 +92,11 @@ export default function InvestmentsScreen() {
       setChosen(params.account as AccountKey);
     }
   }
+  useEffect(() => {
+    if (params.account) {
+      router.setParams({ account: undefined });
+    }
+  }, [params.account, router]);
   const [adding, setAdding] = useState(false);
   const [newPositionIn, setNewPositionIn] = useState<InvestmentWalletId | null>(
     null,

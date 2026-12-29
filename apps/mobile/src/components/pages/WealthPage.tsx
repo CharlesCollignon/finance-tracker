@@ -41,7 +41,6 @@ import {
   PageAction,
   PageHeading,
   PagePill,
-  PageTiles,
   PageRow,
   ShareBar,
 } from "@/components/pages/parts";
@@ -316,23 +315,6 @@ export function WealthPage({ width, height, top, active, onCover }: PageProps) {
           />
         );
       })}
-      <PageTiles
-        ground={colors.savings.ink}
-        ink={colors.savings.ground}
-        tiles={[
-          {
-            icon: "add",
-            label: t("mix.tileAddAccount"),
-            spoken: t("accounts.add"),
-            onPress: () => setAdding(true),
-          },
-          {
-            icon: "wallet-outline",
-            label: t("mix.accounts"),
-            onPress: to("/investments"),
-          },
-        ]}
-      />
     </>
   );
 
@@ -369,17 +351,6 @@ export function WealthPage({ width, height, top, active, onCover }: PageProps) {
           />
         );
       })}
-      <PageTiles
-        ground={colors.property.ink}
-        ink={colors.property.ground}
-        tiles={[
-          {
-            icon: "add",
-            label: t("property.add"),
-            onPress: to("/property"),
-          },
-        ]}
-      />
     </>
   );
 
@@ -431,33 +402,27 @@ export function WealthPage({ width, height, top, active, onCover }: PageProps) {
         </View>
       ))}
       <View style={{ height: 12 }} />
-      <PageTiles
-        ground={colors.investments.ink}
-        ink={colors.investments.ground}
-        tiles={[
-          {
-            icon: "stats-chart-outline",
-            label: t("nav.walletsAnalysis"),
-            onPress: to("/analysis"),
-          },
-          {
-            icon: "layers-outline",
-            label: t("nav.walletsLookThrough"),
-            onPress: to("/look-through"),
-          },
-          {
-            icon: "wallet-outline",
-            label: t("mix.accounts"),
-            onPress: to("/investments"),
-          },
-        ]}
-      />
     </>
   );
   const bodies = {
     savings: savingsBody,
     property: propertyBody,
     investments: investmentsBody,
+  };
+  /** Placements, open on the first account of a card, in the reader's order. */
+  const accountsFrom = (ofCard: (id: string) => boolean) => {
+    const first = kept?.accounts.find(ofCard);
+    return first ? `/investments?account=${first}` : "/investments";
+  };
+  /** The screen that says all of a card, and where it is added to. */
+  const screens = {
+    savings: accountsFrom((id) =>
+      savings.some(({ account: kind }) => kind.kind === id),
+    ),
+    property: "/property",
+    investments: accountsFrom((id) =>
+      wallets.some(({ walletId }) => walletId === id),
+    ),
   };
 
   const line = !ready
@@ -593,6 +558,12 @@ export function WealthPage({ width, height, top, active, onCover }: PageProps) {
             reading={card.amount}
           />
           {bodies[card.id]}
+          <PageAction
+            label={t("mix.tileDetail")}
+            spoken={`${t("mix.tileDetail")}, ${t(`mix.${card.id}`)}`}
+            surface={colors[card.id]}
+            onPress={to(screens[card.id])}
+          />
         </PileCard>
       ))}
 
