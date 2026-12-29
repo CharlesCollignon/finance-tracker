@@ -539,7 +539,9 @@ _Avoid_: direct DCA, card DCA
 **Investment position**:
 _En français_ : ligne
 The holding of one thing inside one wallet, with what was put in and what it is
-worth now.
+worth now. A DCA opens one and feeds it, but does not own it: deleted, or gone
+to another fund, it leaves the position with what it showed, and one set up
+again on the same fund takes it over.
 _Avoid_: holding, asset, line
 
 **Instrument**:

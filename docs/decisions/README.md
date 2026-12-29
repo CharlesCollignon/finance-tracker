@@ -43,6 +43,7 @@ record says « Don't », don't bring it up unless the owner does.
 | [0030](0030-phone-one-look.md)                | The phone has one look                                                | 2026-12-28 |
 | [0031](0031-web-mirrors-the-phone.md)         | The web app mirrors the phone, with more detail, and has one look     | 2026-12-28 |
 | [0032](0032-the-site-in-le-mix.md)            | The site wears « Le mix » too, and keeps its own motion               | 2026-12-28 |
+| [0033](0033-what-a-dca-bought-stays.md)       | What a DCA bought stays when the DCA goes                             | 2026-12-29 |
 
 Older design notes from September 2026 are in `docs/superpowers/`. Each
 feature's build plan, with its own decisions and open points, is in
@@ -171,3 +172,5 @@ What reached `main`, month by month. For the full list of merges:
 - **12-28** — The public site in « Le mix »: coloured bands, the app to play
   with instead of pictures of it, and its words rewritten
   ([0032](0032-the-site-in-le-mix.md)).
+- **12-29** — A DCA deleted, or gone to another fund, leaves its line in
+  Placements ([0033](0033-what-a-dca-bought-stays.md)).
