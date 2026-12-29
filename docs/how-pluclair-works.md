@@ -405,9 +405,19 @@ forgets both reads.
 The library calls a widget's components outside React and lays them out with
 Android's own views, once, for the size of the widget: `src/widget/parts.tsx`
 sizes every text from its length. Until December 2026 the only widget was an
-empty box: the React Compiler had put a hook in it, which throws there. The
-handler and the compiled widgets were run in a harness and drawn in a browser,
-and the Android project generated; not seen on a device.
+empty box: the React Compiler had put a hook in it, which throws there.
+
+The library draws an image at the size the home screen says the widget has,
+and many home screens give it less than they say. APK 1.15.0 showed that image
+at full size, so its right and its foot were cut. Since library 0.25 it is
+scaled to the room there is, and a tap, which carries the real bounds, has it
+drawn again at that size (`RNWidgetSizing`), until the widget is resized. Our
+patch (`patches/react-native-android-widget@0.25.0.patch`) adds three things:
+the widget's own ground behind the image, so nothing shows around it; a first
+tap that opens what it was for instead of only measuring; and, until then, a
+wider target for the « + », since it is seen a little away from where it is
+laid. Checked with Android's own code run on the development machine
+(Robolectric), on a home screen that gives less than it says.
 
 ## Votre année
 
@@ -1062,6 +1072,7 @@ CI runs them. The SQL assertion scripts are in `supabase/AGENTS.md`.
   local stack; CI does not run them.
 - The phone's quick actions and their iOS module have not run on a device:
   the Swift in `modules/quick-actions` is compiled only by a native build.
-  Nor have the three Android widgets been seen on one since they were redrawn.
+  The three Android widgets were seen on one in APK 1.15.0, cut on the right
+  and at the foot; the fix has not been.
 - Signing in with Google on iOS without Sign in with Apple is likely to be
   refused by App Review (Guideline 4.8): `docs/store/README.md`.
