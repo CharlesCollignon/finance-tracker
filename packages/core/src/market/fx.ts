@@ -41,13 +41,6 @@ const priceSeriesCache = new Map<
 >();
 const PRICE_SERIES_CACHE_TTL_MS = 60 * 60 * 1000;
 
-export async function convertToEur(
-  amount: number,
-  currency: string,
-): Promise<number> {
-  return defaultRates.toEur(amount, currency);
-}
-
 export interface QuoteInEur {
   symbol: string;
   priceEur: number;

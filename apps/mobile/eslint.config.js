@@ -16,6 +16,18 @@ module.exports = defineConfig([
             "NativeWind drops a style given as a function: on the phone nothing of it is drawn. Use <Press> (components/ui/Press.tsx).",
         },
       ],
+      "no-restricted-imports": [
+        "error",
+        {
+          paths: [
+            {
+              name: "@expo/vector-icons",
+              message:
+                "The package's root puts all nineteen icon fonts in the APK (5 MB). Import from @expo/vector-icons/Ionicons.",
+            },
+          ],
+        },
+      ],
     },
   },
   {

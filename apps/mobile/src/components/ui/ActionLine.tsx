@@ -1,4 +1,4 @@
-import { Ionicons } from "@expo/vector-icons";
+import Ionicons from "@expo/vector-icons/Ionicons";
 
 import { Press } from "@/components/ui/Press";
 import { Text } from "@/components/ui/Text";

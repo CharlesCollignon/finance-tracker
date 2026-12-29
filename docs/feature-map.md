@@ -183,7 +183,8 @@ since 1970, « Vos comptes » (editable growth per account), « Progression »
 - **Web:** « Demain » at rest, `/ahead` (`pages/AheadPage`); `/plan`
   (`plan/PlanView` and its cards).
 - **Phone:** « Demain » at rest (`pages/AheadPage`), `(tabs)/planning` (`components/plan/`: `PlanView`,
-  `PlanAccounts`, `PlanProgress`, `use-plan-replay`).
+  `PlanAccounts`, `PlanProgress`, `use-plan-replay`); the replay runs in
+  slices (`lib/replay-runner`).
 - **Core:** `history/` (`replay`, `mix`, `plan-accounts`, `plan-figures`,
   `plan-settings`), `projection`, `future-plan`, `year-ahead`.
 - **Data:** `plan-wealth`, `positions`, `savings-accounts`, `properties`.

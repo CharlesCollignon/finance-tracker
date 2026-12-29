@@ -88,6 +88,9 @@ export function SwipeRow({
   const x = useSharedValue(0);
   const from = useSharedValue(0);
   const [shown, setShown] = useState(false);
+  // The buttons are built the first time the row is pulled: a month has a
+  // row for every entry, and few of them ever are.
+  const [pulled, setPulled] = useState(false);
   const open = rows?.open ?? null;
   const enabled = rows?.enabled ?? false;
 
@@ -109,6 +112,7 @@ export function SwipeRow({
       .onStart(() => {
         from.set(x.get());
         open?.set(id);
+        scheduleOnRN(setPulled, true);
       })
       .onUpdate((event) => {
         x.set(Math.min(0, Math.max(-OPEN - 14, from.get() + event.translationX)));
@@ -153,20 +157,24 @@ export function SwipeRow({
           gap: 6,
         }}
       >
-        <RowButton
-          label={t("mix.edit")}
-          width={92}
-          ground={colors.raised}
-          ink={colors.sheet.ink}
-          onPress={() => act(onEdit)}
-        />
-        <RowButton
-          label={t("mix.remove")}
-          width={100}
-          ground={colors.danger.ground}
-          ink={colors.danger.ink}
-          onPress={() => act(onRemove)}
-        />
+        {pulled ? (
+          <>
+            <RowButton
+              label={t("mix.edit")}
+              width={92}
+              ground={colors.raised}
+              ink={colors.sheet.ink}
+              onPress={() => act(onEdit)}
+            />
+            <RowButton
+              label={t("mix.remove")}
+              width={100}
+              ground={colors.danger.ground}
+              ink={colors.danger.ink}
+              onPress={() => act(onRemove)}
+            />
+          </>
+        ) : null}
       </View>
       <GestureDetector gesture={pan}>
         <Animated.View style={[{ backgroundColor: ground }, slide]}>

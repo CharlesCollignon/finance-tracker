@@ -35,11 +35,7 @@ import {
   type CardCycle,
   type CardRule,
 } from "./cards";
-import {
-  lookupMerchant,
-  normalizeMerchant,
-  type MerchantIndex,
-} from "./merchant-memory";
+import { lookupMerchant, type MerchantIndex } from "./merchant-memory";
 
 /** One transaction as the provider reported it, narrowed to what we read. */
 export interface BankTransaction {
@@ -906,5 +902,3 @@ export function describeReviewReason(
       return t("bankReview.unknownMerchant");
   }
 }
-
-export { normalizeMerchant };

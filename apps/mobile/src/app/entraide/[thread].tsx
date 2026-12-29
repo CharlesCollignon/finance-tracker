@@ -1,7 +1,7 @@
 import { useRef, useState, type ReactNode } from "react";
 import { RefreshControl, ScrollView, View } from "react-native";
 import { useLocalSearchParams, useRouter, type Href } from "expo-router";
-import { Ionicons } from "@expo/vector-icons";
+import Ionicons from "@expo/vector-icons/Ionicons";
 import * as WebBrowser from "expo-web-browser";
 import Animated from "react-native-reanimated";
 

@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { View } from "react-native";
 import Animated from "react-native-reanimated";
-import { Ionicons } from "@expo/vector-icons";
+import Ionicons from "@expo/vector-icons/Ionicons";
 
 import { todayIsoLocal } from "@finance/core/constants";
 import { resolveMessage } from "@finance/core/i18n/t";

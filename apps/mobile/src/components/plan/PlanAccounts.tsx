@@ -10,6 +10,7 @@ import {
 import type { WalletMix } from "@finance/core/history/mix";
 import { historyReturnFor } from "@finance/core/history/plan-accounts";
 import {
+  accountOdds,
   homesLine,
   mixKeys,
   trajectoryAccountKey,
@@ -67,9 +68,9 @@ type Open =
  *
  * A changed return shifts the account's whole history, its falls kept. The
  * milestones never read these edits: they are about money that exists. What
- * is typed is replayed once it is saved rather than at each key: the replay
- * is a second or two of a phone's time. A home's yearly growth is the one
- * figure kept for the account, as its own screen keeps it.
+ * is typed is replayed once it is saved rather than at each key. A home's
+ * yearly growth is the one figure kept for the account, as its own screen
+ * keeps it.
  */
 export function PlanAccounts({
   replay,
@@ -77,7 +78,6 @@ export function PlanAccounts({
   onEdits,
   properties,
   today,
-  years,
   onGrowthKept,
 }: {
   replay: PlanReplay;
@@ -87,13 +87,13 @@ export function PlanAccounts({
   properties: readonly PropertyRead[] | null;
   /** The ISO day, for the homes' values. */
   today: string;
-  years: number;
   /** A home's growth was saved: the homes are read again. */
   onGrowthKept: () => void;
 }) {
   const t = useT();
   const locale = useLocale();
   const { whole, shown } = usePlanMoney();
+  const { years } = replay;
   const [open, setOpen] = useState<Open | null>(null);
   const history = useMemo(
     () =>
@@ -144,6 +144,16 @@ export function PlanAccounts({
       ? homes.find((each) => each.property.id === open.id)
       : null;
   const close = () => setOpen(null);
+
+  const openAccount = openEnvelope ? byId.get(openEnvelope.id) : undefined;
+  // How often it ended below prices, reckoned for the one account opened.
+  const odds = useMemo(
+    () =>
+      openAccount
+        ? (accountOdds([openAccount], years).get(openAccount.id) ?? null)
+        : null,
+    [openAccount, years],
+  );
 
   return (
     <Section
@@ -262,11 +272,11 @@ export function PlanAccounts({
           base={history.get(openEnvelope.id) ?? null}
           edit={edits[openEnvelope.id]}
           notes={
-            byId.has(openEnvelope.id)
+            openAccount
               ? accountNotes({
-                  account: byId.get(openEnvelope.id)!,
+                  account: openAccount,
                   wallet: replay.wallets[openEnvelope.id as InvestmentWalletId],
-                  odds: replay.odds.get(openEnvelope.id) ?? null,
+                  odds,
                   years,
                   t,
                   locale,

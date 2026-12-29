@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 
 import {
   buildCushion,
@@ -16,11 +16,11 @@ import {
   planAccounts,
 } from "@finance/core/history/plan-accounts";
 import {
-  accountOdds,
   homesLine,
   investedAccounts,
-  planMilestones,
-  replayTrajectory,
+  milestoneReplay,
+  milestonesFrom,
+  trajectoryReplay,
   WITHDRAWAL_YEARS,
 } from "@finance/core/history/plan-figures";
 import {
@@ -30,7 +30,6 @@ import {
 } from "@finance/core/history/plan-settings";
 import {
   sustainableWithdrawal,
-  type LossOdds,
   type ReplayAccount,
   type ReplayResult,
   type SustainableWithdrawal,
@@ -45,9 +44,12 @@ import {
   type PlanBase,
   type PlanWealth,
 } from "@/lib/plan-future-data";
+import { useReplay } from "@/lib/replay-runner";
 
 /** The trajectory alone: what « Demain » draws. */
-interface PlanTrajectory {
+export interface PlanTrajectory {
+  /** The horizon these figures are for: the one asked for, once replayed. */
+  years: number;
   /** The reader's figures, untouched: what the milestones read. */
   dataEnvelopes: Envelope[];
   /** The same with « Vos comptes » laid over: what the trajectory reads. */
@@ -66,8 +68,6 @@ export interface PlanReplay extends PlanTrajectory {
   /** Savings and investments today, as the milestones count them. */
   wealth: number;
   cushion: Cushion;
-  /** How often each account ended below prices at the horizon. */
-  odds: Map<string, LossOdds>;
   withdrawal: SustainableWithdrawal | null;
   /** The accounts the withdrawal is measured on: what is invested. */
   investedIds: Set<string>;
@@ -87,6 +87,10 @@ interface PlanInput {
  * history, each piece remembered until what it reads moves. The figures are
  * core's (`history/plan-figures`), as the web's are, so both clients show
  * one future.
+ *
+ * The replay is worked out in the gaps (`lib/replay-runner`): null until the
+ * first is done, and after a change the figures shown are the last whole set
+ * until the next one is, never a new horizon on an old line.
  */
 export function usePlanTrajectory({
   base,
@@ -94,7 +98,7 @@ export function usePlanTrajectory({
   edits,
   years,
   properties,
-}: PlanInput): PlanTrajectory {
+}: PlanInput): PlanTrajectory | null {
   const months = years * 12;
 
   const dataEnvelopes = useMemo(
@@ -137,10 +141,11 @@ export function usePlanTrajectory({
       }),
     [envelopes, dataEnvelopes, wallets, returns, cash],
   );
-  const result = useMemo(
-    () => replayTrajectory(accounts, years),
+  const input = useMemo(
+    () => trajectoryReplay(accounts, years),
     [accounts, years],
   );
+  const result = useReplay(input);
 
   const property = useMemo(
     () =>
@@ -149,27 +154,68 @@ export function usePlanTrajectory({
         : null,
     [properties, base.today, months],
   );
-  const today =
-    accounts.reduce((sum, account) => sum + account.value, 0) +
-    (property?.[0] ?? 0);
+  const whole = useMemo(
+    (): PlanTrajectory | null =>
+      result && {
+        years,
+        dataEnvelopes,
+        envelopes,
+        wallets,
+        accounts,
+        result,
+        property,
+        today:
+          accounts.reduce((sum, account) => sum + account.value, 0) +
+          (property?.[0] ?? 0),
+      },
+    [years, dataEnvelopes, envelopes, wallets, accounts, result, property],
+  );
+  return useLast(whole);
+}
 
-  return { dataEnvelopes, envelopes, wallets, accounts, result, property, today };
+/** A value, or the last there was while there is none. */
+function useLast<T>(value: T | null): T | null {
+  const [last, setLast] = useState(value);
+  if (value !== null && value !== last) {
+    setLast(value);
+  }
+  return value ?? last;
 }
 
 /**
  * Everything the Plan's cards draw: the trajectory, and beside it the
- * milestones, the cushion, how often each account lost and what could be
- * withdrawn.
+ * milestones, the cushion and what could be withdrawn. Null until the first
+ * trajectory and the milestones' own replay are both worked out.
  */
-export function usePlanReplay(input: PlanInput): PlanReplay {
-  const { base, years } = input;
+export function usePlanReplay(input: PlanInput): PlanReplay | null {
+  const { base, wealth } = input;
   const trajectory = usePlanTrajectory(input);
-  const { dataEnvelopes, wallets, accounts } = trajectory;
 
-  const wealthNow = wealthToday(dataEnvelopes);
-  const milestones = useMemo(
-    () => planMilestones({ envelopes: dataEnvelopes, wallets }),
-    [dataEnvelopes, wallets],
+  // On the reader's own figures, never their edits, so these are read from
+  // the same place as the trajectory rather than from it.
+  const dataEnvelopes = useMemo(
+    () => planEnvelopes(base, wealth),
+    [base, wealth],
+  );
+  const wallets = useMemo(
+    () => walletMixes(wealth?.positions ?? []),
+    [wealth],
+  );
+  const dated = useReplay(
+    useMemo(
+      () => milestoneReplay({ envelopes: dataEnvelopes, wallets }),
+      [dataEnvelopes, wallets],
+    ),
+  );
+  const progress = useLast(
+    useMemo(
+      () =>
+        dated && {
+          milestones: milestonesFrom({ envelopes: dataEnvelopes }, dated),
+          wealth: wealthToday(dataEnvelopes),
+        },
+      [dataEnvelopes, dated],
+    ),
   );
 
   const cushion = useMemo(
@@ -192,7 +238,6 @@ export function usePlanReplay(input: PlanInput): PlanReplay {
     () => investedAccounts(planAccounts({ envelopes: dataEnvelopes, wallets })),
     [dataEnvelopes, wallets],
   );
-  const odds = useMemo(() => accountOdds(accounts, years), [accounts, years]);
   const withdrawal = useMemo(
     () =>
       invested.length > 0
@@ -205,12 +250,13 @@ export function usePlanReplay(input: PlanInput): PlanReplay {
     [invested],
   );
 
+  if (!trajectory || !progress) {
+    return null;
+  }
   return {
     ...trajectory,
-    milestones,
-    wealth: wealthNow,
+    ...progress,
     cushion,
-    odds,
     withdrawal,
     investedIds,
   };

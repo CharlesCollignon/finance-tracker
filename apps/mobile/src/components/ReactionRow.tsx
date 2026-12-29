@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from "react";
 import { View } from "react-native";
-import { Ionicons } from "@expo/vector-icons";
+import Ionicons from "@expo/vector-icons/Ionicons";
 import Animated, { ZoomIn } from "react-native-reanimated";
 
 import type { ReactionKind, ReactionTally } from "@finance/core/reactions";

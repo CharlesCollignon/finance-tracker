@@ -1,10 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { buildMilestones } from "../future-plan";
-import { addMonths, monthsBetween } from "./month";
+import { monthsBetween } from "./month";
 import {
   historicalReturn,
   lossOdds,
   replayPlan,
+  startReplay,
   sustainableWithdrawal,
   type ReplayAccount,
   type SeriesReader,
@@ -41,6 +42,44 @@ function reader(
 function account(over: Partial<ReplayAccount> = {}): ReplayAccount {
   return { id: "pea", value: 1000, monthly: 0, mix: { world: 1 }, ...over };
 }
+
+describe("startReplay", () => {
+  const input = {
+    accounts: [
+      account({ monthly: 50, fees: 0.003 }),
+      account({ id: "current", mix: {}, value: 300, monthly: -10 }),
+      account({
+        id: "livret",
+        mix: { "livret-a": 1 },
+        monthly: 40,
+        ceiling: 1500,
+      }),
+      // Its window is not covered before 2014: a source standing in.
+      account({ id: "crypto", mix: { bitcoin: 1 }, monthly: 20 }),
+    ],
+    months: 120,
+    overflowTo: "current",
+  };
+
+  it("gives the same figures a piece at a time as all at once", () => {
+    const run = startReplay(input);
+    let pieces = 0;
+    while (!run.advance(7)) {
+      pieces += 1;
+    }
+    expect(pieces).toBeGreaterThan(50);
+    expect(run.result()).toEqual(replayPlan(input));
+  });
+
+  it("has nothing more to do once it is done", () => {
+    const run = startReplay(input);
+    expect(run.advance(1)).toBe(false);
+    expect(run.advance(Number.POSITIVE_INFINITY)).toBe(true);
+    const first = run.result();
+    expect(run.advance(1)).toBe(true);
+    expect(run.result().band).toEqual(first.band);
+  });
+});
 
 describe("replayPlan", () => {
   it("replays every start the horizon leaves room for", () => {

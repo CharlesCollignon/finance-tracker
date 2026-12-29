@@ -1,4 +1,4 @@
-import { Ionicons } from "@expo/vector-icons";
+import Ionicons from "@expo/vector-icons/Ionicons";
 import { usePathname, useRouter, type Href } from "expo-router";
 import { useState, type ComponentProps } from "react";
 import {
@@ -48,12 +48,20 @@ export const ORB_BUTTON = 48;
  * one menu it opens: what the four icons of the old header did, and the
  * account's screens. A dot says « Nouveautés » has something not seen yet.
  */
-export function OrbButton({ style }: { style?: ViewStyle }) {
+export function OrbButton({
+  style,
+  asleep,
+}: {
+  style?: ViewStyle;
+  /** Out of view: see `Orb`. */
+  asleep?: boolean;
+}) {
   const t = useT();
   const { user } = useAuth();
   const { unseen } = useNouveautes(user?.id ?? null);
   const colors = PHONE_PALETTE;
   const [open, setOpen] = useState(false);
+  const [opened, setOpened] = useState(false);
 
   return (
     <>
@@ -64,7 +72,10 @@ export function OrbButton({ style }: { style?: ViewStyle }) {
             ? `${t("common.accountMenu")}, ${t("nav.nouveautesUnseen", { count: unseen.length })}`
             : t("common.accountMenu")
         }
-        onPress={() => setOpen(true)}
+        onPress={() => {
+          setOpened(true);
+          setOpen(true);
+        }}
         style={[
           {
             width: ORB_BUTTON,
@@ -75,7 +86,7 @@ export function OrbButton({ style }: { style?: ViewStyle }) {
           style,
         ]}
       >
-        <Orb size="sm" />
+        <Orb size="sm" asleep={asleep} />
         {unseen.length > 0 ? (
           <View
             pointerEvents="none"
@@ -93,15 +104,26 @@ export function OrbButton({ style }: { style?: ViewStyle }) {
           />
         ) : null}
       </Pressable>
-      <OrbMenu open={open} unseen={unseen.length} onClose={() => setOpen(false)} />
+      {/* Mounted once asked for: every page and every screen kept open
+          holds one of these buttons, and the closed menu read the bank's
+          age every half minute in each. It stays afterwards, so that it can
+          fade out. */}
+      {opened ? (
+        <OrbMenu
+          open={open}
+          unseen={unseen.length}
+          onClose={() => setOpen(false)}
+        />
+      ) : null}
     </>
   );
 }
 
 /** The orb of the three pages, which stays put while they turn. */
-export function PageOrb({ top }: { top: number }) {
+export function PageOrb({ top, asleep }: { top: number; asleep: boolean }) {
   return (
     <OrbButton
+      asleep={asleep}
       style={{
         position: "absolute",
         right: PAGE.gutter - 11,

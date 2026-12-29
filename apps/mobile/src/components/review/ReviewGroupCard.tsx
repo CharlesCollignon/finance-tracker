@@ -1,5 +1,5 @@
 import { View } from "react-native";
-import { Ionicons } from "@expo/vector-icons";
+import Ionicons from "@expo/vector-icons/Ionicons";
 
 import type { FeedGroup } from "@finance/core/bank-inbox-groups";
 import { formatDayMonth, formatShortDate } from "@finance/core/constants";

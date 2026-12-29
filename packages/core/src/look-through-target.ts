@@ -86,9 +86,6 @@ export const MIN_LEAD_WEIGHT = 0.4;
 /** Below this, a line is not worth the trade that would create it. */
 export const MIN_MEANINGFUL_WEIGHT = 0.02;
 
-/** Below this, an arbitrage is noise rather than an instruction. */
-export const MIN_MEANINGFUL_MOVE = 50;
-
 /** What the read proposes for one instrument, with no figures in it. */
 export interface RoleAssignment {
   isin: string;

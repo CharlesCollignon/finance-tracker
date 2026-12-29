@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { ActivityIndicator, View } from "react-native";
 import { categoriesFor } from "@finance/core/categories";
-import { Ionicons } from "@expo/vector-icons";
+import Ionicons from "@expo/vector-icons/Ionicons";
 import Animated, {
   useReducedMotion,
   ZoomIn,
@@ -258,21 +258,18 @@ export function BankInboxSheet({
   function filedSummary(decision: GroupDecision, categoryId: string): string {
     const name =
       categories.find((category) => category.id === categoryId)?.name ?? "";
-    return (
-      [
-        decision.imported > 0
-          ? t("inboxGroups.filed", { count: decision.imported, category: name })
-          : null,
-        decision.matched > 0
-          ? t("inboxGroups.alreadyRecorded", { count: decision.matched })
-          : null,
-        decision.rule
-          ? t("rules.ruleWritten", { words: decision.rule.words, category: name })
-          : null,
-      ]
-        .filter((part): part is string => part !== null)
-        .join(", ") || t("inbox.done")
-    );
+    const parts = [
+      decision.imported > 0
+        ? t("inboxGroups.filed", { count: decision.imported, category: name })
+        : null,
+      decision.matched > 0
+        ? t("inboxGroups.alreadyRecorded", { count: decision.matched })
+        : null,
+      decision.rule
+        ? t("rules.ruleWritten", { words: decision.rule.words, category: name })
+        : null,
+    ].filter((part): part is string => part !== null);
+    return parts.length > 0 ? parts.join(", ") : t("inbox.done");
   }
 
   function file(

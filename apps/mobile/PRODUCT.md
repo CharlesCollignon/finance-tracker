@@ -140,7 +140,7 @@ else.
   client drawing it in the reader's language.
 - Terminology is governed by the repository's `CONTEXT.md`, which fixes the
   name of every domain concept and lists the words each one must not be called.
-- Charts are drawn with ECharts through `@wuba/react-native-echarts`; styling is
+- Charts are drawn with `react-native-svg` and plain views; styling is
   NativeWind. Expo SDK 57 with typed routes and the React Compiler enabled — its
   versioned documentation is authority over recalled Expo APIs, as
   `apps/mobile/AGENTS.md` states.

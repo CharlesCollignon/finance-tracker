@@ -208,8 +208,11 @@ export const unstable_settings = {
 };
 
 export default function RootLayout() {
+  // In the APK these are embedded, under their file's name (`expo-font` in
+  // app.json), so this answers « loaded » on the first render. The list is
+  // for Expo Go and the browser, which have to fetch them.
   const [fontsLoaded, fontError] = useFonts({
-    Orbit: require("../../assets/fonts/OrbitMaxenceDuterne-Regular.otf"),
+    Orbit: require("../../assets/fonts/Orbit.otf"),
     // Static instances, one per weight: React Native cannot set a variable
     // font's axes, and would draw only its default.
     // `font-medium`, `font-semibold` and `font-bold` are turned into these

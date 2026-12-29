@@ -1527,7 +1527,6 @@ export const fr: Messages = {
     closeAccountMenu: "Fermer le menu du compte",
     view: "Vue",
     save: "Enregistrer",
-    loading: "Chargement",
     add: "Ajouter",
     remove: "Retirer",
     cancel: "Annuler",
@@ -1782,8 +1781,6 @@ export const fr: Messages = {
     savings: "Épargne",
     investments: "Investissements",
     remaining: "Reste",
-    available: "Disponible",
-    other: "Autre",
   },
 
   pea: {
@@ -1805,15 +1802,6 @@ export const fr: Messages = {
     up: "{amount} de plus, comparé à {when}.",
     down: "{amount} de moins, comparé à {when}.",
     thisPointIn: "la même période en {month}",
-  },
-
-  budgetView: {
-    currentOption: "Actuel · {date}",
-    monthEndOption: "Fin de mois · {date}",
-    currentHint:
-      "Jusqu'à aujourd'hui seulement — dépenses et achats de placements à venir non comptés.",
-    monthEndHint:
-      "Inclut toutes les échéances dues ce mois-ci, achats de placements compris.",
   },
 
   notificationKinds: {
@@ -2161,7 +2149,6 @@ export const fr: Messages = {
 
   fallback: {
     trackingSuffix: "{name} · suivi",
-    chartStart: "Départ",
     bankTransaction: "Opération bancaire",
     noValue: "—",
   },

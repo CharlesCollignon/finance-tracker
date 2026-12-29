@@ -189,10 +189,6 @@ export const instrumentReadingAnswerSchema = z
   })
   .strict();
 
-export type InstrumentReadingAnswer = z.infer<
-  typeof instrumentReadingAnswerSchema
->;
-
 /**
  * The same shape, as a provider's strict output format.
  *
@@ -359,10 +355,6 @@ export type ReadingRefusal =
 export type ReadingVerdict =
   | { ok: true; reading: InstrumentReading }
   | { ok: false; refusal: ReadingRefusal };
-
-function sumWeights(weights: Record<string, number>): number {
-  return Object.values(weights).reduce((sum, weight) => sum + weight, 0);
-}
 
 /**
  * Turn a model's answer into a reading, or refuse it.

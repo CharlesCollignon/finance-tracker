@@ -466,8 +466,11 @@ The mark is a glass sphere with orange clouds turning inside it
 (`components/Orb.tsx`, the twin of the web's `.pc-orb`), and it breathes: a
 halo of the body colour swells around it and a warm light rises inside the
 shell, in and out over a little under six seconds (`INHALE`, the web's
-`--orb-breath`). Both are opacity and scale on the UI thread. Under reduced
-motion the breath holds at its middle — a steady soft light, not none. The
+`--orb-breath`). Both are opacity and scale on the UI thread. The clouds turn
+only where it shows: at 26 px they hold still, and only the breath runs. An orb
+nobody sees (another page, a screen underneath) does not move at all. It draws
+no native blur: it stands on a plain ground, which blurred is the same ground.
+Under reduced motion the breath holds at its middle — a steady soft light, not none. The
 launcher icons are a still render of the same palette
 (`scripts/build-brand-icons.mjs`).
 

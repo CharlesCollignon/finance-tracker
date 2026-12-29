@@ -3,7 +3,6 @@ import { describe, expect, it } from "vitest";
 import {
   MAX_SATELLITE_WEIGHT,
   MIN_LEAD_WEIGHT,
-  MIN_MEANINGFUL_MOVE,
   SUGGESTION_ROLES,
   WEIGHT_CLASSES,
   buildTargetAllocation,

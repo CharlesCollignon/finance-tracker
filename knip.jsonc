@@ -218,16 +218,6 @@
         // a finding.
         "expo-updates",
       ],
-      "ignoreIssues": {
-        // DEBT — see the note on apps/web's list. Same shape, same intent,
-        // same instruction: shrink it.
-        "src/components/ui/Skeleton.tsx": ["exports"],
-        "src/lib/haptics.ts": ["exports"],
-        "src/lib/mutations.ts": ["exports"],
-        "src/lib/queries.ts": ["exports"],
-        "src/theme/echarts.ts": ["exports"],
-        "src/theme/tokens.ts": ["exports"],
-      },
     },
 
     // ------------------------------------------------------ packages/core --
@@ -261,52 +251,11 @@
     },
     "packages/core": {
       "includeEntryExports": true,
-      "ignore": [
-        // ---------------------------------------------------------------
-        // DEBT — orphaned file. Nothing imports it, not even another core
-        // module by relative path.
-        //
-        // Surfaced only now: under the old wildcard export every file in
-        // `src/` was an entry point, so a file nothing imported still read
-        // as reachable and could only be caught export-by-export (it was
-        // "src/income-sankey.ts": ["exports"] here). The explicit map drops
-        // it from the entry list — correctly, no app imports
-        // `@finance/core/income-sankey` — which lets `rules.files` see the
-        // whole module as unreachable, the same way it already does for the
-        // apps. Same debt as before, sharper signal.
-        // ---------------------------------------------------------------
-        "src/income-sankey.ts",
-      ],
       "ignoreIssues": {
-        // ---------------------------------------------------------------
-        // DEBT — core exports neither app calls, and no test covers.
-        //
-        // These are the real thing this gate is for, caught after the fact:
-        // builders, constants and one whole fetch layer that no screen
-        // reaches. `market/fx.ts` is a wholly unreferenced module (its file
-        // is still reachable — it's imported for its other exports);
-        // `investments.ts` has seven unused builders.
-        //
-        // Debt, to be cleaned — not permanent exemptions. Deleting the export
-        // (or wiring it back to a screen) should be followed by deleting its
-        // line here. A file listed here reports no unused exports at all, so
-        // every line left standing is a hole in the gate.
-        // ---------------------------------------------------------------
         // Not debt: what `supabase gen types` writes, helpers included.
         // Editing the generated file to drop them would be undone by the
         // next `pnpm gen:types`.
         "src/types/database.generated.ts": ["exports", "types"],
-        "src/bank-feed.ts": ["exports"],
-        "src/budget.ts": ["exports"],
-        "src/category-styles.ts": ["exports"],
-        "src/constants.ts": ["exports"],
-        "src/instrument-reading.ts": ["types"],
-        "src/investment-positions.ts": ["exports"],
-        "src/investments.ts": ["exports"],
-        "src/market/fx.ts": ["exports"],
-        "src/validations/finance.ts": ["types"],
-        "src/validations/investments.ts": ["types"],
-        "src/wallet-read.ts": ["exports", "types"],
 
         // Not debt: generated. `src/types/database.ts` is the Supabase schema
         // dumped by `supabase gen types`, so it necessarily describes tables

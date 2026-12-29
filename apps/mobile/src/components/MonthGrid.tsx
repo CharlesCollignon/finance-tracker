@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { View } from "react-native";
-import { Ionicons } from "@expo/vector-icons";
+import Ionicons from "@expo/vector-icons/Ionicons";
 
 import { formatMonthLabel, getCurrentMonth } from "@finance/core/constants";
 import { monthShort } from "@finance/core/i18n/calendar-names";

@@ -321,6 +321,9 @@ drawn when it cannot be read.
 Both apps gather the month the same way, `@finance/data/bearing-month`
 (`readBearingMonth`): the web's `gatherBearingMonth` and the phone's
 `gatherHomeMonth` hand it their client and their own pricing of the wallets.
+It asks for all it can at once, in three rounds, since a phone waits a whole
+round trip for every read asked after another: a new read joins the round its
+inputs allow, never a line of its own.
 Its parts are a file each on both apps (`SpentCard`, `WhereItWentCard`…); the
 phone's balance and what is still to come are in `MonthFigures`.
 

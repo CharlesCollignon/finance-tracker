@@ -167,35 +167,6 @@ export function categoryNameVariants(name: string): string[] {
   return names ? [...new Set([name, ...names])] : [name];
 }
 
-/**
- * Cash counted as invested for savings rate / Sankey:
- * max(broker transfers, wallet deployments) — one path, no double count.
- */
-export function investedForSavingsRate(
-  brokerTransfers: number,
-  deployments: number,
-): number {
-  return Math.max(brokerTransfers, deployments);
-}
-
-/**
- * Personal savings rate:
- * (savings + max(broker transfers, deployments)) / income × 100.
- * Returns null when income is not positive.
- */
-export function savingsRatePercent(
-  savings: number,
-  brokerTransfers: number,
-  deployments: number,
-  income: number,
-): number | null {
-  if (income <= 0) {
-    return null;
-  }
-  const invested = investedForSavingsRate(brokerTransfers, deployments);
-  return Math.round(((savings + invested) / income) * 1000) / 10;
-}
-
 export function formatEuro(amount: number, locale: Locale): string {
   return new Intl.NumberFormat(INTL_LOCALES[locale], {
     style: "currency",
@@ -489,36 +460,6 @@ export function capitalised(text: string): string {
 }
 
 export type BudgetViewMode = "current" | "month_end";
-
-export function parseBudgetViewMode(value?: string | null): BudgetViewMode {
-  return value === "month_end" ? "month_end" : "current";
-}
-
-/** Label for Current / End of month toggles, including the cutoff date. */
-export function budgetViewOptionLabel(
-  mode: BudgetViewMode,
-  year: number,
-  month: number,
-  locale: Locale,
-): string {
-  const t = translator(locale);
-  if (mode === "month_end") {
-    const { end } = getMonthBounds(year, month);
-    return t("budgetView.monthEndOption", {
-      date: formatDayMonth(end, locale),
-    });
-  }
-  return t("budgetView.currentOption", {
-    date: formatDayMonth(todayIsoLocal(), locale),
-  });
-}
-
-export function budgetViewHint(view: BudgetViewMode, locale: Locale): string {
-  const t = translator(locale);
-  return view === "month_end"
-    ? t("budgetView.monthEndHint")
-    : t("budgetView.currentHint");
-}
 
 export function lastDayIsoOfMonth(year: number, month: number): string {
   const lastDay = new Date(year, month, 0).getDate();
