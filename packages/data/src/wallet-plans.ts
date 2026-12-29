@@ -12,17 +12,13 @@ import { z } from "zod";
 
 import type { Db } from "./client";
 import { dbError } from "./errors";
+import { isMissingColumn } from "./schema";
 
 /**
  * What a user means to do with each account: a wallet's plan — its target
  * share, when the wrapper was opened, a ceiling, an envelope fee — and the
  * targets across savings accounts and wallets together. For both apps.
  */
-
-/** Whether an error means migration 047 (savings targets) has not run. */
-function savingsTargetsMissing(error: { code?: string } | null): boolean {
-  return error?.code === "42703" || error?.code === "PGRST204";
-}
 
 /** The fields of one wallet's plan a screen sends, "" clearing one. */
 export type WalletPlanChange = Omit<
@@ -139,7 +135,8 @@ export async function saveAccountTargets(
       .eq("kind", row.accountId as SavingsAccountKind);
     if (error) {
       return {
-        error: savingsTargetsMissing(error)
+        // Migration 047 (savings targets) has not run.
+        error: isMissingColumn(error)
           ? "placementsWeb.targetsSetup"
           : dbError(error),
       };
@@ -187,7 +184,7 @@ export async function clearAccountTargets(
     .from("savings_accounts")
     .update({ target_weight: null, updated_at: now })
     .eq("user_id", userId);
-  if (savingsError && !savingsTargetsMissing(savingsError)) {
+  if (savingsError && !isMissingColumn(savingsError)) {
     return { error: dbError(savingsError) };
   }
 

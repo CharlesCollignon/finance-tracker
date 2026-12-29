@@ -18,7 +18,15 @@ export function isMissingSchema(error: { code?: string } | null): boolean {
 }
 
 /**
- * The same, or a database function that is not there yet — the
+ * Whether a write named a column whose migration has not run: Postgres' own
+ * answer, or PostgREST's, which knows its columns before it asks.
+ */
+export function isMissingColumn(error: { code?: string } | null): boolean {
+  return error?.code === "42703" || error?.code === "PGRST204";
+}
+
+/**
+ * `isMissingSchema`, or a database function that is not there yet — the
  * migration-not-run case for an RPC, which Postgres reports as "no such
  * function" (42883) and PostgREST as a function missing from its schema
  * cache (PGRST202), rather than as a missing table.
