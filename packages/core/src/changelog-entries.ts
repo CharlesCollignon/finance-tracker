@@ -22,14 +22,14 @@ export const CHANGELOG: readonly ChangelogEntry[] = [
     kind: "better",
     platforms: ["phone"],
     fr: {
-      title: "Une application plus légère, et moins d’attente",
-      body: "L’application prend moins de place, et Mois demande tous ses chiffres en même temps au lieu de les attendre l’un après l’autre. Demain et le Plan font leurs calculs sans bloquer l’écran : vous pouvez continuer à toucher et à faire défiler.",
+      title: "Une application deux fois plus légère, et moins d’attente",
+      body: "Le fichier à installer passe de 115 à 56 Mo. Mois demande tous ses chiffres en même temps au lieu de les attendre l’un après l’autre. Demain et le Plan font leurs calculs sans bloquer l’écran : vous pouvez continuer à toucher et à faire défiler.",
       detail:
         "À la première ouverture de Demain ou du Plan, les chiffres peuvent mettre un instant à arriver. Ils sont les mêmes qu’avant : seule la façon de les calculer change.",
     },
     en: {
-      title: "A lighter app, and less waiting",
-      body: "The app takes less room, and Month asks for all its figures at once instead of waiting for one after the other. Ahead and the Plan do their sums without holding up the screen: you can keep tapping and scrolling.",
+      title: "An app half the size, and less waiting",
+      body: "The file to install goes from 115 to 56 MB. Month asks for all its figures at once instead of waiting for one after the other. Ahead and the Plan do their sums without holding up the screen: you can keep tapping and scrolling.",
       detail:
         "The first time you open Ahead or the Plan, the figures may take a moment to come. They are the same as before: only the way they are worked out changes.",
     },
@@ -2803,7 +2803,7 @@ export const CHANGELOG: readonly ChangelogEntry[] = [
  */
 export const CHANGELOG_STATS = {
   /** `git rev-list --count HEAD` on the branch that wrote the newest entry. */
-  commits: 1466,
+  commits: 1467,
   /** The repository's first commit. */
   since: "2026-06-15",
   asOf: "2026-12-29",
