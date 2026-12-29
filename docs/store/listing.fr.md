@@ -36,7 +36,7 @@ déjà dedans.
 
 NOTER EN QUELQUES SECONDES
 Le « + » ouvre l'ajout : le montant, le commerce, et Pluclair retrouve la
-catégorie. Sur Android, le widget de l'écran d'accueil montre le chiffre et
+catégorie. Sur Android, un widget de l'écran d'accueil montre le chiffre et
 ouvre l'ajout d'un geste ; sur les deux téléphones, un appui long sur
 l'icône aussi.
 

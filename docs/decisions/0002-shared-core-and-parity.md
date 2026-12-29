@@ -23,6 +23,6 @@ migration applied?" lived across the two apps.
 ## Consequences
 
 - A feature's plan has web and phone phases.
-- Exceptions are named, not drifted into: the home-screen widget and the
+- Exceptions are named, not drifted into: the home-screen widgets and the
   bank-notification listener are Android only; Entraide's moderation queue
   and the public site are web only.
