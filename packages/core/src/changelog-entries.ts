@@ -17,6 +17,24 @@ import type { ChangelogEntry, RoadmapItem } from "./changelog";
  */
 export const CHANGELOG: readonly ChangelogEntry[] = [
   {
+    id: "2026-12-29-android-widgets-fit",
+    date: "2026-12-29",
+    kind: "fixed",
+    platforms: ["phone"],
+    fr: {
+      title: "Les widgets Android ne sont plus coupés",
+      body: "Sur certains téléphones, la droite et le bas des widgets étaient coupés, même en changeant leur taille. Ils tiennent maintenant dans la place que leur donne l’écran d’accueil.",
+      detail:
+        "Le contenu peut paraître un peu plus petit au départ : au premier toucher, le widget prend sa taille exacte. Certains touchers qui n’ouvraient rien fonctionnent aussi.",
+    },
+    en: {
+      title: "Android widgets are no longer cut off",
+      body: "On some phones, the right and the bottom of the widgets were cut off, even after resizing them. They now fit in the room the home screen gives them.",
+      detail:
+        "The content may look a little smaller at first: at the first tap, the widget takes its exact size. Some taps that opened nothing now work too.",
+    },
+  },
+  {
     id: "2026-12-29-android-widgets",
     date: "2026-12-29",
     kind: "new",
