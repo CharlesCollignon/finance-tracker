@@ -51,3 +51,6 @@ minimumReleaseAgeExclude:
   - expo-splash-screen@57.0.5
   - expo-web-browser@57.0.2
   - expo@57.0.8
+
+patchedDependencies:
+  react-native-android-widget@0.25.0: patches/react-native-android-widget@0.25.0.patch
