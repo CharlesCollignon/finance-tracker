@@ -630,7 +630,7 @@ function), and how many files in each app import it. Counts are as of
 | `quote-source`         | — (market quotes)                                                                                                                                                                                              | web (1), data (2)              |
 | `reactions`            | `reaction_counts()`, `reactions`                                                                                                                                                                               | web (4), phone (1)             |
 | `recurring-apply`      | `recurring_fulfilments`, `recurring_skips`, `recurring_templates`, `reprice_occurrences()`, `transactions`                                                                                                     | web (2), data (3)              |
-| `recurring-positions`  | `investment_positions`, `recurring_templates`                                                                                                                                                                  | data (2)                       |
+| `recurring-positions`  | `investment_positions`, `recurring_templates`, `transactions`                                                                                                                                                  | data (2)                       |
 | `recurring-proposals`  | `recurring_proposal_dismissals`, `recurring_templates`                                                                                                                                                         | web (1), phone (1)             |
 | `recurring-templates`  | `categories`, `recurring_templates`                                                                                                                                                                            | web (1), phone (1), data (1)   |
 | `savings-accounts`     | `bank_accounts`, `categories`, `investment_positions`, `savings_accounts`, `transactions`, `wallet_plans`                                                                                                      | web (3), phone (1), data (2)   |
@@ -755,5 +755,6 @@ its row. Run order and the local and hosted procedures are in
 | `087_cards`                        | Cards and deferred debit                                                 |
 | `088_design`                       | The chosen design (no reader since December 2026)                        |
 | `089_demo_cards`                   | The demo guard on `cards`                                                |
+| `090_purchase_position`            | The position a purchase was made for, once its DCA is gone               |
 
 <!-- /docs-check -->

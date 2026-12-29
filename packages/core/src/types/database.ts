@@ -290,13 +290,20 @@ export type RecurringSkip =
 /**
  * A split's group and a receipt's path (migration 079) are optional on a
  * row as the apps hold it, for the same reason the author is: every
- * fixture and every select that reads a row without them stays a row.
+ * fixture and every select that reads a row without them stays a row. The
+ * position a purchase was made for (migration 090) likewise: absent is a
+ * purchase read from its template or its category.
  */
 type WithOptionalAttachments<
-  Row extends { split_group: string | null; receipt_path: string | null },
-> = Omit<Row, "split_group" | "receipt_path"> & {
+  Row extends {
+    split_group: string | null;
+    receipt_path: string | null;
+    investment_position_id: string | null;
+  },
+> = Omit<Row, "split_group" | "receipt_path" | "investment_position_id"> & {
   split_group?: string | null;
   receipt_path?: string | null;
+  investment_position_id?: string | null;
 };
 
 export type Transaction = WithOptionalAttachments<

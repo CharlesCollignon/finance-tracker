@@ -2544,6 +2544,7 @@ export type Database = {
           created_by: string | null;
           deleted_at: string | null;
           id: string;
+          investment_position_id: string | null;
           note: string | null;
           occurred_on: string;
           receipt_path: string | null;
@@ -2559,6 +2560,7 @@ export type Database = {
           created_by?: string | null;
           deleted_at?: string | null;
           id?: string;
+          investment_position_id?: string | null;
           note?: string | null;
           occurred_on: string;
           receipt_path?: string | null;
@@ -2574,6 +2576,7 @@ export type Database = {
           created_by?: string | null;
           deleted_at?: string | null;
           id?: string;
+          investment_position_id?: string | null;
           note?: string | null;
           occurred_on?: string;
           receipt_path?: string | null;
@@ -2588,6 +2591,13 @@ export type Database = {
             isOneToOne: false;
             referencedRelation: "categories";
             referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "transactions_investment_position_fkey";
+            columns: ["user_id", "investment_position_id"];
+            isOneToOne: false;
+            referencedRelation: "investment_positions";
+            referencedColumns: ["user_id", "id"];
           },
           {
             foreignKeyName: "transactions_recurring_template_id_fkey";
