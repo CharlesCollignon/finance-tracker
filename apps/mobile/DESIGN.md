@@ -158,9 +158,9 @@ figure each.
   dated goes: savings, property and investments stacked under one line
   (`Curve`'s `layers`), each in its card's colour, so the colours run on into
   the cards. A finger along it reads a month in the figure and in the three
-  cards; an open card has its own line (`PartCurve`). Each card ends on one
-  button, **« Détail »** (`PageAction` in the card's two colours, the other way
-  round), to the screen that says all of it and where something is added to it:
+  cards; an open card has its own line (`PartCurve`). Each card has one
+  button right under its figure, **« Détail »** (`PagePill`, with an arrow), to
+  the screen that says all of it and where something is added to it:
   Placements open on the first savings account, Immobilier, Placements open on
   the first wallet.
 - **The ways in** (Calendrier, Catégories…) are tiles in equal parts

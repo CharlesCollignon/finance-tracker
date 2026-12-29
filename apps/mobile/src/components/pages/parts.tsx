@@ -167,30 +167,18 @@ export function PageHeading({
   );
 }
 
-/**
- * The one thing a page wants done, as wide as the sheet. On a card of the
- * pile it wears the card's two colours the other way round.
- */
+/** The one thing a page wants done, as wide as the sheet. */
 export function PageAction({
   label,
-  spoken,
-  surface,
   onPress,
 }: {
   label: string;
-  /** The same in full, where a word alone would leave a listener guessing. */
-  spoken?: string;
-  /** The card it stands on; without one, the colour of what asks to be done. */
-  surface?: Surface;
   onPress: () => void;
 }) {
-  const action = surface
-    ? { ground: surface.ink, ink: surface.ground }
-    : PHONE_PALETTE.action;
+  const { action } = PHONE_PALETTE;
   return (
     <Press
       accessibilityRole="button"
-      accessibilityLabel={spoken ?? label}
       onPress={onPress}
       style={{
         minHeight: 64,
@@ -294,34 +282,47 @@ export function PageTiles({
 /** A small round button beside a name: a way back, a few more lines. */
 export function PagePill({
   label,
+  spoken,
   surface,
+  onward = false,
   onPress,
 }: {
   label: string;
+  /** The same in full, where a word alone would leave a listener guessing. */
+  spoken?: string;
   surface: Surface;
+  /** It leads to a screen of its own: an arrow says so. */
+  onward?: boolean;
   onPress: () => void;
 }) {
   return (
     <Press
       accessibilityRole="button"
+      accessibilityLabel={spoken ?? label}
       hitSlop={8}
       onPress={onPress}
       style={{
         minHeight: 40,
         borderRadius: 20,
         paddingHorizontal: 16,
+        flexDirection: "row",
+        alignItems: "center",
         justifyContent: "center",
+        gap: 6,
         backgroundColor: `${surface.ink}1f`,
       }}
     >
       <Text
         numberOfLines={1}
         maxFontSizeMultiplier={1.2}
-        className="font-medium"
+        className="shrink font-medium"
         style={{ fontSize: 15, color: surface.ink }}
       >
         {label}
       </Text>
+      {onward ? (
+        <Ionicons name="arrow-forward" size={17} color={surface.ink} />
+      ) : null}
     </Press>
   );
 }

@@ -158,7 +158,8 @@ twins of the phone's; what they are made of is in `parts.tsx`.
   line, each in its card's colour. The pointer, a finger or the arrow keys
   read a month in the figure and in the three cards. A card opens in place,
   with its own line at its head; the others keep their name and figure. Each
-  ends on one button, **« Détail »**, to the screen that says all of it, which
+  has one button right under its figure, **« Détail »**, to the screen that
+  says all of it, which
   is also where something is added to it: Placements open on the first savings
   account, Immobilier, Placements open on the first wallet. A card has no
   other way on: Analyse, Composition and « Ajouter un bien » are on those
