@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from "react";
 import { View } from "react-native";
 import { formatWeightShare } from "@finance/core/look-through";
-import { Ionicons } from "@expo/vector-icons";
+import Ionicons from "@expo/vector-icons/Ionicons";
 
 import { type Locale } from "@finance/core/i18n/locale";
 

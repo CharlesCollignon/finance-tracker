@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { View } from "react-native";
-import { Ionicons } from "@expo/vector-icons";
+import Ionicons from "@expo/vector-icons/Ionicons";
 
 import { parseTypedAmount } from "@finance/core/amount-input";
 import { resolveMessage } from "@finance/core/i18n/t";

@@ -3,7 +3,7 @@ import { Platform, Pressable, View } from "react-native";
 import DateTimePicker, {
   type DateTimePickerEvent,
 } from "@react-native-community/datetimepicker";
-import { Ionicons } from "@expo/vector-icons";
+import Ionicons from "@expo/vector-icons/Ionicons";
 
 import { Text } from "@/components/ui/Text";
 import { cn } from "@/lib/cn";

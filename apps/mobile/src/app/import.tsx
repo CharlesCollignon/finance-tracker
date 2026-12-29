@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { Platform, View } from "react-native";
 import { useRouter, type Href } from "expo-router";
-import { Ionicons } from "@expo/vector-icons";
+import Ionicons from "@expo/vector-icons/Ionicons";
 import * as DocumentPicker from "expo-document-picker";
 import { File } from "expo-file-system";
 import { useIncomingShare } from "expo-sharing";

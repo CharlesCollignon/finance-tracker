@@ -1,7 +1,7 @@
 import { useState, type ComponentProps } from "react";
 import { View } from "react-native";
 import { useRouter, type Href } from "expo-router";
-import { Ionicons } from "@expo/vector-icons";
+import Ionicons from "@expo/vector-icons/Ionicons";
 
 import {
   ARRIVED_HREF,

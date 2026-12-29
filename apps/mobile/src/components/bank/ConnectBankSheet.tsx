@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { View } from "react-native";
 import { useRouter, type Href } from "expo-router";
 import * as WebBrowser from "expo-web-browser";
-import { Ionicons } from "@expo/vector-icons";
+import Ionicons from "@expo/vector-icons/Ionicons";
 
 import { EntrySheet } from "@/components/sheet/EntrySheet";
 import { Button } from "@/components/ui/Button";

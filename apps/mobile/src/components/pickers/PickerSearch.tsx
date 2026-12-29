@@ -1,5 +1,5 @@
 import { Pressable, TextInput, View } from "react-native";
-import { Ionicons } from "@expo/vector-icons";
+import Ionicons from "@expo/vector-icons/Ionicons";
 
 import { useT } from "@/providers/LocaleProvider";
 import { FIELD_TEXT, ICON } from "@/theme/tokens";

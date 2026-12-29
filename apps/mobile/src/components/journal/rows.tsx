@@ -1,4 +1,4 @@
-import { Ionicons } from "@expo/vector-icons";
+import Ionicons from "@expo/vector-icons/Ionicons";
 import { View } from "react-native";
 import { amountSign } from "@finance/core/amount-sign";
 import type { PlannedOccurrence } from "@finance/core/apply-recurring";

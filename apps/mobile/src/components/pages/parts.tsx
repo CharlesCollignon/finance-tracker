@@ -1,4 +1,4 @@
-import { Ionicons } from "@expo/vector-icons";
+import Ionicons from "@expo/vector-icons/Ionicons";
 import type { ComponentProps, ReactNode } from "react";
 import { useWindowDimensions, View } from "react-native";
 import { PHONE_PALETTE, type Surface } from "@finance/core/phone-palettes";

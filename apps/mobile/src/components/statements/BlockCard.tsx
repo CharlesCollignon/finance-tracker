@@ -1,6 +1,6 @@
 import { useState, type ComponentProps } from "react";
 import { View } from "react-native";
-import { Ionicons } from "@expo/vector-icons";
+import Ionicons from "@expo/vector-icons/Ionicons";
 import Animated, { useReducedMotion } from "react-native-reanimated";
 
 import { formatCurrency, formatDayMonth, formatFullDate, type CurrencyCode } from "@finance/core/constants";

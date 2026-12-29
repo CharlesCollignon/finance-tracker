@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { ScrollView, View } from "react-native";
-import { Ionicons } from "@expo/vector-icons";
+import Ionicons from "@expo/vector-icons/Ionicons";
 
 import { formatOccurrenceDates } from "@finance/core/apply-recurring";
 import { capitalised, shiftIsoDate, todayIsoLocal } from "@finance/core/constants";

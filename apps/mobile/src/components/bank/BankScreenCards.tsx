@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Linking, View } from "react-native";
-import { Ionicons } from "@expo/vector-icons";
+import Ionicons from "@expo/vector-icons/Ionicons";
 import { BANK_CONSENT_VERSION } from "@finance/core/bank-consent";
 import { formatFullDate } from "@finance/core/constants";
 import { resolveMessage } from "@finance/core/i18n/t";

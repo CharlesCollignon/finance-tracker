@@ -1,7 +1,7 @@
 import { Link, type Href } from "expo-router";
 import { useRef, useState } from "react";
 import { View, type TextInput } from "react-native";
-import { Ionicons } from "@expo/vector-icons";
+import Ionicons from "@expo/vector-icons/Ionicons";
 import Animated from "react-native-reanimated";
 
 import { AuthError, AuthFrame } from "@/components/auth/AuthFrame";
