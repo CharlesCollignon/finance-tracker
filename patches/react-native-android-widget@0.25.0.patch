@@ -1,0 +1,143 @@
+diff --git a/android/src/main/java/com/reactnativeandroidwidget/RNWidget.java b/android/src/main/java/com/reactnativeandroidwidget/RNWidget.java
+index df7e6a63f04000f08bd0260b8c059c62eefca764..8aa7eeb1adbfccbba66c080033c01740c3aa68ca 100644
+--- a/android/src/main/java/com/reactnativeandroidwidget/RNWidget.java
++++ b/android/src/main/java/com/reactnativeandroidwidget/RNWidget.java
+@@ -6,6 +6,7 @@ import android.content.ComponentName;
+ import android.content.Intent;
+ import android.graphics.Bitmap;
+ import android.graphics.Canvas;
++import android.graphics.Color;
+ import android.graphics.Rect;
+ import android.net.Uri;
+ import android.os.Build;
+@@ -81,6 +82,18 @@ public class RNWidget {
+             remoteWidgetView.setContentDescription(R.id.rn_widget_clickable_container, widgetWithViews.getRootAccessibilityLabel());
+         }
+ 
++        // Pluclair: a launcher may lay out less room than it reports. The image is then scaled
++        // down, and the root's own colour fills what is left around it.
++        ReadableMap rootProps = light.getMap("props");
++        if (dark == null && rootProps != null && rootProps.hasKey("backgroundColor")) {
++            remoteWidgetView.setInt(
++                R.id.rn_widget_ground,
++                "setColorFilter",
++                Color.parseColor(rootProps.getString("backgroundColor"))
++            );
++            remoteWidgetView.setViewVisibility(R.id.rn_widget_ground, View.VISIBLE);
++        }
++
+         List<List<String>> lightImageNames = new ArrayList<>();
+         List<List<String>> darkImageNames = new ArrayList<>();
+         if (dark != null) {
+@@ -181,6 +194,12 @@ public class RNWidget {
+         Rect padding = new Rect(offsetViewBounds.left, offsetViewBounds.top,
+             rootWidget.getWidth() - offsetViewBounds.right,
+             rootWidget.getHeight() - offsetViewBounds.bottom);
++        // Pluclair: until a tap has measured the widget, its image may be drawn smaller than
++        // this area is laid. Reach further out, so that what is seen is what is touched.
++        if (!RNWidgetSizing.isMeasured(appContext, widgetId)) {
++            padding = new Rect(padding.left * 3 / 4, padding.top * 3 / 4,
++                padding.right * 3 / 4, padding.bottom * 3 / 4);
++        }
+ 
+         clickableRemoteView.setViewPadding(
+             R.id.rn_widget_clickable_positioner,
+diff --git a/android/src/main/java/com/reactnativeandroidwidget/RNWidgetProvider.java b/android/src/main/java/com/reactnativeandroidwidget/RNWidgetProvider.java
+index f1e16e7d8cb18435c5b0faabedbcfdd37ca6d8b0..a939ddc0fa5c2c84e771d3770940c2d0470144d0 100644
+--- a/android/src/main/java/com/reactnativeandroidwidget/RNWidgetProvider.java
++++ b/android/src/main/java/com/reactnativeandroidwidget/RNWidgetProvider.java
+@@ -51,12 +51,9 @@ public class RNWidgetProvider extends AppWidgetProvider {
+             RNWidgetSizing.updateStoredSize(context, widgetId);
+             Data resizeData = RNWidgetJsCommunication.buildData(context, getClass().getSimpleName(), widgetId, "WIDGET_RESIZED");
+             RNWidgetJsCommunication.startBackgroundTask(context, resizeData);
+-            // Before correction, the image and hit areas may disagree. Consume this tap
+-            // instead of executing a potentially unintended custom or native action.
+-            return;
++            // Pluclair: the tap still does what it was for. Upstream drops it, and a widget
++            // that ignores the first tap after each resize reads as broken.
+         }
+-        // A second tap can arrive before the corrective render replaces the old overlays.
+-        if (RNWidgetSizing.hasOutdatedSize(context, widgetId, incomingIntent)) return;
+         String clickAction = incomingIntent.getStringExtra("clickAction");
+         if (clickAction != null) {
+             switch (clickAction) {
+diff --git a/android/src/main/java/com/reactnativeandroidwidget/RNWidgetSizing.java b/android/src/main/java/com/reactnativeandroidwidget/RNWidgetSizing.java
+index 425e0e0e1222a8724355e081ad0afdee42e1b0a4..e9031bb92e064d45e297c42bb2322c6a16e4ccd8 100644
+--- a/android/src/main/java/com/reactnativeandroidwidget/RNWidgetSizing.java
++++ b/android/src/main/java/com/reactnativeandroidwidget/RNWidgetSizing.java
+@@ -44,6 +44,12 @@ public final class RNWidgetSizing {
+         return size;
+     }
+ 
++    static boolean isMeasured(Context context, int id) {
++        SharedPreferences prefs = preferences(context);
++        return profile(context, id).equals(prefs.getString(id + ":profile", null))
++            && prefs.getInt(id + ":width", 0) > 0 && prefs.getInt(id + ":height", 0) > 0;
++    }
++
+     static boolean updateStoredSize(Context context, int widgetId) {
+         SharedPreferences prefs = storedSizes(context);
+         Point size = getSize(context, widgetId);
+@@ -112,10 +118,12 @@ public final class RNWidgetSizing {
+         float density = context.getResources().getDisplayMetrics().density;
+         Point size = new Point(Math.max(1, Math.round(pixels.x / density)),
+             Math.max(1, Math.round(pixels.y / density)));
++        // Pluclair: a first measure is drawn again even when it changes no size, for its areas.
++        boolean first = !isMeasured(context, id);
+         Point previous = getSize(context, id);
+         preferences(context).edit().putString(id + ":profile", profile(context, id))
+             .putInt(id + ":width", size.x).putInt(id + ":height", size.y).apply();
+-        return !size.equals(previous);
++        return first || !size.equals(previous);
+     }
+ 
+     static Point inferSize(Rect source, Rect padding) {
+diff --git a/android/src/main/res/drawable/rn_widget_ground.xml b/android/src/main/res/drawable/rn_widget_ground.xml
+new file mode 100644
+index 0000000000000000000000000000000000000000..7ecf05358b3527c6bf594395584b48f666d94acf
+--- /dev/null
++++ b/android/src/main/res/drawable/rn_widget_ground.xml
+@@ -0,0 +1,5 @@
++<shape xmlns:android="http://schemas.android.com/apk/res/android"
++    android:shape="rectangle">
++    <corners android:radius="28dp" />
++    <solid android:color="@android:color/white" />
++</shape>
+diff --git a/android/src/main/res/layout/rn_widget.xml b/android/src/main/res/layout/rn_widget.xml
+index 77614f6dff64ccd1edc0cdc3b74b5030fb6cb2c6..7cdc86b3f3595906849f8e377be32f65046a478c 100644
+--- a/android/src/main/res/layout/rn_widget.xml
++++ b/android/src/main/res/layout/rn_widget.xml
+@@ -3,6 +3,14 @@
+     android:layout_width="match_parent"
+     android:layout_height="match_parent">
+ 
++    <ImageView
++        android:id="@+id/rn_widget_ground"
++        android:layout_width="match_parent"
++        android:layout_height="match_parent"
++        android:scaleType="fitXY"
++        android:src="@drawable/rn_widget_ground"
++        android:visibility="gone" />
++
+     <ImageView
+         android:id="@+id/rn_widget_image_light"
+         android:layout_width="match_parent"
+diff --git a/android/src/main/res/layout-night/rn_widget.xml b/android/src/main/res/layout-night/rn_widget.xml
+index a73bb84ba79f8d20d511aaf72dbf5a4618253fd4..c1de12f22b3240414f599441918c1311669b2877 100644
+--- a/android/src/main/res/layout-night/rn_widget.xml
++++ b/android/src/main/res/layout-night/rn_widget.xml
+@@ -3,6 +3,14 @@
+     android:layout_width="match_parent"
+     android:layout_height="match_parent">
+ 
++    <ImageView
++        android:id="@+id/rn_widget_ground"
++        android:layout_width="match_parent"
++        android:layout_height="match_parent"
++        android:scaleType="fitXY"
++        android:src="@drawable/rn_widget_ground"
++        android:visibility="gone" />
++
+     <ImageView
+         android:id="@+id/rn_widget_image_light"
+         android:layout_width="match_parent"

@@ -8,8 +8,9 @@ import { drawn, WIDGET_READ } from "./widgets";
  * put on the home screen and every half hour after (`updatePeriodMillis` in
  * `app.json`). It is drawn at once with what the phone keeps, so it is never
  * an empty box, then again once its figure is read anew — the bank's sync or
- * the web may have moved it. On a resize it is only drawn again. Its taps
- * open `pluclair://` addresses themselves and never reach here.
+ * the web may have moved it. On a resize it is only drawn again, and so it is
+ * after the first tap, which tells the library the room there really is. The
+ * taps open `pluclair://` addresses themselves and never reach here.
  */
 export async function widgetTaskHandler({
   widgetAction,

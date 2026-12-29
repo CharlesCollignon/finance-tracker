@@ -34,6 +34,10 @@ and chose all three.
 - Android draws them, and iOS has none: a widget there is native code of its
   own, for an app with no store release.
 - They arrive with an APK only.
+- A home screen may give a widget less room than it says. The image is scaled
+  to what there is on the widget's own ground, and drawn at the exact size
+  after the first tap. That takes a patch of the library (`patches/`), to be
+  carried over, or dropped, when it is upgraded.
 
 ## Don't
 

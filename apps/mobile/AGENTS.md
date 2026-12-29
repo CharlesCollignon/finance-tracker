@@ -91,6 +91,9 @@ that area reload in place, or are marked stale until they are shown again.
   `widget-faces.test.ts` in core checks it. Nothing measures there either:
   size a text with `src/widget/parts.tsx`, and give it its margin, not its
   parent a padding (Android cuts the blur at a padding).
+- **A widget's `width` and `height` are what the home screen says, not what it
+  gives.** Give a widget's root one plain `backgroundColor`: our patch of the
+  library (`patches/`) fills with it what the scaled image leaves bare.
 - **Native modules only load where they exist.** The Android widgets
   (`src/widget/`) and the notification listener
   (`modules/notification-listener`) must not crash Expo Go, which has neither.
