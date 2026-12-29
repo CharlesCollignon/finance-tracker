@@ -401,7 +401,6 @@ export function WealthPage({ width, height, top, active, onCover }: PageProps) {
           })}
         </View>
       ))}
-      <View style={{ height: 12 }} />
     </>
   );
   const bodies = {
@@ -547,6 +546,22 @@ export function WealthPage({ width, height, top, active, onCover }: PageProps) {
           covered={open !== null && open !== card.id}
           onRaised={listen[card.id]}
         >
+          {/* Right under the figure, before anything it is made of. */}
+          <View
+            style={{
+              flexDirection: "row",
+              paddingHorizontal: PAGE.gutter,
+              paddingBottom: 18,
+            }}
+          >
+            <PagePill
+              onward
+              label={t("mix.tileDetail")}
+              spoken={`${t("mix.tileDetail")}, ${t(`mix.${card.id}`)}`}
+              surface={colors[card.id]}
+              onPress={to(screens[card.id])}
+            />
+          </View>
           <PartCurve
             part={card.id}
             past={past}
@@ -558,12 +573,6 @@ export function WealthPage({ width, height, top, active, onCover }: PageProps) {
             reading={card.amount}
           />
           {bodies[card.id]}
-          <PageAction
-            label={t("mix.tileDetail")}
-            spoken={`${t("mix.tileDetail")}, ${t(`mix.${card.id}`)}`}
-            surface={colors[card.id]}
-            onPress={to(screens[card.id])}
-          />
         </PileCard>
       ))}
 
