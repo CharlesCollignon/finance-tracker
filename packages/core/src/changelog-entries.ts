@@ -17,6 +17,42 @@ import type { ChangelogEntry, RoadmapItem } from "./changelog";
  */
 export const CHANGELOG: readonly ChangelogEntry[] = [
   {
+    id: "2026-12-29-phone-lighter",
+    date: "2026-12-29",
+    kind: "better",
+    platforms: ["phone"],
+    fr: {
+      title: "Une application deux fois plus légère, et moins d’attente",
+      body: "Le fichier à installer passe de 115 à 56 Mo. Mois demande tous ses chiffres en même temps au lieu de les attendre l’un après l’autre. Demain et le Plan font leurs calculs sans bloquer l’écran : vous pouvez continuer à toucher et à faire défiler.",
+      detail:
+        "À la première ouverture de Demain ou du Plan, les chiffres peuvent mettre un instant à arriver. Ils sont les mêmes qu’avant : seule la façon de les calculer change.",
+    },
+    en: {
+      title: "An app half the size, and less waiting",
+      body: "The file to install goes from 115 to 56 MB. Month asks for all its figures at once instead of waiting for one after the other. Ahead and the Plan do their sums without holding up the screen: you can keep tapping and scrolling.",
+      detail:
+        "The first time you open Ahead or the Plan, the figures may take a moment to come. They are the same as before: only the way they are worked out changes.",
+    },
+  },
+  {
+    id: "2026-12-29-phone-details-and-kept-lines",
+    date: "2026-12-29",
+    kind: "better",
+    platforms: ["phone"],
+    fr: {
+      title: "Un seul bouton par carte dans Patrimoine",
+      body: "Sur le téléphone aussi, chaque carte de Patrimoine n’a plus qu’un bouton, « Détail », juste sous son total. Il ouvre l’écran de l’épargne, de l’immobilier ou des placements.",
+      detail:
+        "Et supprimer un DCA depuis le téléphone ne supprime plus sa ligne : elle reste dans vos placements, avec son total versé, ses parts et sa valeur.",
+    },
+    en: {
+      title: "A single button per card in Wealth",
+      body: "On the phone too, each card in Wealth now has a single button, “Details”, right under its total. It opens the screen for your savings, your property or your investments.",
+      detail:
+        "And deleting a DCA from the phone no longer deletes its line: it stays in your investments, with what was put in, its shares and its value.",
+    },
+  },
+  {
     id: "2026-12-29-gains-in-euros-and-details",
     date: "2026-12-29",
     kind: "better",
@@ -2767,7 +2803,7 @@ export const CHANGELOG: readonly ChangelogEntry[] = [
  */
 export const CHANGELOG_STATS = {
   /** `git rev-list --count HEAD` on the branch that wrote the newest entry. */
-  commits: 1453,
+  commits: 1467,
   /** The repository's first commit. */
   since: "2026-06-15",
   asOf: "2026-12-29",
