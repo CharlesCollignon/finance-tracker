@@ -75,7 +75,6 @@ export const mixEn = {
   wealthCurve: "Your wealth over the months",
   partCurve: "{name} over the months",
   since: "Since {month}",
-  accounts: "Accounts",
   yours: "{share} is yours",
   /** A home owned through the shared space. */
   yourPart: "Your part",

@@ -67,7 +67,6 @@ export const mixFr: typeof mixEn = {
   wealthCurve: "Le patrimoine au fil des mois",
   partCurve: "{name} au fil des mois",
   since: "Depuis {month}",
-  accounts: "Comptes",
   yours: "{share} à vous",
   yourPart: "Votre part",
   owed: "{amount} encore dus à la banque",

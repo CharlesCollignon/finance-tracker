@@ -157,7 +157,12 @@ twins of the phone's; what they are made of is in `parts.tsx`.
   down behind the cards: savings, property and investments stacked under one
   line, each in its card's colour. The pointer, a finger or the arrow keys
   read a month in the figure and in the three cards. A card opens in place,
-  with its own line at its head; the others keep their name and figure.
+  with its own line at its head; the others keep their name and figure. Each
+  ends on one button, **« Détail »**, to the screen that says all of it, which
+  is also where something is added to it: Placements open on the first savings
+  account, Immobilier, Placements open on the first wallet. A card has no
+  other way on: Analyse, Composition and « Ajouter un bien » are on those
+  screens.
 - **Demain:** where the plan leads, « Reste chaque mois », what is due next.
 
 ## The Public Site
@@ -588,9 +593,15 @@ patrimoine, savings and investments, with the split under it.
   each month, wallets then savings accounts, in the same pill.
 - The split covers every account kept, savings accounts included; its bars
   are one colour, and the label says which account.
+- **A holding's tile** says two figures at one size, in the condensed face:
+  what it is worth, and under what was put in, **what that made in euros**,
+  green or red with its sign in front, its percentage beside it. The longer
+  of the two sets the size, so neither is ever cut. A holding with no price
+  of its own has no gain, and its room is kept: figures side by side sit on
+  one level.
 - **Two percentages, never mixed.** The holder's return (gain over what was
-  put in) is coloured, on a tile's pill, under an account's gain and in the
-  hero. The instrument's price move over the chosen range is grey, like the
+  put in) is coloured, beside a tile's gain, under an account's gain and in
+  the hero. The instrument's price move over the chosen range is grey, like the
   tile's price line it ends: the figure at the foot of a tile, and the
   « Cours » column of « Toutes vos lignes ».
 - « Toutes vos lignes » (Analyse) lists every holding of every wallet,
