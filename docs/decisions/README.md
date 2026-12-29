@@ -174,3 +174,7 @@ What reached `main`, month by month. For the full list of merges:
   ([0032](0032-the-site-in-le-mix.md)).
 - **12-29** — A DCA deleted, or gone to another fund, leaves its line in
   Placements ([0033](0033-what-a-dca-bought-stays.md)).
+- **12-29** — One button a card on Patrimoine, « Détail », web and phone, in
+  place of Comptes, Immobilier, « Ajouter un bien », Analyse and Composition,
+  which stay on the screens it leads to; a holding's tile on the web says what
+  it made in euros, as large as its value.
